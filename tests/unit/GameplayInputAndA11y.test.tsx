@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { FoundWords } from '../../packages/web/src/features/gameplay/FoundWords.js';
 import { GameControls } from '../../packages/web/src/features/gameplay/GameControls.js';
@@ -7,6 +7,7 @@ import { Honeycomb } from '../../packages/web/src/features/gameplay/Honeycomb.js
 import { useKeyboard } from '../../packages/web/src/features/gameplay/useKeyboard.js';
 import { WordInput } from '../../packages/web/src/features/gameplay/WordInput.js';
 import { RulesModal } from '../../packages/web/src/features/modals/RulesModal.js';
+import { SettingsModal } from '../../packages/web/src/features/modals/SettingsModal.js';
 
 describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
   it('FoundWords renders canonical hyphenated lemmas in collapsed and expanded views while preserving highlight', () => {
@@ -337,6 +338,21 @@ describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
       '⌫',
     ]);
     expect(screen.getByLabelText('Command')).toHaveTextContent('⌘');
-    expect(screen.getByText(/pitkä Poista-painallus tyhjentää koko sanan/i)).toBeInTheDocument();
+    expect(screen.getByText(/pitämällä Poista-painiketta pohjassa/i)).toBeInTheDocument();
+  });
+
+  it('app install and offline instructions live in RulesModal, not SettingsModal', () => {
+    const { unmount } = render(<SettingsModal show={true} onClose={vi.fn()} />);
+    expect(screen.queryByText('Pelaa sovelluksena')).not.toBeInTheDocument();
+    unmount();
+
+    render(<RulesModal show={true} onClose={vi.fn()} />);
+    const card = screen.getByRole('region', { name: 'Pelaa sovelluksena' });
+    for (const platform of ['iPhone ja iPad', 'Android', 'Tietokone']) {
+      expect(within(card).getByText(platform)).toBeInTheDocument();
+    }
+    expect(
+      within(card).getByText(/^Viimeksi avattuja kennoja voi pelata ilman yhteyttä/),
+    ).toBeInTheDocument();
   });
 });

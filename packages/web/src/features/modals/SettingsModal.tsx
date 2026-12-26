@@ -254,47 +254,6 @@ export function SettingsModal({
           )}
         </div>
 
-        <div className="space-y-1.5">
-          <h3
-            className="text-xs font-semibold tracking-wide uppercase"
-            style={{ color: 'var(--color-text-secondary)' }}
-          >
-            Pelaa sovelluksena
-          </h3>
-          <div
-            className="p-2.5 rounded-xl"
-            style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-          >
-            <ul
-              className="space-y-2 pl-0 m-0 list-none text-[0.72rem] leading-relaxed"
-              style={{ color: 'var(--color-text-secondary)' }}
-            >
-              <li className="flex items-start gap-1.5">
-                <SmartphoneIcon
-                  size={13}
-                  className="shrink-0 mt-0.5"
-                  style={{ color: 'var(--color-accent)' }}
-                />
-                <span>
-                  Voit asentaa Sanakennon sovelluksena kotinäytöllesi selaimesi valikon kautta
-                  (&quot;Lisää kotinäytölle&quot; tai &quot;Asenna sovellus&quot;).
-                </span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <SmartphoneIcon
-                  size={13}
-                  className="shrink-0 mt-0.5"
-                  style={{ color: 'var(--color-accent)' }}
-                />
-                <span>
-                  Jo ladattua peliä voi pelata ilman internet-yhteyttä. Uuden pelin lataaminen tai
-                  edistymisen synkronointi vaatii internetyhteyden.
-                </span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
         <div
           data-testid="settings-footer-card"
           className="p-2.5 rounded-xl space-y-1.5"

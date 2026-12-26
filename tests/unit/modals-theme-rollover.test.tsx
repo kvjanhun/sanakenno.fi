@@ -261,9 +261,9 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     );
 
     expect(screen.getByText('palo-ovi')).toBeInTheDocument();
-    expect(screen.getByText('Matriisi:')).toBeInTheDocument();
-    expect(screen.getByText('Vihjeet:')).toBeInTheDocument();
-    expect(screen.getByText(/alkupareille/)).toBeInTheDocument();
+    expect(screen.getByText('Matriisi')).toBeInTheDocument();
+    expect(screen.getByText('Vihjeet')).toBeInTheDocument();
+    expect(screen.getByText(/alkuparit/)).toBeInTheDocument();
     expect(screen.queryByText(/Yleiskuva/)).not.toBeInTheDocument();
   });
 
