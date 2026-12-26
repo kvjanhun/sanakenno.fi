@@ -135,7 +135,7 @@ export function StatsModal({
       {activeTab === 'achievements' ? (
         <AchievementsList stats={stats} streak={{ current: currentStreak, best: bestStreak }} />
       ) : records.length === 0 ? (
-        <div className="text-sm py-4 text-center" style={{ color: 'var(--color-text-tertiary)' }}>
+        <div className="text-sm py-4 text-center" style={{ color: 'var(--color-text-primary)' }}>
           Ei vielä tilastoja. Pelaa kenno!
         </div>
       ) : (
@@ -171,7 +171,7 @@ export function StatsModal({
                 </h3>
                 <p
                   className="text-[11px] m-0 mt-0.5 leading-none"
-                  style={{ color: 'var(--color-text-secondary)' }}
+                  style={{ color: 'var(--color-text-primary)' }}
                 >
                   {records.length} {records.length === 1 ? 'pelattu peli' : 'pelattua peliä'}
                 </p>
@@ -195,7 +195,7 @@ export function StatsModal({
                     'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
                 }}
               >
-                <span className="text-[10px]" style={{ color: 'var(--color-text-secondary)' }}>
+                <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
                   Pelattuja pelejä
                 </span>
                 <span
@@ -212,7 +212,7 @@ export function StatsModal({
                     'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
                 }}
               >
-                <span className="text-[10px]" style={{ color: 'var(--color-text-secondary)' }}>
+                <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
                   Putki
                 </span>
                 <span
@@ -223,7 +223,7 @@ export function StatsModal({
                 </span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-[10px]" style={{ color: 'var(--color-text-secondary)' }}>
+                <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
                   Pisin putki
                 </span>
                 <span
@@ -238,7 +238,7 @@ export function StatsModal({
             {/* Average completion track */}
             <div data-stats-all-average className="flex flex-col gap-1 pt-0.5">
               <div className="flex justify-between items-baseline text-[11px]">
-                <span style={{ color: 'var(--color-text-secondary)' }}>Keskimääräinen tulos</span>
+                <span style={{ color: 'var(--color-text-primary)' }}>Keskimääräinen tulos</span>
                 <span className="font-bold tabular-nums" style={{ color: 'var(--color-accent)' }}>
                   {avgCompletion.toFixed(0)} %
                 </span>
@@ -283,7 +283,7 @@ export function StatsModal({
                       'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
                   }}
                 >
-                  <span className="text-[10px]" style={{ color: 'var(--color-text-secondary)' }}>
+                  <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
                     Sanoja löydetty
                   </span>
                   <span
@@ -294,7 +294,7 @@ export function StatsModal({
                   </span>
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="text-[10px]" style={{ color: 'var(--color-text-secondary)' }}>
+                  <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
                     Pangrammeja
                   </span>
                   <span
@@ -313,7 +313,7 @@ export function StatsModal({
                     'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
                 }}
               >
-                <span className="text-[10.5px]" style={{ color: 'var(--color-text-secondary)' }}>
+                <span className="text-[10.5px]" style={{ color: 'var(--color-text-primary)' }}>
                   Pisin sana
                 </span>
                 <span
@@ -329,7 +329,7 @@ export function StatsModal({
             <div data-stats-all-ranks className="flex flex-col gap-1 pt-1">
               <div
                 className="text-[10.5px] font-bold uppercase tracking-wider px-1"
-                style={{ color: 'var(--color-text-secondary)' }}
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 Saavutetut tasot
               </div>
@@ -344,7 +344,10 @@ export function StatsModal({
                     >
                       <span
                         className="w-20 shrink-0 truncate"
-                        style={{ color: 'var(--color-text-secondary)' }}
+                        style={{
+                          color:
+                            count > 0 ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)',
+                        }}
                         title={rank.name}
                       >
                         {rank.name}
@@ -406,7 +409,7 @@ export function StatsModal({
               </h3>
               <p
                 className="text-[10px] m-0 mt-0.5 leading-none"
-                style={{ color: 'var(--color-text-tertiary)' }}
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 Ratkaistu ilman vihjeitä
               </p>
@@ -428,7 +431,7 @@ export function StatsModal({
                     'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
                 }}
               >
-                <span className="text-[10px]" style={{ color: 'var(--color-text-secondary)' }}>
+                <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
                   Paras tulos
                 </span>
                 <span
@@ -439,7 +442,7 @@ export function StatsModal({
                 </span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-[10px]" style={{ color: 'var(--color-text-secondary)' }}>
+                <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
                   Ällistyttäviä pelejä
                 </span>
                 <span

@@ -211,7 +211,7 @@ export function GameControls({
         />
         {shareCopied && (
           <div
-            className="text-xs"
+            className="text-xs font-medium"
             style={{
               position: 'absolute',
               top: '100%',
@@ -223,7 +223,7 @@ export function GameControls({
               border: 'var(--border-width) solid var(--color-border)',
               borderRadius: '6px',
               padding: '0.2rem 0.6rem',
-              color: 'var(--color-text-secondary)',
+              color: 'var(--color-text-primary)',
               boxShadow: '0 2px 8px rgb(0 0 0 / 0.15)',
               whiteSpace: 'nowrap',
             }}

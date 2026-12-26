@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { buildKotusUrl, getCanonicalLemma, isPangram } from '@sanakenno/shared';
+import { getCanonicalLemma, isPangram } from '@sanakenno/shared';
+import { DictionaryWord } from '../gameplay/DictionaryWord.js';
 import { CheckIcon, SparklesIcon } from '../gameplay/icons.js';
 import {
   loadFromStorage,
@@ -33,7 +34,7 @@ export interface PuzzleWordsModalProps {
 
 /**
  * Word list modal for past puzzles ("reveal answers").
- * Sets `revealed_<slot> = 'true'` in localStorage and renders found/missed words with Kotus links.
+ * Sets `revealed_<slot> = 'true'` in localStorage and renders found/missed words, linked to Kotus when it has an entry.
  */
 export function PuzzleWordsModal({
   show,
@@ -96,15 +97,18 @@ export function PuzzleWordsModal({
     [allLetterSet],
   );
 
+  const customWords = useMemo(() => new Set(data?.custom_words ?? []), [data]);
+
   const wordEntries = useMemo(
     () =>
       sortedWords.map((word) => ({
         word,
         displayWord: getCanonicalLemma(word),
+        hasEntry: !customWords.has(word),
         found: isWordFound(word),
         pangram: isWordPangram(word),
       })),
-    [sortedWords, isWordFound, isWordPangram],
+    [sortedWords, customWords, isWordFound, isWordPangram],
   );
 
   const foundCount = useMemo(
@@ -161,7 +165,7 @@ export function PuzzleWordsModal({
             style={{
               backgroundColor: 'var(--color-bg-primary)',
               borderColor: 'var(--color-border)',
-              color: 'var(--color-text-secondary)',
+              color: 'var(--color-text-primary)',
             }}
           >
             {foundCount}/{sortedWords.length} löydetty
@@ -220,7 +224,7 @@ export function PuzzleWordsModal({
       {isLoading && (
         <div
           className="flex-1 text-sm py-4 text-center"
-          style={{ color: 'var(--color-text-secondary)' }}
+          style={{ color: 'var(--color-text-primary)' }}
         >
           Ladataan...
         </div>
@@ -229,7 +233,7 @@ export function PuzzleWordsModal({
       {isError && (
         <div
           className="flex-1 text-sm py-4 text-center"
-          style={{ color: 'var(--color-text-secondary)' }}
+          style={{ color: 'var(--color-text-primary)' }}
         >
           Sanalistaa ei voitu ladata.
         </div>
@@ -240,7 +244,7 @@ export function PuzzleWordsModal({
           {filteredEntries.length === 0 ? (
             <div
               className="text-sm py-6 text-center"
-              style={{ color: 'var(--color-text-secondary)' }}
+              style={{ color: 'var(--color-text-primary)' }}
             >
               {emptyFilterMessage}
             </div>
@@ -249,23 +253,21 @@ export function PuzzleWordsModal({
               role="list"
               className="grid grid-cols-2 gap-x-1.5 sm:gap-x-2 gap-y-1 list-none p-0 m-0"
             >
-              {filteredEntries.map(({ word, displayWord, found, pangram }) => (
+              {filteredEntries.map(({ word, displayWord, hasEntry, found, pangram }) => (
                 <li
                   key={word}
                   data-word-found={found ? 'true' : 'false'}
                   data-word-pangram={pangram ? 'true' : 'false'}
                   className="min-w-0"
                 >
-                  <a
-                    href={buildKotusUrl(displayWord)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Avaa sanan "${displayWord}" määritelmä Kotuksessa`}
-                    className="min-h-8 px-1.5 sm:px-2 py-1 rounded-lg font-[var(--font-mono)] text-xs sm:text-[13px] leading-snug flex items-center gap-1 sm:gap-1.5 transition-colors hover:bg-[var(--color-bg-secondary)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]"
+                  <DictionaryWord
+                    word={displayWord}
+                    hasEntry={hasEntry}
+                    className="min-h-8 px-1.5 sm:px-2 py-1 rounded-lg font-[var(--font-mono)] text-xs sm:text-[13px] leading-snug flex items-center gap-1 sm:gap-1.5 transition-colors"
+                    linkClassName="hover:bg-[var(--color-bg-secondary)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]"
                     style={{
                       color: found ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
                       fontWeight: pangram ? 700 : found ? 600 : 400,
-                      textDecoration: 'none',
                       backgroundColor: pangram
                         ? 'color-mix(in srgb, var(--color-accent) 10%, var(--color-bg-secondary))'
                         : undefined,
@@ -298,7 +300,7 @@ export function PuzzleWordsModal({
                         style={{ color: 'var(--color-accent)' }}
                       />
                     )}
-                  </a>
+                  </DictionaryWord>
                 </li>
               ))}
             </ul>

@@ -20,7 +20,13 @@ import {
   getSlotScheduleInfo,
 } from './puzzle.queries.js';
 import { getScheduledAirDateIfReached } from './puzzle-rotation.js';
-import { getCanonicalLemma, MIN_WORD_LENGTH, type FullPuzzleData } from './wordlist.js';
+import {
+  filterCustomWords,
+  getCanonicalLemma,
+  hashWord,
+  MIN_WORD_LENGTH,
+  type FullPuzzleData,
+} from './wordlist.js';
 
 export function isValidIsoCalendarDate(dateStr: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
@@ -37,6 +43,7 @@ function toPuzzleResponse(data: FullPuzzleData, date?: string): PuzzleResponse {
     center: data.center,
     letters: data.letters,
     word_hashes: data.word_hashes,
+    custom_word_hashes: filterCustomWords(data.words).map((w) => hashWord(w)),
     hint_data: data.hint_data,
     max_score: data.max_score,
     puzzle_number: data.slot,
@@ -185,6 +192,7 @@ export function createPuzzleRoutes(db: Kysely<Database>) {
         center: data.center,
         letters: data.letters,
         words: words.map((w) => getCanonicalLemma(w)),
+        custom_words: filterCustomWords(words).map((w) => getCanonicalLemma(w)),
         max_score: data.max_score,
       });
 

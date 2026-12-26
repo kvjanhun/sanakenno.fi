@@ -112,7 +112,7 @@ export function AnnouncementBanner(): React.JSX.Element | null {
             <div
               data-testid="announcement-subtitle"
               className="text-xs leading-snug mt-0.5 tabular-nums"
-              style={{ color: 'var(--color-text-secondary)' }}
+              style={{ color: 'var(--color-text-primary)' }}
             >
               {activeAnnouncement.subtitle}
             </div>
@@ -137,7 +137,7 @@ export function AnnouncementBanner(): React.JSX.Element | null {
             className="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-md tabular-nums"
             style={{
               background: 'var(--color-bg-secondary)',
-              color: 'var(--color-text-secondary)',
+              color: 'var(--color-text-primary)',
             }}
           >
             {activeAnnouncement.metaPill}

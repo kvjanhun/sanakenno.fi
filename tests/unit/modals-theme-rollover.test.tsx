@@ -248,8 +248,8 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     fireEvent.click(screen.getByRole('button', { name: 'Jaa tulos' }));
     expect(onShare).toHaveBeenCalledTimes(1);
 
-    expect(screen.getByText('Pelin säännöt')).toBeInTheDocument();
-    const rulesDialog = screen.getByRole('dialog', { name: 'Pelin säännöt' });
+    expect(screen.getByText('Peliohjeet')).toBeInTheDocument();
+    const rulesDialog = screen.getByRole('dialog', { name: 'Peliohjeet' });
     expect(rulesDialog.querySelector('[data-modal-header]')?.textContent).toContain(
       'Seuraava kenno: 01:44:30',
     );
@@ -261,9 +261,9 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     );
 
     expect(screen.getByText('palo-ovi')).toBeInTheDocument();
-    expect(screen.getByText('Matriisi:')).toBeInTheDocument();
-    expect(screen.getByText('Vihjeet:')).toBeInTheDocument();
-    expect(screen.getByText(/alkupareille/)).toBeInTheDocument();
+    expect(screen.getByText('Matriisi')).toBeInTheDocument();
+    expect(screen.getByText('Vihjeet')).toBeInTheDocument();
+    expect(screen.getByText(/alkuparit/)).toBeInTheDocument();
     expect(screen.queryByText(/Yleiskuva/)).not.toBeInTheDocument();
   });
 

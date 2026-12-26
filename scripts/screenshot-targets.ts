@@ -49,6 +49,7 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   desk('desktop-sync', 'view-sync'),
   desk('desktop-rules', 'view-rules'),
   desk('desktop-rules-bottom', 'view-rules-bottom'),
+  desk('desktop-rules-device', 'view-rules-device'),
   desk('desktop-announcement-achievement', 'view-announcement-achievement'),
   desk('desktop-hint-nudge', 'view-hint-nudge'),
   desk('desktop-celebration', 'view-celebration-meri'),
@@ -79,6 +80,8 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   mob('mobile-rules-light', 'view-rules-light'),
   mob('mobile-rules-bottom', 'view-rules-bottom'),
   mob('mobile-rules-light-bottom', 'view-rules-light-bottom'),
+  mob('mobile-rules-device', 'view-rules-device'),
+  mob('mobile-rules-device-light', 'view-rules-device-light'),
   mob('mobile-clues-closed', 'view-clues-closed'),
   mob('mobile-clues-open', 'view-clues-open'),
   mob('mobile-clues-typed', 'view-clues-open-typed'),
@@ -298,8 +301,17 @@ export function buildTargetActionSteps(action?: string): TargetEvalStep[] {
          const sc = document.querySelector('dialog[open] .overflow-y-auto, .overflow-y-auto');
          if (sc) sc.scrollTop = sc.scrollHeight;`
       : '';
+    // Open Android first so the capture also proves that opening iPhone closes it.
+    const openDevice = action.includes('device')
+      ? `for (const title of ['Android', 'iPhone ja iPad']) {
+           const row = Array.from(document.querySelectorAll('dialog[open] summary')).find((s) => s.textContent?.includes(title));
+           row?.click();
+           await new Promise((r) => setTimeout(r, 200));
+           row?.closest('section')?.scrollIntoView({ block: 'start' });
+         }`
+      : '';
     steps.push({
-      expression: openDialogScript('Säännöt', scrollBottom),
+      expression: openDialogScript('Peliohjeet', scrollBottom + openDevice),
       awaitPromise: true,
       delayAfterMs: 400,
     });

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   computePuzzle,
   computeVariations,
+  filterCustomWords,
   DEFAULT_SEED_WORDS,
   FINNISH_LETTERS,
   getCanonicalLemma,
@@ -45,6 +46,13 @@ describe('wordlist engine (unit)', () => {
 
   afterEach(() => {
     setWordlist(DEFAULT_SEED_WORDS);
+  });
+
+  it('flags only words absent from Kotus as custom, and none when no wordlist is loaded', () => {
+    expect(filterCustomWords(['kana', 'alasi', 'lähi-itä', 'lähiitä'])).toEqual(['alasi']);
+
+    setWordlist([]);
+    expect(filterCustomWords(['kana', 'alasi'])).toEqual([]);
   });
 
   it('defines the 29-letter Finnish alphabet and minimum word length of 4', () => {

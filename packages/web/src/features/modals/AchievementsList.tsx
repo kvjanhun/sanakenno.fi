@@ -70,7 +70,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
               </h3>
               <p
                 className="text-[11px] m-0 mt-0.5 leading-none"
-                style={{ color: 'var(--color-text-secondary)' }}
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 {completedCount === achievements.length
                   ? 'Kaikki saavutukset suoritettu!'
@@ -173,7 +173,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                 </div>
                 <p
                   className="text-[11px] m-0 mt-0.5 leading-snug line-clamp-2"
-                  style={{ color: 'var(--color-text-secondary)' }}
+                  style={{ color: 'var(--color-text-primary)' }}
                 >
                   {item.description}
                 </p>
@@ -197,7 +197,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                 </div>
                 <div
                   className="text-[10px] leading-tight mt-0.5"
-                  style={{ color: 'var(--color-text-tertiary)' }}
+                  style={{ color: 'var(--color-text-primary)' }}
                 >
                   {item.unit}
                 </div>
@@ -279,7 +279,6 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                           color: isUnlocked
                             ? 'var(--color-text-primary)'
                             : 'var(--color-text-tertiary)',
-                          opacity: isUnlocked ? 0.95 : 0.6,
                         }}
                       >
                         {tier.target >= 1000 ? tier.target.toLocaleString('fi-FI') : tier.target}

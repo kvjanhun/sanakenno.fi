@@ -1,251 +1,383 @@
-import { CheckIcon, CircleHelpIcon, SparklesIcon } from '../gameplay/icons.js';
+import type { ComponentType, ReactNode } from 'react';
+import {
+  AndroidIcon,
+  BookOpenIcon,
+  BulbIcon,
+  CommandIcon,
+  CornerDownLeftIcon,
+  DeleteIcon,
+  DownloadIcon,
+  EllipsisVerticalIcon,
+  EyeIcon,
+  Grid3x3Icon,
+  HexagonIcon,
+  KeyboardIcon,
+  LaptopIcon,
+  LinkIcon,
+  ListChecksIcon,
+  MonitorDownIcon,
+  RefreshCwIcon,
+  RepeatIcon,
+  RulerIcon,
+  ShareIcon,
+  SpaceIcon,
+  SparklesIcon,
+  SquarePlusIcon,
+  TabletSmartphoneIcon,
+  TrophyIcon,
+  WifiOffIcon,
+  type IconProps,
+} from '../gameplay/icons.js';
+import { Collapsible } from './Collapsible.js';
 import { ModalShell } from './ModalShell.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
 
-const KEYCAP_CLASS =
-  'inline-flex items-center justify-center min-w-[1.375rem] px-1 py-0.5 rounded border font-mono leading-none bg-[var(--color-bg-primary)]';
+const KOTUS_WORDLIST_URL =
+  'https://kotus.fi/sanakirjat/kielitoimiston-sanakirja/nykysuomen-sana-aineistot/nykysuomen-sanalista';
+
+type Icon = ComponentType<IconProps>;
 
 export interface RulesModalProps {
   show: boolean;
   onClose: () => void;
 }
 
+/** The filled centre cell of the honeycomb. */
+function CenterHexagonIcon(props: IconProps): React.JSX.Element {
+  return <HexagonIcon {...props} className="fill-current" />;
+}
+
+function RulesCard({
+  id,
+  icon: Icon,
+  title,
+  children,
+}: {
+  id: string;
+  icon: Icon;
+  title: string;
+  children: ReactNode;
+}): React.JSX.Element {
+  return (
+    <section
+      aria-labelledby={id}
+      className="rounded-xl p-3"
+      style={{ backgroundColor: 'var(--color-bg-secondary)' }}
+    >
+      <div className="flex items-center gap-2.5 mb-2.5">
+        <span
+          className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+          style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
+        >
+          <Icon size={16} strokeWidth={2.5} style={{ marginLeft: 0 }} />
+        </span>
+        <h3 id={id} className="m-0 text-[15px] font-bold leading-tight">
+          {title}
+        </h3>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Accent icon beside a short text whose key term is bold. */
+function IconRow({ icon: Icon, children }: { icon: Icon; children: ReactNode }): React.JSX.Element {
+  return (
+    <li className="flex items-start gap-2.5">
+      <span
+        className="w-7 h-[1.375em] flex items-center justify-center shrink-0"
+        style={{ color: 'var(--color-accent)' }}
+      >
+        <Icon size={16} style={{ marginLeft: 0 }} />
+      </span>
+      <span className="min-w-0">{children}</span>
+    </li>
+  );
+}
+
+function IconRows({ children }: { children: ReactNode }): React.JSX.Element {
+  return <ul className="space-y-2 pl-0 m-0 list-none">{children}</ul>;
+}
+
+/** What on the left, value or key on the right. */
+function SplitRow({ label, value }: { label: ReactNode; value: ReactNode }): React.JSX.Element {
+  return (
+    <div
+      className="flex items-center justify-between gap-3 py-1.5 border-b first:pt-0 last:border-b-0 last:pb-0"
+      style={{ borderColor: 'var(--color-border)' }}
+    >
+      <dt>{label}</dt>
+      <dd className="m-0 shrink-0">{value}</dd>
+    </div>
+  );
+}
+
+function PointsBadge({ children }: { children: ReactNode }): React.JSX.Element {
+  return (
+    <span
+      className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold tabular-nums"
+      style={{
+        backgroundColor: 'color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary))',
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Numbered install steps. */
+function Steps({ steps }: { steps: readonly ReactNode[] }): React.JSX.Element {
+  return (
+    <ol role="list" className="space-y-2 pl-0 m-0 list-none">
+      {steps.map((step, i) => (
+        <li key={i} className="flex items-start gap-2">
+          <span
+            className="w-[1.375em] h-[1.375em] rounded-full flex items-center justify-center shrink-0 text-[13px] leading-none"
+            style={{
+              backgroundColor:
+                'color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary))',
+            }}
+          >
+            <span className="text-[11px] font-bold">{i + 1}</span>
+          </span>
+          <span className="min-w-0">{step}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Strong({ children }: { children: ReactNode }): React.JSX.Element {
+  return <strong className="font-bold">{children}</strong>;
+}
+
+/** Browser button or menu item, with the icon the browser shows for it. */
+function BrowserItem({
+  icon: Icon,
+  children,
+}: {
+  icon?: Icon;
+  children?: string;
+}): React.JSX.Element {
+  return (
+    <strong className="font-bold whitespace-nowrap">
+      {children}
+      {Icon && (
+        <Icon
+          size={15}
+          className={`inline-block align-[-0.2em] ${children ? 'ml-1' : ''}`}
+          style={{ color: 'var(--color-accent)' }}
+        />
+      )}
+    </strong>
+  );
+}
+
+/** Keyboard key showing its icon, or its label when it has no icon. */
+function Key({ label, icon: Icon }: { label: string; icon?: Icon }): React.JSX.Element {
+  return (
+    // `relative` keeps the sr-only text inside the scrolling modal body.
+    <kbd
+      className="relative inline-flex items-center justify-center min-w-9 h-8 px-2 rounded-md border font-sans text-sm font-bold leading-none bg-[var(--color-bg-primary)]"
+      style={{ borderColor: 'var(--color-border)' }}
+    >
+      {Icon ? (
+        <>
+          <Icon size={20} strokeWidth={2.25} />
+          <span className="sr-only">{label}</span>
+        </>
+      ) : (
+        label
+      )}
+    </kbd>
+  );
+}
+
 /**
- * Render a modal overlay presenting the Finnish game rules.
+ * Render a modal overlay presenting the Finnish game rules, app install steps and keyboard keys.
  */
 export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Element {
   return (
     <ModalShell
       show={show}
-      title="Pelin säännöt"
+      title="Peliohjeet"
       titleId="rules-modal-title"
       onClose={onClose}
       headerMeta={<NextPuzzleCountdown active={show} />}
     >
-      <div className="text-sm space-y-3.5" style={{ color: 'var(--color-text-secondary)' }}>
-        <p style={{ color: 'var(--color-text-primary)' }}>
-          Tavoitteenasi on löytää mahdollisimman monta sanaa seitsemästä annetusta kirjaimesta.
-        </p>
+      <div
+        className="text-[13px] leading-snug space-y-2.5"
+        style={{ color: 'var(--color-text-primary)' }}
+      >
+        <RulesCard id="rules-words" icon={ListChecksIcon} title="Pelin säännöt">
+          <IconRows>
+            <IconRow icon={CenterHexagonIcon}>
+              <Strong>Keskimmäinen kirjain</Strong> on pakollinen.
+            </IconRow>
+            <IconRow icon={RulerIcon}>
+              Sanassa on oltava <Strong>vähintään 4 kirjainta</Strong>.
+            </IconRow>
+            <IconRow icon={RepeatIcon}>
+              <Strong>Samaa kirjainta</Strong> voi käyttää monta kertaa.
+            </IconRow>
+            <IconRow icon={BookOpenIcon}>
+              Sanan on oltava <Strong>perusmuodossa</Strong> ja löytyä{' '}
+              <a
+                href={KOTUS_WORDLIST_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline underline-offset-2"
+                style={{
+                  color: 'var(--color-text-primary)',
+                  textDecorationColor: 'var(--color-accent)',
+                }}
+              >
+                Kotuksen sanalistasta
+              </a>
+              .
+            </IconRow>
+            <IconRow icon={LinkIcon}>
+              <Strong>Yhdyssanatkin</Strong> kelpaavat. Yhdysviivan voi jättää pois:{' '}
+              <span className="font-semibold whitespace-nowrap">palo-ovi</span> ja{' '}
+              <span className="font-semibold">paloovi</span> ovat molemmat hyväksyttäviä.
+            </IconRow>
+          </IconRows>
+        </RulesCard>
 
-        <div
-          className="rounded-xl p-3 space-y-2"
-          style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-        >
-          <div
-            className="font-semibold text-xs uppercase tracking-wider mb-1"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
-            Säännöt
+        <RulesCard id="rules-scoring" icon={TrophyIcon} title="Pisteytys">
+          <dl className="m-0">
+            <SplitRow label="4 kirjaimen sana" value={<PointsBadge>1 p</PointsBadge>} />
+            <SplitRow label="Pidempi sana" value={<PointsBadge>1 p / kirjain</PointsBadge>} />
+            <SplitRow
+              label={
+                <>
+                  <Strong>Pangrammi</Strong> eli kaikki 7 kirjainta
+                </>
+              }
+              value={
+                <PointsBadge>
+                  <SparklesIcon size={13} style={{ color: 'var(--color-accent)' }} />
+                  +7 p
+                </PointsBadge>
+              }
+            />
+          </dl>
+        </RulesCard>
+
+        <RulesCard id="rules-hints" icon={BulbIcon} title="Avut">
+          <IconRows>
+            <IconRow icon={Grid3x3Icon}>
+              <span className="block font-bold">Matriisi</span>
+              Jäljellä olevien sanojen määrä alkukirjaimen ja pituuden mukaan.
+            </IconRow>
+            <IconRow icon={EyeIcon}>
+              <span className="block font-bold">Vihjeet</span>
+              Pangrammien alkukirjaimet ja pituudet sekä yleisimmät alkuparit ja päätteet.
+            </IconRow>
+          </IconRows>
+        </RulesCard>
+
+        <RulesCard id="rules-app" icon={DownloadIcon} title="Asenna sovelluksena">
+          <p className="m-0 mb-2">Asenna Sanakenno laitteellesi.</p>
+          <div className="space-y-1.5">
+            <Collapsible icon={TabletSmartphoneIcon} title="iPhone ja iPad" group="install-device">
+              <Steps
+                steps={[
+                  <>
+                    Avaa sanakenno.fi <Strong>Safarissa</Strong>.
+                  </>,
+                  <>
+                    Paina <BrowserItem icon={ShareIcon}>Jaa</BrowserItem>. Jos painiketta ei näy,
+                    paina ensin{' '}
+                    {/* `relative` keeps the sr-only text inside the scrolling modal body. */}
+                    <strong className="relative font-bold">
+                      <span aria-hidden="true">•••</span>
+                      <span className="sr-only">kolmen pisteen painiketta</span>
+                    </strong>
+                    .
+                  </>,
+                  <>
+                    Valitse <BrowserItem icon={SquarePlusIcon}>Lisää Koti-valikkoon</BrowserItem>.
+                  </>,
+                ]}
+              />
+            </Collapsible>
+            <Collapsible icon={AndroidIcon} title="Android" group="install-device">
+              <Steps
+                steps={[
+                  <>
+                    Avaa sanakenno.fi <Strong>Chromessa</Strong>.
+                  </>,
+                  <>
+                    Avaa selaimen valikko <BrowserItem icon={EllipsisVerticalIcon} />.
+                  </>,
+                  <>
+                    Valitse <BrowserItem>Asenna</BrowserItem> tai{' '}
+                    <BrowserItem>Lisää aloitusnäytölle</BrowserItem>.
+                  </>,
+                ]}
+              />
+            </Collapsible>
+            <Collapsible icon={LaptopIcon} title="Tietokone" group="install-device">
+              <dl className="m-0 space-y-2">
+                <div>
+                  <dt className="font-bold">Chrome ja Edge</dt>
+                  <dd className="m-0">
+                    Klikkaa osoitepalkin asennuskuvaketta <BrowserItem icon={MonitorDownIcon} />.
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-bold">Safari (Mac)</dt>
+                  <dd className="m-0">
+                    Klikkaa <BrowserItem icon={ShareIcon}>Jaa</BrowserItem> ja valitse{' '}
+                    <BrowserItem>Lisää Dockiin</BrowserItem>.
+                  </dd>
+                </div>
+              </dl>
+            </Collapsible>
           </div>
-          <ul className="space-y-1.5 pl-0 m-0 list-none">
-            <li className="flex items-start gap-2 text-xs">
-              <span className="h-4 flex items-center shrink-0">
-                <CheckIcon size={14} style={{ color: 'var(--color-accent)' }} />
-              </span>
-              <span>
-                Sanan täytyy sisältää{' '}
-                <span className="font-semibold" style={{ color: 'var(--color-accent)' }}>
-                  keskimmäinen kirjain.
+          <div className="mt-3">
+            <IconRows>
+              <IconRow icon={WifiOffIcon}>
+                <span className="block font-bold">Ilman verkkoyhteyttä</span>
+                Voit pelata päivän kennoa, jos olet jo avannut sen. Arkisto, uudet kennot ja
+                synkronointi vaativat yhteyden.
+              </IconRow>
+              <IconRow icon={RefreshCwIcon}>
+                <span className="block font-bold">Eikö edistymisesi näy sovelluksessa?</span>
+                Luo selaimessa yhdistämiskoodi kohdassa{' '}
+                <span className="whitespace-nowrap">Asetukset › Synkronointi</span> ja syötä se
+                sovelluksessa samaan paikkaan.
+              </IconRow>
+            </IconRows>
+          </div>
+        </RulesCard>
+
+        <RulesCard id="rules-keyboard" icon={KeyboardIcon} title="Pelaa näppäimistöllä">
+          <dl className="m-0">
+            <SplitRow label="Lähetä sana" value={<Key label="Enter" icon={CornerDownLeftIcon} />} />
+            <SplitRow
+              label="Sekoita kirjaimet"
+              value={<Key label="Välilyönti" icon={SpaceIcon} />}
+            />
+            <SplitRow
+              label="Poista kirjain"
+              value={<Key label="Askelpalautin" icon={DeleteIcon} />}
+            />
+            <SplitRow
+              label="Tyhjennä sana"
+              value={
+                <span className="inline-flex items-center gap-1">
+                  <Key label="Ctrl" />/<Key label="Command" icon={CommandIcon} />+
+                  <Key label="Askelpalautin" icon={DeleteIcon} />
                 </span>
-              </span>
-            </li>
-            <li className="flex items-start gap-2 text-xs">
-              <span className="h-4 flex items-center shrink-0">
-                <CheckIcon size={14} style={{ color: 'var(--color-accent)' }} />
-              </span>
-              <span>Sanan pituus on vähintään 4 kirjainta.</span>
-            </li>
-            <li className="flex items-start gap-2 text-xs">
-              <span className="h-4 flex items-center shrink-0">
-                <CheckIcon size={14} style={{ color: 'var(--color-accent)' }} />
-              </span>
-              <span>Samaa kirjainta voi käyttää useasti.</span>
-            </li>
-            <li className="flex items-start gap-2 text-xs">
-              <span className="h-4 flex items-center shrink-0">
-                <CheckIcon size={14} style={{ color: 'var(--color-accent)' }} />
-              </span>
-              <span>
-                Sanan täytyy löytyä Kotuksen sanalistasta perusmuodossa (
-                <a
-                  href="https://kotus.fi/sanakirjat/kielitoimiston-sanakirja/nykysuomen-sana-aineistot/nykysuomen-sanalista"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: 'var(--color-accent)',
-                    textDecoration: 'underline',
-                  }}
-                >
-                  Kotus
-                </a>
-                ).
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <div
-          className="rounded-xl p-3 space-y-2"
-          style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-        >
-          <div
-            className="font-semibold text-xs uppercase tracking-wider mb-1"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
-            Pisteytys
-          </div>
-          <ul className="space-y-1.5 pl-0 m-0 list-none">
-            <li className="flex items-start gap-2 text-xs">
-              <span className="h-4 flex items-center shrink-0">
-                <SparklesIcon size={14} style={{ color: 'var(--color-accent)' }} />
-              </span>
-              <span>4-kirjaiminen sana: 1 piste</span>
-            </li>
-            <li className="flex items-start gap-2 text-xs">
-              <span className="h-4 flex items-center shrink-0">
-                <SparklesIcon size={14} style={{ color: 'var(--color-accent)' }} />
-              </span>
-              <span>Pidempi sana: 1 piste jokaisesta kirjaimesta</span>
-            </li>
-            <li className="flex items-start gap-2 text-xs">
-              <span className="h-4 flex items-center shrink-0">
-                <SparklesIcon size={14} style={{ color: 'var(--color-accent)' }} />
-              </span>
-              <span>Pangrammi (sisältää kaikki 7 kirjainta): +7 lisäpistettä</span>
-            </li>
-          </ul>
-        </div>
-
-        <div
-          className="rounded-xl p-3 space-y-2"
-          style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-        >
-          <div
-            className="font-semibold text-xs uppercase tracking-wider mb-1"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
-            Avut
-          </div>
-          <ul className="space-y-1.5 pl-0 m-0 list-none">
-            <li className="flex items-start gap-2 text-xs">
-              <span className="h-4 flex items-center shrink-0">
-                <CircleHelpIcon size={14} style={{ color: 'var(--color-accent)' }} />
-              </span>
-              <span>
-                <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-                  Matriisi:
-                </span>{' '}
-                sanojen määrä alkukirjaimittain ja pituudet alkukirjaimittain.
-              </span>
-            </li>
-            <li className="flex items-start gap-2 text-xs">
-              <span className="h-4 flex items-center shrink-0">
-                <CircleHelpIcon size={14} style={{ color: 'var(--color-accent)' }} />
-              </span>
-              <span>
-                <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-                  Vihjeet:
-                </span>{' '}
-                erikseen avattavat osiot pangrammeille (alkukirjaimet ja pituudet), alkupareille (7
-                yleisintä jäljellä olevaa alkuparia) sekä sananpäätteille (7 yleisintä jäljellä
-                olevaa päätettä).
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <div
-          className="rounded-xl p-3 space-y-2"
-          style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-        >
-          <div
-            className="font-semibold text-xs uppercase tracking-wider mb-1"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
-            Yhdyssanat
-          </div>
-          <p className="text-xs m-0 leading-relaxed">
-            Sanalista sisältää myös yhdyssanoja. Yhdysviivallisen sanan voi kirjoittaa joko viivalla
-            tai ilman. Esimerkiksi{' '}
-            <span
-              className="font-mono bg-[var(--color-bg-primary)] px-1 py-0.5 rounded border"
-              style={{ borderColor: 'var(--color-border)' }}
-            >
-              palo-ovi
-            </span>{' '}
-            tai{' '}
-            <span
-              className="font-mono bg-[var(--color-bg-primary)] px-1 py-0.5 rounded border"
-              style={{ borderColor: 'var(--color-border)' }}
-            >
-              paloovi
-            </span>{' '}
-            ovat molemmat hyväksyttäviä.
+              }
+            />
+          </dl>
+          <p className="m-0 mt-2.5">
+            Kosketusnäytöllä tyhjennät sanan pitämällä <Strong>Poista</Strong>-painiketta pohjassa.
           </p>
-        </div>
-
-        <div
-          className="rounded-xl p-3 space-y-2"
-          style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-        >
-          <div
-            className="font-semibold text-xs uppercase tracking-wider mb-1"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
-            Pelaa näppäimistöllä
-          </div>
-          <ul className="space-y-1.5 pl-0 m-0 list-none text-xs leading-relaxed">
-            <li>Kirjoita kirjaimia suoraan näppäimistöllä.</li>
-            <li>
-              <kbd
-                aria-label="Enter"
-                className={KEYCAP_CLASS}
-                style={{ borderColor: 'var(--color-border)' }}
-              >
-                ↵
-              </kbd>{' '}
-              lähettää sanan ja{' '}
-              <kbd
-                aria-label="Välilyönti"
-                className={KEYCAP_CLASS}
-                style={{ borderColor: 'var(--color-border)' }}
-              >
-                ␣
-              </kbd>{' '}
-              sekoittaa kirjaimet.
-            </li>
-            <li>
-              <kbd
-                aria-label="Askelpalautin"
-                className={KEYCAP_CLASS}
-                style={{ borderColor: 'var(--color-border)' }}
-              >
-                ⌫
-              </kbd>{' '}
-              poistaa kirjaimen;{' '}
-              <kbd className={KEYCAP_CLASS} style={{ borderColor: 'var(--color-border)' }}>
-                Ctrl
-              </kbd>
-              /
-              <kbd
-                aria-label="Command"
-                className={KEYCAP_CLASS}
-                style={{ borderColor: 'var(--color-border)' }}
-              >
-                ⌘
-              </kbd>{' '}
-              +{' '}
-              <kbd
-                aria-label="Askelpalautin"
-                className={KEYCAP_CLASS}
-                style={{ borderColor: 'var(--color-border)' }}
-              >
-                ⌫
-              </kbd>{' '}
-              tai pitkä Poista-painallus tyhjentää koko sanan.
-            </li>
-          </ul>
-        </div>
+        </RulesCard>
       </div>
     </ModalShell>
   );

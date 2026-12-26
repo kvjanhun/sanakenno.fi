@@ -53,7 +53,7 @@ export function ConnectBanner({ token, onClose }: ConnectBannerProps): React.JSX
       onClose={handleClose}
     >
       <div className="space-y-4 text-sm" style={{ color: 'var(--color-text-primary)' }}>
-        <p className="m-0" style={{ color: 'var(--color-text-secondary)' }}>
+        <p className="m-0" style={{ color: 'var(--color-text-primary)' }}>
           Haluatko yhdistää tämän laitteen toiseen Sanakenno-tiliin? Kaikki löydetyt sanat ja
           tilastot yhdistetään.
         </p>

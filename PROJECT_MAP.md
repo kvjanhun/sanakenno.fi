@@ -22,7 +22,7 @@ sanakenno.fi/
     archive/                 # Shipped historical specs (superseded point-in-time slices)
   packages/
     shared/                  # @sanakenno/shared — Pure Finnish game logic (finnish primitives, scoring, hint-data, inflection-hint, stats, achievements, sync-merge, kotus lemma links, share-text, honeycomb-theme, auth-types), unpadded CalVer `version-history.json` & helpers (`APP_VERSION`, `VERSION_HISTORY`), & bounded Zod schemas
-    server/                  # @sanakenno/server — Hono RPC API + Kysely SQLite layer + Cloud Run edge middleware
+    server/                  # @sanakenno/server — Hono RPC API + Kysely Turso/SQLite layer + Cloud Run edge middleware
       src/
         edge-middleware.ts   # Canonical 302 host redirect (www -> sanakenno.fi), staging `X-Robots-Tag: noindex, nofollow` & `/robots.txt` (`APP_ENV=staging`), single-config hono/secure-headers security headers, immutable `/assets/*` caching, zero-DB MAINTENANCE_MODE app & PWA static serving
         lib/                 # Shared server utilities (@hono/zod-validator error hook helper)
@@ -45,7 +45,7 @@ sanakenno.fi/
         pwa.config.ts        # PWA manifest, service worker registration, Workbox runtime caching & vite:preloadError recovery
         features/
           gameplay/          # Core gameplay UI (Honeycomb, WordInput, RankProgress, FoundWords, HintPanels, AnnouncementBanner), 3-fail hint nudge (8s auto-dismiss, Europe/Helsinki daily localStorage cap, player-synced permanent opt-out), announcements, hint-ids.ts, monotonic `elapsedMs` timer (useGameTimer.ts), gameplay-effects.ts, offline puzzle cache (storage.ts / usePuzzleQuery.ts), midnight query invalidation (useMidnightRollover), and hybrid state subscribed to `useAuthStore.syncRevision`
-          modals/            # Statically bundled player modals (native <dialog> ModalShell, ArchiveModal with progress summary & "Seuraava pelaamaton" quick-jump, ArchiveCalendar, ArchiveDayPanel with word-count difficulty label, PuzzleWordsModal, StatsModal, RulesModal, SettingsModal with 3-state cloud status & native <details> licenses, VersionHistoryModal, NextPuzzleCountdown) and native <details> PrivacySection (GDPR Art. 13 & localStorage disclosure)
+          modals/            # Statically bundled player modals (native <dialog> ModalShell, ArchiveModal with progress summary & "Seuraava pelaamaton" quick-jump, ArchiveCalendar, ArchiveDayPanel with word-count difficulty label, PuzzleWordsModal, StatsModal, RulesModal with rules, scoring, app install (one device open at a time) & keyboard instructions, shared Collapsible (native <details>, optional exclusive `group`), SettingsModal with 3-state cloud status & collapsible licenses, VersionHistoryModal, NextPuzzleCountdown) and collapsible PrivacySection (GDPR Art. 13 & localStorage disclosure)
           player-sync/       # Lazy deduplicated player auth init (player-init.ts), local sync payload helpers (sync-local.ts), legacy raw-token recovery + player_key re-auth, debounced sync queue and keepalive, monotonic sync reconciliation with reactive `syncRevision`, foreground visibility/online PWA sync (useForegroundSync.ts), explicit-CTA guest 6-digit PIN SyncModal, `ModalShell` ConnectBanner
           theme/             # 6-palette CSS custom property theme system (usePaletteStore, reactive OS matchMedia useThemePreferenceStore, preference-sync, ThemeSelector, ThemeToggle)
         styles/              # CSS custom property design tokens (light/dark `color-scheme`, --color-*, --border-width*, --word-cursor-width, --font-*, @theme --default-border-width, @custom-variant dark, @source admin)
@@ -72,11 +72,12 @@ Daily puzzle rotation strictly follows `Europe/Helsinki` midnight.
 
 ### 3. Production Runtime & Database Persistence
 
-- Sanakenno runs on Google Cloud Run (`europe-north1`, `512Mi` RAM, `--cpu-boost`, `--max-instances 3`) backed by managed **Turso (libSQL)** in `aws-eu-north-1` (`kysely-libsql`), with `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` injected via GCP Secret Manager.
-- The production Docker container runs compiled ESM JavaScript directly via `node packages/server/dist/index.js` (compiled from `@sanakenno/shared` and `@sanakenno/server`). Local development and Vitest suites use `better-sqlite3` (`kysely-sqlite`) with zero Turso account requirement.
+- Sanakenno runs on Google Cloud Run (`europe-north1`, `512Mi` RAM, `--cpu-boost`, `--max-instances 3`), deployed from `main` by [`.github/workflows/ci-web.yml`](.github/workflows/ci-web.yml), backed by managed **Turso (libSQL)** in `aws-eu-north-1` (`kysely-libsql`), with `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` injected via GCP Secret Manager.
+- Same-repo pull requests deploy tagged preview revisions to `sanakenno-staging` (`APP_ENV=staging`, `--max-instances 1`) on ephemeral auto-seeded SQLite, without Turso or Resend secrets. A sticky PR comment links the preview, and closing the PR removes its tag.
+- The production Docker container runs compiled ESM JavaScript directly via `node packages/server/dist/index.js` (compiled from `@sanakenno/shared` and `@sanakenno/server`). Without `TURSO_DATABASE_URL`, the server uses `better-sqlite3` (`kysely-sqlite`), so local development, tests, and staging need no Turso account.
 - Setting `MAINTENANCE_MODE=true` boots `createMaintenanceApp()` without opening any database (`200` on `/api/health`, `503` Finnish maintenance responses elsewhere).
 - `SIGTERM` and `SIGINT` handlers in `packages/server/src/index.ts` close incoming HTTP traffic, run `PRAGMA wal_checkpoint(TRUNCATE)` on local SQLite, and destroy the Kysely pool cleanly before container termination.
-- `GET /commit.txt` serves the stamped `./dist/commit.txt` SHA or `process.env.GIT_COMMIT` for deployment parity verification.
+- `GET /commit.txt` serves the stamped `./dist/commit.txt` SHA or `process.env.GIT_COMMIT` with `Cache-Control: no-store` for deployment parity verification.
 
 ### 4. Language Convention
 
@@ -87,6 +88,7 @@ Daily puzzle rotation strictly follows `Europe/Helsinki` midnight.
 
 - Both hyphenated and un-hyphenated forms (`aamu-uninen` and `aamuuninen`) resolve to the identical normalized SHA-256 hash in gameplay.
 - Kotus dictionary links, `FoundWords`, `StatsModal` (`Pisin sana`), and revealed word lists in `PuzzleWordsModal` always use canonical hyphenated lemmas.
+- Custom words (accepted via `word_decisions`, absent from Kotus) have no dictionary entry, so `FoundWords` and `PuzzleWordsModal` render them as plain text (`DictionaryWord`). They are derived at serve time from the in-memory Kotus wordlist (`filterCustomWords`): `GET /api/puzzle*` sends only `custom_word_hashes`, and plain-text `custom_words` appears only in `GET /api/puzzle/:number/words`.
 
 ### 6. Daily Streak Integrity & Milestone Separation
 
@@ -99,3 +101,9 @@ Daily puzzle rotation strictly follows `Europe/Helsinki` midnight.
 - **Single Source of Truth:** `packages/shared/src/version-history.json` drives `APP_VERSION`, `GET /api/health`, `SettingsModal`, and `VersionHistoryModal`. Workspace `package.json` files stay at `0.1.0`.
 - **Scope, Daily Cap & Contiguity:** Unpadded CalVer `YYYY.M.N` aligned to `Europe/Helsinki` calendar months, contiguous `1..K` per month, **maximum one version per `Europe/Helsinki` calendar day** (strictly decreasing `YYYY-MM-DD` dates across newest-first entries), bumped for player-facing releases only (skip pure admin, infrastructure, refactor, test, or chore slices). When `version-history.json` already has an entry for today's `Europe/Helsinki` date, subsequent player-facing changes on that day are listed under that same version rather than incrementing `N`.
 - **Finnish Copy Style:** 1–3 concise Finnish noun or participle phrases per player-facing slice (up to 10 bullets per daily version when multiple slices ship on the same day; 2–8 words per bullet, no trailing periods, no internal or technical jargon — e.g., `"Arkiston parannuksia"`, `"Muutettu kursorin tyyliä"`).
+
+### 8. Text Colour & Weight Hierarchy
+
+- Readable content in the game uses `--color-text-primary` (or an accent, tier or status colour). Hierarchy comes from font weight: titles and values are bold or semibold, explanations and labels are regular.
+- Grey text means inactive: unselected tabs, words the player missed, completed hint rows, locked tiers and matrix columns, ranks never reached, days without a puzzle, `"Ei pelattu"`. `--color-text-tertiary` keeps at least 4.5:1 contrast on the primary and secondary backgrounds in both themes.
+- Hint section labels are a bold title followed by a regular-weight explanation, with no separator character.

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { buildKotusUrl, getCanonicalLemma, isPangram, toColumns } from '@sanakenno/shared';
+import { getCanonicalLemma, isPangram, toColumns } from '@sanakenno/shared';
+import { DictionaryWord } from './DictionaryWord.js';
 import { ChevronDownIcon } from './icons.js';
+import { useCustomWords } from './useCustomWords.js';
 
 export interface FoundWordsProps {
   foundWords: string[];
@@ -9,6 +11,7 @@ export interface FoundWordsProps {
   allLetters: Set<string>;
   onToggleShowAll: () => void;
   lastResubmittedWord: string | null;
+  customWordHashes?: string[];
 }
 
 export function FoundWords({
@@ -18,6 +21,7 @@ export function FoundWords({
   allLetters,
   onToggleShowAll,
   lastResubmittedWord,
+  customWordHashes,
 }: FoundWordsProps): React.JSX.Element | null {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -27,6 +31,8 @@ export function FoundWords({
   );
 
   const columns = useMemo(() => toColumns(sorted), [sorted]);
+
+  const customWords = useCustomWords(foundWords, customWordHashes);
 
   const count = recentWords.length;
   const latestWord = recentWords[0];
@@ -47,10 +53,14 @@ export function FoundWords({
     <section className="w-full" data-testid="found-words">
       <div className="flex items-center justify-between mb-2">
         <div
-          className="flex items-center gap-1.5 text-sm font-medium"
-          style={{ color: 'var(--color-text-secondary)' }}
+          className="flex items-center gap-1.5 text-sm"
+          style={{ color: 'var(--color-text-primary)' }}
         >
-          <span data-testid="found-words-count" style={{ color: 'var(--color-accent)' }}>
+          <span
+            data-testid="found-words-count"
+            className="font-bold"
+            style={{ color: 'var(--color-accent)' }}
+          >
             {foundWords.length}
           </span>
           <span>{countText}</span>
@@ -94,19 +104,14 @@ export function FoundWords({
                       fontWeight: isPangram(word, allLetters) ? 700 : 400,
                     }}
                   >
-                    <a
-                      href={buildKotusUrl(word)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={`Avaa sanan "${displayWord}" määritelmä Kotuksessa`}
-                      aria-label={`Avaa sanan "${displayWord}" määritelmä Kotuksessa`}
-                      style={{
-                        color: 'inherit',
-                        textDecoration: 'none',
-                      }}
+                    <DictionaryWord
+                      word={word}
+                      hasEntry={!customWords.has(word)}
+                      showTitle
+                      style={{ color: 'inherit' }}
                     >
                       {displayWord}
-                    </a>
+                    </DictionaryWord>
                   </li>
                 );
               })}
@@ -119,15 +124,12 @@ export function FoundWords({
             {collapsed.map((word) => {
               const displayWord = getCanonicalLemma(word);
               return (
-                <a
+                <DictionaryWord
                   key={word}
+                  word={word}
+                  hasEntry={!customWords.has(word)}
+                  showTitle
                   className="font-[var(--font-mono)] text-sm px-2 py-0.5 rounded-full transition-colors duration-300 animate-pill-slide-in"
-                  href={buildKotusUrl(word)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`Avaa sanan "${displayWord}" määritelmä Kotuksessa`}
-                  aria-label={`Avaa sanan "${displayWord}" määritelmä Kotuksessa`}
-                  onClick={(e) => e.stopPropagation()}
                   style={{
                     flexShrink: 0,
                     backgroundColor:
@@ -140,11 +142,10 @@ export function FoundWords({
                         : 'var(--color-text-primary)',
                     border: 'var(--border-width) solid var(--color-border)',
                     fontWeight: isPangram(word, allLetters) ? 700 : 400,
-                    textDecoration: 'none',
                   }}
                 >
                   {displayWord}
-                </a>
+                </DictionaryWord>
               );
             })}
           </div>

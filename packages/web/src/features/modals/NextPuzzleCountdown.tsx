@@ -38,7 +38,7 @@ export function NextPuzzleCountdown({ active }: NextPuzzleCountdownProps): React
       style={{
         backgroundColor: 'var(--color-bg-primary)',
         borderColor: 'var(--color-border)',
-        color: 'var(--color-text-secondary)',
+        color: 'var(--color-text-primary)',
       }}
     >
       Seuraava kenno:{' '}

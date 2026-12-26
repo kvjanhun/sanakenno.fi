@@ -136,7 +136,7 @@ export function Celebration({
         <p
           id="celebration-dialog-desc"
           className="text-sm m-0 mb-4"
-          style={{ color: 'var(--color-text-secondary)' }}
+          style={{ color: 'var(--color-text-primary)' }}
         >
           {config.description}
         </p>

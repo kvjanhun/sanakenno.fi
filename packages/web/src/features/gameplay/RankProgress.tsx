@@ -274,7 +274,7 @@ export function RankProgress({
                 key={t.name}
                 className="flex justify-between"
                 style={{
-                  color: t.isCurrent ? 'var(--color-accent)' : 'var(--color-text-secondary)',
+                  color: t.isCurrent ? 'var(--color-accent)' : 'var(--color-text-primary)',
                   fontWeight: t.isCurrent ? 700 : 400,
                 }}
               >

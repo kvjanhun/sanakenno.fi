@@ -244,7 +244,7 @@ export function GameplayView(): React.JSX.Element {
           <div className="flex w-[80px] shrink-0 items-center justify-end -mr-2.5">
             <button
               type="button"
-              aria-label="Säännöt"
+              aria-label="Peliohjeet"
               onClick={() => useUiStore.getState().setShowRules(true)}
               className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
               style={{ color: 'var(--color-text-primary)' }}
@@ -290,7 +290,7 @@ export function GameplayView(): React.JSX.Element {
           }}
         >
           {isLoading && !puzzle && (
-            <div className="text-center py-16" style={{ color: 'var(--color-text-secondary)' }}>
+            <div className="text-center py-16" style={{ color: 'var(--color-text-primary)' }}>
               Ladataan...
             </div>
           )}
@@ -402,6 +402,7 @@ export function GameplayView(): React.JSX.Element {
                     useUiStore.getState().setShowAllFoundWords(!showAllFoundWords)
                   }
                   lastResubmittedWord={lastResubmittedWord}
+                  customWordHashes={puzzle?.custom_word_hashes}
                 />
               </div>
             </>

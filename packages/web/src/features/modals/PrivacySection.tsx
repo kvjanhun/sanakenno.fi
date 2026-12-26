@@ -1,45 +1,17 @@
-import { ChevronDownIcon, ShieldIcon } from '../gameplay/icons.js';
+import { ShieldIcon } from '../gameplay/icons.js';
+import { Collapsible } from './Collapsible.js';
 
 /**
- * Collapsible privacy and data management disclosure tile for SettingsModal using native `<details>`.
+ * Collapsible privacy and data management disclosure tile for SettingsModal.
  * Informs users about GDPR data controller info, transit logging in Resend,
  * localStorage usage, and erasure rights.
  */
 export function PrivacySection(): React.JSX.Element {
   return (
-    <details
-      className="group rounded-lg border"
-      style={{
-        backgroundColor: 'var(--color-bg-primary)',
-        borderColor: 'var(--color-border)',
-      }}
-    >
-      <summary
-        className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer text-left list-none [&::-webkit-details-marker]:hidden focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-        style={{
-          color: 'var(--color-text-primary)',
-        }}
-      >
-        <span className="flex items-center gap-2 min-w-0">
-          <ShieldIcon size={14} className="shrink-0" style={{ color: 'var(--color-accent)' }} />
-          <span className="text-xs font-medium truncate">Tietosuoja ja evästeet</span>
-        </span>
-        <ChevronDownIcon
-          size={14}
-          strokeWidth={2.5}
-          className="shrink-0 transition-transform duration-150 group-open:rotate-180"
-          style={{
-            color: 'var(--color-text-tertiary)',
-          }}
-        />
-      </summary>
-
+    <Collapsible icon={ShieldIcon} title="Tietosuoja ja evästeet">
       <div
-        className="px-3 pb-3 pt-2.5 space-y-2.5 text-[11px] leading-relaxed border-t"
-        style={{
-          borderColor: 'var(--color-border)',
-          color: 'var(--color-text-secondary)',
-        }}
+        className="space-y-2.5 text-[11px] leading-relaxed"
+        style={{ color: 'var(--color-text-primary)' }}
       >
         <div>
           <h3
@@ -107,6 +79,6 @@ export function PrivacySection(): React.JSX.Element {
           </p>
         </div>
       </div>
-    </details>
+    </Collapsible>
   );
 }

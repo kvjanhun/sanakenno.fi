@@ -130,7 +130,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
     >
       {isOptionsMode ? (
         <div className="space-y-4 text-sm" style={{ color: 'var(--color-text-primary)' }}>
-          <p className="m-0" style={{ color: 'var(--color-text-secondary)' }}>
+          <p className="m-0" style={{ color: 'var(--color-text-primary)' }}>
             Pelitilanteesi tallentuu pilveen. Voit yhdistää toisen laitteen jakamalla koodin tai
             linkin.
           </p>
@@ -153,14 +153,14 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
             <span
-              className="text-xs font-semibold uppercase tracking-wider block"
-              style={{ color: 'var(--color-text-secondary)' }}
+              className="text-xs font-bold uppercase tracking-wider block"
+              style={{ color: 'var(--color-text-primary)' }}
             >
               Tämän laitteen yhdistämiskoodi
             </span>
             {!isLoggedIn && !ticketData && !isTicketLoading ? (
               <>
-                <p className="text-xs m-0" style={{ color: 'var(--color-text-secondary)' }}>
+                <p className="text-xs m-0" style={{ color: 'var(--color-text-primary)' }}>
                   Luo yhdistämiskoodi tai -linkki, jos haluat siirtää tämän laitteen pelitiedot
                   toiselle laitteelle.
                 </p>
@@ -208,7 +208,9 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                     }}
                   >
                     {isTicketLoading ? (
-                      <span className="text-xs font-normal opacity-60">Luodaan koodia...</span>
+                      <span className="text-xs font-normal text-[var(--color-text-primary)]">
+                        Luodaan koodia...
+                      </span>
                     ) : (
                       ticketData?.code || playerKey || '—'
                     )}
@@ -237,7 +239,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                     </span>
                   </button>
                 </div>
-                <p className="text-[11px] m-0" style={{ color: 'var(--color-text-secondary)' }}>
+                <p className="text-[11px] m-0" style={{ color: 'var(--color-text-primary)' }}>
                   Kertakäyttöinen koodi ja linkki ovat voimassa 15 minuuttia.
                 </p>
                 <div className="flex flex-wrap gap-2 pt-0.5">
@@ -288,15 +290,15 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
             <span
-              className="text-xs font-semibold uppercase tracking-wider block"
-              style={{ color: 'var(--color-text-secondary)' }}
+              className="text-xs font-bold uppercase tracking-wider block"
+              style={{ color: 'var(--color-text-primary)' }}
             >
               Yhdistä toinen laite
             </span>
             <label
               htmlFor="sync-pairing-code-input"
               className="text-xs block"
-              style={{ color: 'var(--color-text-secondary)' }}
+              style={{ color: 'var(--color-text-primary)' }}
             >
               Syötä toisen laitteen 6-numeroinen koodi tai liitä yhdistämistunniste tähän:
             </label>
@@ -342,7 +344,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                 type="button"
                 onClick={() => openSubView('confirmUnlink')}
                 className="min-h-9 px-1 -ml-1 rounded-lg bg-transparent border-none underline cursor-pointer inline-flex items-center"
-                style={{ color: 'var(--color-text-secondary)' }}
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 Lopeta synkronointi
               </button>

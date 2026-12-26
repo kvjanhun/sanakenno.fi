@@ -114,6 +114,23 @@ describe('Integrated Gameplay Flow (in-process)', () => {
     };
   });
 
+  it('drops the dictionary link of a found word that the puzzle marks as custom', async () => {
+    mockPuzzleData = { ...mockPuzzleData!, custom_word_hashes: [await hashWord('kala')] };
+    window.localStorage.setItem(
+      puzzleStateKey(1),
+      JSON.stringify({ foundWords: ['kana', 'kala'], score: 2, hintsUnlocked: [] }),
+    );
+    render(
+      <QueryClientProvider client={queryClient}>
+        <GameplayView />
+      </QueryClientProvider>,
+    );
+
+    await screen.findByText('kala');
+    await waitFor(() => expect(screen.getByText('kala').closest('a')).toBeNull());
+    expect(screen.getByText('kana').closest('a')).not.toBeNull();
+  });
+
   it('renders puzzle, handles valid and invalid word submissions, updates score/rank, Kotus links, and restores from localStorage', async () => {
     const { unmount } = render(
       <QueryClientProvider client={queryClient}>

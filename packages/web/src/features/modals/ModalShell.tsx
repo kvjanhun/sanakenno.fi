@@ -137,7 +137,7 @@ export function ModalShell({
             aria-label="Sulje"
             onClick={onClose}
             className="-mr-2 -my-1 h-9 w-9 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors hover:bg-[var(--color-bg-primary)] active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-            style={{ color: 'var(--color-text-secondary)' }}
+            style={{ color: 'var(--color-text-primary)' }}
           >
             <CloseIcon size={18} strokeWidth={2.25} />
           </button>

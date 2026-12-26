@@ -1,8 +1,9 @@
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { deriveHintData } from '../../packages/shared/src/index.js';
 import { FoundWords } from '../../packages/web/src/features/gameplay/FoundWords.js';
 import { GameControls } from '../../packages/web/src/features/gameplay/GameControls.js';
+import { hashWord } from '../../packages/web/src/features/gameplay/hash.js';
 import { HintMatrixTable } from '../../packages/web/src/features/gameplay/HintMatrixTable.js';
 import { HintPanels } from '../../packages/web/src/features/gameplay/HintPanels.js';
 import { Honeycomb } from '../../packages/web/src/features/gameplay/Honeycomb.js';
@@ -220,6 +221,28 @@ describe('Gameplay UI Components', () => {
     });
     expect(link).toHaveAttribute('href', expect.stringContaining('kielitoimistonsanakirja.fi'));
   });
+
+  it.each([false, true])(
+    'shows custom words without a link and keeps Kotus links for the rest (showAll: %s)',
+    async (showAll) => {
+      const props = {
+        foundWords: ['alasi', 'kana'],
+        recentWords: ['alasi', 'kana'],
+        showAll,
+        allLetters: new Set(['a', 'e', 'i', 'k', 'l', 'n', 's']),
+        onToggleShowAll: vi.fn(),
+        lastResubmittedWord: null,
+      };
+      // Responses cached before the field existed keep linking every word
+      const { rerender } = render(<FoundWords {...props} />);
+      expect(screen.getAllByRole('link')).toHaveLength(2);
+
+      rerender(<FoundWords {...props} customWordHashes={[await hashWord('alasi')]} />);
+      await waitFor(() => expect(screen.getAllByRole('link')).toHaveLength(1));
+      expect(screen.getByRole('link')).toHaveTextContent('kana');
+      expect(screen.getByText('alasi')).toBeInTheDocument();
+    },
+  );
 
   it('triggers onShuffle when Space key is pressed and enabled', () => {
     const onShuffle = vi.fn();

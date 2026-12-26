@@ -94,7 +94,7 @@ export function ArchiveCalendar({
           onClick={handlePrev}
           disabled={!canGoPrev}
           className="h-7 w-7 rounded-md flex items-center justify-center bg-transparent border-none cursor-pointer disabled:cursor-default disabled:opacity-25"
-          style={{ color: 'var(--color-text-secondary)' }}
+          style={{ color: 'var(--color-text-primary)' }}
         >
           <ChevronLeftIcon size={16} />
         </button>
@@ -109,7 +109,7 @@ export function ArchiveCalendar({
           onClick={handleNext}
           disabled={!canGoNext}
           className="h-7 w-7 rounded-md flex items-center justify-center bg-transparent border-none cursor-pointer disabled:cursor-default disabled:opacity-25"
-          style={{ color: 'var(--color-text-secondary)' }}
+          style={{ color: 'var(--color-text-primary)' }}
         >
           <ChevronRightIcon size={16} />
         </button>
@@ -121,7 +121,7 @@ export function ArchiveCalendar({
           <div
             key={day}
             className="text-[10px] font-medium py-0.5"
-            style={{ color: 'var(--color-text-tertiary)' }}
+            style={{ color: 'var(--color-text-primary)' }}
           >
             {day}
           </div>

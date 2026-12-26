@@ -71,6 +71,28 @@ describe('PuzzleWordsModal 7-letter pangram detection, canonical lemmas, and pin
     });
   });
 
+  it('lists custom words without a link while Kotus words keep theirs', async () => {
+    puzzlePayloads.set(9, {
+      ...puzzlePayloads.get(7)!,
+      words: ['aasi', 'alasi'],
+      custom_words: ['alasi'],
+    });
+
+    const Wrapper = createWrapper();
+    render(
+      <Wrapper>
+        <PuzzleWordsModal show={true} puzzleNumber={9} displayNumber={9} onClose={vi.fn()} />
+      </Wrapper>,
+    );
+
+    const customWord = await screen.findByText('alasi');
+    expect(customWord.closest('a')).toBeNull();
+    expect(screen.getByText('aasi').closest('a')).toHaveAttribute(
+      'href',
+      'https://www.kielitoimistonsanakirja.fi/#/aasi',
+    );
+  });
+
   it('detects 7-letter pangrams using center + 6 outer letters (rejecting 6-outer-only words), preserves canonical hyphenated Kotus links, and filters via Kaikki / Puuttuvat / Pangrammit while keeping total header count stable', async () => {
     // Player found 'kansalainen' (pangram) and 'paloovi' (normalized hyphenated word)
     saveToStorage(puzzleStateKey(7), {

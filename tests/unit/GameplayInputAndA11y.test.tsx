@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { FoundWords } from '../../packages/web/src/features/gameplay/FoundWords.js';
 import { GameControls } from '../../packages/web/src/features/gameplay/GameControls.js';
@@ -7,6 +7,7 @@ import { Honeycomb } from '../../packages/web/src/features/gameplay/Honeycomb.js
 import { useKeyboard } from '../../packages/web/src/features/gameplay/useKeyboard.js';
 import { WordInput } from '../../packages/web/src/features/gameplay/WordInput.js';
 import { RulesModal } from '../../packages/web/src/features/modals/RulesModal.js';
+import { SettingsModal } from '../../packages/web/src/features/modals/SettingsModal.js';
 
 describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
   it('FoundWords renders canonical hyphenated lemmas in collapsed and expanded views while preserving highlight', () => {
@@ -323,20 +324,63 @@ describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
     }
   });
 
-  it('RulesModal documents keyboard symbols and long-press shortcuts in the Pelaa näppäimistöllä card', () => {
+  it('RulesModal documents keyboard keys and long-press shortcuts in the Pelaa näppäimistöllä card', () => {
     const { container } = render(<RulesModal show={true} onClose={vi.fn()} />);
     expect(screen.getByText('Pelaa näppäimistöllä')).toBeInTheDocument();
     expect(screen.queryByText('Pikanäppäimet')).not.toBeInTheDocument();
 
     const kbds = Array.from(container.querySelectorAll('kbd'));
-    expect(kbds.map((el) => el.textContent)).toEqual(['↵', '␣', '⌫', 'Ctrl', '⌘', '⌫']);
-    expect(screen.getByLabelText('Enter')).toHaveTextContent('↵');
-    expect(screen.getByLabelText('Välilyönti')).toHaveTextContent('␣');
-    expect(screen.getAllByLabelText('Askelpalautin').map((el) => el.textContent)).toEqual([
-      '⌫',
-      '⌫',
+    // Icon-only keys keep a text name for screen readers.
+    expect(kbds.map((el) => el.textContent)).toEqual([
+      'Enter',
+      'Välilyönti',
+      'Askelpalautin',
+      'Ctrl',
+      'Command',
+      'Askelpalautin',
     ]);
-    expect(screen.getByLabelText('Command')).toHaveTextContent('⌘');
-    expect(screen.getByText(/pitkä Poista-painallus tyhjentää koko sanan/i)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Pelaa näppäimistöllä' })).toHaveTextContent(
+      'tyhjennät sanan pitämällä Poista-painiketta pohjassa',
+    );
+  });
+
+  it('RulesModal shows install steps for one device at a time', () => {
+    const { unmount } = render(<SettingsModal show={true} onClose={vi.fn()} />);
+    expect(screen.queryByText('Asenna sovelluksena')).not.toBeInTheDocument();
+    unmount();
+
+    render(<RulesModal show={true} onClose={vi.fn()} />);
+    const card = screen.getByRole('region', { name: 'Asenna sovelluksena' });
+    expect(
+      within(card).getByText(/pelata päivän kennoa, jos olet jo avannut sen/),
+    ).toBeInTheDocument();
+
+    const device = (title: string) => within(card).getByText(title).closest('details')!;
+    const open = () =>
+      ['iPhone ja iPad', 'Android', 'Tietokone'].filter((title) => device(title).open);
+    const toggle = (title: string) => fireEvent.click(within(card).getByText(title));
+
+    expect(open()).toEqual([]);
+    toggle('iPhone ja iPad');
+    expect(open()).toEqual(['iPhone ja iPad']);
+    expect(device('iPhone ja iPad')).toHaveTextContent('Lisää Koti-valikkoon');
+
+    // jsdom has no native exclusive <details>, so this covers the fallback for older browsers.
+    toggle('Android');
+    expect(open()).toEqual(['Android']);
+    toggle('Tietokone');
+    expect(open()).toEqual(['Tietokone']);
+    toggle('Tietokone');
+    expect(open()).toEqual([]);
+  });
+
+  it('ungrouped collapsibles in SettingsModal stay open independently', () => {
+    render(<SettingsModal show={true} onClose={vi.fn()} />);
+    const privacy = screen.getByText('Tietosuoja ja evästeet').closest('details')!;
+    const licenses = screen.getByText('Lisenssit').closest('details')!;
+
+    fireEvent.click(screen.getByText('Tietosuoja ja evästeet'));
+    fireEvent.click(screen.getByText('Lisenssit'));
+    expect([privacy.open, licenses.open]).toEqual([true, true]);
   });
 });

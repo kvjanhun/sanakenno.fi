@@ -165,7 +165,7 @@ describe('SettingsModal, ModalShell native <dialog>, and live OS theme reactivit
     const { rerender } = render(
       <ModalShell
         show={true}
-        title="Pelin säännöt"
+        title="Peliohjeet"
         titleId="rules-hdr-title"
         onClose={onClose}
         onBack={onBack}
@@ -176,13 +176,13 @@ describe('SettingsModal, ModalShell native <dialog>, and live OS theme reactivit
       </ModalShell>,
     );
 
-    const dialog = screen.getByRole('dialog', { name: 'Pelin säännöt' });
+    const dialog = screen.getByRole('dialog', { name: 'Peliohjeet' });
     const header = dialog.querySelector('[data-modal-header]') as HTMLElement | null;
     expect(header).not.toBeNull();
 
     // Default backLabel ('Takaisin arkistoon'), full heading, countdown meta, and 'Sulje' coexist inside [data-modal-header] in sequential DOM order
     const backBtn = within(header!).getByRole('button', { name: 'Takaisin arkistoon' });
-    const heading = within(header!).getByRole('heading', { level: 2, name: 'Pelin säännöt' });
+    const heading = within(header!).getByRole('heading', { level: 2, name: 'Peliohjeet' });
     const countdownMeta = within(header!).getByText(/Seuraava kenno:/);
     const closeBtn = within(header!).getByRole('button', { name: 'Sulje' });
 
@@ -211,7 +211,7 @@ describe('SettingsModal, ModalShell native <dialog>, and live OS theme reactivit
     rerender(
       <ModalShell
         show={true}
-        title="Pelin säännöt"
+        title="Peliohjeet"
         titleId="rules-hdr-title"
         onClose={onClose}
         onBack={onBack}
@@ -228,7 +228,7 @@ describe('SettingsModal, ModalShell native <dialog>, and live OS theme reactivit
     rerender(
       <ModalShell
         show={true}
-        title="Pelin säännöt"
+        title="Peliohjeet"
         titleId="rules-hdr-title"
         onClose={onClose}
         headerMeta={<NextPuzzleCountdown active={false} />}
@@ -238,7 +238,7 @@ describe('SettingsModal, ModalShell native <dialog>, and live OS theme reactivit
     );
     expect(within(header!).queryByRole('button', { name: /Takaisin/ })).not.toBeInTheDocument();
     expect(
-      within(header!).getByRole('heading', { level: 2, name: 'Pelin säännöt' }),
+      within(header!).getByRole('heading', { level: 2, name: 'Peliohjeet' }),
     ).toBeInTheDocument();
     expect(within(header!).getByText(/Seuraava kenno:/)).toBeInTheDocument();
     expect(within(header!).getByRole('button', { name: 'Sulje' })).toBeInTheDocument();

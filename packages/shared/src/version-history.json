@@ -1,5 +1,21 @@
 [
   {
+    "version": "2026.12.7",
+    "date": "2026-12-26",
+    "changes": [
+      "Selkeytetty peliohjeita",
+      "Parannettu tekstien värejä ja tyylejä"
+    ]
+  },
+  {
+    "version": "2026.12.6",
+    "date": "2026-12-25",
+    "changes": [
+      "Parannettu arkiston \"Näytä vastaukset\"-näkymää",
+      "Yhtenäistetty ulkoasua"
+    ]
+  },
+  {
     "version": "2026.12.5",
     "date": "2026-12-23",
     "changes": [
