@@ -242,6 +242,65 @@ describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
     }
   });
 
+  it('useKeyboard releases a focused control on typing but keeps a focused hex on deletion', () => {
+    const options = {
+      onLetter: vi.fn(),
+      onBackspace: vi.fn(),
+      onClearWord: vi.fn(),
+      onEnter: vi.fn(),
+      onEscape: vi.fn(),
+      enabled: true,
+    };
+    const { rerender } = renderHook((props) => useKeyboard(props), { initialProps: options });
+    render(
+      <>
+        <button type="button">Ohje</button>
+        <Honeycomb
+          center="a"
+          outerLetters={['e', 'i', 'k', 'l', 'n', 's']}
+          pressedHexIndex={null}
+          onLetterPress={vi.fn()}
+          onHexDown={vi.fn()}
+          onHexUp={vi.fn()}
+        />
+      </>,
+    );
+    const hex = screen.getByRole('button', { name: 'Kirjain K' });
+    const button = screen.getByRole('button', { name: 'Ohje' });
+    const deletions = [
+      { key: 'Backspace' },
+      { key: 'Backspace', ctrlKey: true },
+      { key: 'Backspace', metaKey: true },
+    ];
+
+    for (const init of deletions) {
+      hex.focus();
+      fireEvent.keyDown(hex, init);
+      expect(document.activeElement).toBe(hex);
+
+      button.focus();
+      fireEvent.keyDown(button, init);
+      expect(document.activeElement).toBe(document.body);
+    }
+    expect(options.onBackspace).toHaveBeenCalledTimes(2);
+    expect(options.onClearWord).toHaveBeenCalledTimes(4);
+
+    hex.focus();
+    fireEvent.keyDown(hex, { key: 'e' });
+    expect(document.activeElement).toBe(document.body);
+    expect(options.onLetter).toHaveBeenCalledWith('e');
+
+    // Ignored keys leave focus alone: modifier combos, and everything while disabled
+    button.focus();
+    fireEvent.keyDown(button, { key: 'e', ctrlKey: true });
+    fireEvent.keyDown(button, { key: 'Backspace', altKey: true });
+    expect(document.activeElement).toBe(button);
+    rerender({ ...options, enabled: false });
+    fireEvent.keyDown(button, { key: 'e' });
+    fireEvent.keyDown(button, { key: 'Backspace' });
+    expect(document.activeElement).toBe(button);
+  });
+
   it('useKeyboard invokes onClearWord on Ctrl+Backspace and Meta+Backspace while guarding inputs and other modifiers', () => {
     const onLetter = vi.fn();
     const onBackspace = vi.fn();

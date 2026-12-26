@@ -14,6 +14,16 @@ const mockPostWordFind = vi.fn();
 
 let mockPuzzleData: PuzzleResponse | null = null;
 
+// jsdom has no default actions: replay the browser's, where an unprevented Enter/Space on a
+// focused button clicks it.
+function pressKey(key: string) {
+  const target = document.activeElement!;
+  const activates = key === 'Enter' || key === ' ';
+  if (fireEvent.keyDown(target, { key }) && activates && target instanceof HTMLButtonElement) {
+    fireEvent.click(target);
+  }
+}
+
 vi.mock('../../packages/web/src/api/client.js', () => ({
   apiClient: {
     api: {
@@ -388,8 +398,7 @@ describe('Integrated Gameplay Flow (in-process)', () => {
     );
     await screen.findByRole('group', { name: /Kirjainkenno/i });
 
-    // jsdom has no default actions, so replay the browser's: mousedown moves focus unless
-    // prevented, and an unprevented Enter/Space on a focused button clicks it.
+    // As in the browser, mousedown moves focus unless prevented.
     const mouseClick = (letter: string) => {
       const cell = screen.getByTestId(`hex-cell-${letter}`);
       fireEvent.pointerDown(cell);
@@ -397,13 +406,6 @@ describe('Integrated Gameplay Flow (in-process)', () => {
       fireEvent.pointerUp(cell);
       fireEvent.click(cell);
     };
-    const pressKey = (key: string) => {
-      const target = document.activeElement!;
-      if (fireEvent.keyDown(target, { key }) && target instanceof HTMLButtonElement) {
-        fireEvent.click(target);
-      }
-    };
-
     // Focus is on the header button, as it is after closing the archive.
     screen.getByRole('button', { name: 'Arkisto' }).focus();
     ['k', 'a', 'n', 'a'].forEach(mouseClick);
@@ -420,5 +422,40 @@ describe('Integrated Gameplay Flow (in-process)', () => {
     pressKey(' ');
     expect(useUiStore.getState().shuffleCount).toBe(shuffles + 1);
     expect(useGameStore.getState().currentWord).toBe('k');
+  });
+
+  it('submits or shuffles once a word is typed after closing a modal, else reopens it', async () => {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <GameplayView />
+      </QueryClientProvider>,
+    );
+    await screen.findByRole('group', { name: /Kirjainkenno/i });
+
+    const opener = screen.getByRole('button', { name: 'Peliohjeet' });
+    const openAndClose = () => {
+      opener.focus();
+      fireEvent.click(opener);
+      fireEvent.click(screen.getByRole('button', { name: 'Sulje' }));
+      expect(document.activeElement).toBe(opener);
+    };
+
+    openAndClose();
+    ['k', 'a', 'n', 'a'].forEach(pressKey);
+    pressKey('Enter');
+    await waitFor(() => expect(useGameStore.getState().foundWords.has('kana')).toBe(true));
+    expect(useUiStore.getState().showRules).toBe(false);
+
+    openAndClose();
+    pressKey('k');
+    const shuffles = useUiStore.getState().shuffleCount;
+    pressKey(' ');
+    expect(useUiStore.getState().shuffleCount).toBe(shuffles + 1);
+    expect(useUiStore.getState().showRules).toBe(false);
+
+    // Without typing, Enter still activates the focused button.
+    openAndClose();
+    pressKey('Enter');
+    expect(useUiStore.getState().showRules).toBe(true);
   });
 });
