@@ -9,12 +9,14 @@ Use this skill when preparing the next unit or batch of work in `specs/`.
 
 ## Process
 
+0. **Check that a spec is needed.** If the request fits the Small Change Path in `AGENTS.md` Law 1, say so and follow that path instead of drafting a spec.
 1. **Read `specs/00-backlog.md`** to identify the next `pending` or `draft` spec (or the specific specs requested by the user).
 2. **Inspect current truth (`PROJECT_MAP.md` & `main` tests/code):** Treat `PROJECT_MAP.md`, active `specs/NN-*.md` files, and current tests on `main` as authoritative. Never back-port or re-introduce superseded details from `specs/archive/*` (newer specs and commits on `main` always win over archived specs).
 3. **Evaluate multi-agent independence:** When drafting a set of specs, assign each spec a unique `Branch: spec/NN-<slug>` and set `Execution:` explicitly:
    - Use `Execution: isolated` **only** when the specs touch disjoint feature slices/files **and** at most one adds a DB migration (`packages/server/src/db/async-migrations.ts`).
    - Otherwise set `Execution: sequential` and add `Depends on: Spec MM`.
    - **Recommended Antigravity multi-agent setup:** Run one Remote Agent conversation per `isolated` spec (or **New Worktree Mode** locally in the Antigravity App). Reserve `/swarm` for splitting a single large spec across cooperating workers.
+   - **Recommended Claude Code multi-agent setup:** Run one thread, session or `claude --worktree <name>` per `isolated` spec.
    - **Shared tracking file rebase rule:** When parallel `isolated` PRs merge into `main`, rebase the next PR onto `origin/main` and reconcile shared tracking files (`specs/00-backlog.md`, `PROJECT_MAP.md`, and `packages/shared/src/version-history.json` — coalescing same-day `Europe/Helsinki` bullets under today's existing daily entry up to 10 bullets rather than incrementing `N`).
 4. **Write or update `specs/NN-<slug>.md`** using `specs/TEMPLATE.md` with `Status: draft`:
    - Always populate `Version History` under `## 3` (`Skip (...)`, `Player-facing (Finnish bullets):`, or `Amend current entry:` following `PROJECT_MAP.md` Invariant #7 — never hardcoding `YYYY.M.N` or date; max one version per `Europe/Helsinki` calendar day is resolved automatically at execution time).

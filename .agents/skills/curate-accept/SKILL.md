@@ -5,12 +5,12 @@ description: Finalize a slice after passing pnpm check:agent and critic-audit �
 
 # Curate Accept / Branch & PR Ship Slice
 
-Used automatically at Step 5 of `execute-spec` (after `pnpm run check:agent` + `critic-audit` `VERDICT: PASS`) or manually when a single spec is finalized.
+Not needed for the Small Change Path (`AGENTS.md` Law 1). Used automatically at Step 5 of `execute-spec` (after `pnpm run check:agent` + `critic-audit` `VERDICT: PASS`) or manually when a single spec is finalized.
 
 ## Steps
 
 1. Flip `Status: shipped` in `specs/NN-<slug>.md`, move the spec file to `specs/archive/NN-<slug>.md`, and update `specs/00-backlog.md` (status `shipped` and `archive/` link).
-2. Update `PROJECT_MAP.md` if new feature slices, endpoints, scripts, configs, or data flows were added (remember single-ownership and zero changelog prose from `AGENTS.md`).
+2. Update `PROJECT_MAP.md` for everything the slice added, changed or removed, as `AGENTS.md` §4 describes (remember single-ownership and zero changelog prose from `AGENTS.md`).
 3. Verify `packages/shared/src/version-history.json` matches the spec's `Version History` directive (updated during `execute-spec` Step 2; if finalizing a direct non-queued change with player-facing impact, check `TZ=Europe/Helsinki date +%Y-%m-%d` and append to today's entry if one exists or prepend a new `{ version, date, changes }` entry following `PROJECT_MAP.md` Invariant #7 — max one version per calendar day). Keep workspace `package.json` versions at `0.1.0`.
 4. Run `pnpm run check:agent` one final time from the repository root to verify docs, formatting, architecture fitness, tests, build, and spec sync.
 5. Commit the finalized slice cleanly on the **feature or queue branch** (`spec/NN-<slug>` or `spec/NN-MM-queue`) with an atomic Conventional Commit (`feat: ...`, `fix: ...`, `refactor: ...`, or `chore: ...`). **Never push directly to `main`** (pushes to `main` auto-deploy to production Cloud Run).

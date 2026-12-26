@@ -10,6 +10,9 @@ coverage/
 .*-litestream/
 .screenshots/
 .turbo/
+.loop/
+.claude/settings.local.json
+.claude/worktrees/
 .DS_Store
 .env
 .env.*
