@@ -24,7 +24,7 @@ Rename the player-facing rules view to `"Peliohjeet"`, tighten its texts, use a 
 - **Frontend Slice (`@sanakenno/web`):**
   - `RulesModal.tsx`: The title is `"Peliohjeet"`. Section titles are `"Pelin säännöt"`, `"Pisteytys"`, `"Avut"`, `"Asenna sovelluksena"` and `"Pelaa näppäimistöllä"`. The button that opens the view has the same name, `"Peliohjeet"`.
   - Keys show 20px `lucide-react` icons in 32px high keys, so they do not depend on the device's fonts. Each icon-only key has a screen reader name.
-  - Android uses Google's official robot head (`src/assets/android-head.svg`, CC BY 3.0), bundled so it also shows offline, and attributed in `licenses.ts` and `OPEN_SOURCE_LICENSES.md`. iPhone and iPad use a neutral device icon.
+  - Android uses Google's official robot head (`src/assets/android-head.svg`, CC BY 3.0), changed to a single colour that follows the accent, bundled so it also shows offline, and attributed as modified in `licenses.ts` and `OPEN_SOURCE_LICENSES.md`. iPhone and iPad use a neutral device icon.
 - **Version History (`packages/shared/src/version-history.json`):** Amend current entry: `"Selkeämmät peliohjeet ja asennusohjeet"` replaces `"Selkeämmät säännöt ja asennusohjeet Säännöt-valikkoon"`.
 
 ## 4. Acceptance Criteria & Verification

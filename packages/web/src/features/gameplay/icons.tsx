@@ -309,16 +309,24 @@ export function ExternalLinkIcon(props: IconProps): React.JSX.Element {
   return <ExternalLink size={12} strokeWidth={2.2} aria-hidden="true" {...props} />;
 }
 
-/** Official Android robot head, unmodified (CC BY 3.0, see OPEN_SOURCE_LICENSES.md). */
+/**
+ * Google's Android robot head, used as a mask so it takes the current text colour like other icons
+ * (CC BY 3.0, modified to a single colour, see OPEN_SOURCE_LICENSES.md).
+ */
 export function AndroidIcon({ size = 16, className, style }: IconProps): React.JSX.Element {
+  const mask = `url("${androidHead}") center / contain no-repeat`;
   return (
-    <img
-      src={androidHead}
-      alt=""
-      width={size}
-      height={size}
-      className={`object-contain ${className ?? ''}`}
-      style={style}
+    <span
+      aria-hidden="true"
+      className={`inline-block ${className ?? ''}`}
+      style={{
+        width: size,
+        height: size,
+        backgroundColor: 'currentColor',
+        mask,
+        WebkitMask: mask,
+        ...style,
+      }}
     />
   );
 }
