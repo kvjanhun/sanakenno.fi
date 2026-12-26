@@ -23,10 +23,9 @@ Make the docs name the database each environment really uses, give the hosting d
 - **`AGENTS.md` §2:** The database row names Turso (libSQL) in production and SQLite (`better-sqlite3`) elsewhere.
 - **`PROJECT_MAP.md` §3:** Adds the deploy workflow, the staging previews and the SQLite fallback without `TURSO_DATABASE_URL`.
 - **`README.md`:** The Production Deployment section is a short summary with a link.
-- **Version History (`packages/shared/src/version-history.json`):** Backfill for pull request #2, merged on 2026-12-25 with its version note skipped. It becomes `2026.12.6`, and the entry for specs 77–81 (2026-12-26) becomes `2026.12.7`. Player-facing (Finnish bullets) for the backfill:
-  - `"Suodattimet arkiston sanalistoihin"`
-  - `"Selkeämpi synkronointinäkymä"`
-  - `"Viimeistelty ikkunoiden ulkoasua"`
+- **Version History (`packages/shared/src/version-history.json`):** Backfill for pull request #2, merged on 2026-12-25 with its version note skipped. It becomes `2026.12.6`, and the entry for specs 77–81 (2026-12-26) becomes `2026.12.7`. The curator's final notes replace the bullets named in specs 77–81. Player-facing (Finnish bullets):
+  - `2026.12.7`: `"Selkeytetty peliohjeita"`, `"Parannettu tekstien värejä ja tyylejä"`
+  - `2026.12.6`: `'Parannettu arkiston "Näytä vastaukset"-näkymää'`, `"Yhtenäistetty ulkoasua"`
 
 ## 4. Acceptance Criteria & Verification
 

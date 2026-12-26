@@ -3,18 +3,16 @@
     "version": "2026.12.7",
     "date": "2026-12-26",
     "changes": [
-      "Korjattu lisäsanojen sanakirjalinkit",
-      "Selkeämmät tekstit ja paremmat kontrastit",
-      "Selkeämmät peliohjeet ja asennusohjeet"
+      "Selkeytetty peliohjeita",
+      "Parannettu tekstien värejä ja tyylejä"
     ]
   },
   {
     "version": "2026.12.6",
     "date": "2026-12-25",
     "changes": [
-      "Suodattimet arkiston sanalistoihin",
-      "Selkeämpi synkronointinäkymä",
-      "Viimeistelty ikkunoiden ulkoasua"
+      "Parannettu arkiston \"Näytä vastaukset\"-näkymää",
+      "Yhtenäistetty ulkoasua"
     ]
   },
   {
