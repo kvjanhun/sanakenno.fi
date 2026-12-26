@@ -212,6 +212,36 @@ describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
     expect(onLetterPress).toHaveBeenCalledWith('k');
   });
 
+  it('Honeycomb mouse clicks add one letter and leave no element focused', () => {
+    const onLetterPress = vi.fn();
+    render(
+      <Honeycomb
+        center="a"
+        outerLetters={['e', 'i', 'k', 'l', 'n', 's']}
+        pressedHexIndex={null}
+        onLetterPress={onLetterPress}
+        onHexDown={vi.fn()}
+        onHexUp={vi.fn()}
+      />,
+    );
+
+    const tabbed = screen.getByRole('button', { name: 'Kirjain K' });
+    for (const name of ['Kirjain E', 'Keskuskirjain A', 'Kirjain K']) {
+      tabbed.focus();
+      expect(document.activeElement).toBe(tabbed);
+      onLetterPress.mockClear();
+
+      const cell = screen.getByRole('button', { name });
+      fireEvent.pointerDown(cell);
+      if (fireEvent.mouseDown(cell)) cell.focus();
+      fireEvent.pointerUp(cell);
+      fireEvent.click(cell);
+
+      expect(onLetterPress).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).toBe(document.body);
+    }
+  });
+
   it('useKeyboard invokes onClearWord on Ctrl+Backspace and Meta+Backspace while guarding inputs and other modifiers', () => {
     const onLetter = vi.fn();
     const onBackspace = vi.fn();

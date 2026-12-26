@@ -379,4 +379,46 @@ describe('Integrated Gameplay Flow (in-process)', () => {
     expect(useGameStore.getState().currentWord).toBe('kk');
     expect(useGameStore.getState().outerLetters).toEqual(beforeOuter);
   });
+
+  it('submits with Enter and shuffles with Space after letters are clicked with the mouse', async () => {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <GameplayView />
+      </QueryClientProvider>,
+    );
+    await screen.findByRole('group', { name: /Kirjainkenno/i });
+
+    // jsdom has no default actions, so replay the browser's: mousedown moves focus unless
+    // prevented, and an unprevented Enter/Space on a focused button clicks it.
+    const mouseClick = (letter: string) => {
+      const cell = screen.getByTestId(`hex-cell-${letter}`);
+      fireEvent.pointerDown(cell);
+      if (fireEvent.mouseDown(cell)) cell.focus();
+      fireEvent.pointerUp(cell);
+      fireEvent.click(cell);
+    };
+    const pressKey = (key: string) => {
+      const target = document.activeElement!;
+      if (fireEvent.keyDown(target, { key }) && target instanceof HTMLButtonElement) {
+        fireEvent.click(target);
+      }
+    };
+
+    // Focus is on the header button, as it is after closing the archive.
+    screen.getByRole('button', { name: 'Arkisto' }).focus();
+    ['k', 'a', 'n', 'a'].forEach(mouseClick);
+    pressKey('Enter');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('score-display')).toHaveTextContent('1 piste');
+    });
+    expect(useGameStore.getState().foundWords.has('kana')).toBe(true);
+    expect(useUiStore.getState().showArchive).toBe(false);
+
+    mouseClick('k');
+    const shuffles = useUiStore.getState().shuffleCount;
+    pressKey(' ');
+    expect(useUiStore.getState().shuffleCount).toBe(shuffles + 1);
+    expect(useGameStore.getState().currentWord).toBe('k');
+  });
 });
