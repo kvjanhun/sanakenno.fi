@@ -6,8 +6,14 @@ This repository is operated **agent-first**. You (the agent) work autonomously i
 
 ### The 6 Laws
 
-1. **No Code Without an Approved Spec:**
-   - Every non-trivial change starts as a spec file in [`specs/`](specs/00-backlog.md) with `Status: approved`.
+1. **No Code Without an Approved Spec (Except Small Changes):**
+   - **Needs a spec (or an approved loop Frame, below), whatever the size:** anything touching sync, scoring, login or sessions, the database (schema or queries), API contracts, dependencies, deployment, or a `PROJECT_MAP.md` invariant. So does any new feature. It starts as a spec file in [`specs/`](specs/00-backlog.md) with `Status: approved`.
+   - **Small Change Path (no spec, backlog row or critic audit):** wording, visual tweaks, docs, and contained fixes whose right result is obvious. The curator's request is the approval.
+     - Work on a `small/<slug>` branch from `origin/main`. Related small changes may share it, one commit each.
+     - Run `pnpm run check:agent`, inspect screenshots when UI changed (Law 6), and add a regression test when fixing a bug in logic.
+     - Open a PR whose description says in 2–4 lines what changed, why, where to look on staging, and which screenshots you inspected. The curator's look at staging is the review, and those lines replace the Curation Brief.
+     - Leave `version-history.json` alone unless the curator asked for or approved a bullet. Suggest one when players would notice the change.
+     - If the change turns out to need a spec, or the right result is unclear, stop and say so.
    - If a spec is `draft` or underspecified, refine it first (use `/grill-me` or the `spec-next` skill) and stop for sign-off.
    - **Frame-Authorized Exception (`autonomous-loop`):** When the user explicitly invokes the `autonomous-loop` skill with a Frame, approving that Frame substitutes for per-round spec sign-off only while every accepted round passes the independent `@skeptic` evidence gate, per-round `pnpm run check:round` + targeted tests, visual verification (when UI/CSS is touched), and independent `@verifier` (`critic-audit`), followed by full `pnpm run check:agent` before delivery — landing strictly in a **draft PR** on a feature branch (never `main`).
 2. **Scoped Execution (Targeted `isolated` vs. Sequential Approved Queue):**
@@ -17,10 +23,10 @@ This repository is operated **agent-first**. You (the agent) work autonomously i
    - No slice may be committed as `shipped` or merged via PR until `pnpm run check:agent` passes 100% (TypeScript across Kysely + Hono RPC + React, ESLint/Prettier, `tests/architecture.test.ts`, Vitest unit/integration, and production build).
    - Never push directly to `main` (pushes to `main` auto-deploy to production Cloud Run). Ship on a feature or queue branch via `gh pr create` (or leave the branch ready locally with the exact `git push` command if remote push/`gh` is unavailable or local-only was requested).
 4. **Independent Critic Audit Per Slice (`critic-audit`):**
-   - Before finalizing any slice as `shipped` on its branch, invoke a read-only subagent using the `critic-audit` skill to verify the diff against the spec, check for scope creep, and confirm new or updated tests honestly prove the spec's behavioral criteria (without mocking away what is being tested or asserting static styling/types). Self-heal any blocker findings before committing and advancing.
+   - Before finalizing any spec slice or loop round as `shipped` on its branch, invoke a read-only subagent using the `critic-audit` skill to verify the diff against the spec, check for scope creep, and confirm new or updated tests honestly prove the spec's behavioral criteria (without mocking away what is being tested or asserting static styling/types). Self-heal any blocker findings before committing and advancing.
 5. **The 1-Screen Curation Brief (<25 lines) at Run Completion:**
    - Never dump long logs or 1,000-line essays after an autonomous run.
-   - Once the target spec or queue finishes, present a single **Curation Brief** in **under 25 lines**:
+   - Once the target spec, queue or loop finishes, present a single **Curation Brief** in **under 25 lines**:
      - **Changes & Why (3–5 bullets):** Only non-obvious architectural or domain choices.
      - **Blast Radius:** Shipped specs, feature slices, DB tables, and RPC endpoints.
      - **Version:** Resulting `APP_VERSION` — `<old> → <new> ("<bullet 1>", ...)` on a new release day, `<current> (same-day update: "<bullet 1>", ...)` when listing changes under today's existing version, or `<current> (unchanged — internal/admin slice)`.
@@ -69,6 +75,7 @@ pnpm run dev             # Start local Hono API (:3001) + Vite web (:5173)
 Every fact lives in **one** file:
 
 - **How to work here (rules, commands, agent workflow):** `AGENTS.md` (`CLAUDE.md` and `GEMINI.md` are symlinks to `AGENTS.md`).
+- **How to run each kind of task:** `.agents/skills/*/SKILL.md`, shared by every tool (`.claude/skills/*` are symlinks). Mechanics that only one tool has live in `.claude/rules/claude-code.md` (Claude Code) and `.agents/skills/autonomous-loop/harness/` (loop workers per tool).
 - **What exists now (structure, data flows, domain invariants):** [`PROJECT_MAP.md`](PROJECT_MAP.md).
 - **What is planned or in progress:** [`specs/00-backlog.md`](specs/00-backlog.md) and individual `specs/NN-*.md` files.
 - **Historical slice archive (`specs/archive/`):** Immutable point-in-time records of shipped slices. **Newer specs and `main` always win**—never audit current code against `specs/archive/*` or re-implement behavior from an archived spec that was superseded by a later spec or commit. Update [`PROJECT_MAP.md`](PROJECT_MAP.md) whenever a domain or UX invariant changes.

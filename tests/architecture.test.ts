@@ -351,6 +351,7 @@ describe('Architectural Fitness Guardrails', () => {
       'critic-audit',
       'curate-accept',
       'autonomous-loop',
+      'write-goal',
     ]) {
       expect(skillNames, `Missing required skill: ${requiredSkill}`).toContain(requiredSkill);
     }
@@ -376,13 +377,28 @@ describe('Architectural Fitness Guardrails', () => {
     );
 
     const loopSkill = fs.readFileSync(path.join(skillsDir, 'autonomous-loop', 'SKILL.md'), 'utf8');
-    expect(loopSkill).toContain('Models: balanced');
-    expect(loopSkill).toContain('gemini-helium-high');
     expect(loopSkill).toContain('builder-r<k>');
     expect(loopSkill).toContain('verifier-r<k>');
     expect(loopSkill).toContain('check:round');
     expect(loopSkill).toContain('How to Verify on Staging');
-    expect(loopSkill).toMatch(/Never route any loop role.*\*flash\*.*-\s*low/is);
+    expect(loopSkill).toMatch(/Never route any loop role to an ultra-light or low-effort model/i);
+    for (const harness of ['antigravity.md', 'claude-code.md']) {
+      expect(loopSkill).toContain(`harness/${harness}`);
+      const harnessDoc = fs.readFileSync(
+        path.join(skillsDir, 'autonomous-loop/harness', harness),
+        'utf8',
+      );
+      const hardFloor = /^.*\*\*Hard Floor:\*\*.*$/m.exec(harnessDoc)?.[0];
+      expect(harnessDoc).toContain('Models: balanced');
+      if (harness === 'antigravity.md') {
+        expect(harnessDoc).toContain('gemini-helium-high');
+        expect(hardFloor).toMatch(/Never route any loop role.*\*flash\*.*\*-low/);
+      } else {
+        expect(harnessDoc).toMatch(/`builder`\s*\|\s*Sonnet, high effort/);
+        expect(harnessDoc).toMatch(/`critic`\s*\|\s*session model/);
+        expect(hardFloor).toMatch(/Never use `haiku`/);
+      }
+    }
 
     const rootPkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
       scripts?: Record<string, string>;
@@ -414,6 +430,7 @@ describe('Architectural Fitness Guardrails', () => {
       ...walkFiles(path.join(ROOT, 'scripts'), ['.ts', '.tsx', '.js', '.sh']),
       ...walkFiles(path.join(ROOT, 'packages'), ['.ts', '.tsx', '.json', '.html', '.css']),
       ...walkFiles(path.join(ROOT, '.agents'), ['.md', '.json']),
+      ...walkFiles(path.join(ROOT, '.claude'), ['.md', '.json', '.mjs']),
       ...walkFiles(path.join(ROOT, 'tests/integration'), ['.ts', '.tsx']),
     ];
 

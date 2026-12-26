@@ -5,7 +5,7 @@ description: Finalize a slice after passing pnpm check:agent and critic-audit â€
 
 # Curate Accept / Branch & PR Ship Slice
 
-Used automatically at Step 5 of `execute-spec` (after `pnpm run check:agent` + `critic-audit` `VERDICT: PASS`) or manually when a single spec is finalized.
+Not needed for the Small Change Path (`AGENTS.md` Law 1). Used automatically at Step 5 of `execute-spec` (after `pnpm run check:agent` + `critic-audit` `VERDICT: PASS`) or manually when a single spec is finalized.
 
 ## Steps
 

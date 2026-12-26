@@ -19,6 +19,8 @@ coverage
 .git
 .github
 .agents
+.claude
+.loop
 .DS_Store
 .env
 .env.*

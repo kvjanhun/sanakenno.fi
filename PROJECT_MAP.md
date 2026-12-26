@@ -6,7 +6,8 @@ High-level map of what exists in `sanakenno.fi` and core domain invariants.
 
 ```text
 sanakenno.fi/
-  .agents/                   # Antigravity workspace skills (`skills/*/SKILL.md`) & Remote VM bootstrap (`environment.json`)
+  .agents/                   # Agent skills shared by Antigravity & Claude Code (`skills/*/SKILL.md`) & Antigravity Remote VM bootstrap (`environment.json`)
+  .claude/                   # Claude Code harness: symlinks to the shared skills, loop & critic subagents (`agents/`), Claude-only mechanics (`rules/claude-code.md`), permissions & hooks (`settings.json`, `hooks/guard-main.mjs`)
   AGENTS.md                  # Agent-first operating rules & 1-Screen Curation Brief mandate
   OPEN_SOURCE_LICENSES.md    # Comprehensive open source & open data license attribution
   PROJECT_MAP.md             # Current architecture & domain invariants
