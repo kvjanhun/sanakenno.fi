@@ -22,6 +22,7 @@ Let the curator switch between Antigravity and Claude Code and get the same work
 ## 3. Contract & Architecture
 
 - **Small Change Path (`AGENTS.md` Law 1):** Wording, visual tweaks, docs and contained obvious fixes need a short PR description, `check:agent`, screenshots when UI changed, and the curator's look at staging, but no spec or critic audit. `spec-next`, `curate-accept`, `write-goal` and `critic` point to it.
+- **Docs stay true:** `AGENTS.md` §4 makes every change, small ones included, correct the `PROJECT_MAP.md` lines it affects in the same commit. The critic compares those lines with the code. `specs/archive/` stays as immutable history, and differences from it are not findings.
 - **`critic-audit`:** Defines what counts as a blocker, so audits report only what breaks the spec, the rules or the game.
 - **Shared skills:** `.claude/skills/<name>` is a relative symlink to `.agents/skills/<name>` for every shared skill.
 - **`autonomous-loop`:** `SKILL.md` holds the tool-neutral protocol. `harness/antigravity.md` holds the `swarm` calls and Gemini models, `harness/claude-code.md` the subagents and Claude models. The Frame gains an optional measurable `Done when`.
@@ -36,6 +37,7 @@ Let the curator switch between Antigravity and Claude Code and get the same work
 ### New / Updated Tests (real boundaries, not mock-only)
 
 - [x] **Integration (`tests/integration/claude-harness.test.ts`):** Every shared skill resolves through its symlink, the auditing subagents stay read-only, and the real hook process denies or allows each push and merge form.
+- [x] **Integration (`tests/integration/docs-parity.test.ts`):** `PROJECT_MAP.md` lists every package, script, feature slice, React component and public API route (admin routes may use a wildcard), and names only files, components, identifiers, routes, tables and migrations that exist. Commands, links and paths in the instruction files resolve.
 - [x] **Architecture (`tests/architecture.test.ts`):** `write-goal` is required, and both loop harness files state their balanced models and hard floor.
 
 ### Visual & Mechanical Gate

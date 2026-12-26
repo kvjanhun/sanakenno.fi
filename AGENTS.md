@@ -12,6 +12,7 @@ This repository is operated **agent-first**. You (the agent) work autonomously i
      - Work on a `small/<slug>` branch from `origin/main`. Related small changes may share it, one commit each.
      - Run `pnpm run check:agent`, inspect screenshots when UI changed (Law 6), and add a regression test when fixing a bug in logic.
      - Open a PR whose description says in 2–4 lines what changed, why, where to look on staging, and which screenshots you inspected. The curator's look at staging is the review, and those lines replace the Curation Brief.
+     - Keep the docs true (§4), and put the same 2–4 lines in the commit message, since no spec records the reason.
      - Leave `version-history.json` alone unless the curator asked for or approved a bullet. Suggest one when players would notice the change.
      - If the change turns out to need a spec, or the right result is unclear, stop and say so.
    - If a spec is `draft` or underspecified, refine it first (use `/grill-me` or the `spec-next` skill) and stop for sign-off.
@@ -78,7 +79,9 @@ Every fact lives in **one** file:
 - **How to run each kind of task:** `.agents/skills/*/SKILL.md`, shared by every tool (`.claude/skills/*` are symlinks). Mechanics that only one tool has live in `.claude/rules/claude-code.md` (Claude Code) and `.agents/skills/autonomous-loop/harness/` (loop workers per tool).
 - **What exists now (structure, data flows, domain invariants):** [`PROJECT_MAP.md`](PROJECT_MAP.md).
 - **What is planned or in progress:** [`specs/00-backlog.md`](specs/00-backlog.md) and individual `specs/NN-*.md` files.
-- **Historical slice archive (`specs/archive/`):** Immutable point-in-time records of shipped slices. **Newer specs and `main` always win**—never audit current code against `specs/archive/*` or re-implement behavior from an archived spec that was superseded by a later spec or commit. Update [`PROJECT_MAP.md`](PROJECT_MAP.md) whenever a domain or UX invariant changes.
+- **Historical slice archive (`specs/archive/`):** Immutable point-in-time records of shipped slices. **Newer specs and `main` always win**, so a difference between an archived spec and the code is expected, not a finding—never audit current code against `specs/archive/*` or re-implement behavior from an archived spec that was superseded by a later spec or commit. Update [`PROJECT_MAP.md`](PROJECT_MAP.md) whenever a domain or UX invariant changes.
 - **Public intro & quickstart:** [`README.md`](README.md).
+
+**Every change keeps the docs true, small changes included.** Before committing, search `PROJECT_MAP.md` for the features, files, endpoints and behaviour you touched, reread those lines, and correct them in the same commit. If you find a line that was already wrong, fix it too or report it. `tests/integration/docs-parity.test.ts` catches missing or renamed files, features, components, tables, scripts, links and public endpoints. It does not notice a new admin endpoint, a changed HTTP method, or a description of behaviour that is wrong, so those are on you.
 
 Docs state what is true _now_—never write changelog prose ("used to", "previously", "was moved") in documentation.

@@ -8,6 +8,7 @@ effort: high
 
 You are `scout` in the loop described in `.agents/skills/autonomous-loop/SKILL.md` (Phase A). Read the Frame at the ledger path in your brief, and `PROJECT_MAP.md` for the invariants.
 
+- Archived specs are history. A difference between one and the code is not a defect. A `PROJECT_MAP.md` line that the code contradicts is worth reporting.
 - Stay inside the Lens and the Red lines. Skip anything already in the ledger.
 - Open only the baseline screenshots in `.screenshots/` that the Lens needs.
 - A candidate is a defect someone can observe, not a preference. For each one, give the file paths and lines, what goes wrong and for whom, the smallest fix, and the test file that should prove it.

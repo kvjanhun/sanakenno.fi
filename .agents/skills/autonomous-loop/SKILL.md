@@ -43,7 +43,7 @@ Workers are **strictly lazy and single-purpose**, share one working tree, and wr
 ### Phase A — 1-Shot Discovery (`scout`)
 
 1. Spawn `scout` once with the Frame and Lens.
-2. `scout` inspects source files and **only the Lens-relevant baseline screenshots** in `.screenshots/` (avoiding redundant dark/light/bottom duplicates unless needed), and returns a single ranked shortlist of up to `max_rounds + 2` concrete, evidence-backed candidates (each citing exact file paths, line numbers, observable defect, and suggested target test file) — or `NO_FINDINGS`.
+2. `scout` inspects source files and **only the Lens-relevant baseline screenshots** in `.screenshots/` (avoiding redundant dark/light/bottom duplicates unless needed), and returns a single ranked shortlist of up to `max_rounds + 2` concrete, evidence-backed candidates (each citing exact file paths, line numbers, observable defect, and suggested target test file) — or `NO_FINDINGS`. A difference between an archived spec and the code is not a defect.
 3. End `scout` immediately so its baseline image context never persists. If `NO_FINDINGS`, exit the loop immediately (**0 other workers spawned**).
 
 ### Phase B — 1-Shot Architectural Vetting (`skeptic`)
@@ -60,7 +60,7 @@ For each approved slice `k = 1..M`:
 
 1. **Spawn a fresh `builder-r<k>`** with a concise brief for that one slice. Instruct it to:
    - Use **targeted reads only** — open only the exact files cited by `scout`/`skeptic` plus its target test file instead of running broad repo searches.
-   - Implement the single slice cleanly within `AGENTS.md` §2 boundaries and `<500` lines/file, adding honest real-boundary tests.
+   - Implement the single slice cleanly within `AGENTS.md` §2 boundaries and `<500` lines/file, adding honest real-boundary tests and keeping `PROJECT_MAP.md` true (`AGENTS.md` §4).
    - Run `pnpm run check:round` and targeted `pnpm exec vitest run <related-test-files>` (fast per-round gate; full `check:agent` runs once at finalization).
    - When UI/CSS changed, run `pnpm run screenshot <affected-areas>` and inspect **only** the newly affected mobile (390px) and desktop (1280px) PNGs.
    - Report touched files, tests run, and inspected PNGs to the coordinator without committing.
