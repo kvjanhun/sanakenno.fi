@@ -84,6 +84,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 77  | [No Dead Dictionary Links for Custom Words](archive/77-custom-word-dictionary-links.md) | `shipped` | Render admin-accepted custom words (absent from Kotus) as plain text in `FoundWords` and `PuzzleWordsModal`, flagged at serve time via `custom_word_hashes` / `custom_words`. |
 | 78  | [Text Contrast & Weight-Based Hierarchy](archive/78-text-contrast-and-weight-hierarchy.md) | `shipped` | Replace grey on active game text with primary colour and font weight, reserve grey for inactive or completed things at 4.5:1 or better, and split hint labels into a bold title and regular explanation. |
 | 79  | [Clearer Rules & App Install Instructions](archive/79-rules-and-app-install-instructions.md) | `shipped` | Rewrite and restyle `RulesModal`, and give it the `"Pelaa sovelluksena"` install instructions, now per platform, instead of `SettingsModal`. |
+| 80  | [Scannable Rules & Shared Collapsible](archive/80-scannable-rules-and-shared-collapsible.md) | `shipped` | Give `RulesModal` icon-led section headings, short icon rows and points badges, show install steps for one device at a time, and use one `Collapsible` there and for privacy and licenses in `SettingsModal`. |
 
 ## Future Ideas
 

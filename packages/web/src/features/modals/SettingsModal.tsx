@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { APP_VERSION, type ThemePreference } from '@sanakenno/shared';
 import {
-  ChevronDownIcon,
   ChevronRightIcon,
   ExternalLinkIcon,
   GitHubIcon,
@@ -19,6 +18,7 @@ import { PaletteSwatches } from '../theme/ThemeSelector.js';
 import { usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
+import { Collapsible } from './Collapsible.js';
 import { OPEN_LICENSES } from './licenses.js';
 import { ModalShell } from './ModalShell.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
@@ -261,38 +261,8 @@ export function SettingsModal({
         >
           <PrivacySection />
 
-          <details
-            className="group rounded-lg border"
-            style={{
-              backgroundColor: 'var(--color-bg-primary)',
-              borderColor: 'var(--color-border)',
-            }}
-          >
-            <summary
-              className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer text-left list-none [&::-webkit-details-marker]:hidden focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-              style={{ color: 'var(--color-text-primary)' }}
-            >
-              <span className="flex items-center gap-2 min-w-0">
-                <ScaleIcon
-                  size={14}
-                  className="shrink-0"
-                  style={{ color: 'var(--color-accent)' }}
-                />
-                <span className="text-xs font-medium truncate">Lisenssit</span>
-              </span>
-              <ChevronDownIcon
-                size={14}
-                strokeWidth={2.5}
-                className="shrink-0 transition-transform duration-150 group-open:rotate-180"
-                style={{ color: 'var(--color-text-secondary)' }}
-              />
-            </summary>
-
-            <div
-              id="settings-licenses-panel"
-              className="px-3 pb-2.5 pt-2 space-y-2 border-t"
-              style={{ borderColor: 'var(--color-border)' }}
-            >
+          <Collapsible icon={ScaleIcon} title="Lisenssit">
+            <div id="settings-licenses-panel" className="space-y-2">
               <p className="text-[10px] m-0" style={{ color: 'var(--color-text-primary)' }}>
                 Sanakenno käyttää seuraavia avoimen lähdekoodin kirjastoja ja aineistoja:
               </p>
@@ -332,7 +302,7 @@ export function SettingsModal({
                 ))}
               </div>
             </div>
-          </details>
+          </Collapsible>
 
           <button
             type="button"
@@ -347,11 +317,11 @@ export function SettingsModal({
           >
             <span className="flex items-center gap-2 min-w-0">
               <HistoryIcon
-                size={14}
+                size={16}
                 className="shrink-0"
                 style={{ color: 'var(--color-accent)' }}
               />
-              <span className="text-xs font-medium truncate">Versiohistoria</span>
+              <span className="text-[13px] font-semibold truncate">Versiohistoria</span>
             </span>
             <span className="flex items-center gap-1 shrink-0">
               <span
@@ -374,7 +344,7 @@ export function SettingsModal({
               href="https://erez.ac"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-xs font-medium no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
               style={{
                 backgroundColor: 'var(--color-bg-primary)',
                 borderColor: 'var(--color-border)',
@@ -383,7 +353,7 @@ export function SettingsModal({
             >
               <span className="flex items-center gap-2 min-w-0">
                 <UserRoundPenIcon
-                  size={14}
+                  size={16}
                   className="shrink-0"
                   style={{ color: 'var(--color-accent)' }}
                 />
@@ -399,7 +369,7 @@ export function SettingsModal({
               href="https://github.com/kvjanhun/sanakenno.fi"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-xs font-medium no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
               style={{
                 backgroundColor: 'var(--color-bg-primary)',
                 borderColor: 'var(--color-border)',
@@ -408,7 +378,7 @@ export function SettingsModal({
             >
               <span className="flex items-center gap-2 min-w-0">
                 <GitHubIcon
-                  size={14}
+                  size={16}
                   className="shrink-0"
                   style={{ color: 'var(--color-accent)' }}
                 />

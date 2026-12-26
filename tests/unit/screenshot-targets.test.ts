@@ -65,11 +65,14 @@ describe('Screenshot Targets & Runner Decomposition (Spec 28)', () => {
       'desktop',
       'desktop-rules',
       'desktop-rules-bottom',
+      'desktop-rules-device',
       'mobile',
       'mobile-rules',
       'mobile-rules-light',
       'mobile-rules-bottom',
       'mobile-rules-light-bottom',
+      'mobile-rules-device',
+      'mobile-rules-device-light',
     ]);
 
     const versionHistoryOnly = selectScreenshotTargets(['version-history']);

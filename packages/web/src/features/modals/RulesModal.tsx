@@ -1,76 +1,172 @@
-import type { ReactNode } from 'react';
-import { CheckIcon } from '../gameplay/icons.js';
+import type { ComponentType, ReactNode } from 'react';
+import {
+  AppleIcon,
+  BookOpenIcon,
+  BulbIcon,
+  DownloadIcon,
+  EllipsisVerticalIcon,
+  EyeIcon,
+  Grid3x3Icon,
+  HexagonIcon,
+  KeyboardIcon,
+  LaptopIcon,
+  LinkIcon,
+  ListChecksIcon,
+  MonitorDownIcon,
+  RefreshCwIcon,
+  RepeatIcon,
+  RulerIcon,
+  ShareIcon,
+  SmartphoneIcon,
+  SparklesIcon,
+  SquarePlusIcon,
+  TrophyIcon,
+  WifiOffIcon,
+  type IconProps,
+} from '../gameplay/icons.js';
+import { Collapsible } from './Collapsible.js';
 import { ModalShell } from './ModalShell.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
 
 const KOTUS_WORDLIST_URL =
   'https://kotus.fi/sanakirjat/kielitoimiston-sanakirja/nykysuomen-sana-aineistot/nykysuomen-sanalista';
 
+type Icon = ComponentType<IconProps>;
+
 export interface RulesModalProps {
   show: boolean;
   onClose: () => void;
 }
 
+/** The filled centre cell of the honeycomb. */
+function CenterHexagonIcon(props: IconProps): React.JSX.Element {
+  return <HexagonIcon {...props} className="fill-current" />;
+}
+
 function RulesCard({
   id,
+  icon: Icon,
   title,
   children,
 }: {
   id: string;
+  icon: Icon;
   title: string;
   children: ReactNode;
 }): React.JSX.Element {
   return (
     <section
       aria-labelledby={id}
-      className="rounded-xl px-3.5 py-3"
+      className="rounded-xl p-3"
       style={{ backgroundColor: 'var(--color-bg-secondary)' }}
     >
-      <h3 id={id} className="m-0 mb-2 text-[15px] font-bold leading-tight">
-        {title}
-      </h3>
+      <div className="flex items-center gap-2.5 mb-2.5">
+        <span
+          className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+          style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
+        >
+          <Icon size={16} strokeWidth={2.5} style={{ marginLeft: 0 }} />
+        </span>
+        <h3 id={id} className="m-0 text-[15px] font-bold leading-tight">
+          {title}
+        </h3>
+      </div>
       {children}
     </section>
   );
 }
 
-function RuleItem({ children }: { children: ReactNode }): React.JSX.Element {
+/** Accent icon beside a short text whose key term is bold. */
+function IconRow({ icon: Icon, children }: { icon: Icon; children: ReactNode }): React.JSX.Element {
   return (
-    <li className="flex items-start gap-2">
-      <span className="h-[1.375em] flex items-center shrink-0">
-        <CheckIcon size={14} style={{ color: 'var(--color-accent)' }} />
+    <li className="flex items-start gap-2.5">
+      <span
+        className="w-7 h-[1.375em] flex items-center justify-center shrink-0"
+        style={{ color: 'var(--color-accent)' }}
+      >
+        <Icon size={16} style={{ marginLeft: 0 }} />
       </span>
-      <span>{children}</span>
+      <span className="min-w-0">{children}</span>
     </li>
   );
 }
 
-/** Two-column row separated by a hairline: what on the left, value or key on the right. */
+function IconRows({ children }: { children: ReactNode }): React.JSX.Element {
+  return <ul className="space-y-2 pl-0 m-0 list-none">{children}</ul>;
+}
+
+/** What on the left, value or key on the right. */
 function SplitRow({ label, value }: { label: ReactNode; value: ReactNode }): React.JSX.Element {
   return (
     <div
-      className="flex items-center justify-between gap-3 py-1.5 border-b last:border-b-0 last:pb-0"
+      className="flex items-center justify-between gap-3 py-1.5 border-b first:pt-0 last:border-b-0 last:pb-0"
       style={{ borderColor: 'var(--color-border)' }}
     >
       <dt>{label}</dt>
-      <dd className="m-0 shrink-0 font-bold tabular-nums">{value}</dd>
+      <dd className="m-0 shrink-0">{value}</dd>
     </div>
   );
 }
 
-/** Bold term with its explanation in regular weight underneath. */
-function TermRow({ term, children }: { term: string; children: ReactNode }): React.JSX.Element {
+function PointsBadge({ children }: { children: ReactNode }): React.JSX.Element {
   return (
-    <div>
-      <dt className="font-bold">{term}</dt>
-      <dd className="m-0">{children}</dd>
-    </div>
+    <span
+      className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold tabular-nums"
+      style={{
+        backgroundColor: 'color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary))',
+      }}
+    >
+      {children}
+    </span>
   );
 }
 
-/** Browser menu item quoted exactly as the browser shows it, kept on one line. */
-function MenuItem({ children }: { children: string }): React.JSX.Element {
-  return <span className="whitespace-nowrap">”{children}”</span>;
+/** Numbered install steps. */
+function Steps({ steps }: { steps: readonly ReactNode[] }): React.JSX.Element {
+  return (
+    <ol role="list" className="space-y-2 pl-0 m-0 list-none">
+      {steps.map((step, i) => (
+        <li key={i} className="flex items-start gap-2">
+          <span
+            className="w-[1.375em] h-[1.375em] rounded-full flex items-center justify-center shrink-0 text-[13px] leading-none"
+            style={{
+              backgroundColor:
+                'color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary))',
+            }}
+          >
+            <span className="text-[11px] font-bold">{i + 1}</span>
+          </span>
+          <span className="min-w-0">{step}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Strong({ children }: { children: ReactNode }): React.JSX.Element {
+  return <strong className="font-bold">{children}</strong>;
+}
+
+/** Browser button or menu item, with the icon the browser shows for it. */
+function BrowserItem({
+  icon: Icon,
+  children,
+}: {
+  icon?: Icon;
+  children?: string;
+}): React.JSX.Element {
+  return (
+    <strong className="font-bold whitespace-nowrap">
+      {children}
+      {Icon && (
+        <Icon
+          size={15}
+          className={`inline-block align-[-0.2em] ${children ? 'ml-1' : ''}`}
+          style={{ color: 'var(--color-accent)' }}
+        />
+      )}
+    </strong>
+  );
 }
 
 function Key({ label, children }: { label?: string; children: ReactNode }): React.JSX.Element {
@@ -101,19 +197,19 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
         className="text-[13px] leading-snug space-y-2.5"
         style={{ color: 'var(--color-text-primary)' }}
       >
-        <RulesCard id="rules-words" title="Mikä sana kelpaa?">
-          <ul className="space-y-1.5 pl-0 m-0 list-none">
-            <RuleItem>
-              Sanassa on kennon <strong className="font-bold">keskimmäinen kirjain</strong>.
-            </RuleItem>
-            <RuleItem>
-              Sanassa on <strong className="font-bold">vähintään 4 kirjainta</strong>.
-            </RuleItem>
-            <RuleItem>
-              Sana koostuu vain kennon kirjaimista. Samaa kirjainta voi käyttää monta kertaa.
-            </RuleItem>
-            <RuleItem>
-              Sana on perusmuodossa ja löytyy{' '}
+        <RulesCard id="rules-words" icon={ListChecksIcon} title="Mikä sana kelpaa?">
+          <IconRows>
+            <IconRow icon={CenterHexagonIcon}>
+              <Strong>Keskimmäinen kirjain</Strong> on pakollinen.
+            </IconRow>
+            <IconRow icon={RulerIcon}>
+              Pituus on <Strong>vähintään 4 kirjainta</Strong>.
+            </IconRow>
+            <IconRow icon={RepeatIcon}>
+              <Strong>Samaa kirjainta</Strong> voi käyttää monta kertaa.
+            </IconRow>
+            <IconRow icon={BookOpenIcon}>
+              Sana on <Strong>perusmuodossa</Strong> ja löytyy{' '}
               <a
                 href={KOTUS_WORDLIST_URL}
                 target="_blank"
@@ -127,70 +223,125 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
                 Kotuksen sanalistasta
               </a>
               .
-            </RuleItem>
-            <RuleItem>
-              Myös yhdyssanat kelpaavat. Yhdysviivan voi jättää pois:{' '}
-              <strong className="font-bold whitespace-nowrap">palo-ovi</strong> tai{' '}
-              <strong className="font-bold">paloovi</strong>.
-            </RuleItem>
-          </ul>
+            </IconRow>
+            <IconRow icon={LinkIcon}>
+              <Strong>Yhdyssanatkin</Strong> kelpaavat. Yhdysviivan voi jättää pois:{' '}
+              <span className="font-semibold whitespace-nowrap">palo-ovi</span> tai{' '}
+              <span className="font-semibold">paloovi</span>.
+            </IconRow>
+          </IconRows>
         </RulesCard>
 
-        <RulesCard id="rules-scoring" title="Pisteet">
-          <dl className="m-0 -mt-1.5">
-            <SplitRow label="4 kirjaimen sana" value="1 p" />
-            <SplitRow label="Pidempi sana" value="1 p / kirjain" />
-            <SplitRow label="Pangrammi eli kaikki 7 kirjainta" value="+7 p" />
+        <RulesCard id="rules-scoring" icon={TrophyIcon} title="Pisteet">
+          <dl className="m-0">
+            <SplitRow label="4 kirjaimen sana" value={<PointsBadge>1 p</PointsBadge>} />
+            <SplitRow label="Pidempi sana" value={<PointsBadge>1 p / kirjain</PointsBadge>} />
+            <SplitRow
+              label={
+                <>
+                  <Strong>Pangrammi</Strong> eli kaikki 7 kirjainta
+                </>
+              }
+              value={
+                <PointsBadge>
+                  <SparklesIcon size={13} style={{ color: 'var(--color-accent)' }} />
+                  +7 p
+                </PointsBadge>
+              }
+            />
           </dl>
         </RulesCard>
 
-        <RulesCard id="rules-hints" title="Avut">
-          <dl className="m-0 space-y-2">
-            <TermRow term="Matriisi">
-              Näet, montako sanaa on jäljellä milläkin alkukirjaimella ja kuinka pitkiä ne ovat.
-            </TermRow>
-            <TermRow term="Vihjeet">
-              Näet pangrammien alkukirjaimet ja pituudet sekä jäljellä olevien sanojen yleisimmät
-              alkuparit ja päätteet.
-            </TermRow>
-          </dl>
+        <RulesCard id="rules-hints" icon={BulbIcon} title="Avut">
+          <IconRows>
+            <IconRow icon={Grid3x3Icon}>
+              <span className="block font-bold">Matriisi</span>
+              Jäljellä olevien sanojen määrä alkukirjaimen ja pituuden mukaan.
+            </IconRow>
+            <IconRow icon={EyeIcon}>
+              <span className="block font-bold">Vihjeet</span>
+              Pangrammien alkukirjaimet ja pituudet sekä yleisimmät alkuparit ja päätteet.
+            </IconRow>
+          </IconRows>
         </RulesCard>
 
-        <RulesCard id="rules-app" title="Pelaa sovelluksena">
-          <p className="m-0 mb-2">
-            Lisää Sanakenno laitteellesi, niin se avautuu omasta kuvakkeestaan kuin mikä tahansa
-            sovellus.
-          </p>
-          <dl className="m-0 space-y-2">
-            <TermRow term="iPhone ja iPad">
-              Avaa Safarissa Jaa-valikko ja valitse <MenuItem>Lisää Koti-valikkoon</MenuItem>.
-            </TermRow>
-            <TermRow term="Android">
-              Avaa Chromen valikko (⋮) ja valitse <MenuItem>Asenna</MenuItem> tai{' '}
-              <MenuItem>Lisää aloitusnäytölle</MenuItem>.
-            </TermRow>
-            <TermRow term="Tietokone">
-              Klikkaa Chromen tai Edgen osoitepalkin asennuskuvaketta. Macin Safarissa avaa
-              Jaa-valikko ja valitse <MenuItem>Lisää Dockiin</MenuItem>.
-            </TermRow>
-          </dl>
-          <dl
-            className="m-0 mt-2.5 pt-2.5 border-t space-y-2"
-            style={{ borderColor: 'var(--color-border)' }}
-          >
-            <TermRow term="Pelaaminen ilman verkkoyhteyttä">
-              Viimeksi avattuja kennoja voi pelata ilman yhteyttä. Uuden kennon lataaminen ja
-              synkronointi vaativat yhteyden.
-            </TermRow>
-            <TermRow term="Eikö edistymisesi näy sovelluksessa?">
-              Luo yhdistämiskoodi siinä selaimessa, jossa pelasit (Asetukset › Synkronointi), ja
-              syötä se samassa kohdassa sovellukseen.
-            </TermRow>
-          </dl>
+        <RulesCard id="rules-app" icon={DownloadIcon} title="Pelaa sovelluksena">
+          <p className="m-0 mb-2">Asenna Sanakenno laitteellesi. Valitse ohje:</p>
+          <div className="space-y-1.5">
+            <Collapsible icon={AppleIcon} title="iPhone ja iPad" group="install-device">
+              <Steps
+                steps={[
+                  <>
+                    Avaa sanakenno.fi <Strong>Safarissa</Strong>.
+                  </>,
+                  <>
+                    Paina <BrowserItem icon={ShareIcon}>Jaa</BrowserItem>. Jos painiketta ei näy,
+                    paina ensin{' '}
+                    <Strong>
+                      <span aria-hidden="true">•••</span>
+                      <span className="sr-only">kolmen pisteen painiketta</span>
+                    </Strong>
+                    .
+                  </>,
+                  <>
+                    Valitse <BrowserItem icon={SquarePlusIcon}>Lisää Koti-valikkoon</BrowserItem>.
+                  </>,
+                ]}
+              />
+            </Collapsible>
+            <Collapsible icon={SmartphoneIcon} title="Android" group="install-device">
+              <Steps
+                steps={[
+                  <>
+                    Avaa sanakenno.fi <Strong>Chromessa</Strong>.
+                  </>,
+                  <>
+                    Avaa selaimen valikko <BrowserItem icon={EllipsisVerticalIcon} />.
+                  </>,
+                  <>
+                    Valitse <BrowserItem>Asenna</BrowserItem> tai{' '}
+                    <BrowserItem>Lisää aloitusnäytölle</BrowserItem>.
+                  </>,
+                ]}
+              />
+            </Collapsible>
+            <Collapsible icon={LaptopIcon} title="Tietokone" group="install-device">
+              <dl className="m-0 space-y-2">
+                <div>
+                  <dt className="font-bold">Chrome ja Edge</dt>
+                  <dd className="m-0">
+                    Klikkaa osoitepalkin asennuskuvaketta <BrowserItem icon={MonitorDownIcon} />.
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-bold">Safari (Mac)</dt>
+                  <dd className="m-0">
+                    Klikkaa <BrowserItem icon={ShareIcon}>Jaa</BrowserItem> ja valitse{' '}
+                    <BrowserItem>Lisää Dockiin</BrowserItem>.
+                  </dd>
+                </div>
+              </dl>
+            </Collapsible>
+          </div>
+          <div className="mt-3">
+            <IconRows>
+              <IconRow icon={WifiOffIcon}>
+                <span className="block font-bold">Ilman verkkoyhteyttä</span>
+                Voit pelata päivän kennoa, jos olet jo avannut sen. Arkisto, uudet kennot ja
+                synkronointi vaativat yhteyden.
+              </IconRow>
+              <IconRow icon={RefreshCwIcon}>
+                <span className="block font-bold">Eikö edistymisesi näy sovelluksessa?</span>
+                Luo selaimessa yhdistämiskoodi kohdassa{' '}
+                <span className="whitespace-nowrap">Asetukset › Synkronointi</span> ja syötä se
+                sovelluksessa samaan paikkaan.
+              </IconRow>
+            </IconRows>
+          </div>
         </RulesCard>
 
-        <RulesCard id="rules-keyboard" title="Pelaa näppäimistöllä">
-          <dl className="m-0 -mt-1.5">
+        <RulesCard id="rules-keyboard" icon={KeyboardIcon} title="Pelaa näppäimistöllä">
+          <dl className="m-0">
             <SplitRow label="Lähetä sana" value={<Key label="Enter">↵</Key>} />
             <SplitRow label="Sekoita kirjaimet" value={<Key label="Välilyönti">␣</Key>} />
             <SplitRow label="Poista kirjain" value={<Key label="Askelpalautin">⌫</Key>} />
@@ -203,8 +354,8 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
               }
             />
           </dl>
-          <p className="m-0 mt-2">
-            Kosketusnäytöllä tyhjennät sanan pitämällä Poista-painiketta pohjassa.
+          <p className="m-0 mt-2.5">
+            Kosketusnäytöllä tyhjennät sanan pitämällä <Strong>Poista</Strong>-painiketta pohjassa.
           </p>
         </RulesCard>
       </div>

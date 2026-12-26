@@ -401,7 +401,19 @@ html {
   -webkit-mask-image: linear-gradient(to right, transparent 0, black 24px);
 }
 
+@keyframes collapsible-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+details[open] > .collapsible-content {
+  animation: collapsible-reveal 160ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  details[open] > .collapsible-content,
   .word-cursor,
   .celebration-card,
   .celebration-card-intense {

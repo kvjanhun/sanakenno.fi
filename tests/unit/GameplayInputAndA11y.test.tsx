@@ -338,21 +338,48 @@ describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
       '⌫',
     ]);
     expect(screen.getByLabelText('Command')).toHaveTextContent('⌘');
-    expect(screen.getByText(/pitämällä Poista-painiketta pohjassa/i)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Pelaa näppäimistöllä' })).toHaveTextContent(
+      'tyhjennät sanan pitämällä Poista-painiketta pohjassa',
+    );
   });
 
-  it('app install and offline instructions live in RulesModal, not SettingsModal', () => {
+  it('RulesModal shows install steps for one device at a time', () => {
     const { unmount } = render(<SettingsModal show={true} onClose={vi.fn()} />);
     expect(screen.queryByText('Pelaa sovelluksena')).not.toBeInTheDocument();
     unmount();
 
     render(<RulesModal show={true} onClose={vi.fn()} />);
     const card = screen.getByRole('region', { name: 'Pelaa sovelluksena' });
-    for (const platform of ['iPhone ja iPad', 'Android', 'Tietokone']) {
-      expect(within(card).getByText(platform)).toBeInTheDocument();
-    }
     expect(
-      within(card).getByText(/^Viimeksi avattuja kennoja voi pelata ilman yhteyttä/),
+      within(card).getByText(/pelata päivän kennoa, jos olet jo avannut sen/),
     ).toBeInTheDocument();
+
+    const device = (title: string) => within(card).getByText(title).closest('details')!;
+    const open = () =>
+      ['iPhone ja iPad', 'Android', 'Tietokone'].filter((title) => device(title).open);
+    const toggle = (title: string) => fireEvent.click(within(card).getByText(title));
+
+    expect(open()).toEqual([]);
+    toggle('iPhone ja iPad');
+    expect(open()).toEqual(['iPhone ja iPad']);
+    expect(device('iPhone ja iPad')).toHaveTextContent('Lisää Koti-valikkoon');
+
+    // jsdom has no native exclusive <details>, so this covers the fallback for older browsers.
+    toggle('Android');
+    expect(open()).toEqual(['Android']);
+    toggle('Tietokone');
+    expect(open()).toEqual(['Tietokone']);
+    toggle('Tietokone');
+    expect(open()).toEqual([]);
+  });
+
+  it('ungrouped collapsibles in SettingsModal stay open independently', () => {
+    render(<SettingsModal show={true} onClose={vi.fn()} />);
+    const privacy = screen.getByText('Tietosuoja ja evästeet').closest('details')!;
+    const licenses = screen.getByText('Lisenssit').closest('details')!;
+
+    fireEvent.click(screen.getByText('Tietosuoja ja evästeet'));
+    fireEvent.click(screen.getByText('Lisenssit'));
+    expect([privacy.open, licenses.open]).toEqual([true, true]);
   });
 });

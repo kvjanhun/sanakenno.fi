@@ -1,7 +1,9 @@
 import type { CSSProperties } from 'react';
 import {
+  Apple,
   ArrowLeft,
   BarChart2,
+  BookOpen,
   Calendar,
   Check,
   ChevronDown,
@@ -13,19 +15,29 @@ import {
   CircleOff,
   Copy,
   Delete,
+  Download,
+  EllipsisVertical,
   ExternalLink,
   Eye,
+  Grid3x3,
+  Hexagon,
   History,
+  Keyboard,
+  Laptop,
   Lightbulb,
   Link,
+  ListChecks,
   Lock,
   LogOut,
   Mail,
   Monitor,
+  MonitorDown,
   Moon,
   Palette,
   QrCode,
   RefreshCw,
+  Repeat,
+  Ruler,
   Scale,
   Search,
   Settings,
@@ -34,8 +46,11 @@ import {
   Shuffle,
   Smartphone,
   Sparkles,
+  SquarePlus,
   Sun,
+  Trophy,
   UserRoundPen,
+  WifiOff,
   X,
 } from 'lucide-react';
 
@@ -288,4 +303,64 @@ export function GitHubIcon({ size = 14, className, style }: IconProps): React.JS
 
 export function ExternalLinkIcon(props: IconProps): React.JSX.Element {
   return <ExternalLink size={12} strokeWidth={2.2} aria-hidden="true" {...props} />;
+}
+
+export function AppleIcon(props: IconProps): React.JSX.Element {
+  return <Apple size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function BookOpenIcon(props: IconProps): React.JSX.Element {
+  return <BookOpen size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function EllipsisVerticalIcon(props: IconProps): React.JSX.Element {
+  return <EllipsisVertical size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function DownloadIcon(props: IconProps): React.JSX.Element {
+  return <Download size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function Grid3x3Icon(props: IconProps): React.JSX.Element {
+  return <Grid3x3 size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function HexagonIcon(props: IconProps): React.JSX.Element {
+  return <Hexagon size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function KeyboardIcon(props: IconProps): React.JSX.Element {
+  return <Keyboard size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function LaptopIcon(props: IconProps): React.JSX.Element {
+  return <Laptop size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function ListChecksIcon(props: IconProps): React.JSX.Element {
+  return <ListChecks size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function MonitorDownIcon(props: IconProps): React.JSX.Element {
+  return <MonitorDown size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function RepeatIcon(props: IconProps): React.JSX.Element {
+  return <Repeat size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function RulerIcon(props: IconProps): React.JSX.Element {
+  return <Ruler size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function SquarePlusIcon(props: IconProps): React.JSX.Element {
+  return <SquarePlus size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function TrophyIcon(props: IconProps): React.JSX.Element {
+  return <Trophy size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function WifiOffIcon(props: IconProps): React.JSX.Element {
+  return <WifiOff size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
 }
