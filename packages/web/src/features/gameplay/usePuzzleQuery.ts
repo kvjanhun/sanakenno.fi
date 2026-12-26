@@ -5,15 +5,26 @@ import { apiClient } from '../../api/client.js';
 import { loadCachedPuzzleResponse, saveCachedPuzzleResponse } from './storage.js';
 import { useGameStore } from './useGameStore.js';
 
+/** Poll delay after a failed refresh has left an earlier day's daily puzzle loaded. */
+const STALE_DAILY_ERROR_RETRY_MS = 10_000;
+/** Poll delay while the server itself still answers with an earlier day's puzzle. */
+const STALE_DAILY_RECHECK_MS = 60_000;
+
 /**
  * Fetch the active daily puzzle (or an archived puzzle by Helsinki YYYY-MM-DD date)
  * via the typed Hono RPC client, caching responses locally for offline PWA reopen.
+ * While the daily puzzle's date is behind the Helsinki date, keep refetching until it catches up.
  */
 export function usePuzzleQuery(date: string | null = null) {
   const query = useQuery<PuzzleResponse>({
     queryKey: ['puzzle', date ?? 'today'],
     networkMode: 'always',
     retry: false,
+    refetchInterval: (current) => {
+      const loadedDate = current.state.data?.date;
+      if (date !== null || !loadedDate || loadedDate >= getHelsinkiDateString()) return false;
+      return current.state.status === 'error' ? STALE_DAILY_ERROR_RETRY_MS : STALE_DAILY_RECHECK_MS;
+    },
     queryFn: async () => {
       const targetDate = date ?? getHelsinkiDateString();
       try {

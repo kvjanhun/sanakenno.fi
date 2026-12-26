@@ -274,3 +274,104 @@ describe('Monotonic Timer, Foreground PWA Sync, Midnight Rollover & Live StatsMo
     });
   });
 });
+
+describe('Daily puzzle refresh that does not land at Helsinki midnight', () => {
+  // 2026-04-01 23:59:55 Europe/Helsinki (EEST = UTC+3)
+  const BEFORE_MIDNIGHT = new Date('2026-04-01T20:59:55.000Z');
+
+  function puzzleResponse(slot: number, date: string) {
+    return { ok: true, status: 200, json: async () => makePuzzle(slot, date) };
+  }
+
+  async function advance(ms: number) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  }
+
+  async function renderGameplay(expectedSlot: number) {
+    const queryClient = new QueryClient();
+    render(
+      <QueryClientProvider client={queryClient}>
+        <GameplayView />
+      </QueryClientProvider>,
+    );
+    await waitFor(() => {
+      expect(useGameStore.getState().puzzle?.puzzle_number).toBe(expectedSlot);
+    });
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(BEFORE_MIDNIGHT);
+    mockPuzzleGet.mockReset();
+    window.localStorage.clear();
+    useGameStore.getState().reset();
+    useUiStore.getState().resetUi();
+    useAuthStore.setState({
+      initialize: vi.fn().mockResolvedValue(undefined),
+      pullAndMerge: vi.fn().mockResolvedValue(false),
+      flushPendingSync: vi.fn().mockResolvedValue(undefined),
+    } as unknown as Partial<ReturnType<typeof useAuthStore.getState>>);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('retries a failed midnight refresh until the new puzzle loads, then stops polling', async () => {
+    mockPuzzleGet.mockResolvedValue(puzzleResponse(1, '2026-04-01'));
+    await renderGameplay(1);
+
+    mockPuzzleGet.mockRejectedValue(new TypeError('Failed to fetch'));
+    await advance(10_000);
+    expect(useGameStore.getState().puzzle?.puzzle_number).toBe(1);
+
+    mockPuzzleGet.mockResolvedValue(puzzleResponse(2, '2026-04-02'));
+    await advance(11_000);
+    await waitFor(() => {
+      expect(useGameStore.getState().puzzle?.puzzle_number).toBe(2);
+    });
+
+    const callsAfterRecovery = mockPuzzleGet.mock.calls.length;
+    await advance(5 * 60_000);
+    expect(mockPuzzleGet).toHaveBeenCalledTimes(callsAfterRecovery);
+  });
+
+  it('rechecks once a minute while the server still answers with the previous day', async () => {
+    mockPuzzleGet.mockResolvedValue(puzzleResponse(1, '2026-04-01'));
+    await renderGameplay(1);
+
+    // Client clock slightly ahead: the rollover refetch succeeds with yesterday's puzzle
+    await advance(10_000);
+    const callsAfterRollover = mockPuzzleGet.mock.calls.length;
+
+    await advance(45_000);
+    expect(mockPuzzleGet).toHaveBeenCalledTimes(callsAfterRollover);
+
+    mockPuzzleGet.mockResolvedValue(puzzleResponse(2, '2026-04-02'));
+    await advance(15_000);
+    expect(mockPuzzleGet).toHaveBeenCalledTimes(callsAfterRollover + 1);
+    await waitFor(() => {
+      expect(useGameStore.getState().puzzle?.puzzle_number).toBe(2);
+    });
+  });
+
+  it('never polls an archived puzzle, even once midnight has passed', async () => {
+    useUiStore.setState({ viewingPuzzleDate: '2026-03-30' });
+    mockPuzzleGet.mockResolvedValue(puzzleResponse(3, '2026-03-30'));
+    await renderGameplay(3);
+
+    await advance(5 * 60_000);
+    expect(mockPuzzleGet).toHaveBeenCalledTimes(1);
+  });
+
+  it("never polls when the loaded date is ahead of the device's Helsinki date", async () => {
+    vi.setSystemTime(new Date('2026-04-01T18:00:00.000Z'));
+    mockPuzzleGet.mockResolvedValue(puzzleResponse(2, '2026-04-02'));
+    await renderGameplay(2);
+
+    await advance(5 * 60_000);
+    expect(mockPuzzleGet).toHaveBeenCalledTimes(1);
+  });
+});
