@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
 import {
-  Apple,
   ArrowLeft,
   BarChart2,
   BookOpen,
@@ -13,7 +12,9 @@ import {
   CircleAlert,
   CircleHelp,
   CircleOff,
+  Command,
   Copy,
+  CornerDownLeft,
   Delete,
   Download,
   EllipsisVertical,
@@ -45,14 +46,17 @@ import {
   Shield,
   Shuffle,
   Smartphone,
+  Space,
   Sparkles,
   SquarePlus,
   Sun,
+  TabletSmartphone,
   Trophy,
   UserRoundPen,
   WifiOff,
   X,
 } from 'lucide-react';
+import androidHead from '../../assets/android-head.svg';
 
 export interface IconProps {
   size?: number | string;
@@ -305,8 +309,18 @@ export function ExternalLinkIcon(props: IconProps): React.JSX.Element {
   return <ExternalLink size={12} strokeWidth={2.2} aria-hidden="true" {...props} />;
 }
 
-export function AppleIcon(props: IconProps): React.JSX.Element {
-  return <Apple size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+/** Official Android robot head, unmodified (CC BY 3.0, see OPEN_SOURCE_LICENSES.md). */
+export function AndroidIcon({ size = 16, className, style }: IconProps): React.JSX.Element {
+  return (
+    <img
+      src={androidHead}
+      alt=""
+      width={size}
+      height={size}
+      className={`object-contain ${className ?? ''}`}
+      style={style}
+    />
+  );
 }
 
 export function BookOpenIcon(props: IconProps): React.JSX.Element {
@@ -363,4 +377,20 @@ export function TrophyIcon(props: IconProps): React.JSX.Element {
 
 export function WifiOffIcon(props: IconProps): React.JSX.Element {
   return <WifiOff size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function CommandIcon(props: IconProps): React.JSX.Element {
+  return <Command size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function CornerDownLeftIcon(props: IconProps): React.JSX.Element {
+  return <CornerDownLeft size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function SpaceIcon(props: IconProps): React.JSX.Element {
+  return <Space size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function TabletSmartphoneIcon(props: IconProps): React.JSX.Element {
+  return <TabletSmartphone size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
 }

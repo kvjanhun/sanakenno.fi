@@ -17,5 +17,5 @@
       "zustand": ["./packages/web/node_modules/zustand"]
     }
   },
-  "include": ["tests/**/*", "scripts/**/*", "vitest.config.ts"]
+  "include": ["tests/**/*", "scripts/**/*", "vitest.config.ts", "packages/web/src/vite-env.d.ts"]
 }

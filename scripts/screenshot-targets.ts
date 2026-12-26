@@ -311,7 +311,7 @@ export function buildTargetActionSteps(action?: string): TargetEvalStep[] {
          }`
       : '';
     steps.push({
-      expression: openDialogScript('Säännöt', scrollBottom + openDevice),
+      expression: openDialogScript('Peliohjeet', scrollBottom + openDevice),
       awaitPromise: true,
       delayAfterMs: 400,
     });

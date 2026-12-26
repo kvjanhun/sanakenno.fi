@@ -324,20 +324,21 @@ describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
     }
   });
 
-  it('RulesModal documents keyboard symbols and long-press shortcuts in the Pelaa näppäimistöllä card', () => {
+  it('RulesModal documents keyboard keys and long-press shortcuts in the Pelaa näppäimistöllä card', () => {
     const { container } = render(<RulesModal show={true} onClose={vi.fn()} />);
     expect(screen.getByText('Pelaa näppäimistöllä')).toBeInTheDocument();
     expect(screen.queryByText('Pikanäppäimet')).not.toBeInTheDocument();
 
     const kbds = Array.from(container.querySelectorAll('kbd'));
-    expect(kbds.map((el) => el.textContent)).toEqual(['↵', '␣', '⌫', 'Ctrl', '⌘', '⌫']);
-    expect(screen.getByLabelText('Enter')).toHaveTextContent('↵');
-    expect(screen.getByLabelText('Välilyönti')).toHaveTextContent('␣');
-    expect(screen.getAllByLabelText('Askelpalautin').map((el) => el.textContent)).toEqual([
-      '⌫',
-      '⌫',
+    // Icon-only keys keep a text name for screen readers.
+    expect(kbds.map((el) => el.textContent)).toEqual([
+      'Enter',
+      'Välilyönti',
+      'Askelpalautin',
+      'Ctrl',
+      'Command',
+      'Askelpalautin',
     ]);
-    expect(screen.getByLabelText('Command')).toHaveTextContent('⌘');
     expect(screen.getByRole('region', { name: 'Pelaa näppäimistöllä' })).toHaveTextContent(
       'tyhjennät sanan pitämällä Poista-painiketta pohjassa',
     );
@@ -345,11 +346,11 @@ describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
 
   it('RulesModal shows install steps for one device at a time', () => {
     const { unmount } = render(<SettingsModal show={true} onClose={vi.fn()} />);
-    expect(screen.queryByText('Pelaa sovelluksena')).not.toBeInTheDocument();
+    expect(screen.queryByText('Asenna sovelluksena')).not.toBeInTheDocument();
     unmount();
 
     render(<RulesModal show={true} onClose={vi.fn()} />);
-    const card = screen.getByRole('region', { name: 'Pelaa sovelluksena' });
+    const card = screen.getByRole('region', { name: 'Asenna sovelluksena' });
     expect(
       within(card).getByText(/pelata päivän kennoa, jos olet jo avannut sen/),
     ).toBeInTheDocument();

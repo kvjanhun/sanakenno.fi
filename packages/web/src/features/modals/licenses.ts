@@ -110,6 +110,13 @@ export const OPEN_LICENSES: readonly OpenLicenseEntry[] = [
     type: 'library',
   },
   {
+    name: 'Android-robotti',
+    license: 'CC BY 3.0',
+    copyright: 'Google LLC',
+    url: 'https://developer.android.com/distribute/tools/promote/brand',
+    type: 'data',
+  },
+  {
     name: 'Workbox',
     license: 'MIT',
     copyright: 'Google LLC',

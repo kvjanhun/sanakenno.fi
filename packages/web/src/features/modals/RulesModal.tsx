@@ -1,8 +1,11 @@
 import type { ComponentType, ReactNode } from 'react';
 import {
-  AppleIcon,
+  AndroidIcon,
   BookOpenIcon,
   BulbIcon,
+  CommandIcon,
+  CornerDownLeftIcon,
+  DeleteIcon,
   DownloadIcon,
   EllipsisVerticalIcon,
   EyeIcon,
@@ -17,9 +20,10 @@ import {
   RepeatIcon,
   RulerIcon,
   ShareIcon,
-  SmartphoneIcon,
+  SpaceIcon,
   SparklesIcon,
   SquarePlusIcon,
+  TabletSmartphoneIcon,
   TrophyIcon,
   WifiOffIcon,
   type IconProps,
@@ -169,14 +173,22 @@ function BrowserItem({
   );
 }
 
-function Key({ label, children }: { label?: string; children: ReactNode }): React.JSX.Element {
+/** Keyboard key showing its icon, or its label when it has no icon. */
+function Key({ label, icon: Icon }: { label: string; icon?: Icon }): React.JSX.Element {
   return (
+    // `relative` keeps the sr-only text inside the scrolling modal body.
     <kbd
-      aria-label={label}
-      className="inline-flex items-center justify-center min-w-[1.5rem] px-1.5 py-1 rounded-md border font-mono text-sm font-semibold leading-none bg-[var(--color-bg-primary)]"
+      className="relative inline-flex items-center justify-center min-w-9 h-8 px-2 rounded-md border font-sans text-sm font-bold leading-none bg-[var(--color-bg-primary)]"
       style={{ borderColor: 'var(--color-border)' }}
     >
-      {children}
+      {Icon ? (
+        <>
+          <Icon size={20} strokeWidth={2.25} />
+          <span className="sr-only">{label}</span>
+        </>
+      ) : (
+        label
+      )}
     </kbd>
   );
 }
@@ -188,7 +200,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
   return (
     <ModalShell
       show={show}
-      title="Pelin säännöt"
+      title="Peliohjeet"
       titleId="rules-modal-title"
       onClose={onClose}
       headerMeta={<NextPuzzleCountdown active={show} />}
@@ -197,19 +209,19 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
         className="text-[13px] leading-snug space-y-2.5"
         style={{ color: 'var(--color-text-primary)' }}
       >
-        <RulesCard id="rules-words" icon={ListChecksIcon} title="Mikä sana kelpaa?">
+        <RulesCard id="rules-words" icon={ListChecksIcon} title="Pelin säännöt">
           <IconRows>
             <IconRow icon={CenterHexagonIcon}>
               <Strong>Keskimmäinen kirjain</Strong> on pakollinen.
             </IconRow>
             <IconRow icon={RulerIcon}>
-              Pituus on <Strong>vähintään 4 kirjainta</Strong>.
+              Sanassa on oltava <Strong>vähintään 4 kirjainta</Strong>.
             </IconRow>
             <IconRow icon={RepeatIcon}>
               <Strong>Samaa kirjainta</Strong> voi käyttää monta kertaa.
             </IconRow>
             <IconRow icon={BookOpenIcon}>
-              Sana on <Strong>perusmuodossa</Strong> ja löytyy{' '}
+              Sanan on oltava <Strong>perusmuodossa</Strong> ja löytyä{' '}
               <a
                 href={KOTUS_WORDLIST_URL}
                 target="_blank"
@@ -226,13 +238,13 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
             </IconRow>
             <IconRow icon={LinkIcon}>
               <Strong>Yhdyssanatkin</Strong> kelpaavat. Yhdysviivan voi jättää pois:{' '}
-              <span className="font-semibold whitespace-nowrap">palo-ovi</span> tai{' '}
-              <span className="font-semibold">paloovi</span>.
+              <span className="font-semibold whitespace-nowrap">palo-ovi</span> ja{' '}
+              <span className="font-semibold">paloovi</span> ovat molemmat hyväksyttäviä.
             </IconRow>
           </IconRows>
         </RulesCard>
 
-        <RulesCard id="rules-scoring" icon={TrophyIcon} title="Pisteet">
+        <RulesCard id="rules-scoring" icon={TrophyIcon} title="Pisteytys">
           <dl className="m-0">
             <SplitRow label="4 kirjaimen sana" value={<PointsBadge>1 p</PointsBadge>} />
             <SplitRow label="Pidempi sana" value={<PointsBadge>1 p / kirjain</PointsBadge>} />
@@ -265,10 +277,10 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
           </IconRows>
         </RulesCard>
 
-        <RulesCard id="rules-app" icon={DownloadIcon} title="Pelaa sovelluksena">
-          <p className="m-0 mb-2">Asenna Sanakenno laitteellesi. Valitse ohje:</p>
+        <RulesCard id="rules-app" icon={DownloadIcon} title="Asenna sovelluksena">
+          <p className="m-0 mb-2">Asenna Sanakenno laitteellesi.</p>
           <div className="space-y-1.5">
-            <Collapsible icon={AppleIcon} title="iPhone ja iPad" group="install-device">
+            <Collapsible icon={TabletSmartphoneIcon} title="iPhone ja iPad" group="install-device">
               <Steps
                 steps={[
                   <>
@@ -290,7 +302,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
                 ]}
               />
             </Collapsible>
-            <Collapsible icon={SmartphoneIcon} title="Android" group="install-device">
+            <Collapsible icon={AndroidIcon} title="Android" group="install-device">
               <Steps
                 steps={[
                   <>
@@ -343,14 +355,21 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
 
         <RulesCard id="rules-keyboard" icon={KeyboardIcon} title="Pelaa näppäimistöllä">
           <dl className="m-0">
-            <SplitRow label="Lähetä sana" value={<Key label="Enter">↵</Key>} />
-            <SplitRow label="Sekoita kirjaimet" value={<Key label="Välilyönti">␣</Key>} />
-            <SplitRow label="Poista kirjain" value={<Key label="Askelpalautin">⌫</Key>} />
+            <SplitRow label="Lähetä sana" value={<Key label="Enter" icon={CornerDownLeftIcon} />} />
+            <SplitRow
+              label="Sekoita kirjaimet"
+              value={<Key label="Välilyönti" icon={SpaceIcon} />}
+            />
+            <SplitRow
+              label="Poista kirjain"
+              value={<Key label="Askelpalautin" icon={DeleteIcon} />}
+            />
             <SplitRow
               label="Tyhjennä sana"
               value={
                 <span className="inline-flex items-center gap-1">
-                  <Key>Ctrl</Key>/<Key label="Command">⌘</Key>+<Key label="Askelpalautin">⌫</Key>
+                  <Key label="Ctrl" />/<Key label="Command" icon={CommandIcon} />+
+                  <Key label="Askelpalautin" icon={DeleteIcon} />
                 </span>
               }
             />

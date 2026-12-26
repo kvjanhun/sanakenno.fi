@@ -248,8 +248,8 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     fireEvent.click(screen.getByRole('button', { name: 'Jaa tulos' }));
     expect(onShare).toHaveBeenCalledTimes(1);
 
-    expect(screen.getByText('Pelin säännöt')).toBeInTheDocument();
-    const rulesDialog = screen.getByRole('dialog', { name: 'Pelin säännöt' });
+    expect(screen.getByText('Peliohjeet')).toBeInTheDocument();
+    const rulesDialog = screen.getByRole('dialog', { name: 'Peliohjeet' });
     expect(rulesDialog.querySelector('[data-modal-header]')?.textContent).toContain(
       'Seuraava kenno: 01:44:30',
     );
