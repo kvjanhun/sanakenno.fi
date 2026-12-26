@@ -1,5 +1,12 @@
 [
   {
+    "version": "2026.12.6",
+    "date": "2026-12-26",
+    "changes": [
+      "Korjattu lisäsanojen sanakirjalinkit"
+    ]
+  },
+  {
     "version": "2026.12.5",
     "date": "2026-12-23",
     "changes": [

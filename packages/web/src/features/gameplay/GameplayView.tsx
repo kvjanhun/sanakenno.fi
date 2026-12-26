@@ -402,6 +402,7 @@ export function GameplayView(): React.JSX.Element {
                     useUiStore.getState().setShowAllFoundWords(!showAllFoundWords)
                   }
                   lastResubmittedWord={lastResubmittedWord}
+                  customWordHashes={puzzle?.custom_word_hashes}
                 />
               </div>
             </>

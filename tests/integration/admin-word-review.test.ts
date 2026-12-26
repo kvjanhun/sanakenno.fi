@@ -312,6 +312,47 @@ describe('Admin Word Review Queue & Custom Words (Kysely + Hono integration)', (
     expect(parsedAfterFlip.words).not.toContain('alasi');
   });
 
+  it('serves accepted words as custom: hashed on the live puzzle, in plain text only once revealed', async () => {
+    const accept = await harness.app.request('/api/admin/word-review', {
+      method: 'POST',
+      headers: { ...adminHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ word: 'alasi', decision: 'accepted' }),
+    });
+    expect(accept.status).toBe(200);
+
+    // Shift the epoch so slot 2 (which received the word) becomes today's puzzle
+    const setEpoch = (daysAgo: number) =>
+      harness.db
+        .updateTable('config')
+        .set({ value: getHelsinkiDateString(new Date(Date.now() - daysAgo * 86_400_000)) })
+        .where('key', '=', 'epoch_date')
+        .execute();
+    await setEpoch(1);
+
+    const liveRes = await harness.app.request('/api/puzzle/2');
+    expect(liveRes.status).toBe(200);
+    const liveText = await liveRes.text();
+    const live = JSON.parse(liveText) as { word_hashes: string[]; custom_word_hashes: string[] };
+    expect(live.custom_word_hashes).toEqual([hashWord('alasi')]);
+    expect(live.word_hashes).toContain(hashWord('kana'));
+    expect(liveText).not.toContain('alasi');
+
+    // Undoing the decision leaves the frozen puzzle, and therefore the flag, in place
+    const undo = await harness.app.request('/api/admin/word-review/decisions/alasi', {
+      method: 'DELETE',
+      headers: adminHeaders(),
+    });
+    expect(undo.status).toBe(200);
+
+    // Slot 1 is today again after a full cycle, so slot 2 is a past puzzle
+    await setEpoch(2);
+    const wordsRes = await harness.app.request('/api/puzzle/2/words');
+    expect(wordsRes.status).toBe(200);
+    const revealed = (await wordsRes.json()) as { words: string[]; custom_words: string[] };
+    expect(revealed.words).toEqual(expect.arrayContaining(['alasi', 'kana']));
+    expect(revealed.custom_words).toEqual(['alasi']);
+  });
+
   it('pushes word_decisions and blocked_words exclusion into SQL while preserving normalization fallback', async () => {
     await harness.db
       .insertInto('word_decisions')

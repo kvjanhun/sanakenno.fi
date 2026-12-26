@@ -88,6 +88,7 @@ Daily puzzle rotation strictly follows `Europe/Helsinki` midnight.
 
 - Both hyphenated and un-hyphenated forms (`aamu-uninen` and `aamuuninen`) resolve to the identical normalized SHA-256 hash in gameplay.
 - Kotus dictionary links, `FoundWords`, `StatsModal` (`Pisin sana`), and revealed word lists in `PuzzleWordsModal` always use canonical hyphenated lemmas.
+- Custom words (accepted via `word_decisions`, absent from Kotus) have no dictionary entry, so `FoundWords` and `PuzzleWordsModal` render them as plain text (`DictionaryWord`). They are derived at serve time from the in-memory Kotus wordlist (`filterCustomWords`): `GET /api/puzzle*` sends only `custom_word_hashes`, and plain-text `custom_words` appears only in `GET /api/puzzle/:number/words`.
 
 ### 6. Daily Streak Integrity & Milestone Separation
 

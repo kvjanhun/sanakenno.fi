@@ -158,6 +158,16 @@ export function getWordlist(): Set<string> {
 }
 
 /**
+ * Return the words that have no entry in the loaded Kotus wordlist (admin-accepted custom words).
+ * Returns `[]` when no wordlist is loaded, so a missing asset never flags every word.
+ */
+export function filterCustomWords(words: readonly string[]): string[] {
+  ensureWordlist();
+  if (_allWords.size === 0) return [];
+  return words.filter((word) => !_allWords.has(normalizeWord(word)));
+}
+
+/**
  * Return the canonical Kotus lemma for a normalized word if present, otherwise returns normalized word.
  */
 export function getCanonicalLemma(word: string): string {

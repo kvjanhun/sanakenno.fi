@@ -5,6 +5,8 @@ export const PuzzleResponseSchema = z.object({
   center: z.string().length(1),
   letters: z.array(z.string().length(1)),
   word_hashes: z.array(z.string()),
+  /** Hashes of admin-accepted words with no Kotus entry; hashed so unfound words never leak. */
+  custom_word_hashes: z.array(z.string()).optional(),
   hint_data: HintDataSchema,
   max_score: z.number().int().nonnegative(),
   puzzle_number: z.number().int().nonnegative(),
@@ -24,6 +26,8 @@ export const PuzzleWordsResponseSchema = z.object({
   center: z.string().length(1),
   letters: z.array(z.string().length(1)),
   words: z.array(z.string()),
+  /** Subset of `words` with no Kotus entry. */
+  custom_words: z.array(z.string()).optional(),
   max_score: z.number().int().nonnegative(),
 });
 
