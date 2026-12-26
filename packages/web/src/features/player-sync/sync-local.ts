@@ -7,6 +7,7 @@ import {
   type SyncProgressPayload,
   type SyncPuzzleState,
 } from '@sanakenno/shared';
+import { writeClearMarker } from '../gameplay/clear-marker.js';
 import { filterVisibleHintIds } from '../gameplay/hint-ids.js';
 import {
   getRawStorage,
@@ -152,6 +153,7 @@ export function clearAllLocalProgress(): void {
   } catch {
     // ignore quota/storage issues
   }
+  writeClearMarker();
 }
 
 function isHintNudgeDismissedLocally(): boolean {

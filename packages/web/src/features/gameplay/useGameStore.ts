@@ -5,29 +5,19 @@ import {
   isPangram,
   MAX_WORD_LENGTH,
   rankForScore,
-  recalcScore,
   scoreWord,
-  STATS_STORAGE_KEY,
   type HintData,
-  type PlayerStats,
   type PuzzleResponse,
 } from '@sanakenno/shared';
 import { postFailedGuess } from '../../api/client.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
+import { createBoardStorage, emptyProgress } from './board-storage.js';
 import { handleAcceptedWordEffects, handleHintUnlockedEffects } from './gameplay-effects.js';
 import { hashWord } from './hash.js';
 import { filterVisibleHintIds, isVisibleHintId } from './hint-ids.js';
-import {
-  isPuzzleRevealed,
-  loadFromStorage,
-  puzzleStateKey,
-  readSavedPuzzleState,
-  recordLocalStatsUpdate,
-  resolvePersistedElapsedMs,
-  saveToStorage,
-  shareText,
-  type PersistedPuzzleState,
-} from './storage.js';
+import { watchOtherTabs } from './other-tabs.js';
+import { storedWords } from './progress-merge.js';
+import { isPuzzleRevealed, puzzleStateKey, readSavedPuzzleState, shareText } from './storage.js';
 import { useUiStore } from './useUiStore.js';
 
 export type { HintData };
@@ -61,6 +51,8 @@ export interface GameState {
   tickTimer: (elapsedMs: number) => void;
   saveState: () => void;
   loadState: () => Promise<void>;
+  /** Add progress another tab has stored for this puzzle to the board, without disturbing play. */
+  absorbStoredProgress: () => Promise<void>;
   copyStatus: () => Promise<void>;
   reset: () => void;
 }
@@ -76,6 +68,11 @@ function readCurrentElapsedMs(storedElapsedMs: number): number {
   const live = liveElapsedMsReader ? liveElapsedMsReader() : storedElapsedMs;
   return Math.max(storedElapsedMs, Number.isFinite(live) && live > 0 ? Math.floor(live) : 0);
 }
+
+const boardStorage = createBoardStorage({
+  getState: () => useGameStore.getState(),
+  setState: (update) => useGameStore.setState(update),
+});
 
 function fisherYatesShuffle<T>(arr: readonly T[]): T[] {
   const a = [...arr];
@@ -103,11 +100,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
   puzzle: null,
   outerLetters: [],
   currentWord: '',
-  foundWords: new Set<string>(),
-  score: 0,
-  hintsUnlocked: new Set<string>(),
-  scoreBeforeHints: null,
-  elapsedMs: 0,
+  ...emptyProgress(),
   timerEpoch: 0,
 
   center: () => get().puzzle?.center ?? '',
@@ -140,11 +133,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
       puzzle: data,
       outerLetters: data.letters.filter((l) => l !== data.center),
       currentWord: '',
-      foundWords: new Set<string>(),
-      score: 0,
-      hintsUnlocked: new Set<string>(),
-      scoreBeforeHints: null,
-      elapsedMs: 0,
+      ...emptyProgress(),
     });
     await get().loadState();
   },
@@ -185,6 +174,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
   },
 
   submitWord: async () => {
+    boardStorage.dropClearedBoard();
     const state = get();
     const { puzzle, currentWord, foundWords } = state;
     if (!puzzle) return;
@@ -201,17 +191,22 @@ export const useGameStore = create<GameState>()((set, get) => ({
     }
     if (foundWords.has(normalized)) return rejectWord('Löysit jo tämän!', normalized);
 
+    await get().absorbStoredProgress();
     const wordHash = await hashWord(normalized);
+    boardStorage.dropClearedBoard();
     const fresh = get();
-    if (
-      !fresh.puzzle ||
-      fresh.puzzle.puzzle_number !== puzzle.puzzle_number ||
-      fresh.foundWords.has(normalized)
-    ) {
+    if (!fresh.puzzle || fresh.puzzle.puzzle_number !== puzzle.puzzle_number) return;
+
+    const isValid = fresh.wordHashSet().has(wordHash);
+    const isStored = storedWords(readSavedPuzzleState(puzzle.puzzle_number)).includes(normalized);
+    if (fresh.foundWords.has(normalized) || (isValid && isStored)) {
+      void get().absorbStoredProgress();
+      // A double Enter submits the same word twice; the first one has already cleared the input.
+      if (fresh.currentWord === currentWord) rejectWord('Löysit jo tämän!', normalized);
       return;
     }
 
-    if (!fresh.wordHashSet().has(wordHash)) {
+    if (!isValid) {
       if (!isPuzzleRevealed(fresh.puzzle.puzzle_number)) {
         postFailedGuess({
           word: normalized,
@@ -278,6 +273,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
   },
 
   unlockHint: (id: string) => {
+    boardStorage.dropClearedBoard();
     const state = get();
     if (!state.puzzle || !isVisibleHintId(id) || state.hintsUnlocked.has(id)) return;
     const wasFirstHint = filterVisibleHintIds(state.hintsUnlocked).length === 0;
@@ -311,104 +307,9 @@ export const useGameStore = create<GameState>()((set, get) => ({
     get().saveState();
   },
 
-  saveState: () => {
-    const { puzzle, foundWords, score, hintsUnlocked, elapsedMs, scoreBeforeHints } = get();
-    if (!puzzle) return;
-    const data: PersistedPuzzleState = {
-      foundWords: [...foundWords],
-      score,
-      hintsUnlocked: filterVisibleHintIds(hintsUnlocked),
-      elapsedMs: Math.max(0, Math.floor(elapsedMs)),
-      scoreBeforeHints,
-    };
-    saveToStorage(puzzleStateKey(puzzle.puzzle_number), data);
-  },
-
-  loadState: async () => {
-    const { puzzle } = get();
-    if (!puzzle) return;
-    const saved = readSavedPuzzleState(puzzle.puzzle_number);
-    if (!saved) {
-      set((s) => ({
-        foundWords: new Set<string>(),
-        score: 0,
-        hintsUnlocked: new Set<string>(),
-        scoreBeforeHints: null,
-        elapsedMs: 0,
-        timerEpoch: s.timerEpoch + 1,
-      }));
-      useUiStore.getState().setHintsHidden(true);
-      return;
-    }
-
-    const hashSet = new Set(puzzle.word_hashes);
-    const validWords: string[] = [];
-    for (const word of saved.foundWords) {
-      if (hashSet.has(await hashWord(word))) validWords.push(word);
-    }
-
-    const allLetters = new Set<string>([puzzle.center, ...puzzle.letters]);
-    const score = recalcScore(validWords, allLetters);
-    const visibleHints = filterVisibleHintIds(saved.hintsUnlocked ?? []);
-    const existingStats = loadFromStorage<PlayerStats>(STATS_STORAGE_KEY)?.records.find(
-      (r) => r.puzzle_number === puzzle.puzzle_number,
-    );
-    const elapsedMs = resolvePersistedElapsedMs(saved, existingStats?.elapsed_ms ?? 0);
-
-    set((s) => ({
-      foundWords: new Set(validWords),
-      score,
-      hintsUnlocked: new Set(visibleHints),
-      scoreBeforeHints: saved.scoreBeforeHints ?? null,
-      elapsedMs,
-      timerEpoch: s.timerEpoch + 1,
-    }));
-
-    const needsMigration =
-      saved.elapsedMs === undefined ||
-      saved.startedAt !== undefined ||
-      saved.totalPausedMs !== undefined ||
-      saved.lastActiveAt !== undefined;
-    if (
-      score !== saved.score ||
-      validWords.length !== saved.foundWords.length ||
-      elapsedMs !== saved.elapsedMs ||
-      needsMigration
-    ) {
-      saveToStorage<PersistedPuzzleState>(puzzleStateKey(puzzle.puzzle_number), {
-        foundWords: validWords,
-        score,
-        hintsUnlocked: visibleHints,
-        elapsedMs,
-        scoreBeforeHints: saved.scoreBeforeHints ?? null,
-      });
-    }
-
-    const hasHintsOpened = visibleHints.length > 0;
-    useUiStore.getState().setHintsHidden(!hasHintsOpened);
-
-    if (validWords.length > 0) {
-      const viewingDate = useUiStore.getState().viewingPuzzleDate;
-      const isDaily =
-        viewingDate === null && (puzzle.date ? puzzle.date === getHelsinkiDateString() : true);
-      const newRank = rankForScore(score, puzzle.max_score);
-      const bestNoHintScore = visibleHints.length === 0 ? score : (saved.scoreBeforeHints ?? 0);
-
-      recordLocalStatsUpdate({
-        puzzleNumber: puzzle.puzzle_number,
-        dateStr: viewingDate ?? puzzle.date ?? getHelsinkiDateString(),
-        rank: newRank,
-        score,
-        maxScore: puzzle.max_score,
-        foundWords: new Set(validWords),
-        validLetters: allLetters,
-        hintsUsed: visibleHints.length,
-        elapsedMs,
-        bestNoHintScore,
-        isDaily,
-      });
-    }
-  },
+  saveState: boardStorage.saveState,
+  loadState: boardStorage.loadState,
+  absorbStoredProgress: boardStorage.absorbStoredProgress,
 
   copyStatus: async () => {
     const { puzzle, score, hintsUnlocked, scoreBeforeHints } = get();
@@ -432,11 +333,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
       puzzle: null,
       outerLetters: [],
       currentWord: '',
-      foundWords: new Set<string>(),
-      score: 0,
-      hintsUnlocked: new Set<string>(),
-      scoreBeforeHints: null,
-      elapsedMs: 0,
+      ...emptyProgress(),
       timerEpoch: s.timerEpoch + 1,
     }));
   },
@@ -447,3 +344,11 @@ useAuthStore.subscribe((state, prevState) => {
     void useGameStore.getState().loadState();
   }
 });
+
+watchOtherTabs(
+  () => {
+    const { puzzle } = useGameStore.getState();
+    return puzzle && puzzleStateKey(puzzle.puzzle_number);
+  },
+  () => void useGameStore.getState().absorbStoredProgress(),
+);

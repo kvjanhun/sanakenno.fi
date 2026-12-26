@@ -70,12 +70,18 @@ export function GameplayView(): React.JSX.Element {
     useGameStore.getState().tickTimer(elapsed);
   });
 
+  // Until the timer has restarted from a replaced board, its time belongs to the old one.
+  const restoredEpochRef = useRef<number | null>(null);
+
   useEffect(() => {
-    setLiveElapsedMsReader(timer.getElapsedMs);
+    setLiveElapsedMsReader(() =>
+      restoredEpochRef.current === useGameStore.getState().timerEpoch ? timer.getElapsedMs() : 0,
+    );
     return () => setLiveElapsedMsReader(null);
   }, [timer]);
 
   useEffect(() => {
+    restoredEpochRef.current = timerEpoch;
     if (puzzleNumber !== null) {
       timer.restore(useGameStore.getState().elapsedMs);
     } else {

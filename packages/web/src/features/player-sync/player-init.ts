@@ -3,6 +3,7 @@ import {
   postPlayerTransferUse,
   postSyncPreferences,
 } from '../../api/client.js';
+import { readClearMarker } from '../gameplay/clear-marker.js';
 import { loadStoredToken, removeFromStorage, saveToStorage } from '../gameplay/storage.js';
 import {
   AUTH_TOKEN_STORAGE_KEY,
@@ -59,6 +60,7 @@ export async function recoverSessionWithPlayerKey(
 ): Promise<PlayerKeyRecoveryResult> {
   if (!/^[0-9a-f]{64}$/i.test(storedPlayerKey)) return { status: 'rejected' };
   try {
+    const marker = readClearMarker();
     const local = gatherLocalData();
     const res = await postPlayerTransferUse(
       {
@@ -68,6 +70,8 @@ export async function recoverSessionWithPlayerKey(
       },
       null,
     );
+    // Progress was deleted while the request was under way: its answer must not bring it back.
+    if (readClearMarker() !== marker) return { status: 'transient_error' };
     saveToStorage(AUTH_TOKEN_STORAGE_KEY, res.token);
     saveToStorage(PLAYER_KEY_STORAGE_KEY, storedPlayerKey);
     const sessionCount = res.session_count ?? 1;
@@ -154,6 +158,7 @@ export async function createOrGetPlayerIdentity(
     const { player_key, token, player_id } = await postPlayerAuthInit();
 
     let activeToken = token;
+    const marker = readClearMarker();
     const local = gatherLocalData();
     const hasUncoveredLocalProgress =
       local.stats.records.some((r) => !pendingSlots?.has(r.puzzle_number)) ||
@@ -171,6 +176,8 @@ export async function createOrGetPlayerIdentity(
         activeToken = res.token;
       }
     }
+    // Progress was deleted after it was uploaded: do not adopt the identity that now holds it.
+    if (readClearMarker() !== marker) return null;
 
     saveToStorage(AUTH_TOKEN_STORAGE_KEY, activeToken);
     saveToStorage(PLAYER_KEY_STORAGE_KEY, player_key);
