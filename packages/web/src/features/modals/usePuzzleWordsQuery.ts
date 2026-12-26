@@ -10,6 +10,9 @@ export function usePuzzleWordsQuery(puzzleNumber: number | null, enabled = true)
   return useQuery<PuzzleWordsResponse>({
     queryKey: ['puzzle-words', puzzleNumber],
     enabled: enabled && puzzleNumber !== null,
+    // Fail instead of pausing while offline, so the modal can say so, then retry on reconnect.
+    networkMode: 'always',
+    refetchOnReconnect: true,
     queryFn: async () => {
       const res = await apiClient.api.puzzle[':number'].words.$get({
         param: { number: String(puzzleNumber) },
