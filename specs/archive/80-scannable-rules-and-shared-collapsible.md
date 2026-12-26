@@ -2,7 +2,8 @@
 
 Status: shipped
 Branch: spec/80-scannable-rules-and-shared-collapsible (delivered in the shared batch PR from `batch/docs-and-dictionary-links`)
-Execution: isolated
+Execution: sequential
+Depends on: Spec 79
 
 ## 1. Objective
 

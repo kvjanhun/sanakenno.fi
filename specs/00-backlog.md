@@ -86,6 +86,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 79  | [Clearer Rules & App Install Instructions](archive/79-rules-and-app-install-instructions.md) | `shipped` | Rewrite and restyle `RulesModal`, and give it the `"Pelaa sovelluksena"` install instructions, now per platform, instead of `SettingsModal`. |
 | 80  | [Scannable Rules & Shared Collapsible](archive/80-scannable-rules-and-shared-collapsible.md) | `shipped` | Give `RulesModal` icon-led section headings, short icon rows and points badges, show install steps for one device at a time, and use one `Collapsible` there and for privacy and licenses in `SettingsModal`. |
 | 81  | [Game Instructions Wording & Readable Keys](archive/81-game-instructions-wording-and-readable-keys.md) | `shipped` | Title `RulesModal` `"Peliohjeet"`, tighten its texts, show keyboard keys as larger icons, and use the official Android robot (CC BY 3.0) with a neutral icon for iPhone and iPad. |
+| 82  | [Hosting Docs Ownership & Version Backfill](archive/82-hosting-docs-ownership-and-version-backfill.md) | `shipped` | Name Turso and SQLite correctly per environment, make `PROJECT_MAP.md` §3 the one home for hosting details, and give pull request #2 its own version `2026.12.6` before this batch's `2026.12.7`. |
 
 ## Future Ideas
 

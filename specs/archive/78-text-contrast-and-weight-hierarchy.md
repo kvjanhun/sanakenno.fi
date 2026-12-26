@@ -2,7 +2,8 @@
 
 Status: shipped
 Branch: spec/78-text-contrast-and-weight-hierarchy (delivered in the shared batch PR from `batch/docs-and-dictionary-links`)
-Execution: isolated
+Execution: sequential
+Depends on: Spec 77
 
 ## 1. Objective
 

@@ -2,7 +2,8 @@
 
 Status: shipped
 Branch: spec/77-custom-word-dictionary-links (delivered in the shared batch PR from `batch/docs-and-dictionary-links`)
-Execution: isolated
+Execution: sequential
+Depends on: Spec 76
 
 ## 1. Objective
 

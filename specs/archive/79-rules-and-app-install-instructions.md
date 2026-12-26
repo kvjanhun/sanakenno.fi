@@ -2,7 +2,8 @@
 
 Status: shipped
 Branch: spec/79-rules-and-app-install-instructions (delivered in the shared batch PR from `batch/docs-and-dictionary-links`)
-Execution: isolated
+Execution: sequential
+Depends on: Spec 78
 
 ## 1. Objective
 
