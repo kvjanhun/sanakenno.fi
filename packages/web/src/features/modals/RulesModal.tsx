@@ -277,10 +277,11 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
                   <>
                     Paina <BrowserItem icon={ShareIcon}>Jaa</BrowserItem>. Jos painiketta ei näy,
                     paina ensin{' '}
-                    <Strong>
+                    {/* `relative` keeps the sr-only text inside the scrolling modal body. */}
+                    <strong className="relative font-bold">
                       <span aria-hidden="true">•••</span>
                       <span className="sr-only">kolmen pisteen painiketta</span>
-                    </Strong>
+                    </strong>
                     .
                   </>,
                   <>
