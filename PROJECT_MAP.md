@@ -22,7 +22,7 @@ sanakenno.fi/
     archive/                 # Shipped historical specs (superseded point-in-time slices)
   packages/
     shared/                  # @sanakenno/shared — Pure Finnish game logic (finnish primitives, scoring, hint-data, inflection-hint, stats, achievements, sync-merge, kotus lemma links, share-text, honeycomb-theme, auth-types), unpadded CalVer `version-history.json` & helpers (`APP_VERSION`, `VERSION_HISTORY`), & bounded Zod schemas
-    server/                  # @sanakenno/server — Hono RPC API + Kysely SQLite layer + Cloud Run edge middleware
+    server/                  # @sanakenno/server — Hono RPC API + Kysely Turso/SQLite layer + Cloud Run edge middleware
       src/
         edge-middleware.ts   # Canonical 302 host redirect (www -> sanakenno.fi), staging `X-Robots-Tag: noindex, nofollow` & `/robots.txt` (`APP_ENV=staging`), single-config hono/secure-headers security headers, immutable `/assets/*` caching, zero-DB MAINTENANCE_MODE app & PWA static serving
         lib/                 # Shared server utilities (@hono/zod-validator error hook helper)
@@ -72,11 +72,12 @@ Daily puzzle rotation strictly follows `Europe/Helsinki` midnight.
 
 ### 3. Production Runtime & Database Persistence
 
-- Sanakenno runs on Google Cloud Run (`europe-north1`, `512Mi` RAM, `--cpu-boost`, `--max-instances 3`) backed by managed **Turso (libSQL)** in `aws-eu-north-1` (`kysely-libsql`), with `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` injected via GCP Secret Manager.
-- The production Docker container runs compiled ESM JavaScript directly via `node packages/server/dist/index.js` (compiled from `@sanakenno/shared` and `@sanakenno/server`). Local development and Vitest suites use `better-sqlite3` (`kysely-sqlite`) with zero Turso account requirement.
+- Sanakenno runs on Google Cloud Run (`europe-north1`, `512Mi` RAM, `--cpu-boost`, `--max-instances 3`), deployed from `main` by [`.github/workflows/ci-web.yml`](.github/workflows/ci-web.yml), backed by managed **Turso (libSQL)** in `aws-eu-north-1` (`kysely-libsql`), with `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` injected via GCP Secret Manager.
+- Same-repo pull requests deploy tagged preview revisions to `sanakenno-staging` (`APP_ENV=staging`, `--max-instances 1`) on ephemeral auto-seeded SQLite, without Turso or Resend secrets. A sticky PR comment links the preview, and closing the PR removes its tag.
+- The production Docker container runs compiled ESM JavaScript directly via `node packages/server/dist/index.js` (compiled from `@sanakenno/shared` and `@sanakenno/server`). Without `TURSO_DATABASE_URL`, the server uses `better-sqlite3` (`kysely-sqlite`), so local development, tests, and staging need no Turso account.
 - Setting `MAINTENANCE_MODE=true` boots `createMaintenanceApp()` without opening any database (`200` on `/api/health`, `503` Finnish maintenance responses elsewhere).
 - `SIGTERM` and `SIGINT` handlers in `packages/server/src/index.ts` close incoming HTTP traffic, run `PRAGMA wal_checkpoint(TRUNCATE)` on local SQLite, and destroy the Kysely pool cleanly before container termination.
-- `GET /commit.txt` serves the stamped `./dist/commit.txt` SHA or `process.env.GIT_COMMIT` for deployment parity verification.
+- `GET /commit.txt` serves the stamped `./dist/commit.txt` SHA or `process.env.GIT_COMMIT` with `Cache-Control: no-store` for deployment parity verification.
 
 ### 4. Language Convention
 

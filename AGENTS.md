@@ -42,7 +42,7 @@ Enforced mechanically by [`tests/architecture.test.ts`](tests/architecture.test.
 | Layer         | Tech                                            | Mechanical Rule                                                                            |
 | ------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Shared domain | `@sanakenno/shared` (Zod + pure TS)             | Pure functions & shared schemas only. Zero I/O or framework imports.                       |
-| Database      | SQLite (`better-sqlite3`) + **Kysely**          | All SQL lives in `*.queries.ts` modules using typed Kysely queries.                        |
+| Database      | **Kysely** on Turso (libSQL) in production, SQLite (`better-sqlite3`) elsewhere | All SQL lives in `*.queries.ts` modules using typed Kysely queries.                        |
 | API Server    | **Hono** + **Hono RPC** (`hc<AppType>`)         | Route files (`*.routes.ts`) validate via Zod and call `*.queries.ts`; never raw SQL.       |
 | Web Frontend  | **React 19** + **TanStack Query** + **Zustand** | Never call `fetch()` directly in components/stores; always go through `src/api/client.ts`. |
 | Styling       | **Tailwind CSS 4** + CSS custom properties      | Use `var(--color-*)` design tokens; never hardcode hex colours in `.tsx` files.            |
