@@ -31,6 +31,7 @@ import {
   recoverSessionWithPlayerKey,
   type CreatePlayerIdentityOptions,
 } from './player-init.js';
+import { playerErrorMessage } from './player-error-message.js';
 import {
   applySyncedProgressResponse,
   AUTH_TOKEN_STORAGE_KEY,
@@ -225,10 +226,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       );
       set({ isLoading: false });
     } catch (err: unknown) {
-      set({
-        isLoading: false,
-        error: err instanceof Error ? err.message : 'Alustus epäonnistui',
-      });
+      set({ isLoading: false, error: playerErrorMessage(err, 'Alustus epäonnistui') });
     }
   },
 
@@ -270,10 +268,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       get().revealShareOptions();
       set({ isLoading: false });
     } catch (err: unknown) {
-      set({
-        isLoading: false,
-        error: err instanceof Error ? err.message : 'Sähköpostin lähetys epäonnistui',
-      });
+      set({ isLoading: false, error: playerErrorMessage(err, 'Sähköpostin lähetys epäonnistui') });
     }
   },
 
@@ -314,10 +309,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       pullAndMergeData(res, () => void get().syncPreferences());
       get().bumpSyncRevision();
     } catch (err: unknown) {
-      set({
-        isLoading: false,
-        error: err instanceof Error ? err.message : 'Yhdistäminen epäonnistui',
-      });
+      set({ isLoading: false, error: playerErrorMessage(err, 'Yhdistäminen epäonnistui') });
     }
   },
 
@@ -332,10 +324,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       removeFromStorage(LINKED_STATE_STORAGE_KEY);
       set({ playerKey: player_key, sessionCount: 1, isLinked: false, isLoading: false });
     } catch (err: unknown) {
-      set({
-        isLoading: false,
-        error: err instanceof Error ? err.message : 'Tunnisteen vaihto epäonnistui',
-      });
+      set({ isLoading: false, error: playerErrorMessage(err, 'Tunnisteen vaihto epäonnistui') });
     }
   },
 

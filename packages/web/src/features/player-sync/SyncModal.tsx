@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ModalShell } from '../modals/ModalShell.js';
+import { playerErrorMessage } from './player-error-message.js';
 import { SyncModalSubViews, type SyncSubViewMode } from './SyncModalSubViews.js';
 import { useAuthStore } from './useAuthStore.js';
 
@@ -13,7 +14,6 @@ type ViewMode = 'options' | SyncSubViewMode;
 
 export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.Element {
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
-  const playerKey = useAuthStore((s) => s.playerKey);
   const isLoading = useAuthStore((s) => s.isLoading);
   const error = useAuthStore((s) => s.error);
   const sessionCount = useAuthStore((s) => s.sessionCount);
@@ -23,24 +23,34 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
   const [copiedTarget, setCopiedTarget] = useState<'code' | 'link' | null>(null);
   const [ticketData, setTicketData] = useState<{ ticket: string; code: string } | null>(null);
   const [isTicketLoading, setIsTicketLoading] = useState(false);
+  const [ticketError, setTicketError] = useState<string | null>(null);
+  const [wasShown, setWasShown] = useState(false);
+
+  // Set in the opening render itself, so the create button never flashes before the request starts.
+  if (show !== wasShown) {
+    setWasShown(show);
+    setTicketError(null);
+    if (show && isLoggedIn) setIsTicketLoading(true);
+  }
 
   const connectUrl = useMemo(() => {
     if (typeof window === 'undefined') return '';
-    const codeOrTicket = ticketData?.ticket || playerKey;
-    if (!codeOrTicket) return '';
-    return `${window.location.origin}/?connect=${encodeURIComponent(codeOrTicket)}`;
-  }, [ticketData, playerKey]);
+    if (!ticketData) return '';
+    return `${window.location.origin}/?connect=${encodeURIComponent(ticketData.ticket)}`;
+  }, [ticketData]);
 
   const fetchTransferTicket = useCallback(() => {
     setIsTicketLoading(true);
+    setTicketError(null);
     void useAuthStore
       .getState()
       .requestTransferTicket()
       .then((res) => {
         setTicketData({ ticket: res.ticket, code: res.code });
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         setTicketData(null);
+        setTicketError(playerErrorMessage(err, 'Koodin luominen epäonnistui'));
       })
       .finally(() => {
         setIsTicketLoading(false);
@@ -117,6 +127,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
   }, [emailInput]);
 
   const isOptionsMode = mode === 'options';
+  const optionsError = error ?? ticketError;
 
   return (
     <ModalShell
@@ -135,7 +146,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
             linkin.
           </p>
 
-          {error && (
+          {optionsError && (
             <div
               role="alert"
               className="p-3 rounded-lg text-sm font-medium"
@@ -144,7 +155,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                 color: 'var(--color-error)',
               }}
             >
-              {error}
+              {optionsError}
             </div>
           )}
 
@@ -158,7 +169,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
             >
               Tämän laitteen yhdistämiskoodi
             </span>
-            {!isLoggedIn && !ticketData && !isTicketLoading ? (
+            {!ticketData && !isTicketLoading ? (
               <>
                 <p className="text-xs m-0" style={{ color: 'var(--color-text-primary)' }}>
                   Luo yhdistämiskoodi tai -linkki, jos haluat siirtää tämän laitteen pelitiedot
@@ -212,13 +223,13 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                         Luodaan koodia...
                       </span>
                     ) : (
-                      ticketData?.code || playerKey || '—'
+                      ticketData?.code
                     )}
                   </div>
                   <button
                     type="button"
-                    onClick={() => copyText(ticketData?.code || playerKey || '', 'code')}
-                    disabled={isTicketLoading || (!ticketData && !playerKey)}
+                    onClick={() => copyText(ticketData?.code ?? '', 'code')}
+                    disabled={isTicketLoading || !ticketData}
                     aria-label={copiedTarget === 'code' ? 'Kopioitu!' : 'Kopioi koodi'}
                     className="h-10 px-3 rounded-lg border-none text-xs font-semibold cursor-pointer shrink-0 transition-opacity hover:opacity-90 disabled:opacity-50"
                     style={{
