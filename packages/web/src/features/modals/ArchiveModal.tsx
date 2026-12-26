@@ -226,15 +226,15 @@ export function ArchiveModal({
         }
       >
         {isLoading ? (
-          <div className="text-sm py-6 text-center" style={{ color: 'var(--color-text-tertiary)' }}>
+          <div className="text-sm py-6 text-center" style={{ color: 'var(--color-text-primary)' }}>
             Ladataan...
           </div>
         ) : isError ? (
-          <div className="text-sm py-6 text-center" style={{ color: 'var(--color-text-tertiary)' }}>
+          <div className="text-sm py-6 text-center" style={{ color: 'var(--color-text-primary)' }}>
             Arkiston lataus epäonnistui.
           </div>
         ) : entries.length === 0 ? (
-          <div className="text-sm py-6 text-center" style={{ color: 'var(--color-text-tertiary)' }}>
+          <div className="text-sm py-6 text-center" style={{ color: 'var(--color-text-primary)' }}>
             Ei arkistoituja kennoja.
           </div>
         ) : (
@@ -242,13 +242,13 @@ export function ArchiveModal({
             {archiveProgress && (
               <div
                 className="flex items-center justify-between gap-2 text-xs px-0.5"
-                style={{ color: 'var(--color-text-secondary)' }}
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 <div className="flex flex-col leading-tight min-w-0 tabular-nums">
-                  <span>
+                  <span className="font-semibold">
                     Pelattu {archiveProgress.playedCount} / {archiveProgress.totalCount}
                   </span>
-                  <span style={{ color: 'var(--color-text-tertiary)' }}>
+                  <span style={{ color: 'var(--color-text-primary)' }}>
                     {archiveProgress.fullBoardCount}{' '}
                     {archiveProgress.fullBoardCount === 1 ? 'täysi kenno' : 'täyttä kennoa'}
                   </span>
@@ -344,7 +344,7 @@ export function ArchiveModal({
             <p
               id="confirm-reveal-desc"
               className="text-xs leading-relaxed m-0"
-              style={{ color: 'var(--color-text-secondary)' }}
+              style={{ color: 'var(--color-text-primary)' }}
             >
               Vastauksien paljastamisen jälkeen tästä kennosta ei enää kerry tilastoja.
             </p>

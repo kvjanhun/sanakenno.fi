@@ -32,7 +32,7 @@ export function SyncModalSubViews({
         className="space-y-4 text-sm"
         style={{ color: 'var(--color-text-primary)' }}
       >
-        <p className="m-0" style={{ color: 'var(--color-text-secondary)' }}>
+        <p className="m-0" style={{ color: 'var(--color-text-primary)' }}>
           Lähetämme yhdistämislinkin sähköpostiisi. Voit avata sen toisella laitteella jatkaaksesi
           peliäsi.
         </p>
@@ -51,8 +51,8 @@ export function SyncModalSubViews({
         <div className="space-y-1.5">
           <label
             htmlFor="sync-email-input"
-            className="text-xs font-semibold uppercase tracking-wider block"
-            style={{ color: 'var(--color-text-secondary)' }}
+            className="text-xs font-bold uppercase tracking-wider block"
+            style={{ color: 'var(--color-text-primary)' }}
           >
             Sähköpostiosoite
           </label>
@@ -106,7 +106,7 @@ export function SyncModalSubViews({
     return (
       <div className="space-y-4 text-sm text-center" style={{ color: 'var(--color-text-primary)' }}>
         <p className="font-medium m-0">Linkki lähetetty osoitteeseen {emailInput}!</p>
-        <p className="m-0" style={{ color: 'var(--color-text-secondary)' }}>
+        <p className="m-0" style={{ color: 'var(--color-text-primary)' }}>
           Avaa linkki sillä laitteella tai selaimella, johon haluat siirtää sanapelisi.
         </p>
         <button
@@ -130,7 +130,7 @@ export function SyncModalSubViews({
         <p
           className="m-0"
           style={{
-            color: 'var(--color-text-secondary)',
+            color: 'var(--color-text-primary)',
             fontSize: '0.78rem',
             lineHeight: '1.4',
           }}
@@ -176,7 +176,7 @@ export function SyncModalSubViews({
       <p
         className="m-0"
         style={{
-          color: 'var(--color-text-secondary)',
+          color: 'var(--color-text-primary)',
           fontSize: '0.78rem',
           lineHeight: '1.4',
         }}

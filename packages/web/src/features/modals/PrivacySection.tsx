@@ -29,7 +29,7 @@ export function PrivacySection(): React.JSX.Element {
           strokeWidth={2.5}
           className="shrink-0 transition-transform duration-150 group-open:rotate-180"
           style={{
-            color: 'var(--color-text-tertiary)',
+            color: 'var(--color-text-secondary)',
           }}
         />
       </summary>
@@ -38,7 +38,7 @@ export function PrivacySection(): React.JSX.Element {
         className="px-3 pb-3 pt-2.5 space-y-2.5 text-[11px] leading-relaxed border-t"
         style={{
           borderColor: 'var(--color-border)',
-          color: 'var(--color-text-secondary)',
+          color: 'var(--color-text-primary)',
         }}
       >
         <div>

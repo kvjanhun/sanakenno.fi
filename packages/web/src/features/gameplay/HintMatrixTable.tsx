@@ -53,7 +53,7 @@ export function HintMatrixTable({
           ))}
         </colgroup>
         <thead>
-          <tr style={{ color: 'var(--color-text-secondary)' }}>
+          <tr style={{ color: 'var(--color-text-primary)' }}>
             <th className="text-left font-semibold pb-1 w-[28px] pl-1 text-[11px]">Kirj.</th>
             <th
               className="text-right font-semibold pb-1 w-[32px] pr-2 text-[11px]"

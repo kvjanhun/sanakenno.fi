@@ -67,10 +67,7 @@ export function LockedHintCard({
           </span>
           <LevelPips level={0} />
         </div>
-        <p
-          className="text-[12px] leading-snug m-0"
-          style={{ color: 'var(--color-text-secondary)' }}
-        >
+        <p className="text-[12px] leading-snug m-0" style={{ color: 'var(--color-text-primary)' }}>
           {description}
         </p>
       </div>
@@ -121,7 +118,7 @@ export function ClueLockedRow({
         </span>
         <span
           className="text-[11px] truncate leading-tight"
-          style={{ color: 'var(--color-text-secondary)' }}
+          style={{ color: 'var(--color-text-primary)' }}
         >
           {description}
         </span>
@@ -142,14 +139,21 @@ export function ClueLockedRow({
   );
 }
 
-/** Section label inside unlocked clue blocks. */
-function ClueLabel({ children }: { children: React.ReactNode }): React.JSX.Element {
+/** Section label inside unlocked clue blocks: bold title, regular-weight explanation. */
+function ClueLabel({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}): React.JSX.Element {
   return (
     <div
-      className="text-[11px] tracking-wider pl-0.5 mb-1 leading-none"
-      style={{ color: 'var(--color-text-secondary)' }}
+      className="flex items-baseline gap-1.5 text-[11px] pl-0.5 mb-1 leading-none"
+      style={{ color: 'var(--color-text-primary)' }}
     >
-      {children}
+      <span className="font-bold">{title}</span>
+      <span>{description}</span>
     </div>
   );
 }
@@ -166,7 +170,7 @@ export function PangramClues({ data }: { data: DerivedHintData }): React.JSX.Ele
       data-testid="clue-section-pangrams"
       className="w-full flex flex-col justify-center shrink-0"
     >
-      <ClueLabel>Pangrammit · alkukirjain (pituus)</ClueLabel>
+      <ClueLabel title="Pangrammit" description="alkukirjain (pituus)" />
       <div className="flex flex-wrap items-center gap-1.5 pl-0.5">
         {data.unfoundPangrams.map((p, idx) => (
           <span
@@ -208,7 +212,7 @@ export function PangramClues({ data }: { data: DerivedHintData }): React.JSX.Ele
 export function PairClues({ pairs }: { pairs: PairEntry[] }): React.JSX.Element {
   return (
     <div data-testid="clue-section-pairs" className="w-full flex flex-col justify-center shrink-0">
-      <ClueLabel>Alkuparit · 7 yleisintä jäljellä</ClueLabel>
+      <ClueLabel title="Alkuparit" description="7 yleisintä jäljellä" />
       <div className="flex flex-wrap items-center gap-1.5 pl-0.5">
         {pairs.length === 0 ? (
           <span
@@ -247,7 +251,7 @@ export function SuffixClues({ suffixes }: { suffixes: SuffixEntry[] }): React.JS
       data-testid="clue-section-suffixes"
       className="w-full flex flex-col justify-center shrink-0"
     >
-      <ClueLabel>Sananpäätteet · 7 yleisintä jäljellä</ClueLabel>
+      <ClueLabel title="Sananpäätteet" description="7 yleisintä jäljellä" />
       <div className="flex flex-wrap items-center gap-1.5 pl-0.5">
         {suffixes.length === 0 ? (
           <span

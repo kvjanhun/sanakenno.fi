@@ -10,7 +10,7 @@ type ChipStyle = { background: string; color: string; border?: string };
 const CHIP: Record<'ok' | 'error' | 'special', ChipStyle> = {
   ok: {
     background: 'transparent',
-    color: 'var(--color-text-secondary)',
+    color: 'var(--color-text-primary)',
   },
   special: {
     background: 'var(--color-accent)',
@@ -54,7 +54,7 @@ export function MessageBar({
   const visible = !!(message || secondaryMessage);
   return (
     <div
-      className="flex justify-center items-center gap-2 text-sm font-medium min-h-[1.5rem] transition-opacity duration-300"
+      className="flex justify-center items-center gap-2 text-sm font-semibold min-h-[1.5rem] transition-opacity duration-300"
       style={{ opacity: visible ? 1 : 0 }}
       role="status"
       aria-live="polite"

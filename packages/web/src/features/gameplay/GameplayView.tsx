@@ -290,7 +290,7 @@ export function GameplayView(): React.JSX.Element {
           }}
         >
           {isLoading && !puzzle && (
-            <div className="text-center py-16" style={{ color: 'var(--color-text-secondary)' }}>
+            <div className="text-center py-16" style={{ color: 'var(--color-text-primary)' }}>
               Ladataan...
             </div>
           )}

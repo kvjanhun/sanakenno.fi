@@ -63,14 +63,11 @@ export function HintPanels({
 
   const counter = (
     <span
-      className="text-[12px] font-semibold whitespace-nowrap"
+      className="text-[12px] font-bold whitespace-nowrap"
       style={{ color: 'var(--color-text-primary)', fontVariantNumeric: 'tabular-nums' }}
       data-testid="hint-words-counter"
     >
-      {data.wordsRemaining}/{data.wordCount}{' '}
-      <span className="font-normal" style={{ color: 'var(--color-text-secondary)' }}>
-        sanaa jäljellä
-      </span>
+      {data.wordsRemaining}/{data.wordCount} <span className="font-normal">sanaa jäljellä</span>
     </span>
   );
 
@@ -101,7 +98,7 @@ export function HintPanels({
             title="Näytä avut"
             onClick={() => setHidden(false)}
             className="cursor-pointer border-none bg-transparent rounded-md pl-2 pr-1 h-7 -mr-1 inline-flex items-center gap-1 text-[12px] font-semibold transition-colors hover:bg-[var(--color-bg-secondary)]"
-            style={{ color: 'var(--color-text-secondary)' }}
+            style={{ color: 'var(--color-text-primary)' }}
           >
             <span>Näytä avut</span>
             <span className="w-5 h-7 inline-flex items-center justify-center">
@@ -160,7 +157,7 @@ export function HintPanels({
                   </div>
                   <p
                     className="text-xs leading-snug m-0 mt-0.5"
-                    style={{ color: 'var(--color-text-secondary)' }}
+                    style={{ color: 'var(--color-text-primary)' }}
                   >
                     Kokeile Avut-valikkoa — saat vihjeitä sanoihin.
                   </p>
@@ -182,7 +179,7 @@ export function HintPanels({
 
                 <label
                   className="inline-flex items-center gap-1.5 min-h-[28px] text-[11px] leading-tight cursor-pointer select-none"
-                  style={{ color: 'var(--color-text-secondary)' }}
+                  style={{ color: 'var(--color-text-primary)' }}
                 >
                   <input
                     type="checkbox"
@@ -203,7 +200,7 @@ export function HintPanels({
                 aria-label="Sulje vinkki"
                 onClick={dismissHintNudge}
                 className="absolute top-2 right-2 w-6 h-6 rounded-md border-none bg-transparent inline-flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--color-bg-secondary)]"
-                style={{ color: 'var(--color-text-tertiary)' }}
+                style={{ color: 'var(--color-text-secondary)' }}
               >
                 <CloseIcon size={14} />
               </button>
@@ -275,7 +272,7 @@ export function HintPanels({
             title="Piilota avut"
             onClick={() => setHidden(true)}
             className="cursor-pointer border-none bg-transparent rounded-md w-7 h-7 -mr-1 inline-flex items-center justify-center transition-colors hover:bg-[var(--color-bg-secondary)]"
-            style={{ color: 'var(--color-text-secondary)' }}
+            style={{ color: 'var(--color-text-primary)' }}
           >
             <ChevronDownIcon size={16} strokeWidth={2.5} style={{ transform: 'rotate(180deg)' }} />
           </button>

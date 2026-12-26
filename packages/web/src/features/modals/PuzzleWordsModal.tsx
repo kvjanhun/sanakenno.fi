@@ -165,7 +165,7 @@ export function PuzzleWordsModal({
             style={{
               backgroundColor: 'var(--color-bg-primary)',
               borderColor: 'var(--color-border)',
-              color: 'var(--color-text-secondary)',
+              color: 'var(--color-text-primary)',
             }}
           >
             {foundCount}/{sortedWords.length} löydetty
@@ -224,7 +224,7 @@ export function PuzzleWordsModal({
       {isLoading && (
         <div
           className="flex-1 text-sm py-4 text-center"
-          style={{ color: 'var(--color-text-secondary)' }}
+          style={{ color: 'var(--color-text-primary)' }}
         >
           Ladataan...
         </div>
@@ -233,7 +233,7 @@ export function PuzzleWordsModal({
       {isError && (
         <div
           className="flex-1 text-sm py-4 text-center"
-          style={{ color: 'var(--color-text-secondary)' }}
+          style={{ color: 'var(--color-text-primary)' }}
         >
           Sanalistaa ei voitu ladata.
         </div>
@@ -244,7 +244,7 @@ export function PuzzleWordsModal({
           {filteredEntries.length === 0 ? (
             <div
               className="text-sm py-6 text-center"
-              style={{ color: 'var(--color-text-secondary)' }}
+              style={{ color: 'var(--color-text-primary)' }}
             >
               {emptyFilterMessage}
             </div>

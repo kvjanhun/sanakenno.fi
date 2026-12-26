@@ -100,8 +100,8 @@ export function SettingsModal({
       <div className="space-y-4">
         <div className="space-y-1.5">
           <h3
-            className="text-xs font-semibold tracking-wide uppercase"
-            style={{ color: 'var(--color-text-secondary)' }}
+            className="text-xs font-bold tracking-wide uppercase"
+            style={{ color: 'var(--color-text-primary)' }}
           >
             Ulkoasu
           </h3>
@@ -159,8 +159,8 @@ export function SettingsModal({
 
         <div className="space-y-1.5">
           <h3
-            className="text-xs font-semibold tracking-wide uppercase"
-            style={{ color: 'var(--color-text-secondary)' }}
+            className="text-xs font-bold tracking-wide uppercase"
+            style={{ color: 'var(--color-text-primary)' }}
           >
             Synkronointi
           </h3>
@@ -195,7 +195,7 @@ export function SettingsModal({
                           : 'text-[11px] font-semibold'
                     }
                     style={
-                      cloudStatus === 'ready' ? { color: 'var(--color-text-secondary)' } : undefined
+                      cloudStatus === 'ready' ? { color: 'var(--color-text-primary)' } : undefined
                     }
                   >
                     {cloudStatus === 'active'
@@ -207,7 +207,7 @@ export function SettingsModal({
                 </div>
                 <div
                   className="flex items-center gap-2 text-[11px]"
-                  style={{ color: 'var(--color-text-secondary)' }}
+                  style={{ color: 'var(--color-text-primary)' }}
                 >
                   <div className="w-4 h-4 flex items-center justify-center shrink-0">
                     <SmartphoneIcon
@@ -228,7 +228,7 @@ export function SettingsModal({
 
               <p
                 style={{
-                  color: 'var(--color-text-secondary)',
+                  color: 'var(--color-text-primary)',
                   fontSize: '0.72rem',
                   lineHeight: '1.35',
                 }}
@@ -325,7 +325,7 @@ export function SettingsModal({
                 size={14}
                 strokeWidth={2.5}
                 className="shrink-0 transition-transform duration-150 group-open:rotate-180"
-                style={{ color: 'var(--color-text-tertiary)' }}
+                style={{ color: 'var(--color-text-secondary)' }}
               />
             </summary>
 
@@ -334,7 +334,7 @@ export function SettingsModal({
               className="px-3 pb-2.5 pt-2 space-y-2 border-t"
               style={{ borderColor: 'var(--color-border)' }}
             >
-              <p className="text-[10px] m-0" style={{ color: 'var(--color-text-secondary)' }}>
+              <p className="text-[10px] m-0" style={{ color: 'var(--color-text-primary)' }}>
                 Sanakenno käyttää seuraavia avoimen lähdekoodin kirjastoja ja aineistoja:
               </p>
               <div className="space-y-1">
@@ -358,13 +358,13 @@ export function SettingsModal({
                       </a>
                       <span
                         className="text-[8.5px] truncate"
-                        style={{ color: 'var(--color-text-tertiary)' }}
+                        style={{ color: 'var(--color-text-primary)' }}
                       >
                         {entry.copyright}
                       </span>
                     </div>
                     <span
-                      className="font-mono text-[7.5px] font-bold tracking-wide shrink-0 opacity-80"
+                      className="font-mono text-[7.5px] font-bold tracking-wide shrink-0"
                       style={{ color: 'var(--color-accent)' }}
                     >
                       {entry.license}
@@ -397,7 +397,7 @@ export function SettingsModal({
             <span className="flex items-center gap-1 shrink-0">
               <span
                 className="font-mono text-[11px] tabular-nums"
-                style={{ color: 'var(--color-text-tertiary)' }}
+                style={{ color: 'var(--color-text-primary)' }}
               >
                 {APP_VERSION}
               </span>
@@ -405,7 +405,7 @@ export function SettingsModal({
                 size={14}
                 strokeWidth={2.5}
                 className="shrink-0"
-                style={{ color: 'var(--color-text-tertiary)' }}
+                style={{ color: 'var(--color-text-secondary)' }}
               />
             </span>
           </button>
@@ -433,7 +433,7 @@ export function SettingsModal({
               <ExternalLinkIcon
                 size={12}
                 className="shrink-0"
-                style={{ color: 'var(--color-text-tertiary)' }}
+                style={{ color: 'var(--color-text-secondary)' }}
               />
             </a>
             <a
@@ -458,7 +458,7 @@ export function SettingsModal({
               <ExternalLinkIcon
                 size={12}
                 className="shrink-0"
-                style={{ color: 'var(--color-text-tertiary)' }}
+                style={{ color: 'var(--color-text-secondary)' }}
               />
             </a>
           </div>

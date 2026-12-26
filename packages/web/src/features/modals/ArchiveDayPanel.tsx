@@ -43,7 +43,7 @@ export function ArchiveDayPanel({
           onClick={onPrevDay}
           disabled={!canPrevDay}
           className="h-7 w-7 -ml-1 rounded-md flex items-center justify-center bg-transparent border-none cursor-pointer disabled:cursor-default disabled:opacity-25 shrink-0"
-          style={{ color: 'var(--color-text-secondary)' }}
+          style={{ color: 'var(--color-text-primary)' }}
         >
           <ChevronLeftIcon size={16} />
         </button>
@@ -70,9 +70,9 @@ export function ArchiveDayPanel({
             </div>
             <div
               className="h-4 text-xs leading-none flex items-center gap-1"
-              style={{ color: 'var(--color-text-tertiary)' }}
+              style={{ color: 'var(--color-text-primary)' }}
             >
-              <span>Kenno #{entry.display_number}</span>
+              <span className="font-medium">Kenno #{entry.display_number}</span>
               <span>· {wordCountDifficultyLabel(entry.word_count)}</span>
             </div>
           </div>
@@ -99,7 +99,7 @@ export function ArchiveDayPanel({
                 >
                   {status.rank}
                 </span>
-                <span className="block" style={{ color: 'var(--color-text-tertiary)' }}>
+                <span className="block" style={{ color: 'var(--color-text-primary)' }}>
                   {status.wordsFound}/{entry.word_count} sanaa
                 </span>
               </span>
@@ -118,7 +118,7 @@ export function ArchiveDayPanel({
           onClick={onNextDay}
           disabled={!canNextDay}
           className="h-7 w-7 -mr-1 rounded-md flex items-center justify-center bg-transparent border-none cursor-pointer disabled:cursor-default disabled:opacity-25 shrink-0"
-          style={{ color: 'var(--color-text-secondary)' }}
+          style={{ color: 'var(--color-text-primary)' }}
         >
           <ChevronRightIcon size={16} />
         </button>
