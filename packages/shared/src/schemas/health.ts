@@ -9,5 +9,3 @@ export const HealthResponseSchema = z.object({
   days_remaining: z.number().int().nonnegative(),
   timezone: z.literal('Europe/Helsinki'),
 });
-
-export type HealthResponse = z.infer<typeof HealthResponseSchema>;

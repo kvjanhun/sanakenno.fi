@@ -18,10 +18,6 @@ export function isStagingEnv(appEnv?: string): boolean {
   return appEnv?.trim().toLowerCase() === 'staging';
 }
 
-function camelToKebab(value: string): string {
-  return value.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
-}
-
 const SECURITY_HEADERS_CONFIG = {
   strictTransportSecurity: 'max-age=31536000; includeSubDomains',
   xContentTypeOptions: 'nosniff',
@@ -47,21 +43,6 @@ const SECURITY_HEADERS_CONFIG = {
     formAction: ["'self'"],
     frameAncestors: ["'none'"],
   },
-};
-
-export const EDGE_SECURITY_HEADERS: Readonly<Record<string, string>> = {
-  'Strict-Transport-Security': SECURITY_HEADERS_CONFIG.strictTransportSecurity,
-  'X-Content-Type-Options': SECURITY_HEADERS_CONFIG.xContentTypeOptions,
-  'X-Frame-Options': SECURITY_HEADERS_CONFIG.xFrameOptions,
-  'Referrer-Policy': SECURITY_HEADERS_CONFIG.referrerPolicy,
-  'Permissions-Policy': Object.entries(SECURITY_HEADERS_CONFIG.permissionsPolicy)
-    .map(([key, values]) => `${camelToKebab(key)}=(${values.join(' ')})`)
-    .join(', '),
-  'Cross-Origin-Opener-Policy': SECURITY_HEADERS_CONFIG.crossOriginOpenerPolicy,
-  'Cross-Origin-Resource-Policy': SECURITY_HEADERS_CONFIG.crossOriginResourcePolicy,
-  'Content-Security-Policy': Object.entries(SECURITY_HEADERS_CONFIG.contentSecurityPolicy)
-    .map(([key, values]) => `${camelToKebab(key)} ${values.join(' ')}`)
-    .join('; '),
 };
 
 export const edgeSecureHeadersMiddleware: MiddlewareHandler =
@@ -130,8 +111,6 @@ export function createEdgeMiddleware(
   };
 }
 
-export const edgeMiddleware: MiddlewareHandler = (c, next) => createEdgeMiddleware()(c, next);
-
 /**
  * Resolve the built frontend directory (`dist/`) when running in production or standalone mode.
  */
@@ -164,6 +143,14 @@ function resolveCommitSha(staticDir: string | null): string {
   }
   const envCommit = process.env.GIT_COMMIT?.trim();
   return envCommit && envCommit.length > 0 ? envCommit : 'unknown';
+}
+
+function registerCommitRoute(app: Hono, staticDir: string | null): void {
+  app.get('/commit.txt', (c) => {
+    c.header('Cache-Control', 'no-store');
+    c.header('Content-Type', 'text/plain; charset=utf-8');
+    return c.text(resolveCommitSha(staticDir), 200);
+  });
 }
 
 const MAINTENANCE_API_ERROR = 'Huoltokatko käynnissä. Yritä hetken kuluttua uudelleen.';
@@ -205,19 +192,9 @@ export function createMaintenanceApp(
     return c.json({ status: 'maintenance' }, 200);
   });
 
-  app.get('/commit.txt', (c) => {
-    c.header('Cache-Control', 'no-store');
-    c.header('Content-Type', 'text/plain; charset=utf-8');
-    return c.text(resolveCommitSha(staticDir), 200);
-  });
+  registerCommitRoute(app, staticDir);
 
   app.all('/api/*', (c) => {
-    c.header('Retry-After', '120');
-    c.header('Cache-Control', 'no-store');
-    return c.json({ error: MAINTENANCE_API_ERROR }, 503);
-  });
-
-  app.all('/api', (c) => {
     c.header('Retry-After', '120');
     c.header('Cache-Control', 'no-store');
     return c.json({ error: MAINTENANCE_API_ERROR }, 503);
@@ -249,22 +226,14 @@ export function createServerApp(
   app.use('*', createEdgeMiddleware(appEnv));
   app.route('/', apiApp);
 
-  app.get('/commit.txt', (c) => {
-    c.header('Cache-Control', 'no-store');
-    c.header('Content-Type', 'text/plain; charset=utf-8');
-    return c.text(resolveCommitSha(staticDir), 200);
-  });
+  registerCommitRoute(app, staticDir);
 
   if (staticDir && fs.existsSync(staticDir)) {
     const indexPath = path.join(staticDir, 'index.html');
     const indexHtml = fs.existsSync(indexPath) ? fs.readFileSync(indexPath, 'utf-8') : null;
 
     if (indexHtml !== null) {
-      app.get('/', (c) => {
-        c.header('Cache-Control', 'no-cache');
-        return c.html(indexHtml);
-      });
-      app.get('/index.html', (c) => {
+      app.on('GET', ['/', '/index.html'], (c) => {
         c.header('Cache-Control', 'no-cache');
         return c.html(indexHtml);
       });

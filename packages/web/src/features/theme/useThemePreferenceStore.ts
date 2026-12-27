@@ -22,7 +22,6 @@ function isValidThemePreference(val: unknown): val is ThemePreference {
 }
 
 function readStoredPreference(): ThemePreference {
-  if (typeof window === 'undefined') return 'system';
   const candidates = [
     loadFromStorage<string>(THEME_PREFERENCE_STORAGE_KEY),
     loadFromStorage<string>(THEME_STORAGE_KEY),
@@ -38,12 +37,10 @@ function readStoredPreference(): ThemePreference {
 }
 
 function persistPreference(pref: ThemePreference): void {
-  if (typeof window === 'undefined') return;
   saveToStorage(THEME_PREFERENCE_STORAGE_KEY, pref);
 }
 
 function applyThemeToRoot(pref: ThemePreference): void {
-  if (typeof document === 'undefined') return;
   if (pref === 'system') {
     document.documentElement.removeAttribute('data-theme');
   } else {
@@ -54,8 +51,7 @@ function applyThemeToRoot(pref: ThemePreference): void {
 /** Resolve the current scheme to a concrete 'light' | 'dark' value. */
 export function resolveScheme(pref: ThemePreference): 'light' | 'dark' {
   if (pref === 'system') {
-    return typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
+    return typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-color-scheme: dark)').matches
       ? 'dark'
       : 'light';
@@ -67,7 +63,7 @@ let attachedMql: MediaQueryList | null = null;
 let attachedListener: ((e: MediaQueryListEvent) => void) | null = null;
 
 function ensureSystemSchemeListener(): void {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+  if (typeof window.matchMedia !== 'function') return;
   const mql = window.matchMedia('(prefers-color-scheme: dark)');
   if (!mql || mql === attachedMql) return;
 
@@ -102,9 +98,7 @@ export const useThemePreferenceStore = create<ThemePreferenceState>()((set) => (
   setPreference: (pref: ThemePreference) => {
     const next = isValidThemePreference(pref) ? pref : 'system';
     persistPreference(next);
-    if (typeof window !== 'undefined') {
-      saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
-    }
+    saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
     applyThemeToRoot(next);
     ensureSystemSchemeListener();
     set({ preference: next, resolvedScheme: resolveScheme(next) });

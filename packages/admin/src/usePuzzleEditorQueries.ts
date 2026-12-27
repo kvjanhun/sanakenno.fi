@@ -15,8 +15,7 @@ export interface PuzzleTargetParams {
 }
 
 export interface PreviewTargetParams {
-  letters: string | string[];
-  lettersKey: string;
+  letters: string;
   center: string;
 }
 
@@ -53,12 +52,10 @@ export function usePuzzleEditorQueries(
       'admin',
       'preview',
       csrfToken,
-      previewTarget?.lettersKey ?? '',
+      previewTarget?.letters ?? '',
       previewTarget?.center ?? '',
     ],
-    enabled: Boolean(
-      csrfToken && previewTarget && previewTarget.lettersKey && previewTarget.center,
-    ),
+    enabled: Boolean(csrfToken && previewTarget && previewTarget.letters && previewTarget.center),
     queryFn: () =>
       adminPreview(csrfToken!, {
         letters: previewTarget!.letters,

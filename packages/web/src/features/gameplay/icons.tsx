@@ -9,11 +9,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
-  CircleAlert,
   CircleHelp,
   CircleOff,
   Command,
-  Copy,
   CornerDownLeft,
   Delete,
   Download,
@@ -28,19 +26,14 @@ import {
   Lightbulb,
   Link,
   ListChecks,
-  Lock,
-  LogOut,
-  Mail,
   Monitor,
   MonitorDown,
   Moon,
   Palette,
-  QrCode,
   RefreshCw,
   Repeat,
   Ruler,
   Scale,
-  Search,
   Settings,
   Share,
   Shield,
@@ -79,10 +72,6 @@ export function ChevronRightIcon(props: IconProps): React.JSX.Element {
 
 export function CheckIcon(props: IconProps): React.JSX.Element {
   return <Check size={18} strokeWidth={2.5} aria-hidden="true" {...props} />;
-}
-
-export function LockIcon(props: IconProps): React.JSX.Element {
-  return <Lock size={12} strokeWidth={2.5} aria-hidden="true" {...props} />;
 }
 
 export function DeleteIcon(props: IconProps): React.JSX.Element {
@@ -148,47 +137,6 @@ export function BulbIcon({ style, ...props }: IconProps): React.JSX.Element {
   );
 }
 
-export function SummaryIcon(props: IconProps): React.JSX.Element {
-  return (
-    <Search
-      size="1em"
-      strokeWidth={2.5}
-      aria-hidden="true"
-      className="inline-block align-middle ml-1"
-      {...props}
-    />
-  );
-}
-
-export function DistributionIcon(props: IconProps): React.JSX.Element {
-  return (
-    <BarChart2
-      size="1em"
-      strokeWidth={2.5}
-      aria-hidden="true"
-      className="inline-block align-middle ml-1"
-      {...props}
-    />
-  );
-}
-
-export function PairsIcon(): React.JSX.Element {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-block ml-1"
-      style={{
-        fontWeight: 450,
-        fontSize: '1.1em',
-        lineHeight: 1,
-        verticalAlign: 'baseline',
-      }}
-    >
-      AB
-    </span>
-  );
-}
-
 export function CalendarIcon(props: IconProps): React.JSX.Element {
   return <Calendar size={20} strokeWidth={2.5} aria-hidden="true" {...props} />;
 }
@@ -217,10 +165,6 @@ export function MoonIcon(props: IconProps): React.JSX.Element {
   return <Moon size={20} strokeWidth={2.5} aria-hidden="true" {...props} />;
 }
 
-export function CopyIcon(props: IconProps): React.JSX.Element {
-  return <Copy size={14} strokeWidth={1.5} aria-hidden="true" {...props} />;
-}
-
 export function EyeIcon(props: IconProps): React.JSX.Element {
   return <Eye size={14} strokeWidth={2} aria-hidden="true" {...props} />;
 }
@@ -241,10 +185,6 @@ export function LinkIcon(props: IconProps): React.JSX.Element {
   return <Link size={14} strokeWidth={2.5} aria-hidden="true" {...props} />;
 }
 
-export function AlertCircleIcon(props: IconProps): React.JSX.Element {
-  return <CircleAlert size={14} strokeWidth={2.5} aria-hidden="true" {...props} />;
-}
-
 export function SmartphoneIcon(props: IconProps): React.JSX.Element {
   return <Smartphone size={14} strokeWidth={2.5} aria-hidden="true" {...props} />;
 }
@@ -253,20 +193,8 @@ export function SparklesIcon(props: IconProps): React.JSX.Element {
   return <Sparkles size={14} strokeWidth={2.5} aria-hidden="true" {...props} />;
 }
 
-export function MailIcon(props: IconProps): React.JSX.Element {
-  return <Mail size={14} strokeWidth={2} aria-hidden="true" {...props} />;
-}
-
-export function QrCodeIcon(props: IconProps): React.JSX.Element {
-  return <QrCode size={14} strokeWidth={2} aria-hidden="true" {...props} />;
-}
-
 export function RefreshCwIcon(props: IconProps): React.JSX.Element {
   return <RefreshCw size={14} strokeWidth={2} aria-hidden="true" {...props} />;
-}
-
-export function LogOutIcon(props: IconProps): React.JSX.Element {
-  return <LogOut size={14} strokeWidth={2} aria-hidden="true" {...props} />;
 }
 
 export function ShieldIcon(props: IconProps): React.JSX.Element {

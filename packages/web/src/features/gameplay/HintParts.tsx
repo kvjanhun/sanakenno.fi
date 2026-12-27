@@ -2,9 +2,6 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { DerivedHintData, PairEntry, SuffixEntry } from './hints.js';
 import { ChevronDownIcon } from './icons.js';
 
-/** Legacy constant preserved for compatibility. */
-export const MAX_SUFFIX_CELLS = 30;
-
 /** Dots showing how many levels or parts are open. Supports max=2 or max=3. */
 export function LevelPips({ level, max = 2 }: { level: number; max?: number }): React.JSX.Element {
   const pips = Array.from({ length: max }, (_, i) => i + 1);

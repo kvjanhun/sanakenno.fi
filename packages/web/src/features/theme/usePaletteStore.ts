@@ -49,7 +49,6 @@ function isValidThemeId(val: unknown): val is ThemeId {
 }
 
 function readStoredPalette(): ThemeId {
-  if (typeof window === 'undefined') return DEFAULT_THEME_ID;
   const candidates = [
     loadFromStorage<string>(THEME_ID_STORAGE_KEY),
     loadFromStorage<string>(PALETTE_STORAGE_KEY),
@@ -65,12 +64,10 @@ function readStoredPalette(): ThemeId {
 }
 
 function persistPalette(id: ThemeId): void {
-  if (typeof window === 'undefined') return;
   saveToStorage(THEME_ID_STORAGE_KEY, id);
 }
 
 function applyPaletteToRoot(id: ThemeId): void {
-  if (typeof document === 'undefined') return;
   document.documentElement.setAttribute('data-palette', id);
 }
 
@@ -90,9 +87,7 @@ export const usePaletteStore = create<PaletteState>()((set) => ({
   setThemeId: (id: ThemeId) => {
     const next = isValidThemeId(id) ? id : DEFAULT_THEME_ID;
     persistPalette(next);
-    if (typeof window !== 'undefined') {
-      saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
-    }
+    saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
     applyPaletteToRoot(next);
     set({ themeId: next });
     notifyPreferenceChanged();

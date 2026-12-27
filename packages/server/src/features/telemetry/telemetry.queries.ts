@@ -24,19 +24,6 @@ export async function getActivePuzzleMaxScore(
 }
 
 /**
- * Return true if the puzzle slot exists and has `is_active = 1`.
- */
-export async function isActivePuzzleSlot(db: Kysely<Database>, slot: number): Promise<boolean> {
-  const row = await db
-    .selectFrom('puzzles')
-    .select('is_active')
-    .where('slot', '=', slot)
-    .executeTakeFirst();
-
-  return row !== undefined && Number(row.is_active) === 1;
-}
-
-/**
  * Insert a new achievement row into `achievements`.
  */
 export async function insertAchievement(

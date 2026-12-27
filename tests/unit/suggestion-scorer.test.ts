@@ -13,7 +13,6 @@ import {
   preferredWordCountBand,
   qualityLabel,
   qualityScore,
-  recentPenalty,
   recentPenaltyFromStats,
   selectCandidatePool,
   setSuggestionQualityForTesting,
@@ -120,7 +119,7 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
   });
 
   describe('Overlap penalties with recent and neighboring puzzles', () => {
-    it('penalizes repeated letters and center repetition in recent puzzles and matches precomputed stats identically', () => {
+    it('penalizes repeated letters and center repetition in recent puzzles', () => {
       const recent = [
         { letters: 'a,e,i,k,l,n,s', center: 'k' },
         { letters: 'e,h,i,k,n,o,s', center: 'k' },
@@ -128,23 +127,18 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
         { letters: 'ä,ö,å,e,k,l,s', center: 'ö' },
         { letters: 'ä,ö,i,k,m,n,s', center: 'ä' },
       ];
-      // center 'k' repeated twice gives centerCount (2) * 8 = 16
-      const penalty = recentPenalty(['a', 'e', 'i', 'k', 'l', 'n', 's'], 'k', recent);
-      expect(penalty).toBeGreaterThanOrEqual(16);
-
       const stats = buildRecentPenaltyStats(recent);
-      const testCases: Array<{ letters: string[]; center: string }> = [
-        { letters: ['a', 'e', 'i', 'k', 'l', 'n', 's'], center: 'k' },
-        { letters: ['ä', 'ö', 'å', 'k', 'l', 'n', 's'], center: 'ä' },
+      // center 'k' repeated twice gives centerCount (2) * 8 = 16, the rest is letter repetition
+      const testCases: Array<{ letters: string[]; center: string; expected: number }> = [
+        { letters: ['a', 'e', 'i', 'k', 'l', 'n', 's'], center: 'k', expected: 56 },
+        { letters: ['ä', 'ö', 'å', 'k', 'l', 'n', 's'], center: 'ä', expected: 56 },
         // Repeated letters in candidate input must produce identical penalty
-        { letters: ['k', 'k', 'ä', 'ö', 's', 'n', 'a'], center: 'ö' },
-        { letters: ['b', 'c', 'd', 'f', 'g', 'p', 't'], center: 'z' },
+        { letters: ['k', 'k', 'ä', 'ö', 's', 'n', 'a'], center: 'ö', expected: 60 },
+        { letters: ['b', 'c', 'd', 'f', 'g', 'p', 't'], center: 'z', expected: 0 },
       ];
 
       for (const tc of testCases) {
-        expect(recentPenaltyFromStats(tc.letters, tc.center, stats)).toBe(
-          recentPenalty(tc.letters, tc.center, recent),
-        );
+        expect(recentPenaltyFromStats(tc.letters, tc.center, stats)).toBe(tc.expected);
       }
     });
 

@@ -5,23 +5,9 @@ import {
   type PairEntry,
   type SuffixEntry,
 } from '@sanakenno/shared';
-import {
-  filterVisibleHintIds,
-  isVisibleHintId,
-  VISIBLE_HINT_IDS,
-  type VisibleHintId,
-} from './hint-ids.js';
 import { useGameStore } from './useGameStore.js';
 
-export {
-  filterVisibleHintIds,
-  isVisibleHintId,
-  VISIBLE_HINT_IDS,
-  type DerivedHintData,
-  type PairEntry,
-  type SuffixEntry,
-  type VisibleHintId,
-};
+export { type DerivedHintData, type PairEntry, type SuffixEntry };
 
 /**
  * Subscribe to the Zustand game store and return memoised derived hint data.

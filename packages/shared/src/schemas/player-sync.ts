@@ -9,8 +9,6 @@ import {
   SyncPayloadSchema,
 } from './domain.js';
 
-export const SyncPuzzleStateSchema = PuzzleStateSchema;
-
 export const PlayerAuthInitResponseSchema = z.object({
   player_key: z.string().min(1),
   token: z.string().min(1),
@@ -52,8 +50,6 @@ export const TransferUsePayloadSchema = z.object({
   stats: PlayerStatsSchema.optional(),
   puzzle_states: z.array(PuzzleStateSchema).max(5000).optional(),
 });
-
-export type TransferUsePayload = z.infer<typeof TransferUsePayloadSchema>;
 
 export const TransferUseResponseSchema = SyncPayloadSchema.extend({
   token: z.string().min(1),

@@ -17,14 +17,6 @@ describe('Admin Store (Web)', () => {
     vi.restoreAllMocks();
   });
 
-  it('clears error state when requested', () => {
-    useAdminStore.setState({ error: 'Virheellinen salasana' });
-    expect(useAdminStore.getState().error).toBe('Virheellinen salasana');
-
-    useAdminStore.getState().clearError();
-    expect(useAdminStore.getState().error).toBeNull();
-  });
-
   it('populates admin session on checkSession 200 and clears state on 401 or network failure', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')

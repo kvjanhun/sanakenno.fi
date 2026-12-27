@@ -46,7 +46,6 @@ export function GameplayModals({
   const sessionCount = useAuthStore((s) => s.sessionCount);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
     const previewCelebration = (
       type: CelebrationOverlayType = 'nohint-allistyttava',
       palette?: ThemeId,

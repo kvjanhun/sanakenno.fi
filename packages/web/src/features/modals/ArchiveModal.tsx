@@ -4,15 +4,9 @@ import { isPuzzleRevealed } from '../gameplay/storage.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { ArchiveCalendar, type YearMonth } from './ArchiveCalendar.js';
 import { ArchiveDayPanel } from './ArchiveDayPanel.js';
-import {
-  formatFinnishDate,
-  loadArchivePlayerStats,
-  summarizeArchiveProgress,
-} from './archiveStatus.js';
+import { loadArchivePlayerStats, summarizeArchiveProgress } from './archiveStatus.js';
 import { ModalShell } from './ModalShell.js';
 import { useArchiveQuery } from './useArchiveQuery.js';
-
-export { formatFinnishDate };
 
 export interface ArchiveModalProps {
   show: boolean;

@@ -7,7 +7,6 @@ import {
   type AchievementTierName,
   type ThemeId,
 } from '@sanakenno/shared';
-import { getTierToken } from '../modals/achievementIcons.js';
 import type { CelebrationOverlayType } from './Celebration.js';
 
 export type AnnouncementKind = 'gameplay' | 'achievement';
@@ -22,7 +21,6 @@ export interface GameplayAnnouncement {
   subtitle?: string;
   badgeText?: string;
   metaPill?: string;
-  durationMs?: number;
 }
 
 export interface AchievementAnnouncement {
@@ -34,7 +32,6 @@ export interface AchievementAnnouncement {
   subtitle: string;
   tierKey: AchievementTierKey;
   tierName: AchievementTierName;
-  durationMs?: number;
 }
 
 export type Announcement = GameplayAnnouncement | AchievementAnnouncement;
@@ -44,8 +41,6 @@ export type AnnouncementInput =
 
 export const DEFAULT_GAMEPLAY_ANNOUNCEMENT_MS = 3200;
 export const DEFAULT_ACHIEVEMENT_ANNOUNCEMENT_MS = 4500;
-
-export { getTierToken };
 
 declare global {
   interface Window {

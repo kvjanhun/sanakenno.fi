@@ -19,7 +19,6 @@ export const AdminWordReviewCandidateSchema = z.object({
   affected_puzzles: z.number(),
   is_likely_inflection: z.boolean(),
 });
-export type AdminWordReviewCandidate = z.infer<typeof AdminWordReviewCandidateSchema>;
 
 export const AdminWordReviewNextResponseSchema = z.object({
   candidate: AdminWordReviewCandidateSchema.nullable(),
@@ -31,14 +30,12 @@ export const AdminWordReviewDecisionPayloadSchema = z.object({
   word: z.string().trim().min(1),
   decision: WordDecisionSchema,
 });
-export type AdminWordReviewDecisionPayload = z.infer<typeof AdminWordReviewDecisionPayloadSchema>;
 
 export const AdminWordReviewDecisionResponseSchema = z.object({
   word: z.string(),
   decision: WordDecisionSchema,
   affected_puzzles: z.number(),
 });
-export type AdminWordReviewDecisionResponse = z.infer<typeof AdminWordReviewDecisionResponseSchema>;
 
 export const AdminWordReviewListQuerySchema = z
   .object({

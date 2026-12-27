@@ -3,11 +3,8 @@ import { APP_VERSION } from '@sanakenno/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../packages/server/src/app.js';
 import {
+  computePuzzleSlotForDate,
   getActiveSlots,
-  getDaysRemainingInCycle,
-  getDisplayNumber,
-  getFullPuzzleForDate,
-  getSlotByDisplayNumber,
   nextFreeSlot,
   totalPuzzles,
 } from '../../packages/server/src/features/puzzle/puzzle.queries.js';
@@ -60,15 +57,6 @@ describe('Daily Puzzle & Archive RPC (Kysely + Hono integration)', () => {
       expect(await totalPuzzles(harness.db)).toBe(2);
       expect(await nextFreeSlot(harness.db)).toBe(5);
 
-      expect(await getDisplayNumber(harness.db, 1)).toBe(1);
-      expect(await getDisplayNumber(harness.db, 2)).toBeNull();
-      expect(await getDisplayNumber(harness.db, 3)).toBe(2);
-      expect(await getDisplayNumber(harness.db, 4)).toBeNull();
-
-      expect(await getSlotByDisplayNumber(harness.db, 1)).toBe(1);
-      expect(await getSlotByDisplayNumber(harness.db, 2)).toBe(3);
-      expect(await getSlotByDisplayNumber(harness.db, 3)).toBeNull();
-
       // GET /api/puzzle/3 returns permanent puzzle_number = 3 but display_number = 2
       const resSlot3 = await harness.client.api.puzzle[':number'].$get({
         param: { number: '3' },
@@ -96,19 +84,21 @@ describe('Daily Puzzle & Archive RPC (Kysely + Hono integration)', () => {
       // epoch 2026-01-01 -> index 0 -> slot 1 (display 1)
       // 2026-01-02 -> index 1 -> slot 3 (display 2)
       // 2026-01-03 (today) -> index 2 -> slot 4 (display 3)
-      const p1 = await getFullPuzzleForDate(harness.db, '2026-01-01');
-      const p2 = await getFullPuzzleForDate(harness.db, '2026-01-02');
-      const p3 = await getFullPuzzleForDate(harness.db, '2026-01-03');
-      // 2025-12-31 (1 day before epoch) wraps to last active slot 4
-      const pPrev = await getFullPuzzleForDate(harness.db, '2025-12-31');
+      for (const [date, puzzleNumber, displayNumber] of [
+        ['2026-01-01', 1, 1],
+        ['2026-01-02', 3, 2],
+        ['2026-01-03', 4, 3],
+      ] as const) {
+        const res = await harness.app.request(`/api/puzzle?date=${date}`);
+        expect(res.status).toBe(200);
+        expect(await res.json()).toMatchObject({
+          puzzle_number: puzzleNumber,
+          display_number: displayNumber,
+        });
+      }
 
-      expect(p1?.slot).toBe(1);
-      expect(p1?.display_number).toBe(1);
-      expect(p2?.slot).toBe(3);
-      expect(p2?.display_number).toBe(2);
-      expect(p3?.slot).toBe(4);
-      expect(p3?.display_number).toBe(3);
-      expect(pPrev?.slot).toBe(4);
+      // 2025-12-31 (1 day before epoch) wraps to last active slot 4
+      expect(computePuzzleSlotForDate([1, 3, 4], '2026-01-01', '2025-12-31')).toBe(4);
     });
 
     it('serves today puzzle by default, honors valid past ?date=, and rejects future or malformed dates', async () => {
@@ -137,7 +127,6 @@ describe('Daily Puzzle & Archive RPC (Kysely + Hono integration)', () => {
       await harness.db.updateTable('puzzles').set({ is_active: 0 }).where('slot', '=', 2).execute();
 
       // Today is 2026-01-03 -> day 2 -> index 2 (slot 4, last active puzzle in cycle) -> 1 day remaining
-      expect(await getDaysRemainingInCycle(harness.db, '2026-01-03')).toBe(1);
       const healthLastDay = await (await harness.client.api.health.$get()).json();
       expect(healthLastDay.days_remaining).toBe(1);
       expect(healthLastDay.total_puzzles).toBe(3);

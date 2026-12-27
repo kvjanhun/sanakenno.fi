@@ -13,13 +13,11 @@ export const AdminLoginPayloadSchema = z.object({
   username: z.string().trim().min(1),
   password: z.string().min(1),
 });
-export type AdminLoginPayload = z.infer<typeof AdminLoginPayloadSchema>;
 
 export const AdminChangePasswordPayloadSchema = z.object({
   currentPassword: z.string().min(1),
   newPassword: z.string().min(1).min(12),
 });
-export type AdminChangePasswordPayload = z.infer<typeof AdminChangePasswordPayloadSchema>;
 
 export const AdminPuzzleSavePayloadSchema = z.object({
   slot: z.number().int().nonnegative().optional(),
@@ -27,7 +25,6 @@ export const AdminPuzzleSavePayloadSchema = z.object({
   center: z.string().trim().length(1),
   force: z.boolean().optional(),
 });
-export type AdminPuzzleSavePayload = z.infer<typeof AdminPuzzleSavePayloadSchema>;
 
 export const AdminPuzzleSwapPayloadSchema = z
   .object({
@@ -52,24 +49,20 @@ export const AdminPuzzleSwapPayloadSchema = z
     },
     { message: 'Molemmat slotit vaaditaan eri ei-negatiivisina kokonaislukuina' },
   );
-export type AdminPuzzleSwapPayload = z.infer<typeof AdminPuzzleSwapPayloadSchema>;
 
 export const AdminPuzzleCenterPayloadSchema = z.object({
   slot: z.number().int().nonnegative(),
   center: z.string().trim().length(1),
 });
-export type AdminPuzzleCenterPayload = z.infer<typeof AdminPuzzleCenterPayloadSchema>;
 
 export const AdminPreviewPayloadSchema = z.object({
   letters: z.union([z.string(), z.array(z.string())]),
   center: z.string().trim().length(1),
 });
-export type AdminPreviewPayload = z.infer<typeof AdminPreviewPayloadSchema>;
 
 export const AdminBlockWordPayloadSchema = z.object({
   word: z.string().trim().min(1),
 });
-export type AdminBlockWordPayload = z.infer<typeof AdminBlockWordPayloadSchema>;
 
 export const PangramQualityGradeSchema = z.enum(['reject', 'risky', 'ok', 'good']);
 export type PangramQualityGrade = z.infer<typeof PangramQualityGradeSchema>;
@@ -155,7 +148,6 @@ export const AdminSuggestionRejectionPayloadSchema = z
   .refine((v) => v.reject_all_centers === true || typeof v.center === 'string', {
     message: 'Kirjaimet ja keskuskirjain vaaditaan',
   });
-export type AdminSuggestionRejectionPayload = z.infer<typeof AdminSuggestionRejectionPayloadSchema>;
 
 export const AdminAchievementsResponseSchema = z.object({
   days: z.number(),
@@ -213,7 +205,6 @@ export const AdminHardestWordItemSchema = z.object({
   estimated_players: z.number(),
   find_rate: z.number(),
 });
-export type AdminHardestWordItem = z.infer<typeof AdminHardestWordItemSchema>;
 
 export const AdminHardestWordsResponseSchema = z.object({
   puzzles_analyzed: z.number(),

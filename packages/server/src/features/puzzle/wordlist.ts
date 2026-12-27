@@ -11,7 +11,6 @@ import {
   parseLettersList,
   scoreWord,
   type HintData,
-  type HintPangramDetail,
 } from '@sanakenno/shared';
 import {
   buildPuzzleDataFromWords,
@@ -29,7 +28,6 @@ export {
   scoreWord,
   parseComputedPuzzleData,
   type HintData,
-  type HintPangramDetail,
 };
 
 const LETTER_BIT_BY_CHAR = new Map<string, number>(
@@ -174,14 +172,6 @@ export function getCanonicalLemma(word: string): string {
   ensureWordlist();
   const normalized = normalizeWord(word);
   return _lemmaMap.get(normalized) ?? sharedGetCanonicalLemma(normalized);
-}
-
-/**
- * Return the currently loaded in-memory lemma map.
- */
-export function getLemmaMap(): Map<string, string> {
-  ensureWordlist();
-  return _lemmaMap;
 }
 
 /**

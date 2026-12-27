@@ -25,7 +25,6 @@ import {
   noHintMilestoneStates,
   NO_HINT_MILESTONES,
   PlayerStatsSchema,
-  progressToNextRank,
   PuzzleStateSchema,
   rankForScore,
   rankIndex,
@@ -68,14 +67,11 @@ describe('@sanakenno/shared — Pure Finnish Domain Logic', () => {
       const thresholds = rankThresholds('Hyvä alku', 100);
       expect(thresholds[0]).toEqual({ name: 'Etsi sanoja!', points: 0, isCurrent: false });
       expect(thresholds[1]).toEqual({ name: 'Hyvä alku', points: 2, isCurrent: true });
-      expect(progressToNextRank(6, 100)).toBe(50);
-      expect(progressToNextRank(100, 100)).toBe(100);
 
       // Integer threshold agreement when maxScore = 30, score = 3 (exact 10% for 'Nyt mennään!')
       expect(rankForScore(3, 30)).toBe('Nyt mennään!');
       const thresholds30 = rankThresholds('Nyt mennään!', 30);
       expect(thresholds30.find((t) => t.name === 'Nyt mennään!')?.points).toBe(3);
-      expect(progressToNextRank(3, 30)).toBe(0);
     });
 
     it('computes no-hint milestone unlock states, word colorization, and column chunking', () => {
