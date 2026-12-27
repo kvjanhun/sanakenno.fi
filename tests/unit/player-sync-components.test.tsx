@@ -244,7 +244,7 @@ describe('Player Sync UI Components', () => {
       });
     });
 
-    it('shows "Lopeta synkronointi" only when linked and handles unlinking while preserving progress', async () => {
+    it('shows "Irrota tämä laite" only when linked and handles unlinking while preserving progress', async () => {
       const mockLogout = vi.fn().mockResolvedValue(undefined);
       useAuthStore.setState({
         logout: mockLogout,
@@ -257,7 +257,7 @@ describe('Player Sync UI Components', () => {
       await waitFor(() => {
         expect(screen.getByText('123-456')).toBeInTheDocument();
       });
-      expect(screen.queryByRole('button', { name: 'Lopeta synkronointi' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Irrota tämä laite' })).not.toBeInTheDocument();
 
       // Now set linked
       act(() => {
@@ -271,12 +271,14 @@ describe('Player Sync UI Components', () => {
         expect(screen.getByText('123-456')).toBeInTheDocument();
       });
 
-      const stopSyncBtn = screen.getByRole('button', { name: 'Lopeta synkronointi' });
+      const stopSyncBtn = screen.getByRole('button', {
+        name: 'Irrota tämä laite',
+      });
       expect(stopSyncBtn).toBeInTheDocument();
       fireEvent.click(stopSyncBtn);
 
-      expect(screen.getByText('Haluatko lopettaa synkronoinnin?')).toBeInTheDocument();
-      const confirmBtn = screen.getByRole('button', { name: 'Lopeta synkronointi' });
+      expect(screen.getByText('Haluatko irrottaa tämän laitteen?')).toBeInTheDocument();
+      const confirmBtn = screen.getByRole('button', { name: 'Irrota tämä laite' });
       fireEvent.click(confirmBtn);
 
       await waitFor(() => {
