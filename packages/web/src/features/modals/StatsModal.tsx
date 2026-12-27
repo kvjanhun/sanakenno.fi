@@ -29,12 +29,12 @@ export interface StatsModalProps {
 function Stat({
   label,
   value,
-  accent,
+  tone = 'var(--color-text-primary)',
   divider,
 }: {
   label: string;
   value: ReactNode;
-  accent?: boolean;
+  tone?: string;
   divider?: boolean;
 }): React.JSX.Element {
   return (
@@ -43,8 +43,7 @@ function Stat({
       style={
         divider
           ? {
-              borderRight:
-                'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
+              borderRight: 'var(--border-width) solid var(--color-panel-border)',
             }
           : undefined
       }
@@ -52,10 +51,7 @@ function Stat({
       <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
         {label}
       </span>
-      <span
-        className="text-xs font-bold tabular-nums"
-        style={{ color: accent ? 'var(--color-accent)' : 'var(--color-text-primary)' }}
-      >
+      <span className="text-xs font-bold tabular-nums" style={{ color: tone }}>
         {value}
       </span>
     </div>
@@ -175,9 +171,8 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
               <div
                 className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
                 style={{
-                  background:
-                    'color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary))',
-                  color: 'var(--color-accent)',
+                  background: 'var(--color-badge)',
+                  color: 'var(--color-on-badge)',
                 }}
               >
                 <TrophyIcon size={16} strokeWidth={2.4} />
@@ -186,7 +181,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                 <h3
                   className="text-xs font-bold uppercase tracking-wider m-0 leading-none"
                   data-stats-heading="all-games"
-                  style={{ color: 'var(--color-accent)' }}
+                  style={{ color: 'var(--color-heading)' }}
                 >
                   Kaikki pelit
                 </h3>
@@ -204,13 +199,12 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
               data-stats-all-summary
               className="grid grid-cols-3 gap-1 py-1.5 px-2 rounded-lg text-center"
               style={{
-                background: 'color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-primary))',
-                border:
-                  'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
+                background: 'var(--color-panel)',
+                border: 'var(--border-width) solid var(--color-panel-border)',
               }}
             >
               <Stat label="Pelattuja pelejä" value={records.length} divider />
-              <Stat label="Putki" value={currentStreak} accent divider />
+              <Stat label="Putki" value={currentStreak} tone="var(--color-game)" divider />
               <Stat label="Pisin putki" value={bestStreak} />
             </div>
 
@@ -218,7 +212,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
             <div data-stats-all-average className="flex flex-col gap-1 pt-0.5">
               <div className="flex justify-between items-baseline text-[11px]">
                 <span style={{ color: 'var(--color-text-primary)' }}>Keskimääräinen tulos</span>
-                <span className="font-bold tabular-nums" style={{ color: 'var(--color-accent)' }}>
+                <span className="font-bold tabular-nums" style={{ color: 'var(--color-link)' }}>
                   {avgCompletion.toFixed(0)} %
                 </span>
               </div>
@@ -237,7 +231,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                   style={{
                     width: `${Math.min(100, avgCompletion)}%`,
                     background:
-                      'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-accent)',
+                      'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-meter)',
                     boxShadow: '0 1px 2px rgba(0, 0, 0, 0.15)',
                   }}
                 />
@@ -249,9 +243,8 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
               data-stats-all-totals
               className="flex flex-col gap-1.5 py-1.5 px-2 rounded-lg"
               style={{
-                background: 'color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-primary))',
-                border:
-                  'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
+                background: 'var(--color-panel)',
+                border: 'var(--border-width) solid var(--color-panel-border)',
               }}
             >
               <div className="grid grid-cols-2 gap-1 text-center">
@@ -262,8 +255,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
               <div
                 className="pt-1 flex items-center justify-between px-1.5 text-xs"
                 style={{
-                  borderTop:
-                    'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
+                  borderTop: 'var(--border-width) solid var(--color-panel-border)',
                 }}
               >
                 <span className="text-[10.5px]" style={{ color: 'var(--color-text-primary)' }}>
@@ -321,7 +313,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                             style={{
                               width: `${pct}%`,
                               background:
-                                'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-accent)',
+                                'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-meter)',
                               boxShadow: '0 1px 2px rgba(0, 0, 0, 0.15)',
                             }}
                           />
@@ -372,9 +364,8 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
               data-stats-no-hint-summary
               className="grid grid-cols-2 gap-1 py-1.5 px-2 rounded-lg text-center"
               style={{
-                background: 'color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-primary))',
-                border:
-                  'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
+                background: 'var(--color-panel)',
+                border: 'var(--border-width) solid var(--color-panel-border)',
               }}
             >
               <Stat
@@ -382,7 +373,11 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                 value={<>{noHintLifetime.highestPercentage.toFixed(0)} %</>}
                 divider
               />
-              <Stat label="Ällistyttäviä pelejä" value={noHintLifetime.topTierCount} accent />
+              <Stat
+                label="Ällistyttäviä pelejä"
+                value={noHintLifetime.topTierCount}
+                tone="var(--color-link)"
+              />
             </div>
           </div>
 
@@ -391,8 +386,8 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
             onClick={() => void useGameStore.getState().copyStatus()}
             className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-lg font-semibold text-xs cursor-pointer border-none transition-opacity hover:opacity-90 mt-0.5"
             style={{
-              backgroundColor: 'var(--color-accent)',
-              color: 'var(--color-on-accent)',
+              backgroundColor: 'var(--color-action)',
+              color: 'var(--color-on-action)',
             }}
           >
             <ShareIcon size={14} strokeWidth={2.5} />

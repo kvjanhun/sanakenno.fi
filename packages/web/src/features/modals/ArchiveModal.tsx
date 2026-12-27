@@ -233,7 +233,7 @@ export function ArchiveModal({
                     style={{
                       backgroundColor: 'var(--color-bg-secondary)',
                       borderColor: 'var(--color-border)',
-                      color: 'var(--color-accent)',
+                      color: 'var(--color-link)',
                     }}
                   >
                     Seuraava pelaamaton
@@ -326,8 +326,8 @@ export function ArchiveModal({
               onClick={handleConfirmReveal}
               className="flex-1 h-8 rounded-lg font-semibold text-xs cursor-pointer border-none flex items-center justify-center transition-opacity hover:opacity-90"
               style={{
-                backgroundColor: 'var(--color-accent)',
-                color: 'var(--color-on-accent)',
+                backgroundColor: 'var(--color-action)',
+                color: 'var(--color-on-action)',
               }}
             >
               Paljasta vastaukset

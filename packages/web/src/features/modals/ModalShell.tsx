@@ -76,8 +76,8 @@ export function ModalShell({
               type="button"
               aria-label={backLabel}
               onClick={onBack}
-              className="-ml-2 -my-1 h-9 w-9 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors hover:bg-[var(--color-bg-primary)] active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-              style={{ color: 'var(--color-accent)' }}
+              className="-ml-2 -my-1 h-9 w-9 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors hover:bg-[var(--color-bg-primary)] active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
+              style={{ color: 'var(--color-link)' }}
             >
               <ArrowLeftIcon size={18} />
             </button>
@@ -97,7 +97,7 @@ export function ModalShell({
             type="button"
             aria-label="Sulje"
             onClick={onClose}
-            className="-mr-2 -my-1 h-9 w-9 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors hover:bg-[var(--color-bg-primary)] active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+            className="-mr-2 -my-1 h-9 w-9 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors hover:bg-[var(--color-bg-primary)] active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
             style={{ color: 'var(--color-text-primary)' }}
           >
             <CloseIcon size={18} strokeWidth={2.25} />

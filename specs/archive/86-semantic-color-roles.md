@@ -1,6 +1,6 @@
 # Spec 86: Semantic Color Roles
 
-Status: approved
+Status: shipped
 Branch: spec/86-91-queue
 Execution: sequential
 
@@ -34,19 +34,22 @@ This is the first of six specs (86–91) for the multi-color theme:
 
 | Token | Used for |
 | ----- | -------- |
-| `--color-action`, `--color-on-action`, `--color-action-border` | OK key, main buttons, message toast, checkboxes |
+| `--color-action`, `--color-on-action`, `--color-action-border` | OK key, main buttons, message toast, checkboxes, selected archive day |
 | `--color-link` | Clickable text, highlighted numbers, open/close arrows, focus outlines |
 | `--color-center`, `--color-on-center` | Center cell |
+| `--color-center-tile`, `--color-on-center-tile` | Small tile of the center letter in the archive |
 | `--color-game` | Center letter in the typed word, word cursor, dot and puzzle number in the header, streak number |
 | `--color-progress`, `--color-on-progress` | Rank bar fill and its notches |
 | `--color-meter` | Bars in statistics and achievements |
 | `--color-rank-button`, `--color-on-rank-button`, `--color-rank-button-border` | Rank button |
 | `--color-rank-current` | Current row in the rank list |
 | `--color-milestone` | Reached "ilman apuja" marker |
+| `--color-celebration` | Border and glow of the celebration card |
 | `--color-hint` | Matrix labels, hint level dots |
-| `--color-selected`, `--color-on-selected`, `--color-selected-border` | Selected light/dark/automatic button, selected archive day |
-| `--color-panel`, `--color-panel-border` | Tinted cards in statistics and achievements |
-| `--color-badge`, `--color-on-badge` | Tinted pills and icon backgrounds |
+| `--color-selected`, `--color-on-selected`, `--color-selected-border` | Selected light/dark/automatic button |
+| `--color-panel`, `--color-panel-header`, `--color-panel-border` | Tinted cards and card headers in statistics and achievements |
+| `--color-badge`, `--color-badge-soft`, `--color-on-badge` | Tinted pills and icon backgrounds |
+| `--color-heading` | Section headings in the accent color |
 | `--color-icon` | Single-color icons in front of rows and headings |
 
 - **Frontend Slice (`@sanakenno/web`):** move every `--color-accent*` and `--color-on-accent` use in `packages/web/src` (about 230, in `features/gameplay`, `features/modals`, `features/player-sync`, `features/theme` and the keyframes in `tokens.css`) to its role. If a use fits no role, add a role instead of falling back to the accent.
@@ -57,9 +60,9 @@ This is the first of six specs (86–91) for the multi-color theme:
 
 ### New / Updated Tests (real boundaries, not mock-only)
 
-- [ ] **Architecture:** the new rule fails on a component that uses `--color-accent`, and the existing "every token is defined" check covers the roles.
+- [x] **Architecture:** the new rule fails on a component that uses `--color-accent`, and the existing "every token is defined" check covers the roles.
 
 ### Visual & Mechanical Gate
 
-- [ ] **Identical pixels:** with a throwaway script, capture the game, hints, open rank list, settings, statistics, achievements, archive, rules and sync views before and after, in all six palettes, light and dark. Fix the clock and data. Any differing pixel is a bug.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Identical pixels:** with a throwaway script, capture the game, hints, open rank list, settings, statistics, achievements, archive, rules and sync views before and after, in all six palettes, light and dark. Fix the clock and data. Any differing pixel is a bug.
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

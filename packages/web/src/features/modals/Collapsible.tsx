@@ -33,21 +33,21 @@ export function Collapsible({
   return (
     <details
       name={group}
-      className="group rounded-lg border bg-[var(--color-bg-primary)] border-[var(--color-border)] open:border-[color-mix(in_srgb,var(--color-accent)_55%,var(--color-border))] transition-colors"
+      className="group rounded-lg border bg-[var(--color-bg-primary)] border-[var(--color-border)] open:border-[color-mix(in_srgb,var(--color-link)_55%,var(--color-border))] transition-colors"
     >
       <summary
         onClick={group ? (e) => closeOthersInGroup(e.currentTarget, group) : undefined}
-        className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer text-left list-none [&::-webkit-details-marker]:hidden transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+        className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer text-left list-none [&::-webkit-details-marker]:hidden transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
         style={{ color: 'var(--color-text-primary)' }}
       >
         <span className="flex items-center gap-2 min-w-0">
-          <Icon size={16} className="shrink-0" style={{ color: 'var(--color-accent)' }} />
+          <Icon size={16} className="shrink-0" style={{ color: 'var(--color-icon)' }} />
           <span className="text-[13px] font-semibold truncate">{title}</span>
         </span>
         <ChevronDownIcon
           size={14}
           strokeWidth={2.5}
-          className="shrink-0 transition-transform duration-150 group-open:rotate-180 text-[var(--color-text-secondary)] group-open:text-[var(--color-accent)]"
+          className="shrink-0 transition-transform duration-150 group-open:rotate-180 text-[var(--color-text-secondary)] group-open:text-[var(--color-link)]"
         />
       </summary>
 

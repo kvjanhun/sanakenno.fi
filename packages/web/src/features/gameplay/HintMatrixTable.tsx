@@ -67,7 +67,7 @@ export function HintMatrixTable({
                   style={{
                     ...colStyle,
                     color:
-                      isRevealed && !lenDone ? 'var(--color-accent)' : 'var(--color-text-tertiary)',
+                      isRevealed && !lenDone ? 'var(--color-hint)' : 'var(--color-text-tertiary)',
                   }}
                 >
                   {len}
@@ -85,7 +85,7 @@ export function HintMatrixTable({
                 <td
                   className="text-left font-bold pl-1 py-[1px] w-[28px]"
                   style={{
-                    color: done ? 'var(--color-text-tertiary)' : 'var(--color-accent)',
+                    color: done ? 'var(--color-text-tertiary)' : 'var(--color-hint)',
                   }}
                 >
                   {letter.toUpperCase()}

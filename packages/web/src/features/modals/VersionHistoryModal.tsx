@@ -67,7 +67,7 @@ export function VersionHistoryModal({
                       style={{
                         backgroundColor: 'var(--color-bg-primary)',
                         borderColor: 'var(--color-border)',
-                        color: 'var(--color-accent)',
+                        color: 'var(--color-link)',
                       }}
                     >
                       {entry.version}

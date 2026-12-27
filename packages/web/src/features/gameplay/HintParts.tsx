@@ -14,7 +14,7 @@ export function LevelPips({ level, max = 2 }: { level: number; max?: number }): 
           style={{
             width: '5.5px',
             height: '5.5px',
-            backgroundColor: n <= level ? 'var(--color-accent)' : 'var(--color-border)',
+            backgroundColor: n <= level ? 'var(--color-hint)' : 'var(--color-border)',
           }}
         />
       ))}
@@ -32,8 +32,8 @@ export function UpgradeButton({ onClick }: { onClick: () => void }): React.JSX.E
       className="cursor-pointer rounded-lg px-3 py-1 text-[11px] font-semibold transition-colors hover:bg-[var(--color-bg-secondary)] active:scale-95"
       style={{
         backgroundColor: 'var(--color-bg-primary)',
-        color: 'var(--color-accent)',
-        border: 'var(--border-width) solid var(--color-accent)',
+        color: 'var(--color-link)',
+        border: 'var(--border-width) solid var(--color-link)',
         boxShadow: '0 1px 2px var(--color-button-shadow)',
       }}
     >
@@ -76,7 +76,7 @@ export function LockedHintCard({
           data-testid="activate-hints-button"
           onClick={onUnlock}
           className="cursor-pointer border-none rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90 active:scale-95"
-          style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
+          style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
         >
           {buttonLabel}
         </button>
@@ -128,8 +128,8 @@ export function ClueLockedRow({
         onClick={onUnlock}
         className="cursor-pointer border-none rounded-md px-2.5 py-1 text-[11px] font-semibold shrink-0 transition-opacity hover:opacity-90 active:scale-95"
         style={{
-          backgroundColor: 'var(--color-accent)',
-          color: 'var(--color-on-accent)',
+          backgroundColor: 'var(--color-action)',
+          color: 'var(--color-on-action)',
         }}
       >
         Avaa
@@ -175,7 +175,7 @@ export function PangramClues({ data }: { data: DerivedHintData }): React.JSX.Ele
               fontVariantNumeric: 'tabular-nums',
             }}
           >
-            <span className="font-bold" style={{ color: 'var(--color-accent)' }}>
+            <span className="font-bold" style={{ color: 'var(--color-hint)' }}>
               {p.first_letter}
             </span>
             <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>
@@ -235,7 +235,7 @@ function RemainingClues({
               }}
             >
               <span className="font-bold">{item.label}</span>
-              <span className="font-semibold" style={{ color: 'var(--color-accent)' }}>
+              <span className="font-semibold" style={{ color: 'var(--color-hint)' }}>
                 {item.remaining}
               </span>
             </span>
@@ -295,7 +295,7 @@ export function ClueScroller({ children }: { children: ReactNode }): React.JSX.E
           data-testid="clue-scroller-cue"
           aria-hidden="true"
           className="absolute bottom-0 left-1/2 -translate-x-1/2 pointer-events-none"
-          style={{ color: 'var(--color-accent)' }}
+          style={{ color: 'var(--color-hint)' }}
         >
           <ChevronDownIcon size={14} className="block" />
         </span>

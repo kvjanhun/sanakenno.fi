@@ -50,9 +50,8 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
       <div
         className="p-3 rounded-xl flex flex-col gap-2 transition-all"
         style={{
-          background: 'color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-secondary))',
-          border:
-            'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
+          background: 'var(--color-panel-header)',
+          border: 'var(--border-width) solid var(--color-panel-border)',
         }}
       >
         <div className="flex items-center justify-between">
@@ -60,8 +59,8 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
             <div
               className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
               style={{
-                background: 'color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary))',
-                color: 'var(--color-accent)',
+                background: 'var(--color-badge)',
+                color: 'var(--color-on-badge)',
               }}
             >
               <TrophyIcon size={16} strokeWidth={2.4} />
@@ -69,7 +68,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
             <div>
               <h3
                 className="text-xs font-bold uppercase tracking-wider m-0 leading-none"
-                style={{ color: 'var(--color-accent)' }}
+                style={{ color: 'var(--color-heading)' }}
               >
                 Saavutukset
               </h3>
@@ -92,7 +91,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
               color: 'var(--color-text-primary)',
             }}
           >
-            <span style={{ color: 'var(--color-accent)' }}>{overallPercentage}%</span>
+            <span style={{ color: 'var(--color-link)' }}>{overallPercentage}%</span>
           </div>
         </div>
 
@@ -114,7 +113,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
               background:
                 totalUnlockedTiers === totalPossibleTiers
                   ? 'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-tier-master)'
-                  : 'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-accent)',
+                  : 'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-meter)',
               boxShadow: '0 1px 2px rgba(0, 0, 0, 0.15)',
             }}
           />
@@ -225,7 +224,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                     width: `${Math.min(100, Math.max(0, (timelinePct - 10) / 0.8))}%`,
                     background: isMaxCompleted
                       ? 'var(--color-tier-master)'
-                      : (currentTierToken ?? 'var(--color-accent)'),
+                      : (currentTierToken ?? 'var(--color-meter)'),
                   }}
                 />
               </div>

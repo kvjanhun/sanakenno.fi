@@ -71,7 +71,7 @@ export function SyncModalSubViews({
             placeholder="nimi@esimerkki.fi"
             value={emailInput}
             onChange={(e) => onEmailInputChange(e.target.value)}
-            className="w-full min-h-10 px-3 py-2 rounded-lg text-base sm:text-sm border focus:border-[var(--color-accent)]"
+            className="w-full min-h-10 px-3 py-2 rounded-lg text-base sm:text-sm border focus:border-[var(--color-link)]"
             style={{
               backgroundColor: 'var(--color-bg-secondary)',
               borderColor: 'var(--color-border)',
@@ -96,7 +96,7 @@ export function SyncModalSubViews({
             type="submit"
             disabled={isLoading || !emailInput.trim()}
             className="min-h-9 px-3 py-1.5 rounded-lg border-none text-xs font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center"
-            style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
+            style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
           >
             {isLoading ? 'Lähetetään...' : 'Lähetä linkki'}
           </button>
@@ -116,7 +116,7 @@ export function SyncModalSubViews({
           type="button"
           onClick={onReturnToOptions}
           className="min-h-9 px-4 py-2 rounded-lg border-none text-xs font-semibold cursor-pointer inline-flex items-center justify-center"
-          style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
+          style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
         >
           Valmis
         </button>
@@ -159,8 +159,8 @@ export function SyncModalSubViews({
             disabled={isLoading}
             className="min-h-9 px-3 py-1.5 rounded-lg border-none text-xs font-semibold cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
             style={{
-              backgroundColor: 'var(--color-accent)',
-              color: 'var(--color-on-accent)',
+              backgroundColor: 'var(--color-action)',
+              color: 'var(--color-on-action)',
             }}
           >
             {isLoading ? 'Irrotetaan...' : 'Irrota tämä laite'}
@@ -217,8 +217,8 @@ export function SyncModalSubViews({
             disabled={isLoading}
             className="min-h-9 px-3 py-1.5 rounded-lg border-none text-xs font-semibold cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
             style={{
-              backgroundColor: 'var(--color-accent)',
-              color: 'var(--color-on-accent)',
+              backgroundColor: 'var(--color-action)',
+              color: 'var(--color-on-action)',
             }}
           >
             {isLoading ? 'Poistetaan...' : 'Poista muut laitteet'}

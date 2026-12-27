@@ -179,7 +179,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     act(() => {
       vi.advanceTimersByTime(2_000);
     });
-    expect(screen.getByText('00:29:59')).toHaveStyle({ color: 'var(--color-accent)' });
+    expect(screen.getByText('00:29:59')).toHaveStyle({ color: 'var(--color-game)' });
 
     // Pause ticking when inactive
     rerender(<NextPuzzleCountdown active={false} />);

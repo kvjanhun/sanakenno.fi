@@ -43,7 +43,7 @@ export function PrivacySection(): React.JSX.Element {
               target="_blank"
               rel="noopener noreferrer"
               className="underline hover:opacity-80"
-              style={{ color: 'var(--color-accent)' }}
+              style={{ color: 'var(--color-link)' }}
             >
               Resendin tietosuojaseloste
             </a>

@@ -13,8 +13,8 @@ const CHIP: Record<'ok' | 'error' | 'special', ChipStyle> = {
     color: 'var(--color-text-primary)',
   },
   special: {
-    background: 'var(--color-accent)',
-    color: 'var(--color-on-accent)',
+    background: 'var(--color-action)',
+    color: 'var(--color-on-action)',
   },
   error: {
     background: 'var(--color-text-primary)',

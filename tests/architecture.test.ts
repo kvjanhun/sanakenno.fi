@@ -173,6 +173,14 @@ describe('Architectural Fitness Guardrails', () => {
     expect(violations).toEqual([]);
   });
 
+  it('forbids the raw accent in @sanakenno/web components — use the color roles in tokens.css', () => {
+    const violations = walkFiles(path.join(ROOT, 'packages/web/src'), ['.ts', '.tsx'])
+      .filter((file) => /--color-(on-)?accent/.test(fs.readFileSync(file, 'utf8')))
+      .map((file) => path.relative(ROOT, file).replaceAll('\\', '/'));
+
+    expect(violations).toEqual([]);
+  });
+
   it('requires every var(--color-*) referenced in @sanakenno/web and @sanakenno/admin to be defined in tokens.css', () => {
     const tokensCss = fs.readFileSync(
       path.join(ROOT, 'packages/web/src/styles/tokens.css'),

@@ -59,9 +59,8 @@ export function ArchiveDayPanel({
                 <span
                   className="text-[10px] font-semibold leading-none px-1.5 py-0.5 rounded"
                   style={{
-                    backgroundColor:
-                      'color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-primary))',
-                    color: 'var(--color-accent)',
+                    backgroundColor: 'var(--color-badge-soft)',
+                    color: 'var(--color-on-badge)',
                   }}
                 >
                   tänään
@@ -82,7 +81,7 @@ export function ArchiveDayPanel({
               <span
                 aria-label="Vastaukset paljastettu"
                 title="Vastaukset paljastettu"
-                style={{ color: 'var(--color-accent)' }}
+                style={{ color: 'var(--color-link)' }}
               >
                 <EyeIcon />
               </span>
@@ -95,7 +94,7 @@ export function ArchiveDayPanel({
               >
                 <span
                   className="block truncate font-semibold"
-                  style={{ color: 'var(--color-accent)' }}
+                  style={{ color: 'var(--color-link)' }}
                 >
                   {status.rank}
                 </span>
@@ -129,8 +128,8 @@ export function ArchiveDayPanel({
         <span
           className="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold shadow-xs"
           style={{
-            backgroundColor: 'var(--color-accent)',
-            color: 'var(--color-on-accent)',
+            backgroundColor: 'var(--color-center-tile)',
+            color: 'var(--color-on-center-tile)',
           }}
           title={`Keskikirjain: ${entry.center.toUpperCase()}`}
         >
@@ -158,8 +157,8 @@ export function ArchiveDayPanel({
           onClick={() => onPlay(entry)}
           className="flex-1 h-8 rounded-lg font-semibold text-xs flex items-center justify-center cursor-pointer border-none transition-opacity hover:opacity-90"
           style={{
-            backgroundColor: 'var(--color-accent)',
-            color: 'var(--color-on-accent)',
+            backgroundColor: 'var(--color-action)',
+            color: 'var(--color-on-action)',
           }}
         >
           {isCurrent ? 'Jatka peliä' : 'Pelaa'}

@@ -174,12 +174,12 @@ export function ArchiveCalendar({
               className="h-9 rounded-lg flex flex-col items-center justify-center relative cursor-pointer border-none transition-colors"
               style={{
                 backgroundColor: isSelected
-                  ? 'color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-secondary))'
+                  ? 'color-mix(in srgb, var(--color-action) 16%, var(--color-bg-secondary))'
                   : 'var(--color-bg-secondary)',
                 boxShadow: isSelected
-                  ? 'inset 0 0 0 var(--border-width-strong) var(--color-accent)'
+                  ? 'inset 0 0 0 var(--border-width-strong) var(--color-action)'
                   : entry.is_today
-                    ? 'inset 0 0 0 var(--border-width) color-mix(in srgb, var(--color-accent) 60%, transparent)'
+                    ? 'inset 0 0 0 var(--border-width) color-mix(in srgb, var(--color-action) 60%, transparent)'
                     : isCurrent
                       ? 'inset 0 0 0 var(--border-width) var(--color-border)'
                       : undefined,
@@ -189,7 +189,7 @@ export function ArchiveCalendar({
                 className="text-xs leading-none tabular-nums"
                 style={{
                   fontWeight: isSelected || entry.is_today ? 700 : 500,
-                  color: entry.is_today ? 'var(--color-accent)' : 'var(--color-text-primary)',
+                  color: entry.is_today ? 'var(--color-link)' : 'var(--color-text-primary)',
                 }}
               >
                 {d}
@@ -201,7 +201,7 @@ export function ArchiveCalendar({
                     className="w-1.5 h-1.5 rounded-full"
                     style={{
                       backgroundColor: status.isFullBoard
-                        ? 'var(--color-accent)'
+                        ? 'var(--color-progress)'
                         : 'var(--color-text-tertiary)',
                     }}
                     title={status.rank ?? undefined}

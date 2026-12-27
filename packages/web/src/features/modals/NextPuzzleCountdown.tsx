@@ -45,7 +45,7 @@ export function NextPuzzleCountdown({ active }: NextPuzzleCountdownProps): React
       <span
         className="font-bold font-mono tabular-nums"
         style={{
-          color: msRemaining < 30 * 60 * 1000 ? 'var(--color-accent)' : 'var(--color-text-primary)',
+          color: msRemaining < 30 * 60 * 1000 ? 'var(--color-game)' : 'var(--color-text-primary)',
         }}
       >
         {formatTimeRemaining(msRemaining)}

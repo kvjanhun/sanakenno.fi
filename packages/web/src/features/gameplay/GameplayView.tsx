@@ -175,7 +175,7 @@ export function GameplayView(): React.JSX.Element {
   useScrollBoundaryGuard(mainScrollRef);
 
   const puzzleNumberBadge = board && (
-    <span className="ml-3.5" style={{ color: 'var(--color-accent)', fontWeight: 300 }}>
+    <span className="ml-3.5" style={{ color: 'var(--color-game)', fontWeight: 300 }}>
       {board.display_number}
     </span>
   );
@@ -227,7 +227,7 @@ export function GameplayView(): React.JSX.Element {
                   aria-label="Takaisin tähän päivään"
                   onClick={() => useUiStore.getState().setViewingPuzzleDate(null)}
                   className="mr-1 h-8 w-8 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
-                  style={{ color: 'var(--color-accent)' }}
+                  style={{ color: 'var(--color-link)' }}
                 >
                   <ArrowLeftIcon />
                 </button>
@@ -242,7 +242,7 @@ export function GameplayView(): React.JSX.Element {
             ) : (
               <>
                 Sanakenno
-                <span style={{ color: 'var(--color-accent)', fontWeight: 800 }}>.</span>
+                <span style={{ color: 'var(--color-game)', fontWeight: 800 }}>.</span>
                 <span style={{ fontWeight: 300 }}>fi</span>
                 {puzzleNumberBadge}
               </>
@@ -312,8 +312,8 @@ export function GameplayView(): React.JSX.Element {
                 onClick={() => void refetch()}
                 className="px-4 py-2 rounded-lg font-semibold cursor-pointer border-none"
                 style={{
-                  backgroundColor: 'var(--color-accent)',
-                  color: 'var(--color-on-accent)',
+                  backgroundColor: 'var(--color-action)',
+                  color: 'var(--color-on-action)',
                 }}
               >
                 Yritä uudelleen

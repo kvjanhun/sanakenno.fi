@@ -94,8 +94,8 @@ export function ConnectBanner({ token, onClose }: ConnectBannerProps): React.JSX
             disabled={loading}
             className="px-4 py-2 rounded-lg border-none text-xs font-semibold cursor-pointer disabled:opacity-50"
             style={{
-              backgroundColor: 'var(--color-accent)',
-              color: 'var(--color-on-accent)',
+              backgroundColor: 'var(--color-action)',
+              color: 'var(--color-on-action)',
             }}
           >
             {loading ? 'Yhdistetään...' : 'Yhdistä laite'}

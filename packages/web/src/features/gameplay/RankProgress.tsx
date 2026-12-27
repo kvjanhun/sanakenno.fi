@@ -73,8 +73,9 @@ export function RankProgress({
           data-testid="rank-button"
           className="flex items-center gap-1 pl-4.5 pr-3 py-1 text-sm rounded-full cursor-pointer border-none rank-pulse"
           style={{
-            backgroundColor: 'var(--color-accent)',
-            color: 'var(--color-on-accent)',
+            backgroundColor: 'var(--color-rank-button)',
+            color: 'var(--color-on-rank-button)',
+            boxShadow: 'inset 0 0 0 var(--border-width) var(--color-rank-button-border)',
             fontWeight: 600,
             flexShrink: 0,
           }}
@@ -115,7 +116,7 @@ export function RankProgress({
             style={{
               width: `${totalProgress}%`,
               background:
-                'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-accent)',
+                'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-progress)',
               boxShadow: '0 1px 2px rgba(0, 0, 0, 0.15)',
             }}
           />
@@ -171,7 +172,7 @@ export function RankProgress({
                     width: '21px',
                     height: '21px',
                     color: isReached
-                      ? 'var(--color-accent)'
+                      ? 'var(--color-milestone)'
                       : isLost
                         ? 'color-mix(in srgb, var(--color-text-tertiary) 45%, transparent)'
                         : 'var(--color-text-tertiary)',
@@ -237,7 +238,7 @@ export function RankProgress({
                   const isLost = hasUnlockedHints && !isReached;
                   const iconName = isReached ? 'circle-star' : isLost ? 'circle-off' : 'circle';
                   const color = isReached
-                    ? 'var(--color-accent)'
+                    ? 'var(--color-milestone)'
                     : isLost
                       ? 'color-mix(in srgb, var(--color-text-tertiary) 40%, var(--color-bg-secondary))'
                       : 'var(--color-text-tertiary)';
@@ -279,7 +280,7 @@ export function RankProgress({
                 key={t.name}
                 className="flex justify-between"
                 style={{
-                  color: t.isCurrent ? 'var(--color-accent)' : 'var(--color-text-primary)',
+                  color: t.isCurrent ? 'var(--color-rank-current)' : 'var(--color-text-primary)',
                   fontWeight: t.isCurrent ? 700 : 400,
                 }}
               >

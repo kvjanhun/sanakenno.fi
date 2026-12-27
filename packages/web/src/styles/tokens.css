@@ -26,6 +26,7 @@
 /* Neutral tokens (text, bg, border, hex cells) vary only by theme.         */
 /* Accent tokens (accent / accent-faded / on-accent) vary by both. Bright   */
 /* dark-mode accents take dark on-accent text to stay above 4.5:1.          */
+/* Components use the color roles below the palettes, never the accent.     */
 /* ------------------------------------------------------------------------ */
 
 /* Light neutrals (default) */
@@ -47,7 +48,7 @@
   --color-on-error: #ffffff;
   --color-on-tier: #ffffff;
   --color-rank-notch: color-mix(in srgb, var(--color-text-primary) 28%, transparent);
-  --color-rank-notch-filled: color-mix(in srgb, var(--color-on-accent) 60%, transparent);
+  --color-rank-notch-filled: color-mix(in srgb, var(--color-on-progress) 60%, transparent);
 
   /* Achievement tier tokens */
   --color-tier-bronze: #b45309;
@@ -104,7 +105,7 @@
     --color-on-error: #1a1a1a;
     --color-on-tier: #1a1a1a;
     --color-rank-notch: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
-    --color-rank-notch-filled: color-mix(in srgb, var(--color-on-accent) 55%, transparent);
+    --color-rank-notch-filled: color-mix(in srgb, var(--color-on-progress) 55%, transparent);
     /* Achievement tier tokens */
     --color-tier-bronze: #e08a3c;
     --color-tier-silver: #7c93b2;
@@ -140,7 +141,7 @@
   --color-on-error: #1a1a1a;
   --color-on-tier: #1a1a1a;
   --color-rank-notch: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
-  --color-rank-notch-filled: color-mix(in srgb, var(--color-on-accent) 55%, transparent);
+  --color-rank-notch-filled: color-mix(in srgb, var(--color-on-progress) 55%, transparent);
   /* Achievement tier tokens */
   --color-tier-bronze: #e08a3c;
   --color-tier-silver: #7c93b2;
@@ -276,6 +277,52 @@
   --color-on-accent: #000000;
 }
 
+/* ------------------------------------------------------------------------ */
+/* Color roles — what components use. In a one-accent palette every role is */
+/* the accent or a tint of it, so a palette only has to set the accent.     */
+/* A palette with several colors sets the roles themselves.                 */
+/* `--color-accent` and `--color-on-accent` are for @sanakenno/admin only.  */
+/* ------------------------------------------------------------------------ */
+:root {
+  /* What the player presses, and text that is a link or a highlighted value */
+  --color-action: var(--color-accent);
+  --color-on-action: var(--color-on-accent);
+  --color-action-border: var(--color-accent-faded);
+  --color-link: var(--color-accent);
+  --color-selected: var(--color-accent);
+  --color-on-selected: var(--color-on-accent);
+  --color-selected-border: var(--color-accent-faded);
+
+  /* The game: center cell, its letter elsewhere, announcements, celebration */
+  --color-center: var(--color-accent);
+  --color-on-center: var(--color-on-accent);
+  --color-center-tile: var(--color-accent);
+  --color-on-center-tile: var(--color-on-accent);
+  --color-game: var(--color-accent);
+  --color-celebration: var(--color-accent);
+  --color-hint: var(--color-accent);
+
+  /* Progress */
+  --color-progress: var(--color-accent);
+  --color-on-progress: var(--color-on-accent);
+  --color-milestone: var(--color-accent);
+  --color-rank-button: var(--color-accent);
+  --color-on-rank-button: var(--color-on-accent);
+  --color-rank-button-border: transparent;
+  --color-rank-current: var(--color-accent);
+  --color-meter: var(--color-accent);
+
+  /* Cards, pills, headings and single-color icons */
+  --color-heading: var(--color-accent);
+  --color-icon: var(--color-accent);
+  --color-panel: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-primary));
+  --color-panel-header: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-secondary));
+  --color-panel-border: color-mix(in srgb, var(--color-accent) 22%, var(--color-border));
+  --color-badge: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary));
+  --color-badge-soft: color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-primary));
+  --color-on-badge: var(--color-accent);
+}
+
 body {
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
@@ -331,16 +378,16 @@ html {
 @keyframes celebration-glow {
   0%,
   100% {
-    box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent) 30%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-celebration) 30%, transparent);
   }
   50% {
-    box-shadow: 0 0 20px color-mix(in srgb, var(--color-accent) 60%, transparent);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--color-celebration) 60%, transparent);
   }
 }
 
 .celebration-card {
-  border: var(--border-width-strong) solid var(--color-accent);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  border: var(--border-width-strong) solid var(--color-celebration);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-celebration) 35%, transparent);
   animation: celebration-glow 2s ease-in-out infinite;
 }
 
@@ -348,20 +395,20 @@ html {
   0%,
   100% {
     box-shadow:
-      0 0 12px color-mix(in srgb, var(--color-accent) 40%, transparent),
+      0 0 12px color-mix(in srgb, var(--color-celebration) 40%, transparent),
       0 0 24px color-mix(in srgb, var(--color-tier-gold) 22%, transparent);
   }
   50% {
     box-shadow:
-      0 0 28px color-mix(in srgb, var(--color-accent) 70%, transparent),
+      0 0 28px color-mix(in srgb, var(--color-celebration) 70%, transparent),
       0 0 48px color-mix(in srgb, var(--color-tier-gold) 40%, transparent);
   }
 }
 
 .celebration-card-intense {
-  border: 1.5px solid var(--color-accent);
+  border: 1.5px solid var(--color-celebration);
   box-shadow:
-    0 0 16px color-mix(in srgb, var(--color-accent) 45%, transparent),
+    0 0 16px color-mix(in srgb, var(--color-celebration) 45%, transparent),
     0 0 28px color-mix(in srgb, var(--color-tier-gold) 25%, transparent);
   animation: celebration-glow-intense 2s ease-in-out infinite;
 }
@@ -378,9 +425,9 @@ html {
   padding: 1.5px;
   background: linear-gradient(
     135deg,
-    var(--color-accent),
+    var(--color-celebration),
     var(--color-tier-gold),
-    var(--color-accent)
+    var(--color-celebration)
   );
   mask:
     linear-gradient(#fff 0 0) content-box,
@@ -406,7 +453,7 @@ html {
   width: var(--word-cursor-width);
   height: 0.92em;
   border-radius: 9999px;
-  background-color: var(--color-accent);
+  background-color: var(--color-game);
   animation: word-cursor-blink 1.15s ease-in-out infinite;
 }
 
@@ -431,7 +478,7 @@ html {
 }
 
 .clue-scroller:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-link);
   outline-offset: -2px;
 }
 
@@ -567,7 +614,7 @@ details[open] > .collapsible-content {
 
 .hex-cell:focus-visible,
 :is(button, a, summary, input):focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-link);
   outline-offset: 2px;
 }
 

@@ -67,7 +67,7 @@ function RulesCard({
       <div className="flex items-center gap-2.5 mb-2.5">
         <span
           className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-          style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
+          style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
         >
           <Icon size={16} strokeWidth={2.5} style={{ marginLeft: 0 }} />
         </span>
@@ -86,7 +86,7 @@ function IconRow({ icon: Icon, children }: { icon: Icon; children: ReactNode }):
     <li className="flex items-start gap-2.5">
       <span
         className="w-7 h-[1.375em] flex items-center justify-center shrink-0"
-        style={{ color: 'var(--color-accent)' }}
+        style={{ color: 'var(--color-icon)' }}
       >
         <Icon size={16} style={{ marginLeft: 0 }} />
       </span>
@@ -117,7 +117,7 @@ function PointsBadge({ children }: { children: ReactNode }): React.JSX.Element {
     <span
       className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold tabular-nums"
       style={{
-        backgroundColor: 'color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary))',
+        backgroundColor: 'var(--color-badge)',
       }}
     >
       {children}
@@ -134,8 +134,7 @@ function Steps({ steps }: { steps: readonly ReactNode[] }): React.JSX.Element {
           <span
             className="w-[1.375em] h-[1.375em] rounded-full flex items-center justify-center shrink-0 text-[13px] leading-none"
             style={{
-              backgroundColor:
-                'color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary))',
+              backgroundColor: 'var(--color-badge)',
             }}
           >
             <span className="text-[11px] font-bold">{i + 1}</span>
@@ -166,7 +165,7 @@ function BrowserItem({
         <Icon
           size={15}
           className={`inline-block align-[-0.2em] ${children ? 'ml-1' : ''}`}
-          style={{ color: 'var(--color-accent)' }}
+          style={{ color: 'var(--color-icon)' }}
         />
       )}
     </strong>
@@ -229,7 +228,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
                 className="font-semibold underline underline-offset-2"
                 style={{
                   color: 'var(--color-text-primary)',
-                  textDecorationColor: 'var(--color-accent)',
+                  textDecorationColor: 'var(--color-link)',
                 }}
               >
                 Kotuksen sanalistasta
@@ -256,7 +255,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
               }
               value={
                 <PointsBadge>
-                  <SparklesIcon size={13} style={{ color: 'var(--color-accent)' }} />
+                  <SparklesIcon size={13} style={{ color: 'var(--color-on-badge)' }} />
                   +7 p
                 </PointsBadge>
               }

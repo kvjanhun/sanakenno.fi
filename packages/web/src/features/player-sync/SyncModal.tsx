@@ -195,8 +195,8 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                     onClick={fetchTransferTicket}
                     className="flex-1 min-h-9 px-3 py-2 rounded-lg border-none text-xs font-semibold whitespace-nowrap cursor-pointer transition-opacity hover:opacity-90"
                     style={{
-                      backgroundColor: 'var(--color-accent)',
-                      color: 'var(--color-on-accent)',
+                      backgroundColor: 'var(--color-action)',
+                      color: 'var(--color-on-action)',
                     }}
                   >
                     Luo yhdistämiskoodi
@@ -222,11 +222,11 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                     tabIndex={0}
                     role="region"
                     aria-label="Tämän laitteen yhdistämiskoodi"
-                    className="flex-1 min-w-0 h-10 px-3 rounded-lg text-sm font-mono font-bold tracking-widest border overflow-x-auto whitespace-nowrap flex items-center justify-center select-all cursor-text focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
+                    className="flex-1 min-w-0 h-10 px-3 rounded-lg text-sm font-mono font-bold tracking-widest border overflow-x-auto whitespace-nowrap flex items-center justify-center select-all cursor-text focus:outline-none focus:ring-1 focus:ring-[var(--color-link)]"
                     style={{
                       backgroundColor: 'var(--color-bg-primary)',
                       borderColor: 'var(--color-border)',
-                      color: 'var(--color-accent)',
+                      color: 'var(--color-link)',
                       scrollbarWidth: 'thin',
                       scrollbarColor: 'var(--color-border) transparent',
                       WebkitOverflowScrolling: 'touch',
@@ -247,8 +247,8 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                     aria-label={copiedTarget === 'code' ? 'Kopioitu!' : 'Kopioi koodi'}
                     className="h-10 px-3 rounded-lg border-none text-xs font-semibold cursor-pointer shrink-0 transition-opacity hover:opacity-90 disabled:opacity-50"
                     style={{
-                      backgroundColor: 'var(--color-accent)',
-                      color: 'var(--color-on-accent)',
+                      backgroundColor: 'var(--color-action)',
+                      color: 'var(--color-on-action)',
                     }}
                   >
                     <span className="inline-grid [grid-template-areas:'stack'] items-center justify-center">
@@ -345,7 +345,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                 placeholder="Esim. 123-456"
                 value={codeInput}
                 onChange={(e) => setCodeInput(e.target.value)}
-                className="flex-1 min-w-0 min-h-9 px-3 py-1.5 rounded-lg text-base sm:text-xs font-mono border focus:border-[var(--color-accent)]"
+                className="flex-1 min-w-0 min-h-9 px-3 py-1.5 rounded-lg text-base sm:text-xs font-mono border focus:border-[var(--color-link)]"
                 style={{
                   backgroundColor: 'var(--color-bg-primary)',
                   borderColor: 'var(--color-border)',
@@ -356,7 +356,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                 type="submit"
                 disabled={isLoading || !codeInput.trim()}
                 className="min-h-9 px-3 py-1.5 rounded-lg border-none text-xs font-semibold cursor-pointer shrink-0 transition-opacity hover:opacity-90 disabled:opacity-50"
-                style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
+                style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
               >
                 {isLoading ? 'Yhdistetään...' : 'Yhdistä'}
               </button>

@@ -59,7 +59,7 @@ export function FoundWords({
           <span
             data-testid="found-words-count"
             className="font-bold"
-            style={{ color: 'var(--color-accent)' }}
+            style={{ color: 'var(--color-link)' }}
           >
             {foundWords.length}
           </span>
@@ -71,7 +71,7 @@ export function FoundWords({
             onClick={onToggleShowAll}
             aria-expanded={showAll}
             className="flex items-center gap-1 text-sm font-medium cursor-pointer bg-transparent border-none px-2 py-2 -mx-2 -my-2 rounded-lg transition-colors"
-            style={{ color: 'var(--color-accent)' }}
+            style={{ color: 'var(--color-link)' }}
           >
             <span>{showAll ? 'Vähemmän' : 'Kaikki'}</span>
             <span
@@ -100,7 +100,7 @@ export function FoundWords({
                     style={{
                       color:
                         word === lastResubmittedWord
-                          ? 'var(--color-accent)'
+                          ? 'var(--color-link)'
                           : 'var(--color-text-primary)',
                       fontWeight: isPangram(word, allLetters) ? 700 : 400,
                     }}
@@ -135,11 +135,11 @@ export function FoundWords({
                     flexShrink: 0,
                     backgroundColor:
                       word === lastResubmittedWord
-                        ? 'var(--color-accent)'
+                        ? 'var(--color-action)'
                         : 'var(--color-bg-secondary)',
                     color:
                       word === lastResubmittedWord
-                        ? 'var(--color-on-accent)'
+                        ? 'var(--color-on-action)'
                         : 'var(--color-text-primary)',
                     border: 'var(--border-width) solid var(--color-border)',
                     fontWeight: isPangram(word, allLetters) ? 700 : 400,

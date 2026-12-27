@@ -200,7 +200,7 @@ export function PuzzleWordsModal({
                     tabIndex={isSelected ? 0 : -1}
                     onClick={() => setFilter(tab.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className="flex-1 min-h-8 py-1 px-2 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]"
+                    className="flex-1 min-h-8 py-1 px-2 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-link)]"
                     style={{
                       background: isSelected ? 'var(--color-bg-primary)' : 'transparent',
                       color: isSelected
@@ -264,15 +264,15 @@ export function PuzzleWordsModal({
                     word={displayWord}
                     hasEntry={hasEntry}
                     className="min-h-8 px-1.5 sm:px-2 py-1 rounded-lg font-[var(--font-mono)] text-xs sm:text-[13px] leading-snug flex items-center gap-1 sm:gap-1.5 transition-colors"
-                    linkClassName="hover:bg-[var(--color-bg-secondary)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]"
+                    linkClassName="hover:bg-[var(--color-bg-secondary)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-link)]"
                     style={{
                       color: found ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
                       fontWeight: pangram ? 700 : found ? 600 : 400,
                       backgroundColor: pangram
-                        ? 'color-mix(in srgb, var(--color-accent) 10%, var(--color-bg-secondary))'
+                        ? 'color-mix(in srgb, var(--color-game) 10%, var(--color-bg-secondary))'
                         : undefined,
                       border: pangram
-                        ? 'var(--border-width) solid color-mix(in srgb, var(--color-accent) 40%, var(--color-border))'
+                        ? 'var(--border-width) solid color-mix(in srgb, var(--color-game) 40%, var(--color-border))'
                         : 'var(--border-width) solid transparent',
                     }}
                   >
@@ -281,7 +281,7 @@ export function PuzzleWordsModal({
                         size={12}
                         strokeWidth={2.75}
                         className="shrink-0"
-                        style={{ color: 'var(--color-accent)' }}
+                        style={{ color: 'var(--color-link)' }}
                       />
                     ) : (
                       <span
@@ -297,7 +297,7 @@ export function PuzzleWordsModal({
                       <SparklesIcon
                         size={11}
                         className="shrink-0 ml-auto"
-                        style={{ color: 'var(--color-accent)' }}
+                        style={{ color: 'var(--color-game)' }}
                       />
                     )}
                   </DictionaryWord>

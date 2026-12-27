@@ -77,7 +77,7 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
             style={{
               backgroundColor: 'var(--color-bg-surface)',
               border:
-                'var(--border-width-strong) solid color-mix(in srgb, var(--color-accent) 48%, var(--color-border))',
+                'var(--border-width-strong) solid color-mix(in srgb, var(--color-action) 48%, var(--color-border))',
               boxShadow: '0 6px 18px var(--color-button-shadow)',
             }}
           >
@@ -90,9 +90,9 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
                 right: '36px',
                 backgroundColor: 'var(--color-bg-surface)',
                 borderTop:
-                  'var(--border-width-strong) solid color-mix(in srgb, var(--color-accent) 48%, var(--color-border))',
+                  'var(--border-width-strong) solid color-mix(in srgb, var(--color-action) 48%, var(--color-border))',
                 borderLeft:
-                  'var(--border-width-strong) solid color-mix(in srgb, var(--color-accent) 48%, var(--color-border))',
+                  'var(--border-width-strong) solid color-mix(in srgb, var(--color-action) 48%, var(--color-border))',
               }}
             />
 
@@ -100,9 +100,8 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
               <div
                 className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
                 style={{
-                  backgroundColor:
-                    'color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-primary))',
-                  color: 'var(--color-accent)',
+                  backgroundColor: 'var(--color-badge-soft)',
+                  color: 'var(--color-on-badge)',
                 }}
               >
                 <BulbIcon size={15} style={{ marginLeft: 0 }} />
@@ -130,8 +129,8 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
                 onClick={() => setHidden(false)}
                 className="h-7 px-2.5 rounded-lg border-none text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 active:scale-95 shrink-0"
                 style={{
-                  backgroundColor: 'var(--color-accent)',
-                  color: 'var(--color-on-accent)',
+                  backgroundColor: 'var(--color-action)',
+                  color: 'var(--color-on-action)',
                 }}
               >
                 Avaa avut
@@ -151,7 +150,7 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
                     dismissHintNudgeForever();
                   }}
                   className="w-3.5 h-3.5 rounded shrink-0 cursor-pointer"
-                  style={{ accentColor: 'var(--color-accent)' }}
+                  style={{ accentColor: 'var(--color-action)' }}
                 />
                 <span>Selvä, älä näytä uudelleen.</span>
               </label>

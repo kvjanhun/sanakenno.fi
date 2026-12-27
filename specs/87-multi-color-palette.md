@@ -29,9 +29,11 @@ Add "Monivärinen" as a seventh palette: neutral surfaces, an orange center lett
 | `--color-link` | `#1f5ae0` | `#5fb0ff` |
 | `--color-center`, `--color-progress` | `#e8650c` | `#e8650c` |
 | `--color-on-center` | `#ffffff` | `#ffffff` |
+| `--color-center-tile` (small letter, white, 4.6:1) | `#c65000` | `#c65000` |
 | `--color-game` | `#b84a00` | `#ff9147` |
 | `--color-hint` | `#4a5975` | `#b9bec7` |
-| `--color-bg-secondary`, `--color-panel`, `--color-rank-button` | `#f3f4f7` | `#262626` |
+| `--color-bg-secondary`, `--color-panel-header`, `--color-rank-button` | `#f3f4f7` | `#262626` |
+| `--color-panel` | `--color-bg-primary` | `--color-bg-primary` |
 | `--color-panel-border`, `--color-rank-button-border` | `--color-border` | `--color-border` |
 | `--color-on-rank-button`, `--color-rank-current` | `--color-text-primary` | `--color-text-primary` |
 | `--color-selected` | 12% action on `--color-bg-primary` | same |

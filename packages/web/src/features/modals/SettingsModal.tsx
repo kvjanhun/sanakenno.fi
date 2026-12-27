@@ -138,11 +138,15 @@ export function SettingsModal({
                       isAuto
                         ? 'col-span-2 @[17rem]:flex-[1.5_0_auto] px-2'
                         : '@[17rem]:flex-[1_0_auto] px-1.5'
-                    } flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]`}
+                    } flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]`}
                     style={{
-                      backgroundColor: selected ? 'var(--color-accent)' : 'var(--color-bg-primary)',
-                      borderColor: selected ? 'var(--color-accent-faded)' : 'var(--color-border)',
-                      color: selected ? 'var(--color-on-accent)' : 'var(--color-text-primary)',
+                      backgroundColor: selected
+                        ? 'var(--color-selected)'
+                        : 'var(--color-bg-primary)',
+                      borderColor: selected
+                        ? 'var(--color-selected-border)'
+                        : 'var(--color-border)',
+                      color: selected ? 'var(--color-on-selected)' : 'var(--color-text-primary)',
                     }}
                   >
                     <Icon size={13} strokeWidth={2.5} className="shrink-0" />
@@ -211,7 +215,7 @@ export function SettingsModal({
                       size={14}
                       style={{
                         color:
-                          sessionCount > 1 ? 'var(--color-accent)' : 'var(--color-text-tertiary)',
+                          sessionCount > 1 ? 'var(--color-link)' : 'var(--color-text-tertiary)',
                       }}
                     />
                   </div>
@@ -240,8 +244,8 @@ export function SettingsModal({
                 onClick={onOpenSync}
                 className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg font-semibold text-xs cursor-pointer border-none"
                 style={{
-                  backgroundColor: 'var(--color-accent)',
-                  color: 'var(--color-on-accent)',
+                  backgroundColor: 'var(--color-action)',
+                  color: 'var(--color-on-action)',
                 }}
               >
                 <LinkIcon size={13} />
@@ -291,7 +295,7 @@ export function SettingsModal({
                     </div>
                     <span
                       className="font-mono text-[7.5px] font-bold tracking-wide shrink-0"
-                      style={{ color: 'var(--color-accent)' }}
+                      style={{ color: 'var(--color-link)' }}
                     >
                       {entry.license}
                     </span>
@@ -321,7 +325,7 @@ export function SettingsModal({
               href="https://erez.ac"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
               style={{
                 backgroundColor: 'var(--color-bg-primary)',
                 borderColor: 'var(--color-border)',
@@ -332,7 +336,7 @@ export function SettingsModal({
                 <UserRoundPenIcon
                   size={16}
                   className="shrink-0"
-                  style={{ color: 'var(--color-accent)' }}
+                  style={{ color: 'var(--color-icon)' }}
                 />
                 <span className="truncate">erez.ac</span>
               </span>
@@ -346,7 +350,7 @@ export function SettingsModal({
               href="https://github.com/kvjanhun/sanakenno.fi"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
               style={{
                 backgroundColor: 'var(--color-bg-primary)',
                 borderColor: 'var(--color-border)',
@@ -354,11 +358,7 @@ export function SettingsModal({
               }}
             >
               <span className="flex items-center gap-2 min-w-0">
-                <GitHubIcon
-                  size={16}
-                  className="shrink-0"
-                  style={{ color: 'var(--color-accent)' }}
-                />
+                <GitHubIcon size={16} className="shrink-0" style={{ color: 'var(--color-icon)' }} />
                 <span className="truncate">GitHub</span>
               </span>
               <ExternalLinkIcon

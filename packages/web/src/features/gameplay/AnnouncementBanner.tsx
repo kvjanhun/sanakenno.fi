@@ -37,7 +37,7 @@ export function AnnouncementBanner(): React.JSX.Element | null {
   if (!activeAnnouncement || showRanks) return null;
 
   const isAchievement = activeAnnouncement.kind === 'achievement';
-  const tone = isAchievement ? getTierToken(activeAnnouncement.tierKey) : 'var(--color-accent)';
+  const tone = isAchievement ? getTierToken(activeAnnouncement.tierKey) : 'var(--color-game)';
 
   const cardStyle: React.CSSProperties = isAchievement
     ? {

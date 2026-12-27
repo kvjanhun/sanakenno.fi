@@ -115,10 +115,10 @@ export function Celebration({
           <button
             type="button"
             onClick={handleShare}
-            className="min-h-10 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer border-none inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+            className="min-h-10 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer border-none inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
             style={{
-              backgroundColor: 'var(--color-accent)',
-              color: 'var(--color-on-accent)',
+              backgroundColor: 'var(--color-action)',
+              color: 'var(--color-on-action)',
             }}
           >
             <ShareIcon size={15} strokeWidth={2.5} />
@@ -127,7 +127,7 @@ export function Celebration({
           <button
             type="button"
             onClick={() => onCloseRef.current()}
-            className="min-h-10 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer inline-flex items-center justify-center transition-opacity hover:opacity-90 active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+            className="min-h-10 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer inline-flex items-center justify-center transition-opacity hover:opacity-90 active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
             style={{
               backgroundColor: 'var(--color-bg-secondary)',
               color: 'var(--color-text-primary)',

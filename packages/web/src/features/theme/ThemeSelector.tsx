@@ -32,7 +32,7 @@ export function PaletteSwatches({
             aria-checked={selected}
             aria-label={PALETTE_LABELS[id]}
             onClick={() => onSelect(id)}
-            className={`flex items-center justify-center rounded-lg cursor-pointer p-0 transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
+            className={`flex items-center justify-center rounded-lg cursor-pointer p-0 transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)] ${
               compact ? 'w-full h-9' : 'w-11 h-8'
             }`}
             style={{
@@ -45,7 +45,7 @@ export function PaletteSwatches({
             }}
           >
             {selected && (
-              <CheckIcon size={16} strokeWidth={3} style={{ color: 'var(--color-on-accent)' }} />
+              <CheckIcon size={16} strokeWidth={3} style={{ color: 'var(--color-on-action)' }} />
             )}
           </button>
         );

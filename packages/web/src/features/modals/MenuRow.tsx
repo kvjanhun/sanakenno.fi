@@ -28,7 +28,7 @@ export function MenuRow({
       type="button"
       data-testid={testId}
       onClick={onClick}
-      className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border cursor-pointer text-left transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border cursor-pointer text-left transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
       style={{
         backgroundColor: 'var(--color-bg-primary)',
         borderColor: 'var(--color-border)',
@@ -39,7 +39,7 @@ export function MenuRow({
         <Icon
           size={16}
           className="shrink-0"
-          style={{ color: destructive ? 'var(--color-error)' : 'var(--color-accent)' }}
+          style={{ color: destructive ? 'var(--color-error)' : 'var(--color-icon)' }}
         />
         <span className="text-[13px] font-semibold">{label}</span>
       </span>
