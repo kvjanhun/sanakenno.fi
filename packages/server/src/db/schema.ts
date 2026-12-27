@@ -105,6 +105,13 @@ export interface PlayersTable {
   updated_at: Generated<string>;
 }
 
+/** Additional sign-in keys of a player, besides `players.player_key_hash`. */
+export interface PlayerKeysTable {
+  key_hash: string;
+  player_id: number;
+  created_at: Generated<string>;
+}
+
 export interface PlayerSessionsTable {
   id: string;
   player_id: number;
@@ -166,6 +173,7 @@ export interface Database {
   word_finds: WordFindsTable;
   word_decisions: WordDecisionsTable;
   players: PlayersTable;
+  player_keys: PlayerKeysTable;
   player_sessions: PlayerSessionsTable;
   player_transfer_tickets: PlayerTransferTicketsTable;
   player_puzzle_states: PlayerPuzzleStatesTable;

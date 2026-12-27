@@ -89,6 +89,7 @@ export {
 export {
   SyncPuzzleStateSchema,
   TransferCreatePayloadSchema,
+  DeviceKeyPayloadSchema,
   TransferUsePayloadSchema,
   SyncProgressPayloadSchema,
   SyncProgressResponseSchema,
@@ -97,6 +98,8 @@ export {
   FailedGuessPayloadSchema,
   WordFindPayloadSchema,
   type PlayerAuthInitResponse,
+  type DeviceKeyPayload,
+  type DeviceKeyResponse,
   type PlayerAuthRotateResponse,
   type PlayerMeResponse,
   type TransferCreatePayload,

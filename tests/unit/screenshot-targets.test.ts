@@ -53,11 +53,15 @@ describe('Screenshot Targets & Runner Decomposition (Spec 28)', () => {
       'desktop',
       'desktop-settings',
       'desktop-sync',
+      'desktop-sync-signed-in',
+      'desktop-sync-remove',
       'mobile',
       'mobile-settings',
       'mobile-settings-light',
       'mobile-sync',
       'mobile-sync-light',
+      'mobile-sync-signed-in',
+      'mobile-sync-remove',
     ]);
 
     const rulesOnly = selectScreenshotTargets(['--only=rules']);

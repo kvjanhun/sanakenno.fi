@@ -25,6 +25,19 @@ export const PlayerAuthRotateResponseSchema = z.object({
 
 export type PlayerAuthRotateResponse = z.infer<typeof PlayerAuthRotateResponseSchema>;
 
+export const DeviceKeyPayloadSchema = z.object({
+  /** The key the device holds now, if any. It is returned unchanged when it still works. */
+  player_key: z.string().trim().min(1).optional(),
+});
+
+export type DeviceKeyPayload = z.infer<typeof DeviceKeyPayloadSchema>;
+
+export const DeviceKeyResponseSchema = z.object({
+  player_key: z.string().min(1),
+});
+
+export type DeviceKeyResponse = z.infer<typeof DeviceKeyResponseSchema>;
+
 export const PlayerMeResponseSchema = z.object({
   player_id: z.number().int().positive(),
   session_count: z.number().int().nonnegative().default(1),
@@ -59,6 +72,8 @@ export const TransferUseResponseSchema = SyncPayloadSchema.extend({
   token: z.string().min(1),
   player_id: z.number().int().positive(),
   session_count: z.number().int().positive(),
+  /** The redeeming device's own key, present only when a ticket was redeemed. */
+  player_key: z.string().min(1).optional(),
 });
 
 export type TransferUseResponse = z.infer<typeof TransferUseResponseSchema>;

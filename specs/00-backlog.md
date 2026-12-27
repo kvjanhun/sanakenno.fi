@@ -89,7 +89,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 82  | [Hosting Docs Ownership & Version Backfill](archive/82-hosting-docs-ownership-and-version-backfill.md) | `shipped` | Name Turso and SQLite correctly per environment, make `PROJECT_MAP.md` §3 the one home for hosting details, and give pull request #2 its own version `2026.12.6` before this batch's `2026.12.7`. |
 | 83  | [Claude Code Harness & Goals](archive/83-claude-code-harness-and-goals.md) | `shipped` | Let Claude Code run the same workflow as Antigravity: shared skills by symlink, critic and loop subagents, a per-tool loop harness, a push-to-`main` guard, a `write-goal` skill for unattended `/goal` runs, a spec-free path for small changes, and tests that keep `PROJECT_MAP.md` in step with the code. |
 | 84  | [Two Open Tabs Keep Each Other's Progress](archive/84-multi-tab-progress-merge.md) | `shipped` | Merge with stored state on every save, absorb words and hints found in another tab, and never let a stale tab bring back cleared progress. |
-| 85  | [Paired and Merged Devices Keep Their Player](85-paired-device-keys.md) | `draft` | Give every paired device its own stored key so an expired session never creates a duplicate player, and make the dedup script keep deleted players' keys and concurrently saved words. |
+| 85  | [Paired and Merged Devices Keep Their Player](archive/85-paired-device-keys.md) | `shipped` | Give every paired device its own stored key so an expired session never creates a duplicate player, add "Poista muut laitteet", and make the dedup script keep deleted players' keys and concurrently saved words. |
 
 ## Future Ideas
 

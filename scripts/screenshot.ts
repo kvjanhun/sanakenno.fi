@@ -164,10 +164,12 @@ async function waitForAppReady(cdp: CdpSession): Promise<void> {
   await sleep(250);
 }
 
-function mutatesSyncedHints(action?: string): boolean {
+function leavesPlayerBehind(action?: string): boolean {
   return (
     action === 'unlock-matrix' ||
     action === 'view-matrix-level1' ||
+    action === 'view-sync-signed-in' ||
+    action === 'view-sync-remove' ||
     Boolean(action?.startsWith('view-clues-open'))
   );
 }
@@ -240,7 +242,7 @@ async function main() {
     let authDirty = false;
     for (const target of targets) {
       await captureTarget(cdp, target, authDirty);
-      authDirty = mutatesSyncedHints(target.action);
+      authDirty = leavesPlayerBehind(target.action);
     }
     console.log(`\nScreenshots ready in ${OUT_DIR}`);
   } finally {

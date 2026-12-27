@@ -8,7 +8,6 @@ import {
   fetchPlayerMe,
   fetchPlayerSync,
   postPlayerLogout,
-  postPlayerRotate,
   postPlayerTransferCreate,
   postPlayerTransferTicket,
   postPlayerTransferUse,
@@ -16,20 +15,18 @@ import {
   postSyncProgress,
 } from '../../api/client.js';
 import { readClearMarker } from '../gameplay/clear-marker.js';
-import {
-  getRawStorage,
-  loadStoredToken,
-  removeFromStorage,
-  saveToStorage,
-} from '../gameplay/storage.js';
+import { getRawStorage, loadStoredToken, saveToStorage } from '../gameplay/storage.js';
 import { registerPreferenceSyncCallback } from '../theme/preference-sync.js';
 import {
   clearStoredAuthCredentials,
   createOrGetPlayerIdentity,
+  ensureStoredPlayerKey,
   hasInFlightPlayerInit,
   hasLocalProgress,
   persistLinkedFlag,
   recoverSessionWithPlayerKey,
+  rotateStoredPlayerKey,
+  storeKeyFromTransfer,
   type CreatePlayerIdentityOptions,
 } from './player-init.js';
 import { playerErrorMessage } from './player-error-message.js';
@@ -208,6 +205,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const sessionCount = me.session_count ?? 1;
       const isLinked = persistLinkedFlag(sessionCount);
       set({ isLoggedIn: true, playerId: me.player_id, sessionCount, isLinked, isLoading: false });
+      const playerKey = await ensureStoredPlayerKey(storedToken);
+      if (playerKey) set({ playerKey });
       await get().pullAndMerge();
     } catch {
       set({ isLoading: false });
@@ -299,19 +298,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (readClearMarker() !== marker) throw new Error('Progress was deleted meanwhile');
 
       saveToStorage(AUTH_TOKEN_STORAGE_KEY, res.token);
-      const isPermanentKey = /^[0-9a-f]{64}$/i.test(token);
-      if (isPermanentKey) {
-        saveToStorage(PLAYER_KEY_STORAGE_KEY, token);
-      } else {
-        removeFromStorage(PLAYER_KEY_STORAGE_KEY);
-      }
+      const playerKey = storeKeyFromTransfer(token, res.player_key);
       const count = res.session_count ?? 1;
       const isLinked = persistLinkedFlag(count);
 
       set({
         isLoggedIn: true,
         playerId: res.player_id,
-        playerKey: isPermanentKey ? token : null,
+        playerKey,
         sessionCount: count,
         isLinked,
         isLoading: false,
@@ -330,12 +324,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     set({ isLoading: true, error: null });
     try {
-      const { player_key } = await postPlayerRotate(token);
-      saveToStorage(PLAYER_KEY_STORAGE_KEY, player_key);
-      removeFromStorage(LINKED_STATE_STORAGE_KEY);
-      set({ playerKey: player_key, sessionCount: 1, isLinked: false, isLoading: false });
+      const playerKey = await rotateStoredPlayerKey(token);
+      set({ playerKey, sessionCount: 1, isLinked: false, isLoading: false });
     } catch (err: unknown) {
-      set({ isLoading: false, error: playerErrorMessage(err, 'Tunnisteen vaihto epäonnistui') });
+      set({
+        isLoading: false,
+        error: playerErrorMessage(err, 'Muiden laitteiden poistaminen epäonnistui'),
+      });
     }
   },
 

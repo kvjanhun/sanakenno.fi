@@ -11,20 +11,56 @@ describe('scripts/dedup-cloned-players', () => {
     }
   });
 
+  const start = (
+    player_id: number,
+    puzzle_number: number,
+    started_at: number,
+    words: string[] = ['kana'],
+  ) => ({ player_id, puzzle_number, started_at, found_words: JSON.stringify(words) });
+
   it('clusters player IDs strictly by exact 13-digit ms (puzzle_number, started_at) matches', () => {
-    const clusters = findClonedPlayerClusters([
-      { player_id: 1, puzzle_number: 10, started_at: 1775941265001 },
-      { player_id: 2, puzzle_number: 10, started_at: 1775941265001 },
-      { player_id: 2, puzzle_number: 11, started_at: 1776027665123 },
-      { player_id: 3, puzzle_number: 11, started_at: 1776027665123 },
+    const { clusters } = findClonedPlayerClusters([
+      start(1, 10, 1775941265001),
+      start(2, 10, 1775941265001),
+      start(2, 11, 1776027665123),
+      start(3, 11, 1776027665123),
       // Different ms on same puzzle -> distinct human
-      { player_id: 4, puzzle_number: 10, started_at: 1775941265002 },
+      start(4, 10, 1775941265002),
       // started_at === 0 -> never triggers merge
-      { player_id: 5, puzzle_number: 10, started_at: 0 },
-      { player_id: 6, puzzle_number: 10, started_at: 0 },
+      start(5, 10, 0),
+      start(6, 10, 0),
     ]);
 
     expect(clusters).toEqual([[1, 2, 3]]);
+  });
+
+  it('merges on a single match only when the words back it up', () => {
+    const ms = 1775941265001;
+    const scan = findClonedPlayerClusters([
+      // One list contains the other -> clone
+      start(1, 10, ms, ['kana', 'kala']),
+      start(2, 10, ms, ['kana', 'kala', 'sana']),
+      // Same start, different words -> could be a coincidence
+      start(3, 20, ms, ['kana', 'kala']),
+      start(4, 20, ms, ['kana', 'sana']),
+      // Same start, but an empty list proves nothing
+      start(5, 30, ms, []),
+      start(6, 30, ms, ['kana']),
+      // Different words, but two puzzles match
+      start(7, 40, ms, ['kana']),
+      start(8, 40, ms, ['sana']),
+      start(7, 41, ms + 1, ['kana']),
+      start(8, 41, ms + 1, ['sana']),
+    ]);
+
+    expect(scan.clusters).toEqual([
+      [1, 2],
+      [7, 8],
+    ]);
+    expect(scan.unconfirmedPairs).toEqual([
+      [3, 4],
+      [5, 6],
+    ]);
   });
 
   it('supports dry-run reporting and idempotent --apply merging in SQLite', async () => {
@@ -200,6 +236,17 @@ describe('scripts/dedup-cloned-players', () => {
           max_score: 100,
           is_daily: 0,
         },
+        ...[pLegacySpace.id, pIsoEarlier.id].map((player_id) => ({
+          player_id,
+          puzzle_number: 10,
+          found_words: '["kana"]',
+          score: 1,
+          hints_unlocked: '[]',
+          started_at: hintOnlyStart + 1,
+          date: '2026-12-02',
+          max_score: 100,
+          is_daily: 0,
+        })),
       ])
       .execute();
 

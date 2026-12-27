@@ -3,6 +3,7 @@ import type { AppType } from '@sanakenno/server/app';
 import {
   AUTH_TOKEN_STORAGE_KEY,
   type AchievementPayload,
+  type DeviceKeyResponse,
   type FailedGuessPayload,
   type PlayerAuthInitResponse,
   type PlayerAuthRotateResponse,
@@ -124,10 +125,23 @@ export async function postPlayerTransferUse(
   );
 }
 
+export async function postPlayerDeviceKey(
+  token: string,
+  currentKey: string | null,
+): Promise<DeviceKeyResponse> {
+  return unwrapJson<DeviceKeyResponse>(
+    await apiClient.api.player.auth['device-key'].$post(
+      { json: { player_key: currentKey ?? undefined } },
+      { headers: authHeaders(token) },
+    ),
+    'Tunnisteen luominen epäonnistui',
+  );
+}
+
 export async function postPlayerRotate(token: string): Promise<PlayerAuthRotateResponse> {
   return unwrapJson<PlayerAuthRotateResponse>(
     await apiClient.api.player.auth.rotate.$post({}, { headers: authHeaders(token) }),
-    'Tunnisteen vaihto epäonnistui',
+    'Muiden laitteiden poistaminen epäonnistui',
   );
 }
 

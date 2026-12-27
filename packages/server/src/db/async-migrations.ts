@@ -263,6 +263,22 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
       await freezeReachedPuzzlesAndRollbackPostFreezeCustomWordsAsync(db);
     },
   },
+  {
+    version: '0015-add-player-keys',
+    description: 'Create player_keys for the additional sign-in keys of paired and merged devices',
+    async up(db) {
+      await sql`
+        CREATE TABLE IF NOT EXISTS player_keys (
+          key_hash   TEXT PRIMARY KEY,
+          player_id  INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+      `.execute(db);
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_player_keys_player ON player_keys(player_id)
+      `.execute(db);
+    },
+  },
 ];
 
 /**

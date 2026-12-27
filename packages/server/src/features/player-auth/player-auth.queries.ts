@@ -155,42 +155,43 @@ export async function countActivePlayerSessions(
 }
 
 /**
- * Fetch a player's ID and key hash by player ID.
+ * Find the player that a raw sign-in key belongs to: the primary key first, then additional ones.
  */
-export async function getPlayerById(
+export async function findPlayerIdByKey(
   db: Kysely<Database>,
-  playerId: number,
-): Promise<{ id: number; player_key_hash: string } | undefined> {
-  const row = await db
+  rawKey: string,
+): Promise<number | null> {
+  const keyHash = hashPlayerKey(rawKey);
+  const primary = await db
     .selectFrom('players')
-    .select(['id', 'player_key_hash'])
-    .where('id', '=', playerId)
+    .select('id')
+    .where('player_key_hash', '=', keyHash)
     .executeTakeFirst();
+  if (primary) return Number(primary.id);
 
-  if (!row) return undefined;
-  return { id: Number(row.id), player_key_hash: row.player_key_hash };
+  const additional = await db
+    .selectFrom('player_keys')
+    .select('player_id')
+    .where('key_hash', '=', keyHash)
+    .executeTakeFirst();
+  return additional ? Number(additional.player_id) : null;
 }
 
 /**
- * Fetch a player's ID and key hash by SHA-256 key hash.
+ * Give a player an additional sign-in key and return it raw. Only its hash is stored.
  */
-export async function getPlayerByKeyHash(
-  db: Kysely<Database>,
-  playerKeyHash: string,
-): Promise<{ id: number; player_key_hash: string } | undefined> {
-  const row = await db
-    .selectFrom('players')
-    .select(['id', 'player_key_hash'])
-    .where('player_key_hash', '=', playerKeyHash)
-    .executeTakeFirst();
-
-  if (!row) return undefined;
-  return { id: Number(row.id), player_key_hash: row.player_key_hash };
+export async function createDeviceKey(db: Kysely<Database>, playerId: number): Promise<string> {
+  const rawKey = randomBytes(32).toString('hex');
+  await db
+    .insertInto('player_keys')
+    .values({ key_hash: hashPlayerKey(rawKey), player_id: playerId })
+    .execute();
+  return rawKey;
 }
 
 /**
  * Rotate a player's pairing code (`player_key`), update the stored SHA-256 hash,
- * and delete all other sessions for this player while keeping `currentToken` active.
+ * and delete every other way in: additional keys, transfer tickets and all sessions but `currentToken`.
  */
 export async function rotatePlayerKeyAndInvalidateOtherSessions(
   db: Kysely<Database>,
@@ -214,6 +215,8 @@ export async function rotatePlayerKeyAndInvalidateOtherSessions(
     .where('player_id', '=', playerId)
     .where('id', '!=', currentToken)
     .execute();
+  await db.deleteFrom('player_keys').where('player_id', '=', playerId).execute();
+  await db.deleteFrom('player_transfer_tickets').where('player_id', '=', playerId).execute();
 
   return newKey;
 }

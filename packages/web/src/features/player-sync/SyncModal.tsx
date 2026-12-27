@@ -119,6 +119,13 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
     [onClose],
   );
 
+  const handleRemoveOthers = useCallback(async () => {
+    await useAuthStore.getState().rotatePlayerKey();
+    if (useAuthStore.getState().error) return;
+    useUiStore.getState().showToast('Muut laitteet poistettu', 'ok', 3000);
+    onClose();
+  }, [onClose]);
+
   const handleSendEmail = useCallback(async () => {
     const email = emailInput.trim();
     if (!email || !email.includes('@')) {
@@ -365,6 +372,16 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                 Lopeta synkronointi
               </button>
             )}
+            {isLoggedIn && (
+              <button
+                type="button"
+                onClick={() => openSubView('confirmRemoveOthers')}
+                className="min-h-9 px-1 -ml-1 rounded-lg bg-transparent border-none underline cursor-pointer inline-flex items-center"
+                style={{ color: 'var(--color-text-primary)' }}
+              >
+                Poista muut laitteet
+              </button>
+            )}
             <button
               type="button"
               onClick={() => openSubView('confirmReset')}
@@ -385,6 +402,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
           onReturnToOptions={returnToOptions}
           onSendEmail={handleSendEmail}
           onUnlink={handleUnlink}
+          onRemoveOthers={handleRemoveOthers}
         />
       )}
     </ModalShell>

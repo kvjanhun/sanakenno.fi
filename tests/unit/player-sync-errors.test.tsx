@@ -253,7 +253,7 @@ describe('Sync dialogs show only real codes and Finnish errors', () => {
         () => useAuthStore.getState().useTransfer('111-222'),
       ],
       [
-        'Tunnisteen vaihto epäonnistui',
+        'Muiden laitteiden poistaminen epäonnistui',
         '/auth/rotate',
         () => useAuthStore.getState().rotatePlayerKey(),
       ],

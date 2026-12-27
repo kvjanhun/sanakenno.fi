@@ -1,5 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
 import {
+  DeviceKeyPayloadSchema,
   TransferCreatePayloadSchema,
   TransferUsePayloadSchema,
   type TransferCreatePayload,
@@ -34,17 +35,17 @@ import {
 import {
   cleanupExpiredPlayerSessions,
   countActivePlayerSessions,
+  createDeviceKey,
   createPlayerIdentity,
   createPlayerSession,
   createTransferTicket,
   deletePlayerSession,
   extendPlayerSessionIfExpiring,
-  getPlayerById,
-  getPlayerByKeyHash,
+  findPlayerIdByKey,
   getTransferTicket,
-  hashPlayerKey,
   markTransferTicketUsed,
   rotatePlayerKeyAndInvalidateOtherSessions,
+  validatePlayerToken,
 } from './player-auth.queries.js';
 import { sendTransferLink } from './send-transfer-link.js';
 
@@ -82,6 +83,22 @@ const transferEmailErrorHook = zodErrorHook<{ Variables: PlayerVariables }>((err
   return { error: 'Virheellinen pyyntö' };
 });
 
+/**
+ * Run a write for the signed-in player, reading the session again under the write lock. Another
+ * device may have revoked it, or a merge moved it to another player, since the middleware ran.
+ * Returns null when the session is gone.
+ */
+async function writeAsCurrentPlayer<T>(
+  db: Kysely<Database>,
+  token: string,
+  work: (trx: Kysely<Database>, playerId: number) => Promise<T>,
+): Promise<T | null> {
+  return await runImmediateTransactionWithRetry(db, async (trx) => {
+    const session = await validatePlayerToken(trx, token);
+    return session ? await work(trx, session.playerId) : null;
+  });
+}
+
 async function handleTransferEmail(
   db: Kysely<Database>,
   c: Context<{ Variables: PlayerVariables }>,
@@ -95,8 +112,7 @@ async function handleTransferEmail(
     if (!PLAYER_KEY_HEX_RE.test(playerKey)) {
       return c.json({ error: 'Virheellinen tunniste' }, 400);
     }
-    const row = await getPlayerById(db, player.playerId);
-    if (!row || row.player_key_hash !== hashPlayerKey(playerKey)) {
+    if ((await findPlayerIdByKey(db, playerKey)) !== player.playerId) {
       return c.json({ error: 'Virheellinen tunniste' }, 400);
     }
   }
@@ -106,9 +122,10 @@ async function handleTransferEmail(
     return c.json({ error: error ?? 'Liian monta yritystä' }, 429);
   }
 
-  const ticket = await runImmediateTransactionWithRetry(db, (trx) =>
-    createTransferTicket(trx, player.playerId),
+  const ticket = await writeAsCurrentPlayer(db, c.get('playerToken'), (trx, playerId) =>
+    createTransferTicket(trx, playerId),
   );
+  if (!ticket) return c.json({ error: 'Unauthorized' }, 401);
 
   const baseUrl = process.env.BASE_URL || 'https://sanakenno.fi';
   try {
@@ -145,10 +162,10 @@ export function createPlayerAuthRoutes(db: Kysely<Database>) {
       return c.json({ player_key: playerKey, token, player_id: playerId }, 200);
     })
     .post('/auth/transfer/ticket', authMiddleware, transferTicketRateLimit, async (c) => {
-      const player = c.get('player');
-      const ticket = await runImmediateTransactionWithRetry(db, (trx) =>
-        createTransferTicket(trx, player.playerId),
+      const ticket = await writeAsCurrentPlayer(db, c.get('playerToken'), (trx, playerId) =>
+        createTransferTicket(trx, playerId),
       );
+      if (!ticket) return c.json({ error: 'Unauthorized' }, 401);
       return c.json(
         {
           ticket: ticket.ticket,
@@ -179,8 +196,6 @@ export function createPlayerAuthRoutes(db: Kysely<Database>) {
         const { token: rawToken, stats, puzzle_states: puzzleStates } = c.req.valid('json');
 
         const ticket = await getTransferTicket(db, rawToken);
-        let playerId: number;
-
         if (ticket) {
           if (ticket.used_at !== null) {
             return c.json({ error: 'Tunniste on jo käytetty' }, 400);
@@ -188,13 +203,8 @@ export function createPlayerAuthRoutes(db: Kysely<Database>) {
           if (Date.parse(ticket.expires_at) <= Date.now()) {
             return c.json({ error: 'Tunniste on vanhentunut' }, 400);
           }
-          playerId = ticket.player_id;
-        } else {
-          const row = await getPlayerByKeyHash(db, hashPlayerKey(rawToken));
-          if (!row) {
-            return c.json({ error: 'Virheellinen tunniste' }, 400);
-          }
-          playerId = row.id;
+        } else if ((await findPlayerIdByKey(db, rawToken)) === null) {
+          return c.json({ error: 'Virheellinen tunniste' }, 400);
         }
 
         const authHeader = c.req.header('Authorization');
@@ -205,10 +215,21 @@ export function createPlayerAuthRoutes(db: Kysely<Database>) {
 
         const preloadedPuzzles = await preloadBulkPuzzleMeta(db, stats, puzzleStates);
 
-        let token: string;
-        let sessionCount: number;
+        let result: {
+          playerId: number;
+          token: string;
+          sessionCount: number;
+          deviceKey: string | undefined;
+        };
         try {
-          const result = await runImmediateTransactionWithRetry(db, async (trx) => {
+          result = await runImmediateTransactionWithRetry(db, async (trx) => {
+            // Read again under the write lock: a rotation or merge may have revoked or moved it.
+            const playerId = ticket
+              ? ((await getTransferTicket(trx, ticket.id))?.player_id ?? null)
+              : await findPlayerIdByKey(trx, rawToken);
+            if (playerId === null) {
+              throw new TransferTicketClaimError('Virheellinen tunniste');
+            }
             if (ticket) {
               const nowMs = Date.now();
               if (Date.parse(ticket.expires_at) <= nowMs) {
@@ -230,10 +251,9 @@ export function createPlayerAuthRoutes(db: Kysely<Database>) {
             }
             const newToken = await createPlayerSession(trx, playerId);
             const count = await countActivePlayerSessions(trx, playerId);
-            return { token: newToken, sessionCount: count };
+            const deviceKey = ticket ? await createDeviceKey(trx, playerId) : undefined;
+            return { playerId, token: newToken, sessionCount: count, deviceKey };
           });
-          token = result.token;
-          sessionCount = result.sessionCount;
         } catch (err) {
           if (err instanceof TransferTicketClaimError) {
             return c.json({ error: err.message }, 400);
@@ -241,24 +261,45 @@ export function createPlayerAuthRoutes(db: Kysely<Database>) {
           throw err;
         }
 
-        const playerData = await fetchPlayerData(db, playerId);
+        const playerData = await fetchPlayerData(db, result.playerId);
         return c.json(
           {
-            token,
-            player_id: playerId,
-            session_count: sessionCount,
+            token: result.token,
+            player_id: result.playerId,
+            session_count: result.sessionCount,
+            player_key: result.deviceKey,
             ...playerData,
           },
           200,
         );
       },
     )
+    .post(
+      '/auth/device-key',
+      authMiddleware,
+      transferTicketRateLimit,
+      zValidator(
+        'json',
+        DeviceKeyPayloadSchema,
+        zodErrorHook(() => ({ error: 'Virheellinen pyyntö' })),
+      ),
+      async (c) => {
+        const currentKey = c.req.valid('json').player_key;
+        const currentToken = c.get('playerToken');
+        const playerKey = await writeAsCurrentPlayer(db, currentToken, async (trx, playerId) => {
+          const stillWorks = currentKey && (await findPlayerIdByKey(trx, currentKey)) === playerId;
+          return stillWorks ? currentKey : await createDeviceKey(trx, playerId);
+        });
+        if (!playerKey) return c.json({ error: 'Unauthorized' }, 401);
+        return c.json({ player_key: playerKey }, 200);
+      },
+    )
     .post('/auth/rotate', authMiddleware, async (c) => {
-      const player = c.get('player');
       const currentToken = c.get('playerToken');
-      const newKey = await runImmediateTransactionWithRetry(db, (trx) =>
-        rotatePlayerKeyAndInvalidateOtherSessions(trx, player.playerId, currentToken),
+      const newKey = await writeAsCurrentPlayer(db, currentToken, (trx, playerId) =>
+        rotatePlayerKeyAndInvalidateOtherSessions(trx, playerId, currentToken),
       );
+      if (!newKey) return c.json({ error: 'Unauthorized' }, 401);
       return c.json({ player_key: newKey }, 200);
     })
     .post('/auth/logout', authMiddleware, async (c) => {
