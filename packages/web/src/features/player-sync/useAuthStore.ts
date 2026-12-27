@@ -335,9 +335,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     pendingSyncQueue.clear();
     const token = loadStoredToken(AUTH_TOKEN_STORAGE_KEY);
-    if (token) {
-      await postPlayerLogout(token).catch(() => undefined);
-    }
     clearStoredAuthCredentials();
 
     if (options?.clearLocalProgress) {
@@ -352,6 +349,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       isLinked: false,
     });
     get().bumpSyncRevision();
+
+    // The device is already signed out here, so a slow or lost reply must not hold the player up.
+    if (token) void postPlayerLogout(token);
   },
 
   syncProgress: async (payload: SyncProgressPayload) => {

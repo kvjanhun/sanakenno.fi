@@ -285,6 +285,7 @@ describe('Player Sync UI Components', () => {
         expect(mockLogout).toHaveBeenCalledWith({ clearLocalProgress: false });
         expect(onClose).toHaveBeenCalled();
       });
+      expect(useUiStore.getState().message).toBe('Laite irrotettu');
     });
 
     it('handles resetting device game progress with explicit destructive confirmation', async () => {
@@ -309,6 +310,7 @@ describe('Player Sync UI Components', () => {
         expect(mockLogout).toHaveBeenCalledWith({ clearLocalProgress: true });
         expect(onClose).toHaveBeenCalled();
       });
+      expect(useUiStore.getState().message).toBe('');
     });
 
     it('flushes pending sync and refreshes session count when SettingsModal or SyncModal opens', async () => {

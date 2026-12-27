@@ -147,7 +147,7 @@ export async function postPlayerRotate(token: string): Promise<PlayerAuthRotateR
 
 export async function postPlayerLogout(token: string): Promise<void> {
   await apiClient.api.player.auth.logout
-    .$post({}, { headers: authHeaders(token) })
+    .$post({}, { headers: authHeaders(token), init: { keepalive: true } })
     .catch(() => undefined);
 }
 

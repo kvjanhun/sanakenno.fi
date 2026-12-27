@@ -115,6 +115,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
   const handleUnlink = useCallback(
     async (clearLocalProgress: boolean) => {
       await useAuthStore.getState().logout({ clearLocalProgress });
+      if (!clearLocalProgress) useUiStore.getState().showToast('Laite irrotettu', 'ok', 3000);
       onClose();
     },
     [onClose],
