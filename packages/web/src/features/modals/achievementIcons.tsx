@@ -61,6 +61,11 @@ export function getTierToken(key: AchievementTierKey): string {
   }
 }
 
+/** Text-colour variant of {@link getTierToken}; keeps small tier labels readable. */
+export function getTierTextToken(key: AchievementTierKey): string {
+  return getTierToken(key).replace(/\)$/, '-text)');
+}
+
 /** Hexagonal medallion framing an achievement category icon in its tier color. */
 export function HexagonMedallion({
   id,

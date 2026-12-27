@@ -78,7 +78,7 @@ describe('RankProgress Component', () => {
       />,
     );
 
-    const progressBar = screen.getByRole('progressbar');
+    const progressBar = screen.getByRole('progressbar', { name: 'Pistetilanne' });
     expect(progressBar).toBeInTheDocument();
     expect(progressBar).toHaveAttribute('aria-valuenow', '30');
     expect(progressBar).toHaveAttribute('aria-valuemin', '0');
@@ -111,6 +111,8 @@ describe('RankProgress Component', () => {
     expect(screen.getByTestId('milestone-pip-25')).toHaveAttribute('data-state', 'open');
     expect(screen.getByTestId('milestone-pip-50')).toHaveAttribute('data-state', 'open');
     expect(screen.getByTestId('milestone-pip-70')).toHaveAttribute('data-state', 'open');
+
+    expect(screen.getByRole('img', { name: 'Ilman apuja: 0 / 3 saavutusta' })).toBeInTheDocument();
 
     // No percentage text labels are rendered
     expect(container.textContent).not.toMatch(/25\s*%/);

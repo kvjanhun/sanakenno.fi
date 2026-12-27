@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useUiStore } from '../gameplay/useUiStore.js';
 import { ModalShell } from '../modals/ModalShell.js';
 import { playerErrorMessage } from './player-error-message.js';
 import { SyncModalSubViews, type SyncSubViewMode } from './SyncModalSubViews.js';
@@ -103,6 +104,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
     if (!token) return;
     await useAuthStore.getState().useTransfer(token);
     if (!useAuthStore.getState().error) {
+      useUiStore.getState().showToast('Laite yhdistetty', 'ok', 3000);
       onClose();
     }
   }, [codeInput, onClose]);

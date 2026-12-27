@@ -189,9 +189,9 @@ export function SettingsModal({
                   <span
                     className={
                       cloudStatus === 'active'
-                        ? 'text-[11px] font-semibold text-emerald-600 dark:text-emerald-400'
+                        ? 'text-[11px] font-semibold text-emerald-700 dark:text-emerald-400'
                         : cloudStatus === 'offline'
-                          ? 'text-[11px] font-semibold text-amber-600 dark:text-amber-400'
+                          ? 'text-[11px] font-semibold text-amber-700 dark:text-amber-400'
                           : 'text-[11px] font-semibold'
                     }
                     style={

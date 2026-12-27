@@ -209,28 +209,30 @@ export function GameControls({
           accentGloss={accentGloss}
           onAction={onShare}
         />
-        {shareCopied && (
-          <div
-            className="text-xs font-medium"
-            style={{
-              position: 'absolute',
-              top: '100%',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              marginTop: '0.5rem',
-              zIndex: 20,
-              background: 'var(--color-bg-primary)',
-              border: 'var(--border-width) solid var(--color-border)',
-              borderRadius: '6px',
-              padding: '0.2rem 0.6rem',
-              color: 'var(--color-text-primary)',
-              boxShadow: '0 2px 8px rgb(0 0 0 / 0.15)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Kopioitu!
-          </div>
-        )}
+        <div role="status">
+          {shareCopied && (
+            <div
+              className="text-xs font-medium"
+              style={{
+                position: 'absolute',
+                top: '100%',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                marginTop: '0.5rem',
+                zIndex: 20,
+                background: 'var(--color-bg-primary)',
+                border: 'var(--border-width) solid var(--color-border)',
+                borderRadius: '6px',
+                padding: '0.2rem 0.6rem',
+                color: 'var(--color-text-primary)',
+                boxShadow: '0 2px 8px rgb(0 0 0 / 0.15)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Kopioitu!
+            </div>
+          )}
+        </div>
       </div>
       <ControlButton
         label="OK"

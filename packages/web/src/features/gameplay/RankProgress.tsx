@@ -38,6 +38,10 @@ export function RankProgress({
           : '';
   const noHintSuffix = ` ilman apuja${currentNoHintText ? `, ${currentNoHintText}` : ''}`;
 
+  const noHintSummary = `Ilman apuja: ${
+    noHintMilestones.filter((item) => item.unlocked).length
+  } / ${noHintMilestones.length} saavutusta`;
+
   useEffect(() => {
     if (!showRanks) return;
     function handlePointerDown(e: PointerEvent) {
@@ -100,6 +104,7 @@ export function RankProgress({
             boxShadow: 'inset 0 1.5px 3px rgba(0, 0, 0, 0.12)',
           }}
           role="progressbar"
+          aria-label="Pistetilanne"
           aria-valuenow={score}
           aria-valuemin={0}
           aria-valuemax={maxScore}
@@ -143,7 +148,8 @@ export function RankProgress({
           <div
             className="flex items-center gap-1.5 shrink-0"
             title="Saavutukset ilman apuja (25%, 50%, 70%)"
-            aria-label="Saavutukset ilman apuja"
+            role="img"
+            aria-label={noHintSummary}
           >
             {noHintMilestones.map((ach) => {
               const isReached = ach.unlocked;
@@ -223,9 +229,8 @@ export function RankProgress({
               </span>
               <div
                 className="flex shrink-0 items-center gap-1.5"
-                aria-label={`Ilman apuja: ${
-                  noHintMilestones.filter((item) => item.unlocked).length
-                } / ${noHintMilestones.length} saavutusta`}
+                role="img"
+                aria-label={noHintSummary}
               >
                 {noHintMilestones.map((milestone, index) => {
                   const isReached = milestone.unlocked;

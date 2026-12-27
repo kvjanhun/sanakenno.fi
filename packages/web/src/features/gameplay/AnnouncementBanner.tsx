@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { getTierToken, HexagonMedallion } from '../modals/achievementIcons.js';
+import { getTierTextToken, getTierToken, HexagonMedallion } from '../modals/achievementIcons.js';
 import { triggerConsoleAnnouncement, type Announcement } from './announcements.js';
 import { CircleStarIcon } from './icons.js';
 import { useUiStore } from './useUiStore.js';
@@ -125,7 +125,7 @@ export function AnnouncementBanner(): React.JSX.Element | null {
             className="shrink-0 text-xs font-bold px-2 py-0.5 rounded-md"
             style={{
               background: `color-mix(in srgb, ${tone} 18%, transparent)`,
-              color: tone,
+              color: getTierTextToken(activeAnnouncement.tierKey),
               border: `var(--border-width) solid color-mix(in srgb, ${tone} 40%, transparent)`,
             }}
           >
