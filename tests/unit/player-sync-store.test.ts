@@ -2,7 +2,6 @@ import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { AUTH_TOKEN_STORAGE_KEY, type StatsRecord, type SyncPuzzleState } from '@sanakenno/shared';
 import * as clientModule from '../../packages/web/src/api/client.js';
 import {
-  LINKED_STATE_STORAGE_KEY,
   PLAYER_KEY_STORAGE_KEY,
   pullAndMergeData,
   pushLocalDataAheadOfServer,
