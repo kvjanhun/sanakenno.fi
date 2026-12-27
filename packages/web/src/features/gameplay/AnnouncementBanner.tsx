@@ -1,16 +1,38 @@
 import { useEffect } from 'react';
 import { getTierTextToken, getTierToken, HexagonMedallion } from '../modals/achievementIcons.js';
 import { triggerConsoleAnnouncement, type Announcement } from './announcements.js';
+import { IconTile } from '../theme/ColorIcon.js';
 import { CircleStarIcon } from './icons.js';
 import { useUiStore } from './useUiStore.js';
 
-function renderGameplayIcon(
-  announcement: Extract<Announcement, { kind: 'gameplay' }>,
-): React.JSX.Element {
+function GameplayTile({
+  announcement,
+  tone,
+}: {
+  announcement: Extract<Announcement, { kind: 'gameplay' }>;
+  tone: string;
+}): React.JSX.Element {
+  const background = `color-mix(in srgb, ${tone} 16%, var(--color-bg-primary))`;
   if (announcement.category === 'no_hint_milestone') {
-    return <CircleStarIcon size={17} strokeWidth={2.3} />;
+    return (
+      <IconTile
+        line={CircleStarIcon}
+        fluent="star"
+        background={background}
+        color={tone}
+        size={17}
+        strokeWidth={2.3}
+      />
+    );
   }
-  return <span className="text-sm font-bold leading-none">{announcement.badgeText ?? '★'}</span>;
+  return (
+    <div
+      className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+      style={{ background, color: tone }}
+    >
+      <span className="text-sm font-bold leading-none">{announcement.badgeText ?? '★'}</span>
+    </div>
+  );
 }
 
 /**
@@ -88,15 +110,7 @@ export function AnnouncementBanner(): React.JSX.Element | null {
             size={28}
           />
         ) : (
-          <div
-            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-            style={{
-              background: `color-mix(in srgb, ${tone} 16%, var(--color-bg-primary))`,
-              color: tone,
-            }}
-          >
-            {renderGameplayIcon(activeAnnouncement)}
-          </div>
+          <GameplayTile announcement={activeAnnouncement} tone={tone} />
         )}
 
         <div className="min-w-0 flex-1 leading-snug">

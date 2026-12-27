@@ -3,9 +3,14 @@ import { TabletSmartphoneIcon, TrashIcon, UnlinkIcon } from '../gameplay/icons.j
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { MenuRow } from '../modals/MenuRow.js';
 import { ModalShell } from '../modals/ModalShell.js';
+import { pairIcons } from '../theme/ColorIcon.js';
 import { playerErrorMessage } from './player-error-message.js';
 import { SyncModalSubViews, type SyncSubViewMode } from './SyncModalSubViews.js';
 import { useAuthStore } from './useAuthStore.js';
+
+const UnlinkDeviceIcon = pairIcons(UnlinkIcon, 'broken-chain', 23);
+const OtherDevicesIcon = pairIcons(TabletSmartphoneIcon, 'mobile-phone', 23);
+const ResetIcon = pairIcons(TrashIcon, 'wastebasket', 23);
 
 export interface SyncModalProps {
   show: boolean;
@@ -369,20 +374,20 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
           >
             {sessionCount > 1 && (
               <MenuRow
-                icon={UnlinkIcon}
+                icon={UnlinkDeviceIcon}
                 label="Irrota tämä laite"
                 onClick={() => openSubView('confirmUnlink')}
               />
             )}
             {isLoggedIn && (
               <MenuRow
-                icon={TabletSmartphoneIcon}
+                icon={OtherDevicesIcon}
                 label="Poista muut laitteet"
                 onClick={() => openSubView('confirmRemoveOthers')}
               />
             )}
             <MenuRow
-              icon={TrashIcon}
+              icon={ResetIcon}
               label="Nollaa tämän laitteen pelitiedot"
               onClick={() => openSubView('confirmReset')}
               destructive

@@ -124,11 +124,10 @@ const MARK_PAIRS = [
   ['action', 'bg-primary'],
   ['selected-border', 'bg-primary'],
   ['milestone', 'bg-primary'],
-  ['celebration', 'bg-primary'],
   ['icon', 'bg-primary'],
   ['game', 'day-selected'],
   ['text-tertiary', 'day-selected'],
-  // The empty bar in the game, then in the statistics
+  // The empty bar in the game, then in the statistics and around the celebration card
   ...RANK_TOKENS.flatMap((rank) => [
     [rank, 'bg-secondary'] as const,
     [rank, 'bg-primary'] as const,

@@ -207,7 +207,7 @@ async function captureTarget(
   await cdp.send('Page.reload', { ignoreCache: true });
   await waitForAppReady(cdp);
 
-  for (const step of buildTargetActionSteps(target.action)) {
+  for (const step of buildTargetActionSteps(target.action, palette)) {
     const res = await cdp.send('Runtime.evaluate', {
       expression: step.expression,
       awaitPromise: step.awaitPromise,

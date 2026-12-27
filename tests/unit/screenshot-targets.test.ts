@@ -142,6 +142,10 @@ describe('Screenshot Targets & Runner Decomposition (Spec 28)', () => {
     expect(buildTargetActionSteps('view-celebration-meri')).toHaveLength(1);
     expect(buildTargetActionSteps('view-celebration-taysikenno-light')).toHaveLength(2);
     expect(buildTargetActionSteps('view-puzzle-words')).toHaveLength(1);
+    expect(buildTargetActionSteps('view-celebration-meri')[0]?.expression).toContain("'meri'");
+    expect(buildTargetActionSteps('view-celebration-meri', 'moni')[0]?.expression).not.toContain(
+      "'meri'",
+    );
     expect(buildTargetActionSteps('view-puzzle-words-light')).toHaveLength(2);
   });
 });

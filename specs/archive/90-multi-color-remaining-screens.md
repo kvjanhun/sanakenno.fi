@@ -1,6 +1,6 @@
 # Spec 90: Multi-Color Theme on the Remaining Screens
 
-Status: approved
+Status: shipped
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 89
@@ -36,6 +36,6 @@ Color comes from the roles in Spec 86. This spec adds icons and fixes what looks
 
 ### Visual & Mechanical Gate
 
-- [ ] **Visual Inspection (`pnpm run screenshot all`):** every captured view in `moni`, light and dark, at 390px & 1280px. Views that the tool does not capture are opened by hand and listed in the PR.
+- [x] **Visual Inspection (`pnpm run screenshot all`):** every captured view in `moni`, light and dark, at 390px & 1280px. Views that the tool does not capture are opened by hand and listed in the PR.
 - [ ] **Curator on staging:** the icon proposals above.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

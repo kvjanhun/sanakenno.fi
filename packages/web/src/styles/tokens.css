@@ -294,13 +294,12 @@
   --color-selected-border: var(--color-accent-faded);
   --color-day-selected: color-mix(in srgb, var(--color-action) 16%, var(--color-bg-secondary));
 
-  /* The game: center cell, its letter elsewhere, announcements, celebration */
+  /* The game: center cell, its letter elsewhere, announcements */
   --color-center: var(--color-accent);
   --color-on-center: var(--color-on-accent);
   --color-center-tile: var(--color-accent);
   --color-on-center-tile: var(--color-on-accent);
   --color-game: var(--color-accent);
-  --color-celebration: var(--color-accent);
   --color-hint: var(--color-accent);
 
   /* Progress */
@@ -313,7 +312,8 @@
   --color-rank-current: var(--color-accent);
   --color-meter: var(--color-accent);
 
-  /* The bar and the dot of each rank, by the rank's limit in percent. Never for text. */
+  /* The bar, the dot and the celebration glow of each rank, by the rank's limit in percent.
+     Never for text. */
   --color-rank-0: var(--color-progress);
   --color-rank-2: var(--color-progress);
   --color-rank-10: var(--color-progress);
@@ -360,7 +360,6 @@
   --color-on-center-tile: #ffffff;
   --color-progress: #e8650c;
   --color-on-progress: #ffffff;
-  --color-celebration: #e8650c;
   --color-milestone: var(--color-game);
 
   --color-rank-button: var(--color-bg-secondary);
@@ -495,6 +494,7 @@ html {
 }
 
 .celebration-card {
+  --color-celebration: var(--color-rank-70);
   border: var(--border-width-strong) solid var(--color-celebration);
   box-shadow: 0 0 12px color-mix(in srgb, var(--color-celebration) 35%, transparent);
   animation: celebration-glow 2s ease-in-out infinite;
@@ -515,6 +515,7 @@ html {
 }
 
 .celebration-card-intense {
+  --color-celebration: var(--color-rank-100);
   border: 1.5px solid var(--color-celebration);
   box-shadow:
     0 0 16px color-mix(in srgb, var(--color-celebration) 45%, transparent),

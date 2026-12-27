@@ -9,6 +9,7 @@ import {
   setRawStorage,
 } from '../gameplay/storage.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
+import { ColorIcon } from '../theme/ColorIcon.js';
 import { ModalShell } from './ModalShell.js';
 import { usePuzzleWordsQuery } from './usePuzzleWordsQuery.js';
 
@@ -294,8 +295,11 @@ export function PuzzleWordsModal({
                     )}
                     <span className="min-w-0 break-words">{displayWord}</span>
                     {pangram && (
-                      <SparklesIcon
+                      <ColorIcon
+                        line={SparklesIcon}
+                        fluent="sparkles"
                         size={11}
+                        colorSize={14}
                         className="shrink-0 ml-auto"
                         style={{ color: 'var(--color-game)' }}
                       />

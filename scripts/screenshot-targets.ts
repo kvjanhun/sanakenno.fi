@@ -178,7 +178,7 @@ function openDialogScript(ariaLabel: string, extraAfterOpen = ''): string {
   })()`;
 }
 
-export function buildTargetActionSteps(action?: string): TargetEvalStep[] {
+export function buildTargetActionSteps(action?: string, palette?: ThemeId): TargetEvalStep[] {
   if (!action) return [];
   const steps: TargetEvalStep[] = [];
 
@@ -394,7 +394,7 @@ export function buildTargetActionSteps(action?: string): TargetEvalStep[] {
     steps.push({ expression: cmds[key] ?? cmds.letter!, awaitPromise: false, delayAfterMs: 350 });
   } else if (action.startsWith('view-celebration')) {
     const type = action.includes('taysikenno') ? 'taysikenno' : 'nohint-allistyttava';
-    const paletteArg = action.includes('meri') ? `, 'meri'` : '';
+    const paletteArg = !palette && action.includes('meri') ? `, 'meri'` : '';
     steps.push({
       expression: `(async () => {
         window.sanakennoCelebrate?.('${type}'${paletteArg});

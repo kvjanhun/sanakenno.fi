@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameplayView } from '../../packages/web/src/features/gameplay/GameplayView.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { AchievementsList } from '../../packages/web/src/features/modals/AchievementsList.js';
+import { RulesModal } from '../../packages/web/src/features/modals/RulesModal.js';
 import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 vi.mock('../../packages/web/src/api/client.js', () => {
@@ -82,5 +83,24 @@ describe('Color icons (Spec 88)', () => {
 
     expect(icon('streak')).not.toHaveClass('grayscale');
     expect(icon('full_board')).toHaveClass('grayscale');
+  });
+
+  it('gives the rules headings color icons but keeps the install symbols as line icons', () => {
+    usePaletteStore.getState().setLocal('moni');
+    render(<RulesModal show onClose={vi.fn()} />);
+    const rules = screen.getByRole('dialog', { name: 'Peliohjeet' });
+    const files = [...rules.querySelectorAll('img')].map((img) => img.dataset.fluent);
+
+    expect(files).toEqual([
+      'scroll',
+      'trophy',
+      'sparkles',
+      'light-bulb',
+      'mobile-phone',
+      'keyboard',
+    ]);
+    for (const guide of rules.querySelectorAll('details')) {
+      expect(guide.querySelector('img')).not.toBeInTheDocument();
+    }
   });
 });

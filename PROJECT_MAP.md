@@ -106,7 +106,7 @@ Daily puzzle rotation strictly follows `Europe/Helsinki` midnight.
 
 - Readable content in the game uses `--color-text-primary` (or an accent, tier or status colour). Hierarchy comes from font weight: titles and values are bold or semibold, explanations and labels are regular.
 - Grey text means inactive: unselected tabs, words the player missed, completed hint rows, locked tiers and matrix columns, ranks never reached, days without a puzzle, `"Ei pelattu"`. `--color-text-tertiary` keeps at least 4.5:1 contrast on the primary and secondary backgrounds in both themes.
-- Each rank has a `--color-rank-<limit>` token for bars and dots (progress bar, rank list, `"Saavutetut tasot"`), never for text, and the rank's name is always shown next to it. In `moni` every rank has its own color, and the one-accent palettes use the progress color for all of them. The bar fades to the new color only when the player rises to a rank during play, not when a board is loaded.
+- Each rank has a `--color-rank-<limit>` token for bars and dots (progress bar, rank list, `"Saavutetut tasot"`) and for the border and glow of the celebration card (Ällistyttävä and Täysi kenno), never for text, and the rank's name is always shown next to it. In `moni` every rank has its own color, and the one-accent palettes use the progress color for all of them. The bar fades to the new color only when the player rises to a rank during play, not when a board is loaded.
 - Hint section labels are a bold title followed by a regular-weight explanation, with no separator character.
 
 ### 9. Local Progress Across Open Tabs

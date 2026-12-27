@@ -28,6 +28,7 @@ import {
   WifiOffIcon,
   type IconProps,
 } from '../gameplay/icons.js';
+import { ColorIcon, IconTile, type FluentIconName } from '../theme/ColorIcon.js';
 import { Collapsible } from './Collapsible.js';
 import { ModalShell } from './ModalShell.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
@@ -44,17 +45,25 @@ export interface RulesModalProps {
 
 /** The filled centre cell of the honeycomb. */
 function CenterHexagonIcon(props: IconProps): React.JSX.Element {
-  return <HexagonIcon {...props} className="fill-current" />;
+  return (
+    <HexagonIcon
+      {...props}
+      className="fill-current"
+      style={{ ...props.style, color: 'var(--color-center)' }}
+    />
+  );
 }
 
 function RulesCard({
   id,
-  icon: Icon,
+  icon,
+  fluent,
   title,
   children,
 }: {
   id: string;
   icon: Icon;
+  fluent: FluentIconName;
   title: string;
   children: ReactNode;
 }): React.JSX.Element {
@@ -65,12 +74,13 @@ function RulesCard({
       style={{ backgroundColor: 'var(--color-bg-secondary)' }}
     >
       <div className="flex items-center gap-2.5 mb-2.5">
-        <span
-          className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-          style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
-        >
-          <Icon size={16} strokeWidth={2.5} style={{ marginLeft: 0 }} />
-        </span>
+        <IconTile
+          line={icon}
+          fluent={fluent}
+          background="var(--color-action)"
+          color="var(--color-on-action)"
+          strokeWidth={2.5}
+        />
         <h3 id={id} className="m-0 text-[15px] font-bold leading-tight">
           {title}
         </h3>
@@ -208,7 +218,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
         className="text-[13px] leading-snug space-y-2.5"
         style={{ color: 'var(--color-text-primary)' }}
       >
-        <RulesCard id="rules-words" icon={ListChecksIcon} title="Pelin säännöt">
+        <RulesCard id="rules-words" icon={ListChecksIcon} fluent="scroll" title="Pelin säännöt">
           <IconRows>
             <IconRow icon={CenterHexagonIcon}>
               <Strong>Keskimmäinen kirjain</Strong> on pakollinen.
@@ -243,7 +253,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
           </IconRows>
         </RulesCard>
 
-        <RulesCard id="rules-scoring" icon={TrophyIcon} title="Pisteytys">
+        <RulesCard id="rules-scoring" icon={TrophyIcon} fluent="trophy" title="Pisteytys">
           <dl className="m-0">
             <SplitRow label="4 kirjaimen sana" value={<PointsBadge>1 p</PointsBadge>} />
             <SplitRow label="Pidempi sana" value={<PointsBadge>1 p / kirjain</PointsBadge>} />
@@ -255,7 +265,13 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
               }
               value={
                 <PointsBadge>
-                  <SparklesIcon size={13} style={{ color: 'var(--color-on-badge)' }} />
+                  <ColorIcon
+                    line={SparklesIcon}
+                    fluent="sparkles"
+                    size={13}
+                    colorSize={16}
+                    style={{ color: 'var(--color-on-badge)' }}
+                  />
                   +7 p
                 </PointsBadge>
               }
@@ -263,7 +279,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
           </dl>
         </RulesCard>
 
-        <RulesCard id="rules-hints" icon={BulbIcon} title="Avut">
+        <RulesCard id="rules-hints" icon={BulbIcon} fluent="light-bulb" title="Avut">
           <IconRows>
             <IconRow icon={Grid3x3Icon}>
               <span className="block font-bold">Matriisi</span>
@@ -276,7 +292,12 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
           </IconRows>
         </RulesCard>
 
-        <RulesCard id="rules-app" icon={DownloadIcon} title="Asenna sovelluksena">
+        <RulesCard
+          id="rules-app"
+          icon={DownloadIcon}
+          fluent="mobile-phone"
+          title="Asenna sovelluksena"
+        >
           <p className="m-0 mb-2">Asenna Sanakenno laitteellesi.</p>
           <div className="space-y-1.5">
             <Collapsible icon={TabletSmartphoneIcon} title="iPhone ja iPad" group="install-device">
@@ -352,7 +373,12 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
           </div>
         </RulesCard>
 
-        <RulesCard id="rules-keyboard" icon={KeyboardIcon} title="Pelaa näppäimistöllä">
+        <RulesCard
+          id="rules-keyboard"
+          icon={KeyboardIcon}
+          fluent="keyboard"
+          title="Pelaa näppäimistöllä"
+        >
           <dl className="m-0">
             <SplitRow label="Lähetä sana" value={<Key label="Enter" icon={CornerDownLeftIcon} />} />
             <SplitRow
