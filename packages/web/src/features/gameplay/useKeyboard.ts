@@ -69,11 +69,11 @@ export function useKeyboard(options: UseKeyboardOptions): void {
       if (key === 'enter') {
         if (isInteractiveTarget) return;
         e.preventDefault();
-        opts.onEnter();
+        if (!e.repeat) opts.onEnter();
       } else if (key === ' ' || key === 'spacebar') {
         if (isInteractiveTarget) return;
         e.preventDefault();
-        opts.onShuffle?.();
+        if (!e.repeat) opts.onShuffle?.();
       } else if (key === 'backspace') {
         e.preventDefault();
         if (releaseOnDelete) releaseFocus();

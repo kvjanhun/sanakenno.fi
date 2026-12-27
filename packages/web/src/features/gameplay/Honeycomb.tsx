@@ -163,6 +163,7 @@ export function Honeycomb({
       <g
         key={shuffleCount}
         data-testid="outer-hex-group"
+        className="hex-ring"
         style={{
           transformOrigin: '150px 150px',
           animation:

@@ -123,6 +123,24 @@ describe('Sync dialogs show only real codes and Finnish errors', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['a pasted connect link', ` https://sanakenno.fi/?connect=${TICKET} `, TICKET],
+    ['a typed code', '123-456', '123-456'],
+  ])('pairs with %s', async (_label, typed, token) => {
+    const net = stubNetwork({ '/transfer/use': json(400, { error: 'Tunniste on vanhentunut' }) });
+    render(<SyncModal show={true} onClose={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText(/6-numeroinen koodi/i), { target: { value: typed } });
+    fireEvent.click(screen.getByRole('button', { name: 'Yhdistä' }));
+
+    await screen.findByRole('alert');
+    const [input, init] = net.spy.mock.calls.find(([url]) =>
+      String(url).includes('/transfer/use'),
+    )!;
+    const body = input instanceof Request ? await input.clone().text() : String(init?.body);
+    expect(JSON.parse(body)).toMatchObject({ token });
+  });
+
   it('passes the server rate limit message through and forgets it on close', async () => {
     logIn(null);
     const net = stubNetwork({

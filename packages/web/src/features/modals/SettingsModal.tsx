@@ -174,7 +174,7 @@ export function SettingsModal({
                   <div className="w-4 h-4 flex items-center justify-center shrink-0">
                     {cloudStatus === 'active' ? (
                       <span className="flex h-2 w-2 relative">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                        <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                       </span>
                     ) : cloudStatus === 'offline' ? (

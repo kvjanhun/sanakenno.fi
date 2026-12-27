@@ -439,15 +439,6 @@ details[open] > .collapsible-content {
   animation: collapsible-reveal 160ms ease-out;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  details[open] > .collapsible-content,
-  .word-cursor,
-  .celebration-card,
-  .celebration-card-intense {
-    animation: none;
-  }
-}
-
 @keyframes pangram-pulse-center {
   0% {
     transform: scale(1);
@@ -580,4 +571,26 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+/* Last, so these win over the equal-specificity animation classes above. */
+@media (prefers-reduced-motion: reduce) {
+  details[open] > .collapsible-content,
+  .word-cursor,
+  .celebration-card,
+  .celebration-card-intense,
+  .word-shake,
+  .letter-pop,
+  .rank-pulse,
+  .animate-pill-slide-in,
+  .animate-announcement-in {
+    animation: none;
+  }
+
+  /* The honeycomb sets its animations inline. */
+  .hex-ring,
+  .hex-cell polygon,
+  .hex-cell text {
+    animation: none !important;
+  }
 }

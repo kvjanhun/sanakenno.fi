@@ -220,6 +220,10 @@ describe('Gameplay UI Components', () => {
       name: 'Avaa sanan "kansallinen" määritelmä Kotuksessa',
     });
     expect(link).toHaveAttribute('href', expect.stringContaining('kielitoimistonsanakirja.fi'));
+    expect(screen.getByRole('button', { name: 'Kaikki' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 
   it.each([false, true])(
@@ -268,6 +272,37 @@ describe('Gameplay UI Components', () => {
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k' }));
     expect(onLetter).toHaveBeenCalledWith('k');
+  });
+
+  it('ignores auto-repeated Enter and Space but keeps repeating Backspace', () => {
+    const onEnter = vi.fn();
+    const onShuffle = vi.fn();
+    const onBackspace = vi.fn();
+
+    renderHook(() =>
+      useKeyboard({
+        onShuffle,
+        onBackspace,
+        onEnter,
+        onLetter: vi.fn(),
+        onEscape: vi.fn(),
+        enabled: true,
+      }),
+    );
+
+    const repeat = (key: string) => {
+      const event = new KeyboardEvent('keydown', { key, repeat: true, cancelable: true });
+      window.dispatchEvent(event);
+      return event;
+    };
+
+    expect(repeat('Enter').defaultPrevented).toBe(true);
+    expect(repeat(' ').defaultPrevented).toBe(true);
+    expect(onEnter).not.toHaveBeenCalled();
+    expect(onShuffle).not.toHaveBeenCalled();
+
+    repeat('Backspace');
+    expect(onBackspace).toHaveBeenCalledTimes(1);
   });
 
   it('colors word length numbers with accent when words of that length remain, and tertiary when 0 remain or unrevealed', () => {
