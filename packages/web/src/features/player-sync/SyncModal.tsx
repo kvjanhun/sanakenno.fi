@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { TabletSmartphoneIcon, TrashIcon, UnlinkIcon } from '../gameplay/icons.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
+import { MenuRow } from '../modals/MenuRow.js';
 import { ModalShell } from '../modals/ModalShell.js';
 import { playerErrorMessage } from './player-error-message.js';
 import { SyncModalSubViews, type SyncSubViewMode } from './SyncModalSubViews.js';
@@ -113,6 +115,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
   const handleUnlink = useCallback(
     async (clearLocalProgress: boolean) => {
       await useAuthStore.getState().logout({ clearLocalProgress });
+      if (!clearLocalProgress) useUiStore.getState().showToast('Laite irrotettu', 'ok', 3000);
       onClose();
     },
     [onClose],
@@ -360,35 +363,30 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
             </form>
           </div>
 
-          <div className="pt-1 flex flex-wrap justify-between items-center gap-x-3 gap-y-1 text-xs">
+          <div
+            className="p-2.5 rounded-xl space-y-1.5"
+            style={{ backgroundColor: 'var(--color-bg-secondary)' }}
+          >
             {sessionCount > 1 && (
-              <button
-                type="button"
+              <MenuRow
+                icon={UnlinkIcon}
+                label="Irrota tämä laite"
                 onClick={() => openSubView('confirmUnlink')}
-                className="min-h-9 px-1 -ml-1 rounded-lg bg-transparent border-none underline cursor-pointer inline-flex items-center"
-                style={{ color: 'var(--color-text-primary)' }}
-              >
-                Lopeta synkronointi
-              </button>
+              />
             )}
             {isLoggedIn && (
-              <button
-                type="button"
+              <MenuRow
+                icon={TabletSmartphoneIcon}
+                label="Poista muut laitteet"
                 onClick={() => openSubView('confirmRemoveOthers')}
-                className="min-h-9 px-1 -ml-1 rounded-lg bg-transparent border-none underline cursor-pointer inline-flex items-center"
-                style={{ color: 'var(--color-text-primary)' }}
-              >
-                Poista muut laitteet
-              </button>
+              />
             )}
-            <button
-              type="button"
+            <MenuRow
+              icon={TrashIcon}
+              label="Nollaa tämän laitteen pelitiedot"
               onClick={() => openSubView('confirmReset')}
-              className="min-h-9 px-1 -mr-1 rounded-lg bg-transparent border-none cursor-pointer font-medium inline-flex items-center ml-auto"
-              style={{ color: 'var(--color-error)' }}
-            >
-              Nollaa tämän laitteen pelitiedot
-            </button>
+              destructive
+            />
           </div>
         </div>
       ) : (

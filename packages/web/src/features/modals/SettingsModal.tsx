@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { APP_VERSION, type ThemePreference } from '@sanakenno/shared';
 import {
-  ChevronRightIcon,
   ExternalLinkIcon,
   GitHubIcon,
   HistoryIcon,
@@ -20,6 +19,7 @@ import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { Collapsible } from './Collapsible.js';
 import { OPEN_LICENSES } from './licenses.js';
+import { MenuRow } from './MenuRow.js';
 import { ModalShell } from './ModalShell.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
 import { PrivacySection } from './PrivacySection.js';
@@ -301,40 +301,20 @@ export function SettingsModal({
             </div>
           </Collapsible>
 
-          <button
-            type="button"
-            data-testid="open-version-history-button"
+          <MenuRow
+            icon={HistoryIcon}
+            label="Versiohistoria"
+            testId="open-version-history-button"
             onClick={onOpenVersionHistory}
-            className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border cursor-pointer text-left transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-            style={{
-              backgroundColor: 'var(--color-bg-primary)',
-              borderColor: 'var(--color-border)',
-              color: 'var(--color-text-primary)',
-            }}
-          >
-            <span className="flex items-center gap-2 min-w-0">
-              <HistoryIcon
-                size={16}
-                className="shrink-0"
-                style={{ color: 'var(--color-accent)' }}
-              />
-              <span className="text-[13px] font-semibold truncate">Versiohistoria</span>
-            </span>
-            <span className="flex items-center gap-1 shrink-0">
+            meta={
               <span
                 className="font-mono text-[11px] tabular-nums"
                 style={{ color: 'var(--color-text-primary)' }}
               >
                 {APP_VERSION}
               </span>
-              <ChevronRightIcon
-                size={14}
-                strokeWidth={2.5}
-                className="shrink-0"
-                style={{ color: 'var(--color-text-secondary)' }}
-              />
-            </span>
-          </button>
+            }
+          />
 
           <div className="grid grid-cols-2 gap-1.5">
             <a

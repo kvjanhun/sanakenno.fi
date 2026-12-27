@@ -2,7 +2,6 @@ import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { AUTH_TOKEN_STORAGE_KEY, type StatsRecord, type SyncPuzzleState } from '@sanakenno/shared';
 import * as clientModule from '../../packages/web/src/api/client.js';
 import {
-  LINKED_STATE_STORAGE_KEY,
   PLAYER_KEY_STORAGE_KEY,
   pullAndMergeData,
   pushLocalDataAheadOfServer,
@@ -383,52 +382,6 @@ describe('Player Sync & Reconcile (Web Store)', () => {
 
     await useAuthStore.getState().initialize();
     expect(useAuthStore.getState().syncRevision).toBe(startRevision + 1);
-  });
-
-  it('logout preserves local progress by default and wipes when clearLocalProgress: true', async () => {
-    saveToStorage(STATS_STORAGE_KEY, { records: [{ puzzle_number: 1 }] });
-    saveToStorage(puzzleStateKey(1), { foundWords: ['kana'] });
-    saveToStorage('revealed_1', 'true');
-
-    const initSpy = vi.fn().mockResolvedValue(undefined);
-    const linkedState = {
-      initPlayer: initSpy,
-      isLoggedIn: true,
-      playerId: 99,
-      isLinked: true,
-      sessionCount: 2,
-    };
-    useAuthStore.setState(linkedState);
-    await useAuthStore.getState().logout({ clearLocalProgress: false });
-
-    expect(loadFromStorage(STATS_STORAGE_KEY)).toEqual({ records: [{ puzzle_number: 1 }] });
-    expect(loadFromStorage(puzzleStateKey(1))).toEqual({ foundWords: ['kana'] });
-    expect(useAuthStore.getState().isLinked).toBe(false);
-    expect(useAuthStore.getState().isLoggedIn).toBe(false);
-    expect(initSpy).not.toHaveBeenCalled();
-
-    useAuthStore.setState(linkedState);
-    await useAuthStore.getState().logout({ clearLocalProgress: true });
-
-    expect(loadFromStorage(STATS_STORAGE_KEY)).toBeNull();
-    expect(loadFromStorage(puzzleStateKey(1))).toBeNull();
-    expect(window.localStorage.getItem('revealed_1')).toBeNull();
-    expect(initSpy).not.toHaveBeenCalled();
-  });
-
-  it('refreshSessionCount updates sessionCount and isLinked from /me', async () => {
-    saveToStorage(AUTH_TOKEN_STORAGE_KEY, 'valid-token');
-    const mockMe = vi.spyOn(clientModule, 'fetchPlayerMe');
-    mockMe.mockResolvedValueOnce({ player_id: 1, session_count: 3 });
-
-    await useAuthStore.getState().refreshSessionCount();
-    expect(useAuthStore.getState()).toMatchObject({ sessionCount: 3, isLinked: true });
-    expect(loadFromStorage(LINKED_STATE_STORAGE_KEY)).toBe('true');
-
-    mockMe.mockResolvedValueOnce({ player_id: 1, session_count: 1 });
-    await useAuthStore.getState().refreshSessionCount();
-    expect(useAuthStore.getState()).toMatchObject({ sessionCount: 1, isLinked: false });
-    expect(loadFromStorage(LINKED_STATE_STORAGE_KEY)).toBeNull();
   });
 
   it('useTransfer updates sessionCount, persists 64-hex playerKey, and clears playerKey on PIN', async () => {

@@ -128,7 +128,7 @@ export function SyncModalSubViews({
     return (
       <div className="space-y-4 text-sm" style={{ color: 'var(--color-text-primary)' }}>
         <p className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-          Haluatko lopettaa synkronoinnin?
+          Haluatko irrottaa tämän laitteen?
         </p>
         <p
           style={{
@@ -137,8 +137,8 @@ export function SyncModalSubViews({
             lineHeight: '1.4',
           }}
         >
-          Pelitilanteesi ja tilastosi säilyvät tällä laitteella, mutta laitteet eivät enää päivity
-          keskenään.
+          Pelitilanteesi ja tilastosi säilyvät tällä laitteella, mutta se ei enää päivity muiden
+          laitteiden kanssa. Muiden laitteiden synkronointi ei muutu.
         </p>
         <div className="flex justify-end gap-2 pt-1">
           <button
@@ -163,7 +163,7 @@ export function SyncModalSubViews({
               color: 'var(--color-on-accent)',
             }}
           >
-            {isLoading ? 'Lopetetaan...' : 'Lopeta synkronointi'}
+            {isLoading ? 'Irrotetaan...' : 'Irrota tämä laite'}
           </button>
         </div>
       </div>

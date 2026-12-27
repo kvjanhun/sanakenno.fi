@@ -44,7 +44,9 @@ import {
   SquarePlus,
   Sun,
   TabletSmartphone,
+  Trash2,
   Trophy,
+  Unlink,
   UserRoundPen,
   WifiOff,
   X,
@@ -329,4 +331,12 @@ export function SpaceIcon(props: IconProps): React.JSX.Element {
 
 export function TabletSmartphoneIcon(props: IconProps): React.JSX.Element {
   return <TabletSmartphone size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function TrashIcon(props: IconProps): React.JSX.Element {
+  return <Trash2 size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function UnlinkIcon(props: IconProps): React.JSX.Element {
+  return <Unlink size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
 }
