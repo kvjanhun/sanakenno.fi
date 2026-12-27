@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_THEME_ID,
@@ -115,6 +115,24 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     fireEvent.click(screen.getByRole('radio', { name: 'Automaattinen' }));
     expect(useThemePreferenceStore.getState().preference).toBe('system');
     expect(document.documentElement.getAttribute('data-theme')).toBeNull();
+  });
+
+  it('offers "Monivärinen" next to the one-accent palettes in the same radio group', () => {
+    render(<SettingsModal show={true} onClose={() => {}} />);
+    const group = screen.getByRole('radiogroup', { name: 'Väriteema' });
+    const multi = within(group).getByRole('radio', { name: 'Monivärinen' });
+    expect(within(group).getAllByRole('radio')).toHaveLength(7);
+    expect(multi).not.toBeChecked();
+
+    fireEvent.click(multi);
+    expect(multi).toBeChecked();
+    expect(document.documentElement.getAttribute('data-palette')).toBe('moni');
+    expect(JSON.parse(getRawStorage(THEME_ID_STORAGE_KEY) ?? '""')).toBe('moni');
+
+    fireEvent.click(within(group).getByRole('radio', { name: 'Meri' }));
+    expect(multi).not.toBeChecked();
+    expect(document.documentElement.getAttribute('data-palette')).toBe('meri');
+    expect(JSON.parse(getRawStorage(THEME_ID_STORAGE_KEY) ?? '""')).toBe('meri');
   });
 
   it('renders SettingsModal with single sync management button and dual cloud/device indicator', () => {

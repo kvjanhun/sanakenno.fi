@@ -3,9 +3,11 @@ import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import type { ThemeId } from '../packages/shared/src/auth-types.js';
 import {
   buildTargetActionSteps,
   isLightVariantAction,
+  selectScreenshotPalette,
   selectScreenshotTargets,
   type ScreenshotTarget,
 } from './screenshot-targets.js';
@@ -178,9 +180,11 @@ async function captureTarget(
   cdp: CdpSession,
   target: ScreenshotTarget,
   resetAuth: boolean,
+  palette?: ThemeId,
 ): Promise<void> {
-  const outPath = path.join(OUT_DIR, `${target.name}.png`);
-  console.log(`Capturing ${target.name} (${target.width}x${target.height})...`);
+  const fileName = palette ? `${target.name}-${palette}` : target.name;
+  const outPath = path.join(OUT_DIR, `${fileName}.png`);
+  console.log(`Capturing ${fileName} (${target.width}x${target.height})...`);
   const scheme = isLightVariantAction(target.action) ? 'light' : 'dark';
   await cdp.send('Emulation.setDeviceMetricsOverride', {
     width: target.width,
@@ -192,10 +196,13 @@ async function captureTarget(
     media: '',
     features: [{ name: 'prefers-color-scheme', value: scheme }],
   });
+  const setPalette = palette
+    ? `localStorage.setItem('sanakenno_theme_id', '${JSON.stringify(palette)}');`
+    : '';
   await cdp.send('Runtime.evaluate', {
     expression: resetAuth
-      ? `(() => { localStorage.clear(); Storage.prototype.setItem = () => {}; document.documentElement.removeAttribute('data-theme'); document.documentElement.removeAttribute('data-palette'); window.__sanakennoReloading = true; })()`
-      : `(() => { const t = localStorage.getItem('sanakenno_auth_token'), k = localStorage.getItem('sanakenno_player_key'); localStorage.clear(); if (t) localStorage.setItem('sanakenno_auth_token', t); if (k) localStorage.setItem('sanakenno_player_key', k); Storage.prototype.setItem = () => {}; document.documentElement.removeAttribute('data-theme'); document.documentElement.removeAttribute('data-palette'); window.__sanakennoReloading = true; })()`,
+      ? `(() => { localStorage.clear(); ${setPalette} Storage.prototype.setItem = () => {}; document.documentElement.removeAttribute('data-theme'); document.documentElement.removeAttribute('data-palette'); window.__sanakennoReloading = true; })()`
+      : `(() => { const t = localStorage.getItem('sanakenno_auth_token'), k = localStorage.getItem('sanakenno_player_key'); localStorage.clear(); if (t) localStorage.setItem('sanakenno_auth_token', t); if (k) localStorage.setItem('sanakenno_player_key', k); ${setPalette} Storage.prototype.setItem = () => {}; document.documentElement.removeAttribute('data-theme'); document.documentElement.removeAttribute('data-palette'); window.__sanakennoReloading = true; })()`,
   });
   await cdp.send('Page.reload', { ignoreCache: true });
   await waitForAppReady(cdp);
@@ -217,10 +224,11 @@ async function captureTarget(
   const buf = Buffer.from(shot.data, 'base64');
   if (buf.length === 0) throw new Error(`Generated empty screenshot at ${outPath}`);
   fs.writeFileSync(outPath, buf);
-  console.log(`Saved ${target.name}.png (${buf.length} bytes)`);
+  console.log(`Saved ${fileName}.png (${buf.length} bytes)`);
 }
 
 async function main() {
+  const palette = selectScreenshotPalette(process.argv.slice(2));
   const chrome = findChrome();
   const url = process.env.APP_URL ?? 'http://localhost:5173';
   const apiHealthUrl = process.env.API_HEALTH_URL ?? 'http://localhost:3001/api/health';
@@ -241,7 +249,7 @@ async function main() {
     const targets = selectScreenshotTargets(process.argv.slice(2));
     let authDirty = false;
     for (const target of targets) {
-      await captureTarget(cdp, target, authDirty);
+      await captureTarget(cdp, target, authDirty, palette);
       authDirty = leavesPlayerBehind(target.action);
     }
     console.log(`\nScreenshots ready in ${OUT_DIR}`);

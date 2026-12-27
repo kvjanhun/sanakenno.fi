@@ -3,6 +3,7 @@ import {
   buildTargetActionSteps,
   isLightVariantAction,
   SCREENSHOT_TARGETS,
+  selectScreenshotPalette,
   selectScreenshotTargets,
 } from '../../scripts/screenshot-targets.js';
 
@@ -116,6 +117,16 @@ describe('Screenshot Targets & Runner Decomposition (Spec 28)', () => {
     ]);
 
     expect(selectScreenshotTargets(['all'])).toHaveLength(SCREENSHOT_TARGETS.length);
+  });
+
+  it('reads the palette argument without treating it as an area filter', () => {
+    expect(selectScreenshotPalette(['settings'])).toBeUndefined();
+    expect(selectScreenshotPalette(['settings', '--palette=moni'])).toBe('moni');
+    expect(() => selectScreenshotPalette(['--palette=moin'])).toThrow(/Unknown palette "moin"/);
+    expect(selectScreenshotTargets(['settings', '--palette=meri'])).toEqual(
+      selectScreenshotTargets(['settings']),
+    );
+    expect(selectScreenshotTargets(['--palette=moni'])).toEqual(selectScreenshotTargets([]));
   });
 
   it('builds evaluation steps for interactive targets', () => {

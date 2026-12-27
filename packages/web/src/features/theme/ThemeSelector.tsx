@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { THEME_IDS, type ThemeId, type ThemePreference } from '@sanakenno/shared';
+import { type ThemeId, type ThemePreference } from '@sanakenno/shared';
 import { CheckIcon, PaletteIcon } from '../gameplay/icons.js';
-import { PALETTE_LABELS, paletteAccent, usePaletteStore } from './usePaletteStore.js';
+import {
+  ACCENT_THEME_IDS,
+  MULTI_COLOR_DOTS,
+  MULTI_COLOR_THEME_ID,
+  PALETTE_LABELS,
+  paletteAccent,
+  usePaletteStore,
+} from './usePaletteStore.js';
 import { resolveScheme, useThemePreferenceStore } from './useThemePreferenceStore.js';
 
 export interface PaletteSwatchesProps {
@@ -12,7 +19,10 @@ export interface PaletteSwatchesProps {
   compact?: boolean;
 }
 
-/** Shared 6-palette rounded-rectangle swatch selector used in ThemeSelector and SettingsModal. */
+/**
+ * Shared palette choices used in ThemeSelector and SettingsModal: a swatch for each one-accent
+ * palette, then a full-width button for the multi-color one. The parent is a six-column grid.
+ */
 export function PaletteSwatches({
   themeId,
   scheme,
@@ -20,9 +30,10 @@ export function PaletteSwatches({
   itemRole = 'radio',
   compact = false,
 }: PaletteSwatchesProps): React.JSX.Element {
+  const multiSelected = themeId === MULTI_COLOR_THEME_ID;
   return (
     <>
-      {THEME_IDS.map((id: ThemeId) => {
+      {ACCENT_THEME_IDS.map((id) => {
         const selected = id === themeId;
         return (
           <button
@@ -50,6 +61,33 @@ export function PaletteSwatches({
           </button>
         );
       })}
+      <button
+        type="button"
+        role={itemRole}
+        aria-checked={multiSelected}
+        onClick={() => onSelect(MULTI_COLOR_THEME_ID)}
+        className="col-span-full h-9 flex items-center justify-center gap-2 rounded-lg cursor-pointer text-xs font-semibold transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
+        style={{
+          backgroundColor: 'var(--color-bg-primary)',
+          border: multiSelected
+            ? 'var(--border-width-strong) solid var(--color-text-primary)'
+            : 'var(--border-width) solid var(--color-border)',
+          color: 'var(--color-text-primary)',
+          boxSizing: 'border-box',
+        }}
+      >
+        <span className="flex gap-1" aria-hidden="true">
+          {MULTI_COLOR_DOTS.map((color) => (
+            <span
+              key={color}
+              className="w-2.5 h-2.5 rounded-full"
+              style={{ backgroundColor: color }}
+            />
+          ))}
+        </span>
+        <span>{PALETTE_LABELS[MULTI_COLOR_THEME_ID]}</span>
+        {multiSelected && <CheckIcon size={14} strokeWidth={3} />}
+      </button>
     </>
   );
 }
@@ -125,7 +163,7 @@ export function ThemeSelector({
             boxShadow: '0 12px 30px var(--color-button-shadow)',
           }}
         >
-          <div className="flex items-center gap-1.5">
+          <div className="grid grid-cols-6 gap-1.5 w-max">
             <PaletteSwatches
               themeId={themeId}
               scheme={scheme}

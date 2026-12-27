@@ -21,7 +21,7 @@
 /*                                                                          */
 /* Two dimensions of variation:                                             */
 /*   - data-theme:   light | dark   (explicit) or system (media query)      */
-/*   - data-palette: hehku | meri | metsa | yo | aamu | mono                */
+/*   - data-palette: hehku | meri | metsa | yo | aamu | mono | moni         */
 /*                                                                          */
 /* Neutral tokens (text, bg, border, hex cells) vary only by theme.         */
 /* Accent tokens (accent / accent-faded / on-accent) vary by both. Bright   */
@@ -292,6 +292,7 @@
   --color-selected: var(--color-accent);
   --color-on-selected: var(--color-on-accent);
   --color-selected-border: var(--color-accent-faded);
+  --color-day-selected: color-mix(in srgb, var(--color-action) 16%, var(--color-bg-secondary));
 
   /* The game: center cell, its letter elsewhere, announcements, celebration */
   --color-center: var(--color-accent);
@@ -321,6 +322,77 @@
   --color-badge: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary));
   --color-badge-soft: color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-primary));
   --color-on-badge: var(--color-accent);
+}
+
+/* ------------------------------------------------------------------------ */
+/* moni — several colors. Blue is what the player presses, orange is the    */
+/* game, and the rest is neutral. Must come AFTER the roles it overrides.   */
+/* tests/unit/multi-color-contrast.test.ts guards the pairs.                */
+/* ------------------------------------------------------------------------ */
+[data-palette='moni'] {
+  --color-bg-secondary: #f3f4f7;
+
+  --color-accent: #1f5ae0;
+  --color-accent-faded: var(--color-accent);
+  --color-on-accent: #ffffff;
+  --color-action: #1f5ae0;
+  --color-on-action: #ffffff;
+  --color-action-border: var(--color-action);
+  --color-meter: var(--color-action);
+  --color-link: #1f5ae0;
+  --color-hint: #4a5975;
+  --color-game: #b84a00;
+
+  /* White on this orange is 3.3:1: only for the large center letter */
+  --color-center: #e8650c;
+  --color-on-center: #ffffff;
+  --color-center-tile: #c65000;
+  --color-on-center-tile: #ffffff;
+  --color-progress: #e8650c;
+  --color-on-progress: #ffffff;
+  --color-celebration: #e8650c;
+  --color-milestone: var(--color-game);
+
+  --color-rank-button: var(--color-bg-secondary);
+  --color-on-rank-button: var(--color-text-primary);
+  --color-rank-button-border: var(--color-border);
+  --color-rank-current: var(--color-text-primary);
+
+  --color-selected: color-mix(in srgb, var(--color-action) 12%, var(--color-bg-primary));
+  --color-on-selected: var(--color-text-primary);
+  --color-selected-border: var(--color-action);
+  --color-day-selected: var(--color-selected);
+
+  --color-heading: var(--color-text-primary);
+  --color-icon: var(--color-hint);
+  --color-panel: var(--color-bg-primary);
+  --color-panel-header: var(--color-bg-secondary);
+  --color-panel-border: var(--color-border);
+  --color-badge: color-mix(in srgb, var(--color-action) 12%, var(--color-bg-primary));
+  --color-badge-soft: var(--color-badge);
+  --color-on-badge: var(--color-link);
+}
+@media (prefers-color-scheme: dark) {
+  [data-palette='moni']:not([data-theme='light']) {
+    --color-bg-secondary: #262626;
+
+    --color-accent: #5fb0ff;
+    --color-on-accent: #1a1a1a;
+    --color-action: #2b69ea;
+    --color-link: #5fb0ff;
+    --color-hint: #b9bec7;
+    --color-game: #ff9147;
+  }
+}
+[data-theme='dark'][data-palette='moni'] {
+  --color-bg-secondary: #262626;
+
+  --color-accent: #5fb0ff;
+  --color-on-accent: #1a1a1a;
+  --color-action: #2b69ea;
+  --color-link: #5fb0ff;
+  --color-hint: #b9bec7;
+  --color-game: #ff9147;
 }
 
 body {

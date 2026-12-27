@@ -204,13 +204,13 @@ describe('Archive & Achievements Täysi kenno Parity (Spec 63)', () => {
         .getByTestId(`archive-entry-${displayNumber}`)
         .querySelector('span[title]') as HTMLElement | null;
     expect(dotFor(4)).toHaveAttribute('title', 'Täysi kenno');
-    expect(dotFor(4)?.style.backgroundColor).toBe('var(--color-progress)');
+    expect(dotFor(4)?.style.backgroundColor).toBe('var(--color-game)');
     expect(dotFor(3)).toHaveAttribute('title', 'Täysi kenno');
-    expect(dotFor(3)?.style.backgroundColor).toBe('var(--color-progress)');
+    expect(dotFor(3)?.style.backgroundColor).toBe('var(--color-game)');
     expect(dotFor(2)).toHaveAttribute('title', 'Ällistyttävä');
     expect(dotFor(2)?.style.backgroundColor).toBe('var(--color-text-tertiary)');
     expect(dotFor(1)).toHaveAttribute('title', 'Täysi kenno');
-    expect(dotFor(1)?.style.backgroundColor).toBe('var(--color-progress)');
+    expect(dotFor(1)?.style.backgroundColor).toBe('var(--color-game)');
 
     // Slot 24 (stale state.score 70, stats record Täysi kenno 100/100) displays Täysi kenno & 20/20
     fireEvent.click(screen.getByTestId('archive-entry-4'));
@@ -262,7 +262,7 @@ describe('Archive & Achievements Täysi kenno Parity (Spec 63)', () => {
       expect(screen.getByText('Täysi kenno')).toBeInTheDocument();
       expect(screen.getByText('20/20 sanaa')).toBeInTheDocument();
       expect(dotFor(5)).toHaveAttribute('title', 'Täysi kenno');
-      expect(dotFor(5)?.style.backgroundColor).toBe('var(--color-progress)');
+      expect(dotFor(5)?.style.backgroundColor).toBe('var(--color-game)');
     });
   });
 });

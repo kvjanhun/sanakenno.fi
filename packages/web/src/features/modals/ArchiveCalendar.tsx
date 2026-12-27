@@ -174,7 +174,7 @@ export function ArchiveCalendar({
               className="h-9 rounded-lg flex flex-col items-center justify-center relative cursor-pointer border-none transition-colors"
               style={{
                 backgroundColor: isSelected
-                  ? 'color-mix(in srgb, var(--color-action) 16%, var(--color-bg-secondary))'
+                  ? 'var(--color-day-selected)'
                   : 'var(--color-bg-secondary)',
                 boxShadow: isSelected
                   ? 'inset 0 0 0 var(--border-width-strong) var(--color-action)'
@@ -201,7 +201,7 @@ export function ArchiveCalendar({
                     className="w-1.5 h-1.5 rounded-full"
                     style={{
                       backgroundColor: status.isFullBoard
-                        ? 'var(--color-progress)'
+                        ? 'var(--color-game)'
                         : 'var(--color-text-tertiary)',
                     }}
                     title={status.rank ?? undefined}

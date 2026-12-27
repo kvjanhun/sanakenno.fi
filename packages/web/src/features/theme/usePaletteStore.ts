@@ -13,11 +13,23 @@ export const PALETTE_LABELS: Record<ThemeId, string> = {
   yo: 'Yö',
   aamu: 'Aamu',
   mono: 'Hiili',
+  moni: 'Monivärinen',
 };
 
+/** The palette with several colors. All others have one accent. */
+export const MULTI_COLOR_THEME_ID = 'moni' satisfies ThemeId;
+export type AccentThemeId = Exclude<ThemeId, typeof MULTI_COLOR_THEME_ID>;
+
+export const ACCENT_THEME_IDS = THEME_IDS.filter(
+  (id): id is AccentThemeId => id !== MULTI_COLOR_THEME_ID,
+);
+
+/** Dots that stand for the multi-color palette in the palette choices. */
+export const MULTI_COLOR_DOTS = ['#e8650c', '#2b69ea', '#4caf50', '#f44336'] as const;
+
 /** Accent swatch colour for a palette in the resolved scheme. */
-export function paletteAccent(id: ThemeId, scheme: 'light' | 'dark'): string {
-  const map: Record<ThemeId, { light: string; dark: string }> = {
+export function paletteAccent(id: AccentThemeId, scheme: 'light' | 'dark'): string {
+  const map: Record<AccentThemeId, { light: string; dark: string }> = {
     hehku: { light: '#ff643e', dark: '#e05030' },
     meri: { light: '#0d9488', dark: '#2dd4bf' },
     metsa: { light: '#15803d', dark: '#22c55e' },
@@ -30,7 +42,10 @@ export function paletteAccent(id: ThemeId, scheme: 'light' | 'dark'): string {
 
 export interface PaletteState {
   themeId: ThemeId;
-  /** Set without pushing to the server — used when applying a server value. */
+  /**
+   * Set without pushing to the server — used when applying a server value.
+   * An id this version does not know (saved by a newer one) changes nothing.
+   */
   setLocal: (id: ThemeId) => void;
   /** Set locally and persist to localStorage + DOM attribute. */
   setThemeId: (id: ThemeId) => void;
@@ -72,18 +87,18 @@ export const usePaletteStore = create<PaletteState>()((set) => ({
   themeId: initialId,
 
   setLocal: (id: ThemeId) => {
-    const next = isValidThemeId(id) ? id : DEFAULT_THEME_ID;
-    persistPalette(next);
-    applyPaletteToRoot(next);
-    set({ themeId: next });
+    if (!isValidThemeId(id)) return;
+    persistPalette(id);
+    applyPaletteToRoot(id);
+    set({ themeId: id });
   },
 
   setThemeId: (id: ThemeId) => {
-    const next = isValidThemeId(id) ? id : DEFAULT_THEME_ID;
-    persistPalette(next);
+    if (!isValidThemeId(id)) return;
+    persistPalette(id);
     saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
-    applyPaletteToRoot(next);
-    set({ themeId: next });
+    applyPaletteToRoot(id);
+    set({ themeId: id });
     notifyPreferenceChanged();
   },
 

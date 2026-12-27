@@ -1,5 +1,10 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { AUTH_TOKEN_STORAGE_KEY, type StatsRecord, type SyncPuzzleState } from '@sanakenno/shared';
+import {
+  AUTH_TOKEN_STORAGE_KEY,
+  type StatsRecord,
+  type SyncPuzzleState,
+  type ThemeId,
+} from '@sanakenno/shared';
 import * as clientModule from '../../packages/web/src/api/client.js';
 import {
   PLAYER_KEY_STORAGE_KEY,
@@ -176,6 +181,23 @@ describe('Player Sync & Reconcile (Web Store)', () => {
     expect(usePaletteStore.getState().themeId).toBe('metsa');
     expect(useThemePreferenceStore.getState().preference).toBe('light');
     expect(pushed).toBe(false);
+  });
+
+  it('keeps the current palette when the server sends one this version does not know', () => {
+    usePaletteStore.getState().setThemeId('meri');
+
+    applyServerPreferences(
+      {
+        themeId: 'from-a-newer-version' as ThemeId,
+        themePreference: 'light',
+        updated_at: '2099-01-01T00:00:00.000Z',
+      },
+      () => {},
+    );
+
+    expect(usePaletteStore.getState().themeId).toBe('meri');
+    expect(document.documentElement.getAttribute('data-palette')).toBe('meri');
+    expect(useThemePreferenceStore.getState().preference).toBe('light');
   });
 
   it('pushes local records absent or ahead of server on pull via syncProgress', async () => {
