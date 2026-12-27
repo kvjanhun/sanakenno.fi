@@ -3,9 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnnouncementBanner } from '../../packages/web/src/features/gameplay/AnnouncementBanner.js';
 import { MessageBar } from '../../packages/web/src/features/gameplay/MessageBar.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
+import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
   beforeEach(() => {
+    // The hexagon medallion belongs to the one-accent palettes. `moni` shows a color icon instead.
+    usePaletteStore.getState().setLocal('meri');
     vi.useFakeTimers();
     act(() => {
       useUiStore.getState().resetUi();

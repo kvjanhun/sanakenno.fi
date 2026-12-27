@@ -1,7 +1,11 @@
 import {
   emptyStats,
   getHelsinkiDateString,
+  isSamePalette,
+  mergePalette,
+  resolveThemeId,
   STATS_STORAGE_KEY,
+  type PalettePreference,
   type PlayerPreferences,
   type PlayerStats,
   type SyncProgressPayload,
@@ -23,7 +27,7 @@ import {
 } from '../gameplay/storage.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { PREFERENCES_UPDATED_AT_KEY } from '../theme/preference-sync.js';
-import { usePaletteStore } from '../theme/usePaletteStore.js';
+import { readStoredPalette, usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
 
 export function gatherLocalData(): {
@@ -172,10 +176,16 @@ export function hasPendingLocalPreferences(): boolean {
   return Boolean((localTs && Date.parse(localTs) > 0) || isHintNudgeDismissedLocally());
 }
 
+/** The palette this device has to offer to others: none while the player is on the default. */
+function localPalette(): PalettePreference {
+  const stored = readStoredPalette();
+  return resolveThemeId(stored.themeId, stored.themeChosen) === stored.themeId ? stored : {};
+}
+
 export function buildLocalPreferences(): PlayerPreferences {
   const hintNudgeDismissed = isHintNudgeDismissedLocally();
   return {
-    themeId: usePaletteStore.getState().themeId,
+    ...localPalette(),
     themePreference: useThemePreferenceStore.getState().preference,
     ...(hintNudgeDismissed ? { hintNudgeDismissed: true } : {}),
     updated_at: loadFromStorage<string>(PREFERENCES_UPDATED_AT_KEY) ?? new Date(0).toISOString(),
@@ -200,20 +210,28 @@ export function applyServerPreferences(
 
   const needsPushForDismissed = localDismissed && !server.hintNudgeDismissed;
 
+  // The palette merges on its own, by the time it was picked.
+  const palette = mergePalette({ ...localPalette(), updated_at: localTs }, server);
+  if (palette.themeId) {
+    usePaletteStore
+      .getState()
+      .setLocal(palette.themeId, palette.themeChosen, palette.themeChosenAt);
+  }
+  const needsPush = needsPushForDismissed || !isSamePalette(palette, server);
+
   if (Date.parse(localTs) >= Date.parse(server.updated_at)) {
-    if (Date.parse(localTs) > Date.parse(server.updated_at) || needsPushForDismissed) {
+    if (Date.parse(localTs) > Date.parse(server.updated_at) || needsPush) {
       syncPush();
     }
     return;
   }
 
-  if (server.themeId) usePaletteStore.getState().setLocal(server.themeId);
   if (server.themePreference) {
     useThemePreferenceStore.getState().setLocal(server.themePreference);
   }
   saveToStorage(PREFERENCES_UPDATED_AT_KEY, server.updated_at);
 
-  if (needsPushForDismissed) {
+  if (needsPush) {
     syncPush();
   }
 }

@@ -49,7 +49,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
   });
 
   it('updates data-palette and data-theme DOM attributes and persists to localStorage keys', () => {
-    expect(document.documentElement.getAttribute('data-palette')).toBe('hehku');
+    expect(document.documentElement.getAttribute('data-palette')).toBe('moni');
     expect(document.documentElement.getAttribute('data-theme')).toBeNull();
 
     act(() => {
@@ -122,7 +122,11 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     const group = screen.getByRole('radiogroup', { name: 'Väriteema' });
     const multi = within(group).getByRole('radio', { name: 'Monivärinen' });
     expect(within(group).getAllByRole('radio')).toHaveLength(7);
+    expect(multi).toBeChecked();
+
+    fireEvent.click(within(group).getByRole('radio', { name: 'Hehku' }));
     expect(multi).not.toBeChecked();
+    expect(document.documentElement.getAttribute('data-palette')).toBe('hehku');
 
     fireEvent.click(multi);
     expect(multi).toBeChecked();
