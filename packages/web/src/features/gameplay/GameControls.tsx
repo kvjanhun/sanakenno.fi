@@ -66,6 +66,7 @@ function ControlButton({
   const handlePointerDown = (e: PointerEvent<HTMLButtonElement>): void => {
     if (disabled) return;
     e.preventDefault();
+    if (e.button !== 0) return;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
     handledByPointerRef.current = true;
     onAction();

@@ -50,6 +50,19 @@ function logIn(playerKey: string | null) {
   useAuthStore.setState({ isLoggedIn: true, playerId: 42, playerKey });
 }
 
+const paired = json(200, {
+  token: 'new-session',
+  player_id: 7,
+  session_count: 2,
+  stats: { version: 1, records: [] },
+  puzzle_states: [],
+});
+
+function sentBody(net: ReturnType<typeof stubNetwork>, path: string): unknown {
+  const call = net.spy.mock.calls.find(([url]) => String(url).includes(path));
+  return JSON.parse(String(call?.[1]?.body));
+}
+
 describe('Sync dialogs show only real codes and Finnish errors', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -123,6 +136,35 @@ describe('Sync dialogs show only real codes and Finnish errors', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['a pasted connect link', ` https://sanakenno.fi/?connect=${TICKET} `, TICKET],
+    ['a typed code', '123-456', '123-456'],
+  ])('pairs with %s', async (_label, typed, token) => {
+    const net = stubNetwork({ '/transfer/use': json(400, { error: 'Tunniste on vanhentunut' }) });
+    render(<SyncModal show={true} onClose={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText(/6-numeroinen koodi/i), { target: { value: typed } });
+    fireEvent.click(screen.getByRole('button', { name: 'Yhdistä' }));
+
+    await screen.findByRole('alert');
+    expect(sentBody(net, '/transfer/use')).toMatchObject({ token });
+  });
+
+  it('e-mails a connect link from a device that was itself paired by link', async () => {
+    logIn(null);
+    const net = stubNetwork({
+      '/transfer/use': paired,
+      '/transfer/create': json(200, { status: 'ok' }),
+    });
+
+    await useAuthStore.getState().useTransfer(TICKET);
+    await useAuthStore.getState().sendTransferEmail('pelaaja@esimerkki.fi');
+
+    // The used ticket is not the player's key, and the server refuses a wrong key.
+    expect(sentBody(net, '/transfer/create')).toEqual({ email: 'pelaaja@esimerkki.fi' });
+    expect(useAuthStore.getState().error).toBeNull();
+  });
+
   it('passes the server rate limit message through and forgets it on close', async () => {
     logIn(null);
     const net = stubNetwork({
@@ -165,13 +207,6 @@ describe('Sync dialogs show only real codes and Finnish errors', () => {
     logIn(null);
     let failTicket = () => {};
     let finishPairing = () => {};
-    const pairing = json(200, {
-      token: 'new-session',
-      player_id: 7,
-      session_count: 2,
-      stats: { version: 1, records: [] },
-      puzzle_states: [],
-    });
     const net = stubNetwork({
       '/transfer/ticket': () =>
         new Promise<Response>((_resolve, reject) => {
@@ -179,7 +214,7 @@ describe('Sync dialogs show only real codes and Finnish errors', () => {
         }),
       '/transfer/use': () =>
         new Promise<Response>((resolve) => {
-          finishPairing = () => void pairing().then(resolve);
+          finishPairing = () => void paired().then(resolve);
         }),
     });
     const onClose = vi.fn();

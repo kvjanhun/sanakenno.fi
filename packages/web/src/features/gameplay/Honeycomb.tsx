@@ -163,6 +163,7 @@ export function Honeycomb({
       <g
         key={shuffleCount}
         data-testid="outer-hex-group"
+        className="hex-ring"
         style={{
           transformOrigin: '150px 150px',
           animation:
@@ -190,6 +191,7 @@ export function Honeycomb({
                 disabled
                   ? undefined
                   : (e) => {
+                      if (e.button !== 0) return;
                       handledByPointerRef.current = true;
                       (e.target as Element).releasePointerCapture?.(e.pointerId);
                       onHexDown(i);
@@ -274,6 +276,7 @@ export function Honeycomb({
               disabled
                 ? undefined
                 : (e) => {
+                    if (e.button !== 0) return;
                     handledByPointerRef.current = true;
                     (e.target as Element).releasePointerCapture?.(e.pointerId);
                     onHexDown(i);

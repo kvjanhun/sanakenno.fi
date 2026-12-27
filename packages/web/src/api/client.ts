@@ -94,7 +94,7 @@ export async function postPlayerTransferTicket(token: string): Promise<TransferT
 
 export async function postPlayerTransferCreate(
   token: string,
-  payload: { email: string; player_key?: string },
+  payload: { email: string },
 ): Promise<void> {
   await assertOk(
     await apiClient.api.player.auth.transfer.create.$post(

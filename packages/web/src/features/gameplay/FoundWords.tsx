@@ -69,7 +69,8 @@ export function FoundWords({
           <button
             type="button"
             onClick={onToggleShowAll}
-            className="flex items-center gap-1 text-sm font-medium cursor-pointer bg-transparent border-none p-0 transition-colors"
+            aria-expanded={showAll}
+            className="flex items-center gap-1 text-sm font-medium cursor-pointer bg-transparent border-none px-2 py-2 -mx-2 -my-2 rounded-lg transition-colors"
             style={{ color: 'var(--color-accent)' }}
           >
             <span>{showAll ? 'Vähemmän' : 'Kaikki'}</span>

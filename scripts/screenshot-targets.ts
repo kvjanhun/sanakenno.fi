@@ -56,6 +56,7 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   desk('desktop-puzzle-words', 'view-puzzle-words'),
   mob('mobile'),
   mob('mobile-light', 'theme-light'),
+  { ...mob('mobile-short'), height: 664 },
   mob('mobile-long-word', 'type-long-word'),
   mob('mobile-long-word-light', 'type-long-word-light'),
   mob('mobile-hints-locked', 'view-hints-locked'),

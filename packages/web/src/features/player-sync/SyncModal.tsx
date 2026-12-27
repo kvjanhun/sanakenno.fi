@@ -100,8 +100,10 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
   }, []);
 
   const handleUseCode = useCallback(async () => {
-    const token = codeInput.trim();
-    if (!token) return;
+    const input = codeInput.trim();
+    if (!input) return;
+    // A copied or e-mailed connect link pairs like the ticket it carries.
+    const token = /[?&]connect=([^&#\s]+)/.exec(input)?.[1] ?? input;
     await useAuthStore.getState().useTransfer(token);
     if (!useAuthStore.getState().error) {
       useUiStore.getState().showToast('Laite yhdistetty', 'ok', 3000);
@@ -314,7 +316,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
               className="text-xs block"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              Syötä toisen laitteen 6-numeroinen koodi tai liitä yhdistämistunniste tähän:
+              Syötä toisen laitteen 6-numeroinen koodi tai liitä yhdistämislinkki tähän:
             </label>
             <form
               onSubmit={(e) => {

@@ -58,6 +58,21 @@ describe('StatsModal Achievements & Streak UI', () => {
     }
   });
 
+  it('opens a switched tab scrolled to the top and keeps focus on the tab', () => {
+    render(<StatsModal show={true} onClose={() => {}} />);
+    const body = () => document.querySelector<HTMLElement>('[data-modal-body]')!;
+
+    for (const name of ['Saavutukset', 'Yhteenveto']) {
+      body().scrollTop = 120;
+      const tab = screen.getByRole('tab', { name });
+      tab.focus();
+      fireEvent.click(tab);
+
+      expect(body().scrollTop).toBe(0);
+      expect(tab).toHaveFocus();
+    }
+  });
+
   it('displays progress bars, tier badge indicators, and completion states', () => {
     // Seed stats with completed streak (365 days)
     const stats: PlayerStats = {

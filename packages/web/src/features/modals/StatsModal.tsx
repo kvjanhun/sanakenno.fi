@@ -80,6 +80,7 @@ export function StatsModal({
       title="Tilastot"
       titleId="stats-title"
       onClose={onClose}
+      bodyKey={activeTab}
       subHeader={
         <div className="px-4 pt-2.5 pb-2.5">
           <div
