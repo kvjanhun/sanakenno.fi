@@ -1,5 +1,8 @@
 import { ShieldIcon } from '../gameplay/icons.js';
+import { pairIcons } from '../theme/ColorIcon.js';
 import { Collapsible } from './Collapsible.js';
+
+const PrivacyIcon = pairIcons(ShieldIcon, 'shield', 23);
 
 /**
  * Collapsible privacy and data management disclosure tile for SettingsModal.
@@ -8,7 +11,7 @@ import { Collapsible } from './Collapsible.js';
  */
 export function PrivacySection(): React.JSX.Element {
   return (
-    <Collapsible icon={ShieldIcon} title="Tietosuoja ja evästeet">
+    <Collapsible icon={PrivacyIcon} title="Tietosuoja ja evästeet">
       <div
         className="space-y-2.5 text-[11px] leading-relaxed"
         style={{ color: 'var(--color-text-primary)' }}

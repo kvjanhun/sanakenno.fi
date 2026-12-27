@@ -1,6 +1,6 @@
 # Spec 88: Fluent Emoji Icons
 
-Status: approved
+Status: shipped
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 87
@@ -31,8 +31,8 @@ Show ready-made color icons from Microsoft's Fluent Emoji (flat version) in the 
 | Achievements | Streak, words, pangrams, long words, full boards, without hints | `fire`, `books`, `sparkles`, `straight-ruler`, `crown`, `feather` |
 
 - **Stay as line icons in every palette:** delete, shuffle, share and OK keys, check marks, arrows, close, back, external link, GitHub, unreached and lost markers, and icons inside text buttons.
-- **Frontend Slice:** `features/theme/ColorIcon.tsx` pairs a line icon with a Fluent file and picks one by the current palette, so the places that use an icon do not check the palette themselves. Color icons are drawn larger than line icons: 24px in the header, 23px on settings rows, 18px in the appearance buttons, 28px for the trophy, 36px for achievements, 21px for markers. Rows and buttons keep their current height.
-- **Achievements in `moni`:** no hexagon frame. A category without any tier is shown in grayscale and faded. The tier name stays visible as text.
+- **Frontend Slice:** `features/theme/ColorIcon.tsx` pairs a line icon with a Fluent file and picks one by the current palette, so the places that use an icon do not check the palette themselves. Color icons are drawn larger than line icons: 24px in the header, 23px on settings rows, 18px for "This device", which has a smaller row, 16px in the appearance buttons (18px would push "Tumma" to a second row on a 360px screen), 28px for the trophy, 36px for achievements, 21px for the markers beside the rank bar and 26px in the rank list, like the other markers there. Rows and buttons keep their current height.
+- **Achievements in `moni`:** no hexagon frame, also in the achievement announcement, which uses the same component. A category without any tier is shown in grayscale and faded. The tier name stays visible as text.
 - **Licenses:** add Fluent Emoji (MIT, Microsoft Corporation) to `licenses.ts` and `OPEN_SOURCE_LICENSES.md`.
 - **Version History:** `Skip (bullets are in Spec 91)`
 
@@ -40,12 +40,12 @@ Show ready-made color icons from Microsoft's Fluent Emoji (flat version) in the 
 
 ### New / Updated Tests (real boundaries, not mock-only)
 
-- [ ] **UI Interaction:** changing the palette in settings switches the icons at once, both ways, and the header buttons are found by the same names in both.
+- [x] **UI Interaction:** changing the palette in settings switches the icons at once, both ways, and the header buttons are found by the same names in both.
 
 ### Visual & Mechanical Gate
 
-- [ ] **Visual Inspection (`pnpm run screenshot settings stats`):** game, settings, statistics and achievements in `moni`, light and dark, at 390px & 1280px. One other palette is unchanged.
-- [ ] **Offline:** the production build shows all icons with the network off after one visit.
-- [ ] **Bundle size:** report the change in compressed size in the PR.
+- [x] **Visual Inspection (`pnpm run screenshot settings stats`):** game, settings, statistics and achievements in `moni`, light and dark, at 390px & 1280px. One other palette is unchanged.
+- [x] **Offline:** the production build shows all icons with the network off after one visit.
+- [x] **Bundle size:** report the change in compressed size in the PR. The 20 icons add 9.2 KB to the compressed script (164.3 to 173.5 KB).
 - [ ] **Curator on staging:** the yellow star on white, which is faint at 21px, and the look of locked achievements, which the mockup did not show.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

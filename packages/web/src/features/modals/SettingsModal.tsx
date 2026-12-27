@@ -13,6 +13,7 @@ import {
   UserRoundPenIcon,
   type IconProps,
 } from '../gameplay/icons.js';
+import { ColorIcon, pairIcons } from '../theme/ColorIcon.js';
 import { PaletteSwatches } from '../theme/ThemeSelector.js';
 import { usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
@@ -38,10 +39,13 @@ const THEME_CHOICES: readonly {
   label: string;
   icon: (props: IconProps) => React.JSX.Element;
 }[] = [
-  { id: 'system', label: 'Automaattinen', icon: MonitorIcon },
-  { id: 'light', label: 'Vaalea', icon: SunIcon },
-  { id: 'dark', label: 'Tumma', icon: MoonIcon },
+  { id: 'system', label: 'Automaattinen', icon: pairIcons(MonitorIcon, 'laptop', 16) },
+  { id: 'light', label: 'Vaalea', icon: pairIcons(SunIcon, 'sun', 16) },
+  { id: 'dark', label: 'Tumma', icon: pairIcons(MoonIcon, 'crescent-moon', 16) },
 ];
+
+const LicensesIcon = pairIcons(ScaleIcon, 'balance-scale', 23);
+const VersionHistoryIcon = pairIcons(HistoryIcon, 'alarm-clock', 23);
 
 /**
  * Render a settings menu modal containing appearance, countdown, sync, and privacy/license options.
@@ -211,8 +215,11 @@ export function SettingsModal({
                   style={{ color: 'var(--color-text-primary)' }}
                 >
                   <div className="w-4 h-4 flex items-center justify-center shrink-0">
-                    <SmartphoneIcon
+                    <ColorIcon
+                      line={SmartphoneIcon}
+                      fluent="mobile-phone"
                       size={14}
+                      colorSize={18}
                       style={{
                         color:
                           sessionCount > 1 ? 'var(--color-link)' : 'var(--color-text-tertiary)',
@@ -262,7 +269,7 @@ export function SettingsModal({
         >
           <PrivacySection />
 
-          <Collapsible icon={ScaleIcon} title="Lisenssit">
+          <Collapsible icon={LicensesIcon} title="Lisenssit">
             <div id="settings-licenses-panel" className="space-y-2">
               <p className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
                 Sanakenno käyttää seuraavia avoimen lähdekoodin kirjastoja ja aineistoja:
@@ -306,7 +313,7 @@ export function SettingsModal({
           </Collapsible>
 
           <MenuRow
-            icon={HistoryIcon}
+            icon={VersionHistoryIcon}
             label="Versiohistoria"
             testId="open-version-history-button"
             onClick={onOpenVersionHistory}
@@ -333,8 +340,11 @@ export function SettingsModal({
               }}
             >
               <span className="flex items-center gap-2 min-w-0">
-                <UserRoundPenIcon
+                <ColorIcon
+                  line={UserRoundPenIcon}
+                  fluent="technologist"
                   size={16}
+                  colorSize={23}
                   className="shrink-0"
                   style={{ color: 'var(--color-icon)' }}
                 />

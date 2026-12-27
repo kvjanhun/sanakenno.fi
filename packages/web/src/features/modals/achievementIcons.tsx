@@ -1,6 +1,8 @@
+import type { ComponentType } from 'react';
 import type { AchievementTierKey } from '@sanakenno/shared';
 import { BookOpen, Crown, Feather, Flame, Ruler, Trophy } from 'lucide-react';
 import { SparklesIcon, type IconProps } from '../gameplay/icons.js';
+import { ColorIcon, useColorIcons, type FluentIconName } from '../theme/ColorIcon.js';
 
 export function FlameIcon(props: IconProps): React.JSX.Element {
   return <Flame size={20} strokeWidth={2.2} aria-hidden="true" {...props} />;
@@ -26,24 +28,20 @@ export function TrophyIcon(props: IconProps): React.JSX.Element {
   return <Trophy size={20} strokeWidth={2.2} aria-hidden="true" {...props} />;
 }
 
-export function AchievementIcon({ id, ...props }: IconProps & { id: string }): React.JSX.Element {
-  switch (id) {
-    case 'streak':
-      return <FlameIcon {...props} />;
-    case 'total_words':
-      return <BookOpenIcon {...props} />;
-    case 'pangrams':
-      return <SparklesIcon size={20} strokeWidth={2.2} {...props} />;
-    case 'long_word':
-      return <RulerIcon {...props} />;
-    case 'full_board':
-      return <CrownIcon {...props} />;
-    case 'unassisted_master':
-      return <FeatherIcon {...props} />;
-    default:
-      return <TrophyIcon {...props} />;
-  }
+interface AchievementIconPair {
+  line: ComponentType<IconProps>;
+  fluent: FluentIconName;
 }
+
+const ACHIEVEMENT_ICONS: Record<string, AchievementIconPair> = {
+  streak: { line: FlameIcon, fluent: 'fire' },
+  total_words: { line: BookOpenIcon, fluent: 'books' },
+  pangrams: { line: SparklesIcon, fluent: 'sparkles' },
+  long_word: { line: RulerIcon, fluent: 'straight-ruler' },
+  full_board: { line: CrownIcon, fluent: 'crown' },
+  unassisted_master: { line: FeatherIcon, fluent: 'feather' },
+};
+const FALLBACK_ICON: AchievementIconPair = { line: TrophyIcon, fluent: 'trophy' };
 
 /** Resolve the semantic CSS custom property token for an achievement tier key. */
 export function getTierToken(key: AchievementTierKey): string {
@@ -66,7 +64,10 @@ export function getTierTextToken(key: AchievementTierKey): string {
   return getTierToken(key).replace(/\)$/, '-text)');
 }
 
-/** Hexagonal medallion framing an achievement category icon in its tier color. */
+/**
+ * Achievement category icon. Line icons sit in a hexagonal medallion in the tier color. Color icons
+ * have no frame and are grayscale until the first tier.
+ */
 export function HexagonMedallion({
   id,
   tierToken,
@@ -78,39 +79,49 @@ export function HexagonMedallion({
   isActivated?: boolean;
   size?: number;
 }): React.JSX.Element {
-  const iconSize = Math.round(size * 0.5);
+  const inColor = useColorIcons();
+  const { line, fluent } = ACHIEVEMENT_ICONS[id] ?? FALLBACK_ICON;
   return (
     <div
       className="relative flex items-center justify-center shrink-0"
       style={{ width: `${size}px`, height: `${size}px` }}
     >
-      <svg
-        viewBox="0 0 40 40"
-        className="absolute inset-0 w-full h-full transition-all duration-300"
-        fill="none"
-      >
-        <polygon
-          points="20,2 36,11 36,29 20,38 4,29 4,11"
-          stroke={isActivated && tierToken ? tierToken : 'var(--color-border)'}
-          vectorEffect="non-scaling-stroke"
-          strokeLinejoin="round"
-          style={{
-            strokeWidth: isActivated ? 'var(--border-width-strong)' : 'var(--border-width)',
-          }}
-          fill={
-            isActivated && tierToken
-              ? `color-mix(in srgb, ${tierToken} 18%, var(--color-bg-primary))`
-              : 'var(--color-bg-primary)'
-          }
-        />
-      </svg>
+      {!inColor && (
+        <svg
+          viewBox="0 0 40 40"
+          className="absolute inset-0 w-full h-full transition-all duration-300"
+          fill="none"
+        >
+          <polygon
+            points="20,2 36,11 36,29 20,38 4,29 4,11"
+            stroke={isActivated && tierToken ? tierToken : 'var(--color-border)'}
+            vectorEffect="non-scaling-stroke"
+            strokeLinejoin="round"
+            style={{
+              strokeWidth: isActivated ? 'var(--border-width-strong)' : 'var(--border-width)',
+            }}
+            fill={
+              isActivated && tierToken
+                ? `color-mix(in srgb, ${tierToken} 18%, var(--color-bg-primary))`
+                : 'var(--color-bg-primary)'
+            }
+          />
+        </svg>
+      )}
       <div
         className="relative z-10 transition-colors duration-300"
         style={{
           color: isActivated && tierToken ? tierToken : 'var(--color-text-tertiary)',
         }}
       >
-        <AchievementIcon id={id} size={iconSize} strokeWidth={isActivated ? 2.4 : 2} />
+        <ColorIcon
+          line={line}
+          fluent={fluent}
+          size={Math.round(size * 0.5)}
+          colorSize={Math.round(size * 0.9)}
+          strokeWidth={isActivated ? 2.4 : 2}
+          muted={!isActivated}
+        />
       </div>
     </div>
   );

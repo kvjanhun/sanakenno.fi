@@ -110,6 +110,13 @@ export const OPEN_LICENSES: readonly OpenLicenseEntry[] = [
     type: 'library',
   },
   {
+    name: 'Fluent Emoji',
+    license: 'MIT',
+    copyright: 'Microsoft Corporation',
+    url: 'https://github.com/microsoft/fluentui-emoji',
+    type: 'data',
+  },
+  {
     name: 'Android-robotti (muokattu)',
     license: 'CC BY 3.0',
     copyright: 'Google LLC',

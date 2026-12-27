@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { RANKS, noHintMilestoneStates, rankThresholds } from '@sanakenno/shared';
+import { ColorIcon } from '../theme/ColorIcon.js';
 import { ChevronDownIcon, CircleIcon, CircleOffIcon, CircleStarIcon } from './icons.js';
 
 export interface RankProgressProps {
@@ -179,7 +180,13 @@ export function RankProgress({
                   }}
                 >
                   {isReached ? (
-                    <CircleStarIcon size={21} strokeWidth={2.3} />
+                    <ColorIcon
+                      line={CircleStarIcon}
+                      fluent="star"
+                      size={21}
+                      colorSize={21}
+                      strokeWidth={2.3}
+                    />
                   ) : isLost ? (
                     <CircleOffIcon size={20} strokeWidth={2.2} />
                   ) : (
@@ -262,7 +269,13 @@ export function RankProgress({
                       style={{ color }}
                     >
                       {isReached ? (
-                        <CircleStarIcon size={26} strokeWidth={2.3} />
+                        <ColorIcon
+                          line={CircleStarIcon}
+                          fluent="star"
+                          size={26}
+                          colorSize={26}
+                          strokeWidth={2.3}
+                        />
                       ) : isLost ? (
                         <CircleOffIcon size={26} strokeWidth={2.3} />
                       ) : (

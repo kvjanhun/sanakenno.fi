@@ -12,6 +12,7 @@ import { GameplayModals, type RevealPuzzleTarget } from './GameplayModals.js';
 import { HintPanels } from './HintPanels.js';
 import { Honeycomb } from './Honeycomb.js';
 import { ArrowLeftIcon, CalendarIcon, CircleHelpIcon, SettingsIcon, StatsIcon } from './icons.js';
+import { ColorIcon } from '../theme/ColorIcon.js';
 import { MessageBar } from './MessageBar.js';
 import { RankProgress } from './RankProgress.js';
 import { setLiveElapsedMsReader, useGameStore } from './useGameStore.js';
@@ -202,7 +203,7 @@ export function GameplayView(): React.JSX.Element {
               className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <CalendarIcon />
+              <ColorIcon line={CalendarIcon} fluent="tear-off-calendar" size={20} colorSize={24} />
             </button>
             <button
               type="button"
@@ -211,7 +212,7 @@ export function GameplayView(): React.JSX.Element {
               className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <StatsIcon />
+              <ColorIcon line={StatsIcon} fluent="bar-chart" size={20} colorSize={24} />
             </button>
           </div>
 
@@ -257,7 +258,12 @@ export function GameplayView(): React.JSX.Element {
               className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <CircleHelpIcon />
+              <ColorIcon
+                line={CircleHelpIcon}
+                fluent="red-question-mark"
+                size={20}
+                colorSize={24}
+              />
             </button>
             <button
               type="button"
@@ -266,7 +272,7 @@ export function GameplayView(): React.JSX.Element {
               className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <SettingsIcon />
+              <ColorIcon line={SettingsIcon} fluent="gear" size={20} colorSize={24} />
             </button>
           </div>
         </div>

@@ -31,6 +31,7 @@ Sanakenno incorporates open-source software libraries, build tooling, and open l
 | **Zod** | MIT | Colin McDonnell | [zod.dev](https://zod.dev) |
 | **Argon2** (`node-argon2`) | MIT | Ranisalt | [github.com/ranisalt/node-argon2](https://github.com/ranisalt/node-argon2) |
 | **Lucide** (`lucide-react`) | ISC | Lucide Contributors | [lucide.dev](https://lucide.dev) |
+| **Fluent Emoji**, flat (`packages/web/src/assets/fluent/`, as optimized by [Iconify](https://github.com/iconify/icon-sets)) | MIT | Microsoft Corporation | [github.com/microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji) |
 | **Android robot** (`packages/web/src/assets/android-head.svg`, modified to a single colour) | CC BY 3.0 | Google LLC | [Android brand guidelines](https://developer.android.com/distribute/tools/promote/brand) |
 
 The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons](https://creativecommons.org/licenses/by/3.0/) 3.0 Attribution License.

@@ -16,6 +16,7 @@ import { loadFromStorage } from '../gameplay/storage.js';
 import { useGameStore } from '../gameplay/useGameStore.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
+import { IconTile } from '../theme/ColorIcon.js';
 import { AchievementsList } from './AchievementsList.js';
 import { TrophyIcon } from './achievementIcons.js';
 import { ModalShell } from './ModalShell.js';
@@ -168,15 +169,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
           >
             {/* Header: Trophy icon + KAIKKI PELIT + played games */}
             <div className="flex items-center gap-2">
-              <div
-                className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-                style={{
-                  background: 'var(--color-badge)',
-                  color: 'var(--color-on-badge)',
-                }}
-              >
-                <TrophyIcon size={16} strokeWidth={2.4} />
-              </div>
+              <IconTile line={TrophyIcon} fluent="trophy" />
               <div>
                 <h3
                   className="text-xs font-bold uppercase tracking-wider m-0 leading-none"
