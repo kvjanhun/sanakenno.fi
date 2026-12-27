@@ -178,6 +178,13 @@ export {
 } from './auth-types.js';
 
 export {
+  isSamePalette,
+  mergePalette,
+  resolveThemeId,
+  type PalettePreference,
+} from './palette-preference.js';
+
+export {
   getHoneycombCenterOverlayStops,
   getHoneycombCenterOverlayVariant,
   type HoneycombCenterOverlayVariant,

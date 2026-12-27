@@ -3,11 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnnouncementBanner } from '../../packages/web/src/features/gameplay/AnnouncementBanner.js';
 import { MessageBar } from '../../packages/web/src/features/gameplay/MessageBar.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
+import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     act(() => {
+      usePaletteStore.getState().setLocal('meri');
       useUiStore.getState().resetUi();
     });
   });
@@ -69,6 +71,34 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
       'Uusi saavutus · 7 päivää',
     );
     expect(screen.getByTestId('announcement-tier-pill')).toHaveTextContent('Pronssi');
+  });
+
+  it('shows color icons instead of the medallion and the line star in "Monivärinen"', () => {
+    act(() => {
+      usePaletteStore.getState().setLocal('moni');
+      useUiStore.getState().enqueueAnnouncement({
+        kind: 'gameplay',
+        category: 'no_hint_milestone',
+        badgeText: '50 %',
+        title: 'Avuitta taitava',
+      });
+      useUiStore.getState().enqueueAnnouncement({
+        kind: 'achievement',
+        category: 'achievement_unlocked',
+        achievementId: 'streak',
+        title: 'Päivittäinen tapa',
+        subtitle: 'Uusi saavutus · 7 päivää',
+        tierKey: 'bronze',
+        tierName: 'Pronssi',
+      });
+    });
+    render(<AnnouncementBanner />);
+    const icon = () => screen.getByTestId('announcement-banner').querySelector('img');
+
+    expect(icon()).toHaveAttribute('data-fluent', 'star');
+    fireEvent.click(screen.getByTestId('announcement-banner'));
+    expect(icon()).toHaveAttribute('data-fluent', 'fire');
+    expect(screen.getByTestId('announcement-banner').querySelector('polygon')).toBeNull();
   });
 
   it('queues simultaneous announcements FIFO and promotes sequentially on click or timer expiry', () => {

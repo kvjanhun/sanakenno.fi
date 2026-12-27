@@ -48,7 +48,7 @@ export function GameplayModals({
       palette?: ThemeId,
     ) => {
       if (palette) {
-        usePaletteStore.getState().setLocal(palette);
+        usePaletteStore.getState().setLocal(palette, true);
       }
       const gameState = useGameStore.getState();
       if (gameState.puzzle && gameState.score === 0) {

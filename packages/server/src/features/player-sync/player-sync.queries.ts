@@ -1,6 +1,9 @@
 import {
   deriveStatsRecordFromState,
+  isSamePalette,
+  mergePalette,
   type CanonicalPuzzleState,
+  type PalettePreference,
   type PlayerPreferences,
   type PuzzleMetaForStats,
   type StatsRecord,
@@ -47,10 +50,20 @@ async function readPlayerPreferences(
   }
 }
 
+/** Swap the palette as a whole, so an earlier mark or time never sticks to another palette. */
+function replacePalette(prefs: PlayerPreferences, palette: PalettePreference): PlayerPreferences {
+  const replaced = { ...prefs };
+  delete replaced.themeId;
+  delete replaced.themeChosen;
+  delete replaced.themeChosenAt;
+  return { ...replaced, ...palette };
+}
+
 /**
  * Upsert player preferences using last-write-wins by `updated_at`,
  * while merging `hintNudgeDismissed` monotonically so a theme update
- * from a stale or older client never clears a saved opt-out.
+ * from a stale or older client never clears a saved opt-out, and the
+ * palette with `mergePalette`, by the time it was picked.
  */
 export async function upsertPlayerPreferences(
   db: Kysely<Database>,
@@ -62,8 +75,12 @@ export async function upsertPlayerPreferences(
     Boolean(existing?.hintNudgeDismissed) || Boolean(incoming.hintNudgeDismissed);
 
   if (existing && Date.parse(existing.updated_at) > Date.parse(incoming.updated_at)) {
-    if (mergedDismissed && !existing.hintNudgeDismissed) {
-      const merged: PlayerPreferences = { ...existing, hintNudgeDismissed: true };
+    const palette = mergePalette(existing, incoming);
+    if ((mergedDismissed && !existing.hintNudgeDismissed) || !isSamePalette(palette, existing)) {
+      const merged: PlayerPreferences = {
+        ...replacePalette(existing, palette),
+        ...(mergedDismissed ? { hintNudgeDismissed: true } : {}),
+      };
       await db
         .updateTable('players')
         .set({
@@ -77,7 +94,7 @@ export async function upsertPlayerPreferences(
     return { status: 'kept', preferences: existing };
   }
 
-  const merged: PlayerPreferences = { ...incoming };
+  const merged = replacePalette(incoming, mergePalette(existing, incoming));
   if (mergedDismissed) {
     merged.hintNudgeDismissed = true;
   } else {

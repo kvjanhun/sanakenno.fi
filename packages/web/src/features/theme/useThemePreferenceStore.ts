@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { ThemePreference } from '@sanakenno/shared';
 import { getRawStorage, loadFromStorage, saveToStorage } from '../gameplay/storage.js';
-import { notifyPreferenceChanged, PREFERENCES_UPDATED_AT_KEY } from './preference-sync.js';
+import { notifyPreferenceChanged, stampPreferencesChanged } from './preference-sync.js';
 
 export const THEME_STORAGE_KEY = 'sanakenno_theme';
 export const THEME_PREFERENCE_STORAGE_KEY = 'sanakenno_theme_preference';
@@ -98,7 +98,7 @@ export const useThemePreferenceStore = create<ThemePreferenceState>()((set) => (
   setPreference: (pref: ThemePreference) => {
     const next = isValidThemePreference(pref) ? pref : 'system';
     persistPreference(next);
-    saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
+    stampPreferencesChanged();
     applyThemeToRoot(next);
     ensureSystemSchemeListener();
     set({ preference: next, resolvedScheme: resolveScheme(next) });

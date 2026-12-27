@@ -57,6 +57,12 @@ export const PuzzleStateSchema = z.object({
 
 export const PlayerPreferencesSchema = z.object({
   themeId: z.enum(THEME_IDS).optional().catch(undefined),
+  themeChosen: z.literal(true).optional().catch(undefined),
+  themeChosenAt: z
+    .string()
+    .refine((value) => !Number.isNaN(Date.parse(value)))
+    .optional()
+    .catch(undefined),
   themePreference: z.enum(['light', 'dark', 'system']).optional().catch(undefined),
   hintNudgeDismissed: z.boolean().optional().catch(undefined),
   updated_at: z

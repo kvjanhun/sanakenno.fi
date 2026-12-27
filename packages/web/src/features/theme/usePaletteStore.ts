@@ -1,10 +1,21 @@
 import { create } from 'zustand';
-import { DEFAULT_THEME_ID, THEME_IDS, type ThemeId } from '@sanakenno/shared';
-import { getRawStorage, loadFromStorage, saveToStorage } from '../gameplay/storage.js';
-import { notifyPreferenceChanged, PREFERENCES_UPDATED_AT_KEY } from './preference-sync.js';
+import { resolveThemeId, THEME_IDS, type PalettePreference, type ThemeId } from '@sanakenno/shared';
+import {
+  getRawStorage,
+  loadFromStorage,
+  removeFromStorage,
+  saveToStorage,
+} from '../gameplay/storage.js';
+import {
+  notifyPreferenceChanged,
+  stampPreferencesChanged,
+  THEME_CHOSEN_AT_STORAGE_KEY,
+} from './preference-sync.js';
 
 export const PALETTE_STORAGE_KEY = 'sanakenno_palette';
 export const THEME_ID_STORAGE_KEY = 'sanakenno_theme_id';
+/** Marks the stored palette as the player's own choice. */
+export const THEME_CHOSEN_STORAGE_KEY = 'sanakenno_theme_chosen';
 
 export const PALETTE_LABELS: Record<ThemeId, string> = {
   hehku: 'Hehku',
@@ -41,13 +52,14 @@ export function paletteAccent(id: AccentThemeId, scheme: 'light' | 'dark'): stri
 }
 
 export interface PaletteState {
+  /** The palette on screen, which is the default while the player has not chosen one. */
   themeId: ThemeId;
   /**
    * Set without pushing to the server — used when applying a server value.
    * An id this version does not know (saved by a newer one) changes nothing.
    */
-  setLocal: (id: ThemeId) => void;
-  /** Set locally and persist to localStorage + DOM attribute. */
+  setLocal: (id: ThemeId, chosen?: boolean, chosenAt?: string) => void;
+  /** Set as the player's choice: persist to localStorage + DOM attribute and sync. */
   setThemeId: (id: ThemeId) => void;
   /** Re-read from localStorage and sync DOM attribute. */
   hydrate: () => void;
@@ -57,7 +69,8 @@ function isValidThemeId(val: unknown): val is ThemeId {
   return typeof val === 'string' && (THEME_IDS as readonly string[]).includes(val);
 }
 
-function readStoredPalette(): ThemeId {
+/** The palette and mark as stored. Reading never rewrites them, even when another one is shown. */
+export function readStoredPalette(): PalettePreference {
   const candidates = [
     loadFromStorage<string>(THEME_ID_STORAGE_KEY),
     loadFromStorage<string>(PALETTE_STORAGE_KEY),
@@ -66,44 +79,67 @@ function readStoredPalette(): ThemeId {
   ];
   for (const candidate of candidates) {
     if (isValidThemeId(candidate)) {
-      return candidate;
+      const chosen = loadFromStorage<boolean>(THEME_CHOSEN_STORAGE_KEY) === true;
+      const chosenAt = loadFromStorage<string>(THEME_CHOSEN_AT_STORAGE_KEY);
+      return {
+        themeId: candidate,
+        ...(chosen ? { themeChosen: true as const } : {}),
+        ...(chosenAt ? { themeChosenAt: chosenAt } : {}),
+      };
     }
   }
-  return DEFAULT_THEME_ID;
+  return {};
 }
 
-function persistPalette(id: ThemeId): void {
+function resolveStoredThemeId(): ThemeId {
+  const { themeId, themeChosen } = readStoredPalette();
+  return resolveThemeId(themeId, themeChosen);
+}
+
+function persistPalette(id: ThemeId, chosen: boolean, chosenAt?: string): void {
   saveToStorage(THEME_ID_STORAGE_KEY, id);
+  if (chosen) {
+    saveToStorage(THEME_CHOSEN_STORAGE_KEY, true);
+  } else {
+    removeFromStorage(THEME_CHOSEN_STORAGE_KEY);
+  }
+  if (chosenAt) {
+    saveToStorage(THEME_CHOSEN_AT_STORAGE_KEY, chosenAt);
+  } else {
+    removeFromStorage(THEME_CHOSEN_AT_STORAGE_KEY);
+  }
 }
 
 function applyPaletteToRoot(id: ThemeId): void {
   document.documentElement.setAttribute('data-palette', id);
 }
 
-const initialId = readStoredPalette();
+const initialId = resolveStoredThemeId();
 applyPaletteToRoot(initialId);
 
 export const usePaletteStore = create<PaletteState>()((set) => ({
   themeId: initialId,
 
-  setLocal: (id: ThemeId) => {
+  setLocal: (id: ThemeId, chosen = false, chosenAt?: string) => {
     if (!isValidThemeId(id)) return;
-    persistPalette(id);
-    applyPaletteToRoot(id);
-    set({ themeId: id });
+    persistPalette(id, chosen, chosenAt);
+    const resolved = resolveThemeId(id, chosen);
+    applyPaletteToRoot(resolved);
+    set({ themeId: resolved });
   },
 
   setThemeId: (id: ThemeId) => {
     if (!isValidThemeId(id)) return;
-    persistPalette(id);
-    saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
+    const now = new Date().toISOString();
+    persistPalette(id, true, now);
+    stampPreferencesChanged(now);
     applyPaletteToRoot(id);
     set({ themeId: id });
     notifyPreferenceChanged();
   },
 
   hydrate: () => {
-    const resolved = readStoredPalette();
+    const resolved = resolveStoredThemeId();
     applyPaletteToRoot(resolved);
     set({ themeId: resolved });
   },

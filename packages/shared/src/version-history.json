@@ -1,5 +1,14 @@
 [
   {
+    "version": "2026.12.9",
+    "date": "2026-12-28",
+    "changes": [
+      "Uusi monivärinen oletusteema",
+      "Värilliset kuvakkeet",
+      "Jokaisella tasolla oma värinsä"
+    ]
+  },
+  {
     "version": "2026.12.8",
     "date": "2026-12-27",
     "changes": [

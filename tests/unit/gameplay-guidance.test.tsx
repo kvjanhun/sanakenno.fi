@@ -381,8 +381,9 @@ describe('Gameplay rejection feedback & hint discovery pop-up bubble', () => {
     expect(useUiStore.getState().hintNudgeVisible).toBe(false);
     expect(loadFromStorage<boolean>(HINT_NUDGE_DISMISSED_KEY)).toBe(true);
     expect(pushed).toBe(1); // local theme timestamp was newer
+    // The palette comes from the server, since this device is on the default. The rest stays.
     expect(buildLocalPreferences()).toMatchObject({
-      themeId: 'hehku',
+      themeId: 'metsa',
       themePreference: 'system',
       updated_at: '2026-12-21T12:00:00.000Z',
     });

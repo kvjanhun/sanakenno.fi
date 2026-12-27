@@ -12,7 +12,7 @@ import {
   removeFromStorage,
   saveToStorage,
 } from './storage.js';
-import { notifyPreferenceChanged, PREFERENCES_UPDATED_AT_KEY } from '../theme/preference-sync.js';
+import { notifyPreferenceChanged, stampPreferencesChanged } from '../theme/preference-sync.js';
 
 /** Auto-dismiss timeout for the hint discovery nudge bubble (ms). */
 export const HINT_NUDGE_AUTO_DISMISS_MS = 8000;
@@ -216,7 +216,7 @@ export const useUiStore = create<UiState>()((set, get) => ({
   dismissHintNudgeForever: () => {
     clearHintNudgeTimer();
     saveToStorage(HINT_NUDGE_DISMISSED_KEY, true);
-    saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
+    stampPreferencesChanged();
     set({ hintNudgeDismissed: true, hintNudgeVisible: false });
     notifyPreferenceChanged();
   },

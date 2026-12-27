@@ -197,7 +197,7 @@ async function captureTarget(
     features: [{ name: 'prefers-color-scheme', value: scheme }],
   });
   const setPalette = palette
-    ? `localStorage.setItem('sanakenno_theme_id', '${JSON.stringify(palette)}');`
+    ? `localStorage.setItem('sanakenno_theme_id', '${JSON.stringify(palette)}'); localStorage.setItem('sanakenno_theme_chosen', 'true');`
     : '';
   await cdp.send('Runtime.evaluate', {
     expression: resetAuth
