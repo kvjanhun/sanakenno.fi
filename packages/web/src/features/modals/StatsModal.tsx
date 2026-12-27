@@ -17,6 +17,7 @@ import { useGameStore } from '../gameplay/useGameStore.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { IconTile } from '../theme/ColorIcon.js';
+import { rankColor } from '../theme/rank-colors.js';
 import { AchievementsList } from './AchievementsList.js';
 import { TrophyIcon } from './achievementIcons.js';
 import { ModalShell } from './ModalShell.js';
@@ -305,8 +306,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                             className="h-full rounded-full transition-all duration-300"
                             style={{
                               width: `${pct}%`,
-                              background:
-                                'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-meter)',
+                              background: `linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), ${rankColor(rank.name)}`,
                               boxShadow: '0 1px 2px rgba(0, 0, 0, 0.15)',
                             }}
                           />

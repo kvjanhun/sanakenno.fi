@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { RANKS } from '@sanakenno/shared';
 import { RankProgress } from '../../packages/web/src/features/gameplay/RankProgress.js';
+import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 describe('RankProgress Component', () => {
   it('renders RankProgress score, rank pill, and expandable rank thresholds with no-hint points', () => {
@@ -242,5 +244,34 @@ describe('RankProgress Component', () => {
     // Verify the pips are now inside the modal's top header
     const panelNoHints = screen.getByTestId('rank-panel-no-hints');
     expect(panelNoHints).toContainElement(screen.getByTestId('milestone-pip-25'));
+  });
+
+  describe('rank dots (Spec 89)', () => {
+    const initialThemeId = usePaletteStore.getState().themeId;
+    afterEach(() => act(() => usePaletteStore.getState().setLocal(initialThemeId)));
+
+    it('marks every rank in the list with its own color, only in the multi-color palette', () => {
+      act(() => usePaletteStore.getState().setLocal('moni'));
+      render(
+        <RankProgress
+          score={45}
+          maxScore={100}
+          rank="Sanavalmis"
+          showRanks={true}
+          onToggleRanks={vi.fn()}
+          scoreBeforeHints={45}
+          hasUnlockedHints={false}
+        />,
+      );
+
+      const dots = screen.getAllByTestId('rank-dot');
+      expect(dots.map((dot) => dot.closest('li')!.textContent)).toEqual(
+        [...RANKS].reverse().map((rank) => `${rank.name}${rank.pct}`),
+      );
+      expect(new Set(dots.map((dot) => dot.style.backgroundColor)).size).toBe(RANKS.length);
+
+      act(() => usePaletteStore.getState().setLocal('meri'));
+      expect(screen.queryAllByTestId('rank-dot')).toHaveLength(0);
+    });
   });
 });

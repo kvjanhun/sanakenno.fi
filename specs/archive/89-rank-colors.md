@@ -1,6 +1,6 @@
 # Spec 89: Rank Colors
 
-Status: approved
+Status: shipped
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 88
