@@ -93,7 +93,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 86  | [Semantic Color Roles](archive/86-semantic-color-roles.md) | `shipped` | Replace the single accent in the web app with named color roles, with no visible change, as the base for the multi-color theme (86–91, one branch and one draft PR). |
 | 87  | [Multi-Color Palette](archive/87-multi-color-palette.md) | `shipped` | Add `moni` ("Monivärinen") as a seventh palette with neutral surfaces, an orange center letter and blue actions. |
 | 88  | [Fluent Emoji Icons](88-fluent-emoji-icons.md) | `approved` | Show Microsoft's flat Fluent Emoji icons in `moni` on the header, settings, statistics and achievements. |
-| 89  | [Rank Colors](89-rank-colors.md) | `approved` | Give each rank a color in `moni`, so the progress bar changes color when a rank is reached. |
+| 89  | [Rank Colors](archive/89-rank-colors.md) | `shipped` | Give each rank a color in `moni`, so the progress bar changes color when a rank is reached. |
 | 90  | [Multi-Color Theme on the Remaining Screens](90-multi-color-remaining-screens.md) | `approved` | Bring rules, archive, sync, announcements and celebrations to the same look. |
 | 91  | [Multi-Color as the Default Theme](91-multi-color-default.md) | `approved` | Make `moni` the default for new players and for players on the old default, keeping every other chosen palette. |
 

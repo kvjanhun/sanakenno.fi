@@ -313,6 +313,16 @@
   --color-rank-current: var(--color-accent);
   --color-meter: var(--color-accent);
 
+  /* The bar and the dot of each rank, by the rank's limit in percent. Never for text. */
+  --color-rank-0: var(--color-progress);
+  --color-rank-2: var(--color-progress);
+  --color-rank-10: var(--color-progress);
+  --color-rank-20: var(--color-progress);
+  --color-rank-40: var(--color-progress);
+  --color-rank-55: var(--color-progress);
+  --color-rank-70: var(--color-progress);
+  --color-rank-100: var(--color-progress);
+
   /* Cards, pills, headings and single-color icons */
   --color-heading: var(--color-accent);
   --color-icon: var(--color-accent);
@@ -358,6 +368,15 @@
   --color-rank-button-border: var(--color-border);
   --color-rank-current: var(--color-text-primary);
 
+  --color-rank-0: #6366f1;
+  --color-rank-2: #1f7ae0;
+  --color-rank-10: #0d9488;
+  --color-rank-20: #2e8b3d;
+  --color-rank-40: #b97a00;
+  --color-rank-55: #dd5a0c;
+  --color-rank-70: #d6337c;
+  --color-rank-100: #8b3fd9;
+
   --color-selected: color-mix(in srgb, var(--color-action) 12%, var(--color-bg-primary));
   --color-on-selected: var(--color-text-primary);
   --color-selected-border: var(--color-action);
@@ -382,6 +401,15 @@
     --color-link: #5fb0ff;
     --color-hint: #b9bec7;
     --color-game: #ff9147;
+
+    --color-rank-0: #7c80f5;
+    --color-rank-2: #3d95f5;
+    --color-rank-10: #1fb5a5;
+    --color-rank-20: #3fae52;
+    --color-rank-40: #e0a020;
+    --color-rank-55: #f0701f;
+    --color-rank-70: #ec5a9a;
+    --color-rank-100: #a968f0;
   }
 }
 [data-theme='dark'][data-palette='moni'] {
@@ -393,6 +421,15 @@
   --color-link: #5fb0ff;
   --color-hint: #b9bec7;
   --color-game: #ff9147;
+
+  --color-rank-0: #7c80f5;
+  --color-rank-2: #3d95f5;
+  --color-rank-10: #1fb5a5;
+  --color-rank-20: #3fae52;
+  --color-rank-40: #e0a020;
+  --color-rank-55: #f0701f;
+  --color-rank-70: #ec5a9a;
+  --color-rank-100: #a968f0;
 }
 
 body {
@@ -645,6 +682,17 @@ details[open] > .collapsible-content {
   animation: rank-pulse 0.4s ease-out;
 }
 
+@keyframes rank-color-fade {
+  from {
+    opacity: 1;
+  }
+}
+
+.rank-color-fade {
+  opacity: 0;
+  animation: rank-color-fade 0.3s ease-out;
+}
+
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
@@ -708,6 +756,7 @@ dialog::backdrop {
   .word-shake,
   .letter-pop,
   .rank-pulse,
+  .rank-color-fade,
   .animate-pill-slide-in,
   .animate-announcement-in {
     animation: none;

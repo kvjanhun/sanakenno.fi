@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { RANKS, noHintMilestoneStates, rankThresholds } from '@sanakenno/shared';
+import { rankColor } from '../theme/rank-colors.js';
+import { MULTI_COLOR_THEME_ID, usePaletteStore } from '../theme/usePaletteStore.js';
 import { ChevronDownIcon, CircleIcon, CircleOffIcon, CircleStarIcon } from './icons.js';
+import { RankBarFill } from './RankBarFill.js';
 
 export interface RankProgressProps {
   score: number;
@@ -24,6 +27,7 @@ export function RankProgress({
   hasUnlockedHints,
 }: RankProgressProps): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
+  const hasRankColors = usePaletteStore((s) => s.themeId === MULTI_COLOR_THEME_ID);
   const totalProgress = maxScore > 0 ? Math.min(100, Math.max(0, (score / maxScore) * 100)) : 0;
   const thresholds = rankThresholds(rank, maxScore);
   const noHintMilestones = noHintMilestoneStates(scoreBeforeHints, maxScore);
@@ -110,16 +114,7 @@ export function RankProgress({
           aria-valuemin={0}
           aria-valuemax={maxScore}
         >
-          <div
-            className="h-full rounded-full transition-[width] duration-200 ease-out"
-            data-testid="rank-progress-fill"
-            style={{
-              width: `${totalProgress}%`,
-              background:
-                'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-progress)',
-              boxShadow: '0 1px 2px rgba(0, 0, 0, 0.15)',
-            }}
-          />
+          <RankBarFill rank={rank} progress={totalProgress} />
 
           {INTERMEDIATE_RANKS.map((r) => {
             const isFilled = totalProgress > r.pct;
@@ -284,7 +279,17 @@ export function RankProgress({
                   fontWeight: t.isCurrent ? 700 : 400,
                 }}
               >
-                <span>{t.name}</span>
+                <span className="flex items-center gap-2">
+                  {hasRankColors && (
+                    <span
+                      aria-hidden="true"
+                      data-testid="rank-dot"
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: rankColor(t.name) }}
+                    />
+                  )}
+                  {t.name}
+                </span>
                 <span>{t.points}</span>
               </li>
             ))}

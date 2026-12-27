@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { RANKS } from '@sanakenno/shared';
+import { rankColor } from '../../packages/web/src/features/theme/rank-colors.js';
 
 const CSS = fs
   .readFileSync(path.resolve('packages/web/src/styles/tokens.css'), 'utf8')
@@ -109,6 +111,8 @@ const TEXT_PAIRS = [
   ['text-tertiary', 'bg-secondary'],
 ] as const;
 
+const RANK_TOKENS = RANKS.map((rank) => rankColor(rank.name).replace(/^var\(--color-|\)$/g, ''));
+
 /** Bars, borders, icons and the large center letter. */
 const MARK_PAIRS = [
   ['on-center', 'center'],
@@ -124,6 +128,11 @@ const MARK_PAIRS = [
   ['icon', 'bg-primary'],
   ['game', 'day-selected'],
   ['text-tertiary', 'day-selected'],
+  // The empty bar in the game, then in the statistics
+  ...RANK_TOKENS.flatMap((rank) => [
+    [rank, 'bg-secondary'] as const,
+    [rank, 'bg-primary'] as const,
+  ]),
 ] as const;
 
 describe('Multi-color palette contrast (Spec 87)', () => {
@@ -152,9 +161,25 @@ describe('Multi-color palette contrast (Spec 87)', () => {
     }
   });
 
+  it('gives every rank a color of its own (Spec 89)', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const token = tokensFor('moni', theme, false);
+      expect(new Set(RANK_TOKENS.map((rank) => token(rank).join())).size).toBe(RANKS.length);
+    }
+  });
+
   it('leaves the one-accent palettes on their accent', () => {
     const token = tokensFor('meri', 'light', false);
-    for (const role of ['action', 'link', 'center', 'game', 'progress', 'icon', 'heading']) {
+    for (const role of [
+      'action',
+      'link',
+      'center',
+      'game',
+      'progress',
+      'icon',
+      'heading',
+      ...RANK_TOKENS,
+    ]) {
       expect([role, token(role)]).toEqual([role, token('accent')]);
     }
   });
