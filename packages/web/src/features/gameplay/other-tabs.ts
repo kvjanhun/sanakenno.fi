@@ -5,8 +5,6 @@ import { PROGRESS_CLEARED_AT_KEY } from './clear-marker.js';
  * clear marker was written, or this page is shown again after possibly missing those events.
  */
 export function watchOtherTabs(currentStateKey: () => string | null, onChange: () => void): void {
-  if (typeof window === 'undefined') return;
-
   window.addEventListener('storage', (event) => {
     if (event.key === null) return;
     if (event.key === PROGRESS_CLEARED_AT_KEY || event.key === currentStateKey()) onChange();

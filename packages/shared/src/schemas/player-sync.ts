@@ -17,12 +17,6 @@ export const PlayerAuthInitResponseSchema = z.object({
 
 export type PlayerAuthInitResponse = z.infer<typeof PlayerAuthInitResponseSchema>;
 
-export const PlayerAuthRotateResponseSchema = z.object({
-  player_key: z.string().min(1),
-});
-
-export type PlayerAuthRotateResponse = z.infer<typeof PlayerAuthRotateResponseSchema>;
-
 export const PlayerMeResponseSchema = z.object({
   player_id: z.number().int().positive(),
   session_count: z.number().int().nonnegative().default(1),

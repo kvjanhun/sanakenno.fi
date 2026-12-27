@@ -5,7 +5,6 @@ import {
   type AchievementPayload,
   type FailedGuessPayload,
   type PlayerAuthInitResponse,
-  type PlayerAuthRotateResponse,
   type PlayerMeResponse,
   type PlayerPreferences,
   type PlayerStats,
@@ -121,13 +120,6 @@ export async function postPlayerTransferUse(
       Object.keys(headers).length > 0 ? { headers } : undefined,
     ),
     'Yhdistäminen epäonnistui',
-  );
-}
-
-export async function postPlayerRotate(token: string): Promise<PlayerAuthRotateResponse> {
-  return unwrapJson<PlayerAuthRotateResponse>(
-    await apiClient.api.player.auth.rotate.$post({}, { headers: authHeaders(token) }),
-    'Tunnisteen vaihto epäonnistui',
   );
 }
 

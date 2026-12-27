@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  checkEmailRateLimit,
+  isEmailRateLimited,
   resetEmailRateLimit,
   setEmailRateLimitEntry,
 } from '../../packages/server/src/features/player-auth/player-auth.middleware.js';
@@ -171,14 +171,14 @@ describe('Rate Limiter Key Extraction, Cloud Run IP Parsing & Email Limiter', ()
     });
 
     // Still 2026-06-15 in Helsinki -> daily cap of 10 is reached
-    expect(checkEmailRateLimit(email, beforeHelsinkiMidnight)).toEqual({
+    expect(isEmailRateLimited(email, beforeHelsinkiMidnight)).toEqual({
       allowed: false,
       error: 'Päivittäinen rajoitus täynnä, yritä huomenna',
     });
 
     // 2026-06-15T21:30:00Z is 2026-06-16 00:30 in Helsinki (still 2026-06-15 in UTC!) -> new Helsinki day resets count
     const afterHelsinkiMidnight = Date.parse('2026-06-15T21:30:00Z');
-    expect(checkEmailRateLimit(email, afterHelsinkiMidnight)).toEqual({
+    expect(isEmailRateLimited(email, afterHelsinkiMidnight)).toEqual({
       allowed: true,
     });
   });

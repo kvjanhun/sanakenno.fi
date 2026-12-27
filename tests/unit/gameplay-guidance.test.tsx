@@ -23,8 +23,8 @@ import {
 import {
   applyServerPreferences,
   buildLocalPreferences,
-  PREFERENCES_UPDATED_AT_KEY,
-} from '../../packages/web/src/features/player-sync/sync-reconcile.js';
+} from '../../packages/web/src/features/player-sync/sync-local.js';
+import { PREFERENCES_UPDATED_AT_KEY } from '../../packages/web/src/features/theme/preference-sync.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
 
 const mockPostFailedGuess = vi.fn();

@@ -35,7 +35,6 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
   }
 
   const connectUrl = useMemo(() => {
-    if (typeof window === 'undefined') return '';
     if (!ticketData) return '';
     return `${window.location.origin}/?connect=${encodeURIComponent(ticketData.ticket)}`;
   }, [ticketData]);
@@ -89,7 +88,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
   }, []);
 
   const copyText = useCallback(async (text: string, target: 'code' | 'link') => {
-    if (!text || typeof navigator === 'undefined') return;
+    if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
       setCopiedTarget(target);

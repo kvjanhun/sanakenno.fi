@@ -19,13 +19,6 @@ import {
   isEmailRateLimited,
   recordEmailRateLimit,
   requirePlayerAuth,
-  resetEmailRateLimit,
-  resetInitPlayerRateLimit,
-  resetPlayerAuthRateLimits,
-  resetTransferCreateRateLimit,
-  resetTransferTicketRateLimit,
-  resetTransferUseRateLimit,
-  setEmailRateLimitEntry,
   transferCreateRateLimit,
   transferTicketRateLimit,
   transferUseRateLimit,
@@ -47,16 +40,6 @@ import {
   rotatePlayerKeyAndInvalidateOtherSessions,
 } from './player-auth.queries.js';
 import { sendTransferLink } from './send-transfer-link.js';
-
-export {
-  resetEmailRateLimit,
-  resetInitPlayerRateLimit,
-  resetPlayerAuthRateLimits,
-  resetTransferCreateRateLimit,
-  resetTransferTicketRateLimit,
-  resetTransferUseRateLimit,
-  setEmailRateLimitEntry,
-};
 
 const PLAYER_KEY_HEX_RE = /^[0-9a-f]{64}$/i;
 

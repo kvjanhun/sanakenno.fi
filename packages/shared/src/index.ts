@@ -84,7 +84,6 @@ export {
   FailedGuessPayloadSchema,
   WordFindPayloadSchema,
   type PlayerAuthInitResponse,
-  type PlayerAuthRotateResponse,
   type PlayerMeResponse,
   type TransferCreatePayload,
   type TransferTicketResponse,

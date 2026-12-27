@@ -1,13 +1,7 @@
 import { create } from 'zustand';
 import { DEFAULT_THEME_ID, THEME_IDS, type ThemeId } from '@sanakenno/shared';
 import { getRawStorage, loadFromStorage, saveToStorage } from '../gameplay/storage.js';
-import {
-  notifyPreferenceChanged,
-  PREFERENCES_UPDATED_AT_KEY,
-  registerPreferenceSyncCallback,
-} from './preference-sync.js';
-
-export { notifyPreferenceChanged, PREFERENCES_UPDATED_AT_KEY, registerPreferenceSyncCallback };
+import { notifyPreferenceChanged, PREFERENCES_UPDATED_AT_KEY } from './preference-sync.js';
 
 export const PALETTE_STORAGE_KEY = 'sanakenno_palette';
 export const THEME_ID_STORAGE_KEY = 'sanakenno_theme_id';

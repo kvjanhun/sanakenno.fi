@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PuzzleResponse, StatsRecord } from '@sanakenno/shared';
+import { AUTH_TOKEN_STORAGE_KEY, type PuzzleResponse, type StatsRecord } from '@sanakenno/shared';
 import * as clientModule from '../../packages/web/src/api/client.js';
 import { handleAcceptedWordEffects } from '../../packages/web/src/features/gameplay/gameplay-effects.js';
 import {
@@ -11,10 +11,7 @@ import {
   TELEMETRY_SESSION_ID_KEY,
 } from '../../packages/web/src/features/gameplay/storage.js';
 import { resetInFlightPlayerInit } from '../../packages/web/src/features/player-sync/player-init.js';
-import {
-  AUTH_TOKEN_STORAGE_KEY,
-  PLAYER_KEY_STORAGE_KEY,
-} from '../../packages/web/src/features/player-sync/sync-reconcile.js';
+import { PLAYER_KEY_STORAGE_KEY } from '../../packages/web/src/features/player-sync/sync-reconcile.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
 
 function makeStatRecord(overrides: Partial<StatsRecord> = {}): StatsRecord {
