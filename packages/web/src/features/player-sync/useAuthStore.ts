@@ -15,6 +15,7 @@ import {
   postSyncPreferences,
   postSyncProgress,
 } from '../../api/client.js';
+import { readClearMarker } from '../gameplay/clear-marker.js';
 import {
   getRawStorage,
   loadStoredToken,
@@ -80,6 +81,13 @@ let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 const pendingSyncQueue = new Map<number, SyncProgressPayload>();
 let inFlightFlush: Promise<void> | null = null;
 let queueVersion = 0;
+/** Clear marker the pending queue was filled under. */
+let queueMarker: string | null = null;
+
+/** Forget queued progress that has been deleted since, here or in another tab. */
+function discardClearedQueue(): void {
+  if (readClearMarker() !== queueMarker) pendingSyncQueue.clear();
+}
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   isLoggedIn: false,
@@ -102,8 +110,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   pullAndMerge: async () => {
     const token = loadStoredToken(AUTH_TOKEN_STORAGE_KEY);
     if (!token) return false;
+    const marker = readClearMarker();
     const syncData = await fetchPlayerSync(token);
-    if (!syncData) return false;
+    if (!syncData || readClearMarker() !== marker) return false;
 
     const localBefore = gatherLocalData();
     const changed = pullAndMergeData(syncData, () => void get().syncPreferences());
@@ -114,6 +123,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       syncProgress: (payload) =>
         get()
           .syncProgress(payload)
+          .then((response) => (readClearMarker() === marker ? response : undefined))
           .catch(() => undefined),
       onApplied: () => get().bumpSyncRevision(),
     });
@@ -281,11 +291,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const currentToken = loadStoredToken(AUTH_TOKEN_STORAGE_KEY);
+      const marker = readClearMarker();
       const local = gatherLocalData();
       const res = await postPlayerTransferUse(
         { token, stats: local.stats, puzzle_states: local.puzzle_states },
         currentToken,
       );
+      if (readClearMarker() !== marker) throw new Error('Progress was deleted meanwhile');
 
       saveToStorage(AUTH_TOKEN_STORAGE_KEY, res.token);
       const isPermanentKey = /^[0-9a-f]{64}$/i.test(token);
@@ -365,6 +377,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   syncProgressDebounced: (payload: SyncProgressPayload) => {
+    discardClearedQueue();
+    queueMarker = readClearMarker();
     queueVersion += 1;
     pendingSyncQueue.set(payload.puzzle_number, payload);
     if (debounceTimer) clearTimeout(debounceTimer);
@@ -396,21 +410,27 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
 
     const runFlush = async () => {
-      while (pendingSyncQueue.size > 0) {
+      for (;;) {
+        discardClearedQueue();
+        if (pendingSyncQueue.size === 0) return;
         const pendingSlots = new Set(pendingSyncQueue.keys());
         const token =
           loadStoredToken(AUTH_TOKEN_STORAGE_KEY) ??
           (await get().ensurePlayerInitialized({ pendingSlots }));
         if (!token) return;
 
+        discardClearedQueue();
+        const marker = queueMarker;
         const startVersion = queueVersion;
         const entries = Array.from(pendingSyncQueue.entries());
         let hadFailure = false;
         let anyApplied = false;
 
         for (const [slot, payload] of entries) {
+          if (readClearMarker() !== marker) break;
           try {
             const response = await postSyncProgress(token, payload);
+            if (readClearMarker() !== marker) break;
             if (pendingSyncQueue.get(slot) === payload) {
               pendingSyncQueue.delete(slot);
             }

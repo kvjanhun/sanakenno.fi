@@ -88,6 +88,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 81  | [Game Instructions Wording & Readable Keys](archive/81-game-instructions-wording-and-readable-keys.md) | `shipped` | Title `RulesModal` `"Peliohjeet"`, tighten its texts, show keyboard keys as larger icons, and use the Android robot in the accent colour (CC BY 3.0) with a neutral icon for iPhone and iPad. |
 | 82  | [Hosting Docs Ownership & Version Backfill](archive/82-hosting-docs-ownership-and-version-backfill.md) | `shipped` | Name Turso and SQLite correctly per environment, make `PROJECT_MAP.md` §3 the one home for hosting details, and give pull request #2 its own version `2026.12.6` before this batch's `2026.12.7`. |
 | 83  | [Claude Code Harness & Goals](archive/83-claude-code-harness-and-goals.md) | `shipped` | Let Claude Code run the same workflow as Antigravity: shared skills by symlink, critic and loop subagents, a per-tool loop harness, a push-to-`main` guard, a `write-goal` skill for unattended `/goal` runs, a spec-free path for small changes, and tests that keep `PROJECT_MAP.md` in step with the code. |
+| 84  | [Two Open Tabs Keep Each Other's Progress](archive/84-multi-tab-progress-merge.md) | `shipped` | Merge with stored state on every save, absorb words and hints found in another tab, and never let a stale tab bring back cleared progress. |
 
 ## Future Ideas
 
