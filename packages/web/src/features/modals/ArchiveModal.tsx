@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ArchiveEntry } from '@sanakenno/shared';
 import { isPuzzleRevealed } from '../gameplay/storage.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
-import { ArchiveCalendar, type YearMonth } from './ArchiveCalendar.js';
+import { ArchiveCalendar, toYearMonth, type YearMonth } from './ArchiveCalendar.js';
 import { ArchiveDayPanel } from './ArchiveDayPanel.js';
 import { loadArchivePlayerStats, summarizeArchiveProgress } from './archiveStatus.js';
 import { ModalShell } from './ModalShell.js';
 import { useArchiveQuery } from './useArchiveQuery.js';
+import { useModalDialog } from './useModalDialog.js';
 
 export interface ArchiveModalProps {
   show: boolean;
@@ -30,8 +31,6 @@ export function ArchiveModal({
   const syncRevision = useAuthStore((s) => s.syncRevision);
   const preserveSelectionRef = useRef(false);
   const initializedForOpenRef = useRef(false);
-  const confirmDialogRef = useRef<HTMLDialogElement | null>(null);
-  const confirmPointerDownTargetRef = useRef<EventTarget | null>(null);
 
   const todayEntry = useMemo(() => entries.find((e) => e.is_today) ?? null, [entries]);
 
@@ -43,9 +42,7 @@ export function ArchiveModal({
     return Array.from(new Set(chronologicalEntries.map((e) => e.date.slice(0, 7)))).sort();
   }, [chronologicalEntries]);
 
-  const todayYearMonthKey = useMemo(() => {
-    return todayEntry ? todayEntry.date.slice(0, 7) : '';
-  }, [todayEntry]);
+  const todayYearMonthKey = todayEntry?.date.slice(0, 7);
 
   const playerStats = useMemo(() => {
     if (!show || syncRevision < 0) return null;
@@ -82,29 +79,14 @@ export function ArchiveModal({
 
     if (initial) {
       setSelectedDate(initial.date);
-      const [y, m] = initial.date.split('-').map(Number);
-      if (y && m) setYearMonth({ year: y, monthIndex: m - 1 });
+      setYearMonth(toYearMonth(initial.date));
     }
   }, [show, entries, currentPuzzleNumber, todayEntry]);
 
-  useEffect(() => {
-    if (!confirmEntry) return;
-    const dialog = confirmDialogRef.current;
-    if (!dialog) return;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (!dialog.open) {
-      dialog.showModal();
-    }
-    dialog.focus({ preventScroll: true });
-    return () => {
-      if (dialog.open) {
-        dialog.close();
-      }
-      if (opener && document.contains(opener)) {
-        opener.focus({ preventScroll: true });
-      }
-    };
-  }, [confirmEntry]);
+  const { dialogRef: confirmDialogRef, backdropProps: confirmBackdropProps } = useModalDialog(
+    confirmEntry,
+    () => setConfirmEntry(null),
+  );
 
   const selectedEntry = useMemo(() => {
     if (!selectedDate) return null;
@@ -113,10 +95,7 @@ export function ArchiveModal({
 
   const activeYearMonth: YearMonth = useMemo(() => {
     if (yearMonth) return yearMonth;
-    if (selectedEntry) {
-      const [y, m] = selectedEntry.date.split('-').map(Number);
-      if (y && m) return { year: y, monthIndex: m - 1 };
-    }
+    if (selectedEntry) return toYearMonth(selectedEntry.date);
     const now = new Date();
     return { year: now.getFullYear(), monthIndex: now.getMonth() };
   }, [yearMonth, selectedEntry]);
@@ -132,8 +111,7 @@ export function ArchiveModal({
   const handleSelectEntry = useCallback((entry: ArchiveEntry) => {
     setConfirmEntry(null);
     setSelectedDate(entry.date);
-    const [y, m] = entry.date.split('-').map(Number);
-    if (y && m) setYearMonth({ year: y, monthIndex: m - 1 });
+    setYearMonth(toYearMonth(entry.date));
   }, []);
 
   const handlePrevDay = useCallback(() => {
@@ -191,7 +169,7 @@ export function ArchiveModal({
   const activeYearMonthKey = `${activeYearMonth.year}-${String(activeYearMonth.monthIndex + 1).padStart(2, '0')}`;
   const showJumpToToday =
     entries.length > 0 &&
-    ((todayYearMonthKey !== '' && activeYearMonthKey !== todayYearMonthKey) ||
+    ((todayYearMonthKey !== undefined && activeYearMonthKey !== todayYearMonthKey) ||
       (selectedEntry !== null && !selectedEntry.is_today));
 
   return (
@@ -311,21 +289,7 @@ export function ArchiveModal({
             e.stopPropagation();
             setConfirmEntry(null);
           }}
-          onPointerDown={(e) => {
-            confirmPointerDownTargetRef.current = e.target;
-          }}
-          onMouseDown={(e) => {
-            confirmPointerDownTargetRef.current = e.target;
-          }}
-          onClick={(e) => {
-            const startedInside =
-              confirmPointerDownTargetRef.current !== null &&
-              confirmPointerDownTargetRef.current !== e.currentTarget;
-            confirmPointerDownTargetRef.current = null;
-            if (e.target === e.currentTarget && !startedInside) {
-              setConfirmEntry(null);
-            }
-          }}
+          {...confirmBackdropProps}
         >
           <div className="flex flex-col gap-1 text-center">
             <h3

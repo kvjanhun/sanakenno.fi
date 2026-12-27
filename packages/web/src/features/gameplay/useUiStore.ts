@@ -128,35 +128,42 @@ function getAnnouncementDuration(item: Announcement): number {
     : DEFAULT_GAMEPLAY_ANNOUNCEMENT_MS;
 }
 
+/** A function so that a reset reads the stored nudge values again. */
+function initialUiState() {
+  return {
+    message: '',
+    messageType: 'ok',
+    secondaryMessage: '',
+    secondaryType: 'ok',
+    activeAnnouncement: null,
+    announcementQueue: [],
+    celebration: null,
+    wordShake: false,
+    wordRejected: false,
+    lastResubmittedWord: null,
+    shareCopied: false,
+    pressedHexIndex: null,
+    showRanks: false,
+    showRules: false,
+    showAllFoundWords: false,
+    showArchive: false,
+    showStats: false,
+    showSettings: false,
+    showVersionHistory: false,
+    showAuth: false,
+    viewingPuzzleDate: null,
+    pangramRipple: false,
+    shuffleCount: 0,
+    hintsHidden: true,
+    consecutiveFailedGuesses: 0,
+    hintNudgeDismissed: readStoredHintNudgeDismissed(),
+    hintNudgeLastShownDate: readStoredHintNudgeLastShownDate(),
+    hintNudgeVisible: false,
+  } satisfies Partial<UiState>;
+}
+
 export const useUiStore = create<UiState>()((set, get) => ({
-  message: '',
-  messageType: 'ok',
-  secondaryMessage: '',
-  secondaryType: 'ok',
-  activeAnnouncement: null,
-  announcementQueue: [],
-  celebration: null,
-  wordShake: false,
-  wordRejected: false,
-  lastResubmittedWord: null,
-  shareCopied: false,
-  pressedHexIndex: null,
-  showRanks: false,
-  showRules: false,
-  showAllFoundWords: false,
-  showArchive: false,
-  showStats: false,
-  showSettings: false,
-  showVersionHistory: false,
-  showAuth: false,
-  viewingPuzzleDate: null,
-  pangramRipple: false,
-  shuffleCount: 0,
-  hintsHidden: true,
-  consecutiveFailedGuesses: 0,
-  hintNudgeDismissed: readStoredHintNudgeDismissed(),
-  hintNudgeLastShownDate: readStoredHintNudgeLastShownDate(),
-  hintNudgeVisible: false,
+  ...initialUiState(),
 
   setHintsHidden: (hintsHidden) => {
     if (!hintsHidden) {
@@ -372,35 +379,6 @@ export const useUiStore = create<UiState>()((set, get) => ({
       clearTimeout(rippleTimer);
       rippleTimer = null;
     }
-    set({
-      message: '',
-      messageType: 'ok',
-      secondaryMessage: '',
-      secondaryType: 'ok',
-      activeAnnouncement: null,
-      announcementQueue: [],
-      celebration: null,
-      wordShake: false,
-      wordRejected: false,
-      lastResubmittedWord: null,
-      shareCopied: false,
-      pressedHexIndex: null,
-      showRanks: false,
-      showRules: false,
-      showAllFoundWords: false,
-      showArchive: false,
-      showStats: false,
-      showSettings: false,
-      showVersionHistory: false,
-      showAuth: false,
-      viewingPuzzleDate: null,
-      pangramRipple: false,
-      shuffleCount: 0,
-      hintsHidden: true,
-      consecutiveFailedGuesses: 0,
-      hintNudgeDismissed: readStoredHintNudgeDismissed(),
-      hintNudgeLastShownDate: readStoredHintNudgeLastShownDate(),
-      hintNudgeVisible: false,
-    });
+    set(initialUiState());
   },
 }));

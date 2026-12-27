@@ -278,7 +278,6 @@ export function GameplayView(): React.JSX.Element {
         onClearConnectToken={() => setConnectToken(null)}
         revealPuzzle={revealPuzzle}
         onSetRevealPuzzle={setRevealPuzzle}
-        onShare={handleShare}
       />
 
       <main
