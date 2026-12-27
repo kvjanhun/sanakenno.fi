@@ -1,6 +1,6 @@
 # Spec 91: Multi-Color as the Default Theme
 
-Status: draft
+Status: approved
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 90
@@ -20,11 +20,17 @@ New players start with `moni`, and so do current players who are on the old defa
 ## 3. Contract & Architecture
 
 - **The problem:** Hehku is the current default, and the app also syncs it for players who never chose a color, for example when they only switch to dark mode. A stored `hehku` therefore does not tell whether the player chose it.
-- **The rule:** a stored `hehku` counts as "not chosen" unless it is marked as chosen. This moves the few players who picked Hehku on purpose too, and they can pick it again.
-- **Shared Schemas / Logic:** `DEFAULT_THEME_ID = 'moni'`. `PlayerPreferences` and its schema get an optional `themeChosen: true`. A pure function `resolveThemeId(themeId, themeChosen)` in `@sanakenno/shared` returns the default for a missing palette and for an unmarked `hehku`, and otherwise the palette itself.
-- **Frontend Slice:** choosing a palette also stores `sanakenno_theme_chosen` and syncs it. Stored and synced palettes both go through `resolveThemeId`. A server value without the mark clears the local mark.
-- **Old cached versions:** a device that fell back to Hehku because it did not know `moni` (Spec 87) has no mark, so it shows `moni` once it updates. An old version that saves preferences drops the mark, so a deliberate Hehku can return to the default once. This is accepted.
-- **`PROJECT_MAP.md`:** describe the color roles, the seventh palette, the default and the `themeChosen` rule.
+- **The rule:** a stored `hehku` counts as "not chosen" unless it is marked as chosen. Everyone on Hehku moves once, also the few who picked it on purpose, and Hehku picked after that is marked and stays.
+- **The move is never saved:** it happens each time the stored palette is read, and writes neither storage, a timestamp nor the server. A device that updates later therefore cannot overwrite a choice made on another device.
+- **Shared Schemas / Logic (`@sanakenno/shared`):** `DEFAULT_THEME_ID = 'moni'`. `PlayerPreferences` and its schema get an optional `themeChosen: true`. Two pure functions:
+  - `resolveThemeId(themeId, themeChosen)` returns the default for a missing palette and for an unmarked `hehku`, and otherwise the palette itself.
+  - `mergePalette(stored, incoming)` keeps the stored palette and its mark when the incoming preferences have no palette, or when they have an unmarked `hehku` and the stored palette is `moni` or a marked `hehku`. Otherwise it takes the incoming one.
+- **Kysely Queries (`player-sync.queries.ts`):** `upsertPlayerPreferences` uses `mergePalette`, so an old cached version, which knows neither `moni` nor the mark, cannot undo either.
+- **Frontend Slice:**
+  - Choosing a palette stores `sanakenno_theme_chosen` with it, and both are synced.
+  - Preferences sent for another reason, such as switching to dark mode, leave out the palette while the player is on the default. Today they always carry it, and could replace a color chosen on another device.
+  - Preferences from the server are applied with `mergePalette` and `resolveThemeId`.
+- **`PROJECT_MAP.md`:** describe the default, the `themeChosen` rule and how palettes merge.
 - **Version History:** `Player-facing (Finnish bullets):`
   - "Uusi monivärinen oletusteema"
   - "Värilliset kuvakkeet"
@@ -34,11 +40,11 @@ New players start with `moni`, and so do current players who are on the old defa
 
 ### New / Updated Tests (real boundaries, not mock-only)
 
-- [ ] **Unit / Domain:** `resolveThemeId` for a missing palette, unmarked and marked `hehku`, and each other palette.
-- [ ] **Integration (real store against the real server):**
-  - A player whose server preferences hold an unmarked `hehku` gets `moni`, and one with `meri` keeps it.
-  - Hehku chosen after the change arrives as Hehku on a second device.
-  - A save without `themeChosen`, as old versions send, is accepted.
+- [ ] **Unit / Domain:** `resolveThemeId` and `mergePalette` for a missing palette, unmarked and marked `hehku`, `moni` and another palette, on both sides.
+- [ ] **Integration (two devices with the real store against the real server):**
+  - A player whose server preferences hold an unmarked `hehku` gets `moni`, and one with `meri` keeps it. Neither start changes the saved preferences.
+  - Device A moves to `moni` and picks Hehku again. Device B, still on the old Hehku, updates later and gets the chosen Hehku. This also holds when B switches to dark mode before its first sync, and after both devices restart.
+  - An old version that saves an unmarked `hehku` leaves `moni` and a chosen Hehku in place.
 - [ ] **UI Interaction:** first start with empty storage shows `moni`. Switching to dark mode does not mark a palette as chosen.
 
 ### Visual & Mechanical Gate

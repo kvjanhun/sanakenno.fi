@@ -1,6 +1,6 @@
 # Spec 89: Rank Colors
 
-Status: draft
+Status: approved
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 88

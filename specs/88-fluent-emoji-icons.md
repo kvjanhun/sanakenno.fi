@@ -1,6 +1,6 @@
 # Spec 88: Fluent Emoji Icons
 
-Status: draft
+Status: approved
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 87

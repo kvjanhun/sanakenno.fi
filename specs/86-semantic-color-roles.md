@@ -1,6 +1,6 @@
 # Spec 86: Semantic Color Roles
 
-Status: draft
+Status: approved
 Branch: spec/86-91-queue
 Execution: sequential
 

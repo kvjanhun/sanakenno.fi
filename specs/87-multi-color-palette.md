@@ -1,6 +1,6 @@
 # Spec 87: Multi-Color Palette
 
-Status: draft
+Status: approved
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 86
@@ -41,7 +41,7 @@ Add "Monivärinen" as a seventh palette: neutral surfaces, an orange center lett
   - `PALETTE_LABELS.moni = 'Monivärinen'`.
   - In `SettingsModal`, `moni` is a full-width button below the six swatches, with its name and four small color dots. It belongs to the same radio group. `ThemeSelector` gets the same button.
   - An unknown palette from the server leaves the current palette in place instead of switching to the default, so future palettes do not repeat the problem below.
-- **Known limit:** a device still running the cached old version does not know `moni` and shows Hehku until it updates. If its player changes light or dark mode in that state, Hehku is saved for the player's other devices too. The app updates itself, so the window is short. Spec 91 covers what the device shows after updating.
+- **Known limit until Spec 91:** a device still running the cached old version does not know `moni`, shows Hehku until it updates, and can save Hehku for the player's other devices. Spec 91 closes this before anything reaches players.
 - **Version History:** `Skip (bullets are in Spec 91)`
 
 ## 4. Acceptance Criteria & Verification

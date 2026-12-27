@@ -1,6 +1,6 @@
 # Spec 90: Multi-Color Theme on the Remaining Screens
 
-Status: draft
+Status: approved
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 89
