@@ -266,7 +266,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   sendTransferEmail: async (email: string) => {
     const token = await get().ensurePlayerInitialized();
-    const playerKey = get().playerKey;
     if (!token) {
       set({ error: 'Kirjautuminen puuttuu' });
       return;
@@ -274,7 +273,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     set({ isLoading: true, error: null });
     try {
-      await postPlayerTransferCreate(token, { email, player_key: playerKey ?? undefined });
+      await postPlayerTransferCreate(token, { email });
       get().revealShareOptions();
       set({ isLoading: false });
     } catch (err: unknown) {
