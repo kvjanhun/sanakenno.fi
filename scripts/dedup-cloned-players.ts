@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { sql, type Kysely, type Selectable } from 'kysely';
+import type { Kysely, Selectable } from 'kysely';
 import {
   checkpointAndDestroyDb,
   initDb,
@@ -252,15 +252,14 @@ async function applyCluster(trx: Kysely<Database>, merge: ClusterMerge): Promise
   }
 
   // A browser may still hold a duplicate's key, so the key has to open the kept player from now on.
+  const keys = await trx
+    .selectFrom('players')
+    .select('player_key_hash')
+    .where('id', 'in', duplicatePlayerIds)
+    .execute();
   await trx
     .insertInto('player_keys')
-    .columns(['key_hash', 'player_id'])
-    .expression((eb) =>
-      eb
-        .selectFrom('players')
-        .select(['player_key_hash', sql<number>`${keptId}`.as('player_id')])
-        .where('id', 'in', duplicatePlayerIds),
-    )
+    .values(keys.map((k) => ({ key_hash: k.player_key_hash, player_id: keptId })))
     .execute();
 
   await trx
@@ -271,10 +270,10 @@ async function applyCluster(trx: Kysely<Database>, merge: ClusterMerge): Promise
 }
 
 async function assertPlayerKeysTable(db: Kysely<Database>): Promise<void> {
-  const found = await sql<{ name: string }>`
-    SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'player_keys'
-  `.execute(db);
-  if (found.rows.length === 0) {
+  try {
+    await db.selectFrom('player_keys').select('key_hash').limit(1).execute();
+  } catch (err) {
+    if (!(err instanceof Error) || !err.message.includes('no such table')) throw err;
     throw new Error(
       'The player_keys table is missing. Deploy the release that adds it, then run this again.',
     );

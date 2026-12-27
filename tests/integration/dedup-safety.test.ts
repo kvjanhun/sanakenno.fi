@@ -1,6 +1,8 @@
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { sql, type Kysely } from 'kysely';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../packages/server/src/app.js';
@@ -105,6 +107,28 @@ describe.each(['sqlite', 'libsql'] as const)('Dedup script safety on %s', (engin
     });
     expect(await me.json()).toMatchObject({ player_id: kept.playerId });
   });
+
+  it('runs from the command line: a dry run changes nothing, --apply merges', async () => {
+    await createClones();
+    const run = async (...args: string[]) => {
+      const { stdout } = await promisify(execFile)(
+        path.resolve('node_modules/.bin/tsx'),
+        ['scripts/dedup-cloned-players.ts', ...args],
+        { env: { PATH: process.env.PATH, ...env } },
+      );
+      return JSON.parse(stdout) as Record<string, unknown>;
+    };
+
+    const before = await snapshot(db);
+    expect(await run()).toMatchObject({
+      mode: 'DRY_RUN',
+      engine: engine === 'sqlite' ? 'kysely-sqlite' : 'kysely-libsql',
+      clusters_found: 1,
+    });
+    expect(await snapshot(db)).toBe(before);
+    expect(await run('--apply')).toMatchObject({ mode: 'APPLY', duplicate_players_removed: 1 });
+    expect(await run()).toMatchObject({ clusters_found: 0 });
+  }, 30_000);
 
   it('keeps words and puzzles saved between the scan and the merge', async () => {
     const { duplicate, kept } = await createClones();
