@@ -23,6 +23,15 @@ const LETTER_PATTERN = /^[a-zåäö-]$/;
 const INTERACTIVE_SELECTOR = 'button, [role="button"], a[href], select';
 
 /**
+ * Drop focus left on a control, such as the header button that opened a now closed modal, so the
+ * next Enter/Space submits the word or shuffles instead of activating it.
+ */
+function releaseFocus(): void {
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement || focused instanceof SVGElement) focused.blur();
+}
+
+/**
  * Attach a global keydown listener for Finnish puzzle input.
  */
 export function useKeyboard(options: UseKeyboardOptions): void {
@@ -44,15 +53,18 @@ export function useKeyboard(options: UseKeyboardOptions): void {
       if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return;
 
       const key = e.key.toLowerCase();
+      const isInteractiveTarget = Boolean(target?.closest?.(INTERACTIVE_SELECTOR));
+      // A focused hex survives deletions so a keyboard-only player keeps their place.
+      const releaseOnDelete = isInteractiveTarget && !target?.closest('[data-hex-center]');
+
       if ((e.metaKey || e.ctrlKey) && !e.altKey && key === 'backspace') {
         e.preventDefault();
+        if (releaseOnDelete) releaseFocus();
         opts.onClearWord?.();
         return;
       }
 
       if (e.ctrlKey || e.altKey || e.metaKey) return;
-
-      const isInteractiveTarget = Boolean(target?.closest?.(INTERACTIVE_SELECTOR));
 
       if (key === 'enter') {
         if (isInteractiveTarget) return;
@@ -64,8 +76,10 @@ export function useKeyboard(options: UseKeyboardOptions): void {
         opts.onShuffle?.();
       } else if (key === 'backspace') {
         e.preventDefault();
+        if (releaseOnDelete) releaseFocus();
         opts.onBackspace();
       } else if (LETTER_PATTERN.test(key)) {
+        if (isInteractiveTarget) releaseFocus();
         opts.onLetter(key);
       }
     }

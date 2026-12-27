@@ -43,7 +43,7 @@ export function PuzzleWordsModal({
   puzzleNumber,
   displayNumber,
 }: PuzzleWordsModalProps): React.JSX.Element | null {
-  const { data, isLoading, isError } = usePuzzleWordsQuery(puzzleNumber, show);
+  const { data, isLoading, isLoadingError } = usePuzzleWordsQuery(puzzleNumber, show);
   const [filter, setFilter] = useState<WordFilter>('all');
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -159,7 +159,7 @@ export function PuzzleWordsModal({
       onBack={onBack}
       onEscape={onBack ?? onClose}
       headerMeta={
-        !isLoading && !isError ? (
+        !isLoading && !isLoadingError ? (
           <span
             className="text-xs font-medium tabular-nums px-2 py-0.5 rounded-md border"
             style={{
@@ -173,7 +173,7 @@ export function PuzzleWordsModal({
         ) : undefined
       }
       subHeader={
-        !isLoading && !isError && sortedWords.length > 0 ? (
+        !isLoading && !isLoadingError && sortedWords.length > 0 ? (
           <div className="px-4 pt-2.5 pb-2">
             <div
               className="flex rounded-lg p-1 gap-1"
@@ -230,7 +230,7 @@ export function PuzzleWordsModal({
         </div>
       )}
 
-      {isError && (
+      {isLoadingError && (
         <div
           className="flex-1 text-sm py-4 text-center"
           style={{ color: 'var(--color-text-primary)' }}
@@ -239,7 +239,7 @@ export function PuzzleWordsModal({
         </div>
       )}
 
-      {!isLoading && !isError && (
+      {!isLoading && !isLoadingError && (
         <div id="puzzle-words-tabpanel" role="tabpanel" aria-labelledby={activeTabMeta.tabId}>
           {filteredEntries.length === 0 ? (
             <div

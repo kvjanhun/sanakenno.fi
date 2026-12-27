@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useState, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ArchiveResponse, PuzzleWordsResponse } from '../../packages/shared/src/index.js';
 import {
@@ -9,6 +9,11 @@ import {
   revealedKey,
   saveToStorage,
 } from '../../packages/web/src/features/gameplay/storage.js';
+import {
+  GameplayModals,
+  type RevealPuzzleTarget,
+} from '../../packages/web/src/features/gameplay/GameplayModals.js';
+import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { ArchiveModal } from '../../packages/web/src/features/modals/ArchiveModal.js';
 import { PuzzleWordsModal } from '../../packages/web/src/features/modals/PuzzleWordsModal.js';
 
@@ -71,11 +76,12 @@ vi.mock('../../packages/web/src/api/client.js', () => ({
   },
 }));
 
-function createWrapper() {
+function createWrapper(gcTime?: number) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
         retry: false,
+        gcTime,
       },
     },
   });
@@ -378,5 +384,114 @@ describe('ArchiveModal and PuzzleWordsModal', () => {
       expect(screen.getByText('0 täyttä kennoa')).toBeInTheDocument();
     });
     expect(screen.queryByRole('button', { name: 'Seuraava pelaamaton' })).not.toBeInTheDocument();
+  });
+});
+
+function ModalsHarness({ currentPuzzleNumber }: { currentPuzzleNumber: number | null }) {
+  const [revealPuzzle, setRevealPuzzle] = useState<RevealPuzzleTarget | null>(null);
+  return (
+    <GameplayModals
+      currentPuzzleNumber={currentPuzzleNumber}
+      connectToken={null}
+      onClearConnectToken={() => {}}
+      revealPuzzle={revealPuzzle}
+      onSetRevealPuzzle={setRevealPuzzle}
+      onShare={() => {}}
+    />
+  );
+}
+
+describe('archive selection across the answer list (GameplayModals)', () => {
+  const marchEntry = {
+    ...defaultMockArchiveEntries[1]!,
+    date: '2026-03-31',
+    puzzle_number: 4,
+    display_number: 3,
+  };
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    useUiStore.getState().resetUi();
+    currentMockArchiveEntries = [...defaultMockArchiveEntries, marchEntry];
+  });
+
+  const openArchive = () => act(() => useUiStore.getState().setShowArchive(true));
+  const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+  const expectSelected = async (displayNumber: number, month: string) => {
+    expect(await screen.findByText(`Kenno #${displayNumber}`)).toBeInTheDocument();
+    expect(screen.getByText(month)).toBeInTheDocument();
+  };
+
+  /** Pick a day in the previous month and open its answer list. */
+  async function revealMarchDay() {
+    openArchive();
+    await expectSelected(2, 'Huhtikuu 2026');
+    click('Edellinen kenno');
+    click('Edellinen kenno');
+    await expectSelected(3, 'Maaliskuu 2026');
+    click('Näytä vastaukset');
+    click('Paljasta vastaukset');
+    await screen.findByText('0/4 löydetty');
+  }
+
+  it.each([
+    ['the back arrow', () => click('Takaisin arkistoon')],
+    // Escape on the answer list means back, not close
+    ['Escape', () => fireEvent(screen.getByRole('dialog'), new Event('cancel'))],
+  ])('keeps the selected day and month when returning with %s', async (_label, goBack) => {
+    render(<ModalsHarness currentPuzzleNumber={10} />, { wrapper: createWrapper() });
+    await revealMarchDay();
+
+    goBack();
+
+    await expectSelected(3, 'Maaliskuu 2026');
+  });
+
+  it.each([
+    ['the close button', () => click('Sulje')],
+    ['a backdrop click', () => fireEvent.click(screen.getByRole('dialog'))],
+  ])('starts from the current puzzle after closing with %s', async (_label, close) => {
+    render(<ModalsHarness currentPuzzleNumber={10} />, { wrapper: createWrapper() });
+    await revealMarchDay();
+
+    close();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    openArchive();
+
+    await expectSelected(2, 'Huhtikuu 2026');
+  });
+
+  it('starts a normal reopen from the puzzle currently on the board', async () => {
+    const { rerender } = render(<ModalsHarness currentPuzzleNumber={10} />, {
+      wrapper: createWrapper(),
+    });
+    openArchive();
+    await expectSelected(2, 'Huhtikuu 2026');
+    click('Edellinen kenno');
+    click('Edellinen kenno');
+    click('Sulje');
+
+    openArchive();
+    await expectSelected(2, 'Huhtikuu 2026');
+    click('Sulje');
+
+    // Player has since switched the board to the 1 April puzzle
+    rerender(<ModalsHarness currentPuzzleNumber={5} />);
+    openArchive();
+    await expectSelected(1, 'Huhtikuu 2026');
+  });
+
+  it('does not reopen on a stale day once the closed archive has left the cache', async () => {
+    render(<ModalsHarness currentPuzzleNumber={null} />, { wrapper: createWrapper(0) });
+    openArchive();
+    await expectSelected(2, 'Huhtikuu 2026');
+    click('Sulje');
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+    // A new day
+    const newToday = { ...marchEntry, date: '2026-04-03', puzzle_number: 11, is_today: true };
+    currentMockArchiveEntries = [{ ...newToday, display_number: 4 }, marchEntry];
+    openArchive();
+    await expectSelected(4, 'Huhtikuu 2026');
   });
 });

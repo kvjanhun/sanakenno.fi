@@ -26,7 +26,7 @@ import { WordInput } from './WordInput.js';
 export function GameplayView(): React.JSX.Element {
   const queryClient = useQueryClient();
   const viewingPuzzleDate = useUiStore((s) => s.viewingPuzzleDate);
-  const { isLoading, isError, refetch } = usePuzzleQuery(viewingPuzzleDate);
+  const { data, isError, refetch } = usePuzzleQuery(viewingPuzzleDate);
 
   const themeId = usePaletteStore((s) => s.themeId);
   const scheme = useThemePreferenceStore((s) => s.resolvedScheme);
@@ -63,6 +63,9 @@ export function GameplayView(): React.JSX.Element {
   const displayScoreBeforeHints = hintsUnlocked.size === 0 ? score : (scoreBeforeHints ?? 0);
 
   const puzzleNumber = puzzle?.puzzle_number ?? null;
+  // The store keeps the previous puzzle until the requested one loads; only draw a matching slot.
+  const board = data && puzzle?.puzzle_number === data.puzzle_number ? puzzle : null;
+  const loadFailed = isError && data === undefined;
   const timer = useGameTimer((elapsed) => {
     useGameStore.getState().tickTimer(elapsed);
   });
@@ -148,16 +151,16 @@ export function GameplayView(): React.JSX.Element {
       connectToken === null &&
       celebration === null &&
       revealPuzzle === null &&
-      !!puzzle,
+      !!board,
   });
 
   const storeState = useGameStore.getState();
-  const center = puzzle?.center ?? '';
+  const center = board?.center ?? '';
   const allLetters = storeState.allLetters();
   const rank = storeState.rank();
   const recentFoundWords = storeState.recentFoundWords();
   const sortedFoundWords = storeState.sortedFoundWords();
-  const allFound = puzzle !== null && foundWords.size === puzzle.hint_data.word_count;
+  const allFound = board !== null && foundWords.size === board.hint_data.word_count;
 
   const handleShare = useCallback(() => {
     void useGameStore.getState().copyStatus();
@@ -166,9 +169,9 @@ export function GameplayView(): React.JSX.Element {
   const mainScrollRef = useRef<HTMLElement | null>(null);
   useScrollBoundaryGuard(mainScrollRef);
 
-  const puzzleNumberBadge = puzzle && (
+  const puzzleNumberBadge = board && (
     <span className="ml-3.5" style={{ color: 'var(--color-accent)', fontWeight: 300 }}>
-      {puzzle.display_number}
+      {board.display_number}
     </span>
   );
 
@@ -265,7 +268,7 @@ export function GameplayView(): React.JSX.Element {
       </header>
 
       <GameplayModals
-        currentPuzzleNumber={puzzle?.puzzle_number ?? null}
+        currentPuzzleNumber={board?.puzzle_number ?? null}
         connectToken={connectToken}
         onClearConnectToken={() => setConnectToken(null)}
         revealPuzzle={revealPuzzle}
@@ -289,13 +292,13 @@ export function GameplayView(): React.JSX.Element {
             paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.5rem)',
           }}
         >
-          {isLoading && !puzzle && (
+          {!board && !loadFailed && (
             <div className="text-center py-16" style={{ color: 'var(--color-text-primary)' }}>
               Ladataan...
             </div>
           )}
 
-          {!isLoading && isError && !puzzle && (
+          {loadFailed && (
             <div className="text-center py-16" role="alert">
               <p className="text-base mb-4" style={{ color: 'var(--color-error)' }}>
                 Lataus epäonnistui.
@@ -314,7 +317,7 @@ export function GameplayView(): React.JSX.Element {
             </div>
           )}
 
-          {puzzle && (
+          {board && (
             <>
               <div
                 className="sticky z-20"
@@ -327,7 +330,7 @@ export function GameplayView(): React.JSX.Element {
               >
                 <RankProgress
                   score={score}
-                  maxScore={puzzle.max_score}
+                  maxScore={board.max_score}
                   rank={rank}
                   showRanks={showRanks}
                   onToggleRanks={() => useUiStore.getState().setShowRanks(!showRanks)}
@@ -349,7 +352,7 @@ export function GameplayView(): React.JSX.Element {
                   allLetters={allLetters}
                   shake={wordShake}
                   allFound={allFound}
-                  wordCount={puzzle.hint_data.word_count}
+                  wordCount={board.hint_data.word_count}
                 />
               </div>
 
@@ -402,7 +405,7 @@ export function GameplayView(): React.JSX.Element {
                     useUiStore.getState().setShowAllFoundWords(!showAllFoundWords)
                   }
                   lastResubmittedWord={lastResubmittedWord}
-                  customWordHashes={puzzle?.custom_word_hashes}
+                  customWordHashes={board.custom_word_hashes}
                 />
               </div>
             </>
@@ -410,12 +413,12 @@ export function GameplayView(): React.JSX.Element {
         </div>
       </main>
 
-      {puzzle && (
+      {board && (
         <Celebration
           show={celebration !== null}
           type={celebration}
           score={score}
-          maxScore={puzzle.max_score}
+          maxScore={board.max_score}
           onClose={() => useUiStore.getState().setCelebration(null)}
           onShare={handleShare}
         />

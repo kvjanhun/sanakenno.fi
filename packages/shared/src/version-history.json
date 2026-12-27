@@ -1,5 +1,12 @@
 [
   {
+    "version": "2026.12.8",
+    "date": "2026-12-27",
+    "changes": [
+      "Virheenkorjauksia ja parannuksia mm. arkistoon ja näppäimistösyötteisiin."
+    ]
+  },
+  {
     "version": "2026.12.7",
     "date": "2026-12-26",
     "changes": [

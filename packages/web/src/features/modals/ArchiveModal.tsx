@@ -29,7 +29,7 @@ export function ArchiveModal({
   onRevealAnswers,
   currentPuzzleNumber,
 }: ArchiveModalProps): React.JSX.Element {
-  const { data: entries = [], isLoading, isError } = useArchiveQuery(show);
+  const { data: entries = [], isLoading, isLoadingError } = useArchiveQuery(show);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [yearMonth, setYearMonth] = useState<YearMonth | null>(null);
   const [confirmEntry, setConfirmEntry] = useState<ArchiveEntry | null>(null);
@@ -229,7 +229,7 @@ export function ArchiveModal({
           <div className="text-sm py-6 text-center" style={{ color: 'var(--color-text-primary)' }}>
             Ladataan...
           </div>
-        ) : isError ? (
+        ) : isLoadingError ? (
           <div className="text-sm py-6 text-center" style={{ color: 'var(--color-text-primary)' }}>
             Arkiston lataus epäonnistui.
           </div>

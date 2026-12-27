@@ -112,7 +112,8 @@ export function GameplayModals({
           }}
         />
       )}
-      {showArchive && (
+      {/* Stays mounted behind the answer list so that going back keeps the selected day. */}
+      {(showArchive || revealPuzzle !== null) && (
         <ArchiveModal
           show={showArchive}
           onClose={() => useUiStore.getState().setShowArchive(false)}

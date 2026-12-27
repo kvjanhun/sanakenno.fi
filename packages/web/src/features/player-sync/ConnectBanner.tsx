@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ModalShell } from '../modals/ModalShell.js';
+import { playerErrorMessage } from './player-error-message.js';
 import { useAuthStore } from './useAuthStore.js';
 
 export interface ConnectBannerProps {
@@ -38,7 +39,7 @@ export function ConnectBanner({ token, onClose }: ConnectBannerProps): React.JSX
       setLoading(false);
       onClose();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Yhdistäminen epäonnistui');
+      setError(playerErrorMessage(err, 'Yhdistäminen epäonnistui'));
       setLoading(false);
     }
   }, [token, onClose]);

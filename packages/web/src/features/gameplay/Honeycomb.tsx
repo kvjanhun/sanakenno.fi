@@ -124,6 +124,15 @@ export function Honeycomb({
     [disabled, onHexDown, onHexUp, onLetterPress],
   );
 
+  // A mouse click must not move or leave focus, or the next Enter/Space goes to that element
+  // instead of submitting the word or shuffling.
+  const handleHexMouseDown = useCallback((e: React.MouseEvent<SVGGElement>) => {
+    e.preventDefault();
+    const focused = document.activeElement;
+    if (focused === document.body) return;
+    if (focused instanceof HTMLElement || focused instanceof SVGElement) focused.blur();
+  }, []);
+
   return (
     <svg
       ref={svgRef}
@@ -176,6 +185,7 @@ export function Honeycomb({
                 cursor: disabled ? 'default' : 'pointer',
               }}
               onKeyDown={handleHexKeyDown(i, hex.letter)}
+              onMouseDown={disabled ? undefined : handleHexMouseDown}
               onPointerDown={
                 disabled
                   ? undefined
@@ -259,6 +269,7 @@ export function Honeycomb({
               cursor: disabled ? 'default' : 'pointer',
             }}
             onKeyDown={handleHexKeyDown(i, hex.letter)}
+            onMouseDown={disabled ? undefined : handleHexMouseDown}
             onPointerDown={
               disabled
                 ? undefined

@@ -9,6 +9,9 @@ export function useArchiveQuery(enabled = true) {
   return useQuery<ArchiveResponse>({
     queryKey: ['archive', 'all'],
     enabled,
+    // Fail instead of pausing while offline, so the modal can say so, then retry on reconnect.
+    networkMode: 'always',
+    refetchOnReconnect: true,
     queryFn: async () => {
       const res = await apiClient.api.archive.$get({ query: { all: 'true' } });
       if (!res.ok) {
