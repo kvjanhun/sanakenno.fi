@@ -24,7 +24,8 @@
 /*   - data-palette: hehku | meri | metsa | yo | aamu | mono                */
 /*                                                                          */
 /* Neutral tokens (text, bg, border, hex cells) vary only by theme.         */
-/* Accent tokens (accent / accent-faded / on-accent) vary by both.          */
+/* Accent tokens (accent / accent-faded / on-accent) vary by both. Bright   */
+/* dark-mode accents take dark on-accent text to stay above 4.5:1.          */
 /* ------------------------------------------------------------------------ */
 
 /* Light neutrals (default) */
@@ -193,13 +194,13 @@
   [data-palette='meri']:not([data-theme='light']) {
     --color-accent: #2dd4bf;
     --color-accent-faded: #115e57;
-    --color-on-accent: #ffffff;
+    --color-on-accent: #1a1a1a;
   }
 }
 [data-theme='dark'][data-palette='meri'] {
   --color-accent: #2dd4bf;
   --color-accent-faded: #115e57;
-  --color-on-accent: #ffffff;
+  --color-on-accent: #1a1a1a;
 }
 
 /* metsa — forest green */
@@ -212,13 +213,13 @@
   [data-palette='metsa']:not([data-theme='light']) {
     --color-accent: #22c55e;
     --color-accent-faded: #14452a;
-    --color-on-accent: #ffffff;
+    --color-on-accent: #1a1a1a;
   }
 }
 [data-theme='dark'][data-palette='metsa'] {
   --color-accent: #22c55e;
   --color-accent-faded: #14452a;
-  --color-on-accent: #ffffff;
+  --color-on-accent: #1a1a1a;
 }
 
 /* yo — indigo night */
@@ -231,13 +232,13 @@
   [data-palette='yo']:not([data-theme='light']) {
     --color-accent: #818cf8;
     --color-accent-faded: #353680;
-    --color-on-accent: #ffffff;
+    --color-on-accent: #1a1a1a;
   }
 }
 [data-theme='dark'][data-palette='yo'] {
   --color-accent: #818cf8;
   --color-accent-faded: #353680;
-  --color-on-accent: #ffffff;
+  --color-on-accent: #1a1a1a;
 }
 
 /* aamu — amber sunrise */
@@ -250,16 +251,16 @@
   [data-palette='aamu']:not([data-theme='light']) {
     --color-accent: #f59e0b;
     --color-accent-faded: #78350f;
-    --color-on-accent: #ffffff;
+    --color-on-accent: #1a1a1a;
   }
 }
 [data-theme='dark'][data-palette='aamu'] {
   --color-accent: #f59e0b;
   --color-accent-faded: #78350f;
-  --color-on-accent: #ffffff;
+  --color-on-accent: #1a1a1a;
 }
 
-/* mono — black/white; inverts on-accent because a white accent needs dark text */
+/* mono — black/white; dark mode has a white accent, so it needs dark text */
 [data-palette='mono'] {
   --color-accent: #111827;
   --color-accent-faded: #9ca3af;
