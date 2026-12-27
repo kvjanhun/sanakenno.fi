@@ -50,7 +50,6 @@ class ImmediateSqliteDialect extends SqliteDialect {
  */
 export async function createDb(
   dbPath = process.env.DB_PATH ?? './sanakenno.dev.db',
-  options: { migrate?: boolean } = {},
 ): Promise<Kysely<Database>> {
   const sqlite = new SQLite(dbPath);
   if (dbPath !== ':memory:') {
@@ -64,17 +63,16 @@ export async function createDb(
       database: sqlite,
     }),
   });
-  if (options.migrate !== false) await runMigrationsAsync(db);
+  await runMigrationsAsync(db);
   return db;
 }
 
 /**
  * Initialize either a managed Turso (libSQL) Kysely connection when `TURSO_DATABASE_URL`
- * is set, or the local `better-sqlite3` database otherwise. `migrate: false` leaves the schema alone.
+ * is set, or the local `better-sqlite3` database otherwise.
  */
 export async function initDb(
   env: NodeJS.ProcessEnv = process.env,
-  options: { migrate?: boolean } = {},
 ): Promise<{ db: Kysely<Database>; engine: DbEngine }> {
   const tursoUrl = env.TURSO_DATABASE_URL?.trim();
   if (tursoUrl) {
@@ -84,11 +82,11 @@ export async function initDb(
         authToken: env.TURSO_AUTH_TOKEN?.trim() || undefined,
       }),
     });
-    if (options.migrate !== false) await runMigrationsAsync(db);
+    await runMigrationsAsync(db);
     return { db, engine: 'kysely-libsql' };
   }
 
-  const db = await createDb(env.DB_PATH, options);
+  const db = await createDb(env.DB_PATH);
   return { db, engine: 'kysely-sqlite' };
 }
 

@@ -5,16 +5,14 @@ import {
   createPlayerSession,
   createTransferTicket,
   findPlayerIdByKey,
-  getTransferTicket,
   rotatePlayerKeyAndInvalidateOtherSessions,
 } from '../../packages/server/src/features/player-auth/player-auth.queries.js';
 import { resetPlayerAuthRateLimits } from '../../packages/server/src/features/player-auth/player-auth.middleware.js';
 import { createTestHarness, type TestHarness } from '../../packages/server/src/testing.js';
-import { runDeduplication } from '../../scripts/dedup-cloned-players.js';
 import { writeBeforeFirstTransaction } from './write-before-first-transaction.js';
 
 /** Another write commits after a request passed the session check, before its own transaction. */
-describe('Key and ticket requests racing a revocation or a merge', () => {
+describe('Key and ticket requests racing a revocation', () => {
   let harness: TestHarness;
 
   beforeEach(async () => {
@@ -38,25 +36,6 @@ describe('Key and ticket requests racing a revocation or a merge', () => {
       },
       body: JSON.stringify(json),
     });
-
-  /** Two clones with the same progress. The merge keeps the second, which has more sessions. */
-  async function createClones() {
-    const duplicate = await createPlayerIdentity(harness.db);
-    const kept = await createPlayerIdentity(harness.db);
-    await createPlayerSession(harness.db, kept.playerId);
-    await harness.db
-      .insertInto('player_puzzle_states')
-      .values(
-        [duplicate, kept].map(({ playerId }) => ({
-          player_id: playerId,
-          puzzle_number: 1,
-          found_words: '["kana"]',
-          started_at: 1775941265001,
-        })),
-      )
-      .execute();
-    return { duplicate, kept };
-  }
 
   it.each([
     ['/auth/rotate', {}],
@@ -90,37 +69,18 @@ describe('Key and ticket requests racing a revocation or a merge', () => {
     }
   });
 
-  it.each(['/auth/rotate', '/auth/device-key'])(
-    '%s gives a player merged meanwhile a key to the kept player',
-    async (path) => {
-      const { duplicate, kept } = await createClones();
-      const res = await postRacing(
-        path,
-        () => runDeduplication(harness.db, { apply: true }),
-        {},
-        duplicate.token,
-      );
+  it.each(['key', 'ticket'] as const)('refuses a %s that was just revoked', async (kind) => {
+    const player = await createPlayerIdentity(harness.db);
+    const { ticket } = await createTransferTicket(harness.db, player.playerId);
 
-      expect(res.status).toBe(200);
-      const { player_key } = (await res.json()) as { player_key: string };
-      expect(await findPlayerIdByKey(harness.db, player_key)).toBe(kept.playerId);
-    },
-  );
+    const res = await postRacing(
+      '/auth/transfer/use',
+      () => rotatePlayerKeyAndInvalidateOtherSessions(harness.db, player.playerId, player.token),
+      { token: kind === 'key' ? player.playerKey : ticket },
+    );
 
-  it.each(['key', 'ticket'] as const)(
-    'redeeming a %s of a player merged meanwhile opens the kept player',
-    async (kind) => {
-      const { duplicate, kept } = await createClones();
-      const { ticket } = await createTransferTicket(harness.db, duplicate.playerId);
-      const res = await postRacing(
-        '/auth/transfer/use',
-        () => runDeduplication(harness.db, { apply: true }),
-        { token: kind === 'key' ? duplicate.playerKey : ticket },
-      );
-
-      expect(res.status).toBe(200);
-      expect(await res.json()).toMatchObject({ player_id: kept.playerId });
-      expect((await getTransferTicket(harness.db, ticket))?.used_at === null).toBe(kind === 'key');
-    },
-  );
+    expect(res.status).toBe(400);
+    const sessions = await harness.db.selectFrom('player_sessions').select('id').execute();
+    expect(sessions).toEqual([{ id: player.token }]);
+  });
 });
