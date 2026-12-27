@@ -22,7 +22,8 @@ import {
   type PersistedPuzzleState,
 } from '../gameplay/storage.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
-import { PREFERENCES_UPDATED_AT_KEY, usePaletteStore } from '../theme/usePaletteStore.js';
+import { PREFERENCES_UPDATED_AT_KEY } from '../theme/preference-sync.js';
+import { usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
 
 export function gatherLocalData(): {
@@ -34,7 +35,7 @@ export function gatherLocalData(): {
   const statsBySlot = new Map(stats.records.map((r) => [r.puzzle_number, r]));
   const candidateSlots = new Set<number>(statsBySlot.keys());
 
-  if (typeof window !== 'undefined' && window.localStorage) {
+  if (window.localStorage) {
     try {
       for (let i = 0; i < window.localStorage.length; i++) {
         const key = window.localStorage.key(i);
@@ -138,7 +139,6 @@ export function buildRevealedSyncPayload(puzzleNumber: number): SyncProgressPayl
 export function clearAllLocalProgress(): void {
   removeFromStorage(STATS_STORAGE_KEY);
   clearLocalHintNudgeState();
-  if (typeof window === 'undefined') return;
   try {
     const keysToRemove: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {

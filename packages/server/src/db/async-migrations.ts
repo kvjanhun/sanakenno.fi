@@ -14,8 +14,6 @@ import {
 import { runImmediateTransactionWithRetry } from './retry.js';
 import type { Database } from './schema.js';
 
-export { ensureColumnAsync };
-
 interface AsyncMigration {
   version: string;
   description: string;

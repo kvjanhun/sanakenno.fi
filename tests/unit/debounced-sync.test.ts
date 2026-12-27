@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PuzzleResponse, SyncProgressPayload } from '@sanakenno/shared';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
-import { AUTH_TOKEN_STORAGE_KEY } from '../../packages/web/src/features/player-sync/sync-reconcile.js';
+import { AUTH_TOKEN_STORAGE_KEY } from '@sanakenno/shared';
 import { saveToStorage } from '../../packages/web/src/features/gameplay/storage.js';
 import * as clientModule from '../../packages/web/src/api/client.js';
 

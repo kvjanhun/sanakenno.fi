@@ -1,9 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import type { DerivedHintData, PairEntry, SuffixEntry } from './hints.js';
+import type { DerivedHintData } from './hints.js';
 import { ChevronDownIcon } from './icons.js';
-
-/** Legacy constant preserved for compatibility. */
-export const MAX_SUFFIX_CELLS = 30;
 
 /** Dots showing how many levels or parts are open. Supports max=2 or max=3. */
 export function LevelPips({ level, max = 2 }: { level: number; max?: number }): React.JSX.Element {
@@ -162,11 +159,6 @@ function ClueLabel({
 
 /** Unlocked Pangram clues. */
 export function PangramClues({ data }: { data: DerivedHintData }): React.JSX.Element {
-  const foundItems =
-    data.foundPangramDetails && data.foundPangramDetails.length > 0
-      ? data.foundPangramDetails
-      : Array.from({ length: data.pangramStats.found }).map(() => null);
-
   return (
     <div
       data-testid="clue-section-pangrams"
@@ -191,7 +183,7 @@ export function PangramClues({ data }: { data: DerivedHintData }): React.JSX.Ele
             </span>
           </span>
         ))}
-        {foundItems.map((p, idx) => (
+        {data.foundPangramDetails.map((p, idx) => (
           <span
             key={`found-pangram-${idx}`}
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] leading-tight"
@@ -201,7 +193,7 @@ export function PangramClues({ data }: { data: DerivedHintData }): React.JSX.Ele
               fontVariantNumeric: 'tabular-nums',
             }}
           >
-            {p && <span className="font-bold">{p.first_letter}</span>}
+            <span className="font-bold">{p.first_letter}</span>
             <span className="text-[10px] leading-none font-bold">✓</span>
           </span>
         ))}
@@ -210,13 +202,21 @@ export function PangramClues({ data }: { data: DerivedHintData }): React.JSX.Ele
   );
 }
 
-/** Unlocked Top 7 starting pairs clues. */
-export function PairClues({ pairs }: { pairs: PairEntry[] }): React.JSX.Element {
+/** Unlocked Top 7 starting pair or suffix clues with their remaining counts. */
+function RemainingClues({
+  testId,
+  title,
+  items,
+}: {
+  testId: string;
+  title: string;
+  items: { label: string; remaining: number }[];
+}): React.JSX.Element {
   return (
-    <div data-testid="clue-section-pairs" className="w-full flex flex-col justify-center shrink-0">
-      <ClueLabel title="Alkuparit" description="7 yleisintä jäljellä" />
+    <div data-testid={testId} className="w-full flex flex-col justify-center shrink-0">
+      <ClueLabel title={title} description="7 yleisintä jäljellä" />
       <div className="flex flex-wrap items-center gap-1.5 pl-0.5">
-        {pairs.length === 0 ? (
+        {items.length === 0 ? (
           <span
             className="text-[11px] font-medium pl-0.5"
             style={{ color: 'var(--color-text-tertiary)' }}
@@ -224,9 +224,9 @@ export function PairClues({ pairs }: { pairs: PairEntry[] }): React.JSX.Element 
             Kaikki löydetty ✓
           </span>
         ) : (
-          pairs.map((entry) => (
+          items.map((item) => (
             <span
-              key={entry.pair}
+              key={item.label}
               className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] leading-tight"
               style={{
                 backgroundColor: 'var(--color-bg-secondary)',
@@ -234,48 +234,9 @@ export function PairClues({ pairs }: { pairs: PairEntry[] }): React.JSX.Element 
                 color: 'var(--color-text-primary)',
               }}
             >
-              <span className="font-bold lowercase">{entry.pair.toLowerCase()}</span>
+              <span className="font-bold">{item.label}</span>
               <span className="font-semibold" style={{ color: 'var(--color-accent)' }}>
-                {entry.remaining}
-              </span>
-            </span>
-          ))
-        )}
-      </div>
-    </div>
-  );
-}
-
-/** Unlocked Top 7 suffixes clues. */
-export function SuffixClues({ suffixes }: { suffixes: SuffixEntry[] }): React.JSX.Element {
-  return (
-    <div
-      data-testid="clue-section-suffixes"
-      className="w-full flex flex-col justify-center shrink-0"
-    >
-      <ClueLabel title="Sananpäätteet" description="7 yleisintä jäljellä" />
-      <div className="flex flex-wrap items-center gap-1.5 pl-0.5">
-        {suffixes.length === 0 ? (
-          <span
-            className="text-[11px] font-medium pl-0.5"
-            style={{ color: 'var(--color-text-tertiary)' }}
-          >
-            Kaikki löydetty ✓
-          </span>
-        ) : (
-          suffixes.map((entry) => (
-            <span
-              key={entry.suffix}
-              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] leading-tight"
-              style={{
-                backgroundColor: 'var(--color-bg-secondary)',
-                fontVariantNumeric: 'tabular-nums',
-                color: 'var(--color-text-primary)',
-              }}
-            >
-              <span className="font-bold">-{entry.suffix}</span>
-              <span className="font-semibold" style={{ color: 'var(--color-accent)' }}>
-                {entry.remaining}
+                {item.remaining}
               </span>
             </span>
           ))
@@ -361,9 +322,6 @@ export function WordClues({
   onUnlockPairs: () => void;
   onUnlockSuffixes: () => void;
 }): React.JSX.Element {
-  const topPairs = data.topPairs ?? [];
-  const topSuffixes = data.topSuffixes ?? [];
-
   return (
     <div
       data-testid="hint-content-vihjeet"
@@ -390,7 +348,14 @@ export function WordClues({
       {/* 2. Starting Pairs */}
       <div className="w-full flex flex-col justify-center pt-2">
         {hasPairs ? (
-          <PairClues pairs={topPairs} />
+          <RemainingClues
+            testId="clue-section-pairs"
+            title="Alkuparit"
+            items={data.topPairs.map(({ pair, remaining }) => ({
+              label: pair.toLowerCase(),
+              remaining,
+            }))}
+          />
         ) : (
           <ClueLockedRow
             title="Alkuparit"
@@ -408,7 +373,14 @@ export function WordClues({
         className="w-full flex flex-col justify-center pt-2"
       >
         {hasSuffixes ? (
-          <SuffixClues suffixes={topSuffixes} />
+          <RemainingClues
+            testId="clue-section-suffixes"
+            title="Sananpäätteet"
+            items={data.topSuffixes.map(({ suffix, remaining }) => ({
+              label: `-${suffix}`,
+              remaining,
+            }))}
+          />
         ) : (
           <ClueLockedRow
             title="Sananpäätteet"

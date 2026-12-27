@@ -9,12 +9,10 @@ import {
   computeDaysRemainingInCycle,
   computePuzzleSlotForDate,
   getCycleStartIndex,
-  getScheduledAirDateIfReached,
   parseIsoDateUtcMs,
   parseOuterLetters,
   resolveSlotScheduleInfo,
   type SlotScheduleInfo,
-  type SlotScheduleRelation,
 } from './puzzle-rotation.js';
 import {
   computePuzzle,
@@ -23,15 +21,9 @@ import {
   type PuzzleData,
 } from './wordlist.js';
 
-export {
-  computeDaysRemainingInCycle,
-  computePuzzleSlotForDate,
-  getBlockedWords,
-  type SlotScheduleInfo,
-  type SlotScheduleRelation,
-};
+export { computeDaysRemainingInCycle, computePuzzleSlotForDate, getBlockedWords };
 
-function toNonNegativeIntOrNull(val: unknown): number | null {
+export function toNonNegativeIntOrNull(val: unknown): number | null {
   if (val === null || val === undefined) return null;
   const num = Number(val);
   return Number.isInteger(num) && num >= 0 ? num : null;
@@ -100,34 +92,6 @@ export async function nextFreeSlot(db: Kysely<Database>): Promise<number> {
 }
 
 /**
- * Resolve a storage slot to its 1-based display number among active puzzles.
- * Returns null if the slot is inactive or does not exist.
- */
-export async function getDisplayNumber(db: Kysely<Database>, slot: number): Promise<number | null> {
-  const activeSlots = await getActiveSlots(db);
-  const index = activeSlots.indexOf(slot);
-  return index === -1 ? null : index + 1;
-}
-
-/**
- * Resolve a 1-based display number back to its permanent storage slot.
- * Returns null when the display number is outside the active rotation.
- */
-export async function getSlotByDisplayNumber(
-  db: Kysely<Database>,
-  displayNumber: number,
-): Promise<number | null> {
-  if (!Number.isInteger(displayNumber) || displayNumber < 1) {
-    return null;
-  }
-  const activeSlots = await getActiveSlots(db);
-  if (displayNumber > activeSlots.length) {
-    return null;
-  }
-  return activeSlots[displayNumber - 1] ?? null;
-}
-
-/**
  * Return the rotation epoch date string (`YYYY-MM-DD`) from config.
  */
 export async function getEpochDate(db: Kysely<Database>): Promise<string> {
@@ -138,24 +102,6 @@ export async function getEpochDate(db: Kysely<Database>): Promise<string> {
     .executeTakeFirst();
 
   return row?.value ?? '2026-02-24';
-}
-
-/** Resolve the active puzzle slot for a calendar date in Europe/Helsinki. */
-export async function getPuzzleSlotForDate(
-  db: Kysely<Database>,
-  dateInput: string | Date = new Date(),
-): Promise<number | null> {
-  const [activeSlots, epochDateStr] = await Promise.all([getActiveSlots(db), getEpochDate(db)]);
-  return computePuzzleSlotForDate(activeSlots, epochDateStr, dateInput);
-}
-
-/** Count fresh puzzle days remaining in the current active cycle (today included). */
-export async function getDaysRemainingInCycle(
-  db: Kysely<Database>,
-  helsinkiDate: string | Date = new Date(),
-): Promise<number> {
-  const [activeSlots, epochDateStr] = await Promise.all([getActiveSlots(db), getEpochDate(db)]);
-  return computeDaysRemainingInCycle(activeSlots, epochDateStr, helsinkiDate);
 }
 
 /** Determine a slot's schedule relation alongside the fetched active slots list. */
@@ -348,25 +294,6 @@ export async function getFullPuzzleBySlot(
     total_puzzles: activeSlots.length,
     ...computed,
   };
-}
-
-/** Resolve the active puzzle for a given date (or today in Helsinki) and return its full data. */
-export async function getFullPuzzleForDate(
-  db: Kysely<Database>,
-  dateStr: string | Date = new Date(),
-): Promise<FullPuzzleData | null> {
-  const [activeSlots, epochDateStr] = await Promise.all([getActiveSlots(db), getEpochDate(db)]);
-  const slot = computePuzzleSlotForDate(activeSlots, epochDateStr, dateStr);
-  if (slot === null) return null;
-
-  const row = await getPuzzleRowBySlot(db, slot);
-  if (!row) return null;
-
-  const airDate = getScheduledAirDateIfReached(activeSlots, epochDateStr, slot, undefined, {
-    frozenAt: row.frozen_at,
-    createdAt: row.created_at,
-  });
-  return getFullPuzzleBySlot(db, slot, activeSlots, row, airDate);
 }
 
 /**

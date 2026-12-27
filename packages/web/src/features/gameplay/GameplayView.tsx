@@ -109,7 +109,6 @@ export function GameplayView(): React.JSX.Element {
 
   useEffect(() => {
     void useAuthStore.getState().initialize();
-    if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const token = params.get('connect');
     if (token) {
@@ -279,7 +278,6 @@ export function GameplayView(): React.JSX.Element {
         onClearConnectToken={() => setConnectToken(null)}
         revealPuzzle={revealPuzzle}
         onSetRevealPuzzle={setRevealPuzzle}
-        onShare={handleShare}
       />
 
       <main

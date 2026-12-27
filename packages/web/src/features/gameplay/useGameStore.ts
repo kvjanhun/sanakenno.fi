@@ -6,7 +6,6 @@ import {
   MAX_WORD_LENGTH,
   rankForScore,
   scoreWord,
-  type HintData,
   type PuzzleResponse,
 } from '@sanakenno/shared';
 import { postFailedGuess } from '../../api/client.js';
@@ -20,7 +19,6 @@ import { storedWords } from './progress-merge.js';
 import { isPuzzleRevealed, puzzleStateKey, readSavedPuzzleState, shareText } from './storage.js';
 import { useUiStore } from './useUiStore.js';
 
-export type { HintData };
 export type Puzzle = PuzzleResponse;
 
 export interface GameState {
@@ -34,7 +32,6 @@ export interface GameState {
   elapsedMs: number;
   timerEpoch: number;
 
-  center: () => string;
   allLetters: () => Set<string>;
   wordHashSet: () => Set<string>;
   rank: () => string;
@@ -103,7 +100,6 @@ export const useGameStore = create<GameState>()((set, get) => ({
   ...emptyProgress(),
   timerEpoch: 0,
 
-  center: () => get().puzzle?.center ?? '',
   allLetters: () => {
     const { puzzle, outerLetters } = get();
     const s = new Set<string>(outerLetters);
@@ -244,7 +240,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
 
     const currentElapsedMs = readCurrentElapsedMs(fresh.elapsedMs);
     useUiStore.getState().clearWordRejection();
-    useUiStore.getState().resetFailedGuessStreak();
+    useUiStore.getState().resetGuessNudge();
     set({
       foundWords: newFoundWords,
       score: newScore,

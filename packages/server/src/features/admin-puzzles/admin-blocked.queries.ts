@@ -3,7 +3,11 @@ import type { Kysely } from 'kysely';
 import { runSingleWriteWithRetry } from '../../db/connection.js';
 import type { Database } from '../../db/schema.js';
 import { getWordlistsConfig } from '../puzzle/custom-words.queries.js';
-import { computePuzzleSlotForDate, getEpochDate } from '../puzzle/puzzle.queries.js';
+import {
+  computePuzzleSlotForDate,
+  getEpochDate,
+  toNonNegativeIntOrNull,
+} from '../puzzle/puzzle.queries.js';
 import { computePuzzle } from '../puzzle/wordlist.js';
 
 async function getActivePuzzleScheduleMeta(db: Kysely<Database>) {
@@ -58,12 +62,6 @@ export async function deleteBlockedWord(db: Kysely<Database>, id: number): Promi
     .returning('word')
     .executeTakeFirst();
   return deleted?.word ?? null;
-}
-
-function toNonNegativeIntOrNull(value: unknown): number | null {
-  if (value === null || value === undefined) return null;
-  const num = Number(value);
-  return Number.isInteger(num) && num >= 0 ? num : null;
 }
 
 /**

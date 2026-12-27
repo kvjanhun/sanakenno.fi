@@ -1,9 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  AUTH_TOKEN_STORAGE_KEY,
-  PLAYER_KEY_STORAGE_KEY,
-} from '../../packages/web/src/features/player-sync/sync-reconcile.js';
+import { AUTH_TOKEN_STORAGE_KEY } from '@sanakenno/shared';
+import { PLAYER_KEY_STORAGE_KEY } from '../../packages/web/src/features/player-sync/sync-reconcile.js';
 import { saveToStorage } from '../../packages/web/src/features/gameplay/storage.js';
 import { ConnectBanner } from '../../packages/web/src/features/player-sync/ConnectBanner.js';
 import { SyncModal } from '../../packages/web/src/features/player-sync/SyncModal.js';

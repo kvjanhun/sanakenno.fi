@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  AUTH_TOKEN_STORAGE_KEY,
   STATS_STORAGE_KEY,
   type PlayerStats,
   type PuzzleResponse,
@@ -13,10 +14,7 @@ import {
   puzzleStateKey,
   saveToStorage,
 } from '../../packages/web/src/features/gameplay/storage.js';
-import {
-  AUTH_TOKEN_STORAGE_KEY,
-  PLAYER_KEY_STORAGE_KEY,
-} from '../../packages/web/src/features/player-sync/sync-reconcile.js';
+import { PLAYER_KEY_STORAGE_KEY } from '../../packages/web/src/features/player-sync/sync-reconcile.js';
 import {
   buildPuzzle,
   closeTabs,

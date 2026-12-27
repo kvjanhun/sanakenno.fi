@@ -113,21 +113,6 @@ export function noHintMilestoneStates(
   });
 }
 
-/** Compute progress percentage toward the next rank (0–100). */
-export function progressToNextRank(score: number, maxScore: number): number {
-  if (maxScore === 0) return 0;
-  const currentIdx = RANKS.findIndex((r) => score * 100 >= r.pct * maxScore);
-  if (currentIdx === -1) return 0;
-  if (currentIdx === 0) return 100;
-  const currentRank = RANKS[currentIdx];
-  const nextRank = RANKS[currentIdx - 1];
-  if (!currentRank || !nextRank) return 100;
-  const currentRankPts = Math.ceil((currentRank.pct * maxScore) / 100);
-  const nextRankPts = Math.ceil((nextRank.pct * maxScore) / 100);
-  if (nextRankPts <= currentRankPts) return 100;
-  return Math.min(100, ((score - currentRankPts) / (nextRankPts - currentRankPts)) * 100);
-}
-
 /** Colorize each character: center = accent, puzzle letters = primary, others = tertiary. */
 export function colorizeWord(
   word: string,

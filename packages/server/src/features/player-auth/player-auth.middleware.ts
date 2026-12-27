@@ -6,8 +6,6 @@ import type { Database } from '../../db/schema.js';
 import { validatePlayerToken, type PlayerSessionData } from './player-auth.queries.js';
 import { getClientIp, getRateLimitKey, SlidingWindowRateLimiter } from './rate-limiter.js';
 
-export { getClientIp, getRateLimitKey };
-
 export type PlayerVariables = {
   player: PlayerSessionData;
   playerToken: string;
@@ -94,14 +92,6 @@ function pruneEmailRateLimitMap(now: number, todayHelsinki: string): void {
 
 export function resetInitPlayerRateLimit(): void {
   initPlayerLimiter.reset();
-}
-
-export function resetTransferUseRateLimit(): void {
-  transferUseLimiter.reset();
-}
-
-export function resetTransferTicketRateLimit(): void {
-  transferTicketLimiter.reset();
 }
 
 export function resetPlayerAuthRateLimits(): void {
@@ -234,17 +224,4 @@ export function recordEmailRateLimit(email: string, now = Date.now()): void {
     dailyCount: 1,
     dailyDate: today,
   });
-}
-
-export function checkEmailRateLimit(
-  email: string,
-  now = Date.now(),
-): {
-  allowed: boolean;
-  error?: string;
-} {
-  const check = isEmailRateLimited(email, now);
-  if (!check.allowed) return check;
-  recordEmailRateLimit(email, now);
-  return { allowed: true };
 }

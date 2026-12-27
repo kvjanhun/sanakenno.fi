@@ -12,8 +12,6 @@ export function useForegroundSync(minIntervalMs = FOREGROUND_SYNC_MIN_INTERVAL_M
   const lastPullAtRef = useRef<number>(0);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof document === 'undefined') return;
-
     const handleVisibilityChange = (): void => {
       if (document.visibilityState !== 'visible') return;
       const now = Date.now();

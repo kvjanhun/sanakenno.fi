@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import {
+  AUTH_TOKEN_STORAGE_KEY,
   type SyncProgressPayload,
   type SyncProgressResponse,
   type TransferTicketResponse,
@@ -32,16 +33,17 @@ import {
 import { playerErrorMessage } from './player-error-message.js';
 import {
   applySyncedProgressResponse,
-  AUTH_TOKEN_STORAGE_KEY,
-  buildLocalPreferences,
-  buildRevealedSyncPayload,
-  clearAllLocalProgress,
-  gatherLocalData,
   LINKED_STATE_STORAGE_KEY,
   PLAYER_KEY_STORAGE_KEY,
   pullAndMergeData,
   pushLocalDataAheadOfServer,
 } from './sync-reconcile.js';
+import {
+  buildLocalPreferences,
+  buildRevealedSyncPayload,
+  clearAllLocalProgress,
+  gatherLocalData,
+} from './sync-local.js';
 
 export interface AuthState {
   isLoggedIn: boolean;
@@ -116,7 +118,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (changed) {
       get().bumpSyncRevision();
     }
-    const { done } = pushLocalDataAheadOfServer(localBefore, syncData, {
+    const appliedFromPush = await pushLocalDataAheadOfServer(localBefore, syncData, {
       syncProgress: (payload) =>
         get()
           .syncProgress(payload)
@@ -124,12 +126,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           .catch(() => undefined),
       onApplied: () => get().bumpSyncRevision(),
     });
-    const appliedFromPush = await done;
     return changed || appliedFromPush;
   },
 
   initialize: async () => {
-    if (typeof window === 'undefined') return;
     const storedToken = loadStoredToken(AUTH_TOKEN_STORAGE_KEY);
     const storedPlayerKey = loadStoredToken(PLAYER_KEY_STORAGE_KEY);
     const storedIsLinked = getRawStorage(LINKED_STATE_STORAGE_KEY) === 'true';
@@ -160,13 +160,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return 'unavailable';
     };
 
-    if (!storedToken) {
-      set({ isLoading: true, isLinked: storedIsLinked, playerKey: storedPlayerKey });
-      const recovery = await recoverWithKey();
-      if (recovery !== 'unavailable') return;
-      if (storedPlayerKey) {
-        clearStoredAuthCredentials();
-      }
+    const initFromLocalProgress = async (): Promise<void> => {
       if (hasLocalProgress()) {
         await get().initPlayer();
       } else {
@@ -178,6 +172,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           isLoading: false,
         });
       }
+    };
+
+    if (!storedToken) {
+      set({ isLoading: true, isLinked: storedIsLinked, playerKey: storedPlayerKey });
+      const recovery = await recoverWithKey();
+      if (recovery !== 'unavailable') return;
+      if (storedPlayerKey) {
+        clearStoredAuthCredentials();
+      }
+      await initFromLocalProgress();
       return;
     }
 
@@ -188,17 +192,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         const recovery = await recoverWithKey();
         if (recovery !== 'unavailable') return;
         clearStoredAuthCredentials();
-        if (hasLocalProgress()) {
-          await get().initPlayer();
-        } else {
-          set({
-            isLoggedIn: false,
-            playerId: null,
-            playerKey: null,
-            isLinked: false,
-            isLoading: false,
-          });
-        }
+        await initFromLocalProgress();
         return;
       }
 
@@ -466,22 +460,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 }));
 
-if (typeof window !== 'undefined') {
-  registerPreferenceSyncCallback(() => {
-    void useAuthStore.getState().syncPreferences();
-  });
+registerPreferenceSyncCallback(() => {
+  void useAuthStore.getState().syncPreferences();
+});
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-      void useAuthStore.getState().flushPendingSync();
-    }
-  });
-
-  window.addEventListener('pagehide', () => {
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
     void useAuthStore.getState().flushPendingSync();
-  });
+  }
+});
 
-  window.addEventListener('beforeunload', () => {
-    void useAuthStore.getState().flushPendingSync();
-  });
-}
+window.addEventListener('pagehide', () => {
+  void useAuthStore.getState().flushPendingSync();
+});
+
+window.addEventListener('beforeunload', () => {
+  void useAuthStore.getState().flushPendingSync();
+});

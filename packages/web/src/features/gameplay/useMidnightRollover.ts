@@ -2,8 +2,6 @@ import { useEffect, useRef } from 'react';
 import { getHelsinkiDateString } from '@sanakenno/shared';
 import { useUiStore } from './useUiStore.js';
 
-export { getHelsinkiDateString };
-
 function getHelsinkiWallClockParts(date: Date): {
   year: number;
   month: number;
@@ -94,7 +92,6 @@ export function useMidnightRollover(
         onRolloverRef.current();
       } else if (
         useUiStore.getState().viewingPuzzleDate === null &&
-        typeof window !== 'undefined' &&
         typeof window.location?.reload === 'function'
       ) {
         window.location.reload();

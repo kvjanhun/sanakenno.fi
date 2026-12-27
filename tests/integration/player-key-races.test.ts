@@ -8,7 +8,7 @@ import {
   getTransferTicket,
   rotatePlayerKeyAndInvalidateOtherSessions,
 } from '../../packages/server/src/features/player-auth/player-auth.queries.js';
-import { resetPlayerAuthRateLimits } from '../../packages/server/src/features/player-auth/player-auth.routes.js';
+import { resetPlayerAuthRateLimits } from '../../packages/server/src/features/player-auth/player-auth.middleware.js';
 import { createTestHarness, type TestHarness } from '../../packages/server/src/testing.js';
 import { runDeduplication } from '../../scripts/dedup-cloned-players.js';
 import { writeBeforeFirstTransaction } from './write-before-first-transaction.js';

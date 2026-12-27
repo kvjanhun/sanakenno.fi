@@ -16,6 +16,11 @@ export interface YearMonth {
   monthIndex: number;
 }
 
+/** Month of a 'YYYY-MM-DD' date or a 'YYYY-MM' key. */
+export function toYearMonth(date: string): YearMonth {
+  return { year: Number(date.slice(0, 4)), monthIndex: Number(date.slice(5, 7)) - 1 };
+}
+
 export interface ArchiveCalendarProps {
   entries: ArchiveEntry[];
   selectedEntry: ArchiveEntry | null;
@@ -71,17 +76,13 @@ export function ArchiveCalendar({
   const handlePrev = () => {
     if (!canGoPrev) return;
     const prevKey = availableYearMonths[currentIndex - 1];
-    if (!prevKey) return;
-    const [y, m] = prevKey.split('-').map(Number);
-    if (y && m) onYearMonthChange({ year: y, monthIndex: m - 1 });
+    if (prevKey) onYearMonthChange(toYearMonth(prevKey));
   };
 
   const handleNext = () => {
     if (!canGoNext) return;
     const nextKey = availableYearMonths[currentIndex + 1];
-    if (!nextKey) return;
-    const [y, m] = nextKey.split('-').map(Number);
-    if (y && m) onYearMonthChange({ year: y, monthIndex: m - 1 });
+    if (nextKey) onYearMonthChange(toYearMonth(nextKey));
   };
 
   return (

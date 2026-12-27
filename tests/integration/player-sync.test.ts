@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   resetEmailRateLimit,
   resetTransferCreateRateLimit,
-} from '../../packages/server/src/features/player-auth/player-auth.routes.js';
+} from '../../packages/server/src/features/player-auth/player-auth.middleware.js';
 import {
   DEFAULT_SEED_WORDS,
   setWordlist,

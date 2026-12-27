@@ -24,8 +24,7 @@ export function useGameTimer(
   const onSyncRef = useRef(onSync);
   onSyncRef.current = onSync;
 
-  const isDocumentHidden = (): boolean =>
-    typeof document !== 'undefined' && document.hidden === true;
+  const isDocumentHidden = (): boolean => document.hidden === true;
 
   const start = (): void => {
     isRunning.current = true;

@@ -8,12 +8,6 @@ import { computePuzzle } from '../puzzle/wordlist.js';
 import { syncCombinationRotationFlag } from './combination-rotation.queries.js';
 
 export { normalizeLettersKey };
-export {
-  buildAdminSchedule,
-  deleteBlockedWord,
-  getBlockedWordsList,
-  insertBlockedWord,
-} from './admin-blocked.queries.js';
 
 export type SlotMutabilityResult = { ok: true } | { ok: false; error: string };
 

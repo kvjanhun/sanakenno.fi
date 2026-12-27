@@ -190,7 +190,6 @@ export function HintPanels({
   const showHintNudge = useUiStore((s) => s.showHintNudge);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
     const previewNudge = () => showHintNudge();
     window.sanakennoShowHintNudge = previewNudge;
     return () => {
@@ -344,5 +343,3 @@ export function HintPanels({
     </div>
   );
 }
-
-export { HintPanels as HintDeck };

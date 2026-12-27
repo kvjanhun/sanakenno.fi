@@ -1,17 +1,18 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import type { StatsRecord, SyncPuzzleState } from '@sanakenno/shared';
+import { AUTH_TOKEN_STORAGE_KEY, type StatsRecord, type SyncPuzzleState } from '@sanakenno/shared';
 import * as clientModule from '../../packages/web/src/api/client.js';
 import {
-  AUTH_TOKEN_STORAGE_KEY,
   LINKED_STATE_STORAGE_KEY,
   PLAYER_KEY_STORAGE_KEY,
-  PREFERENCES_UPDATED_AT_KEY,
-  applyServerPreferences,
-  buildLocalPreferences,
-  gatherLocalData,
   pullAndMergeData,
   pushLocalDataAheadOfServer,
 } from '../../packages/web/src/features/player-sync/sync-reconcile.js';
+import { PREFERENCES_UPDATED_AT_KEY } from '../../packages/web/src/features/theme/preference-sync.js';
+import {
+  applyServerPreferences,
+  buildLocalPreferences,
+  gatherLocalData,
+} from '../../packages/web/src/features/player-sync/sync-local.js';
 import {
   saveToStorage,
   loadFromStorage,
@@ -216,13 +217,12 @@ describe('Player Sync & Reconcile (Web Store)', () => {
       puzzle_states: [makePuzzleState({ found_words: ['aasi', 'kana'] })],
     };
 
-    const res = pushLocalDataAheadOfServer(localData, serverPayload, {
+    void pushLocalDataAheadOfServer(localData, serverPayload, {
       syncProgress: async (p) => {
         pushedPayloads.push(p);
       },
     });
 
-    expect(res.pushedPuzzles).toBe(2);
     expect(pushedPayloads).toHaveLength(2);
     expect(pushedPayloads[0]).toMatchObject({
       puzzle_number: 1,
@@ -262,7 +262,7 @@ describe('Player Sync & Reconcile (Web Store)', () => {
       ],
     };
 
-    const res = pushLocalDataAheadOfServer(
+    void pushLocalDataAheadOfServer(
       localData,
       { stats: { version: 1, records: [] }, puzzle_states: [] },
       {
@@ -272,7 +272,7 @@ describe('Player Sync & Reconcile (Web Store)', () => {
       },
     );
 
-    expect(res.pushedPuzzles).toBe(1);
+    expect(pushedPayloads).toHaveLength(1);
     expect(pushedPayloads[0]?.hints_unlocked).toEqual([]);
     expect(pushedPayloads[0]?.score_before_hints).toBeNull();
   });

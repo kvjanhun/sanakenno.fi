@@ -1,5 +1,6 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { ArrowLeftIcon, CloseIcon } from '../gameplay/icons.js';
+import { useModalDialog } from './useModalDialog.js';
 
 export interface ModalShellProps {
   show?: boolean;
@@ -17,7 +18,6 @@ export interface ModalShellProps {
   className?: string;
   bodyClassName?: string;
   style?: CSSProperties;
-  trapFocus?: boolean;
 }
 
 /**
@@ -39,37 +39,8 @@ export function ModalShell({
   className = '',
   bodyClassName = '',
   style,
-  trapFocus = true,
 }: ModalShellProps): React.JSX.Element | null {
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const pointerDownTargetRef = useRef<EventTarget | null>(null);
-  const onCloseRef = useRef(onClose);
-  const onEscapeRef = useRef(onEscape);
-  onCloseRef.current = onClose;
-  onEscapeRef.current = onEscape;
-
-  useEffect(() => {
-    if (!show) return;
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (!dialog.open) {
-      dialog.showModal();
-    }
-    if (trapFocus) {
-      dialog.focus({ preventScroll: true });
-    }
-
-    return () => {
-      if (dialog.open) {
-        dialog.close();
-      }
-      if (opener && document.contains(opener)) {
-        opener.focus({ preventScroll: true });
-      }
-    };
-  }, [show, trapFocus]);
+  const { dialogRef, backdropProps } = useModalDialog(show, onClose);
 
   if (!show) return null;
 
@@ -87,22 +58,9 @@ export function ModalShell({
       }}
       onCancel={(e) => {
         e.preventDefault();
-        (onEscapeRef.current ?? onCloseRef.current)();
+        (onEscape ?? onClose)();
       }}
-      onPointerDown={(e) => {
-        pointerDownTargetRef.current = e.target;
-      }}
-      onMouseDown={(e) => {
-        pointerDownTargetRef.current = e.target;
-      }}
-      onClick={(e) => {
-        const startedInside =
-          pointerDownTargetRef.current !== null && pointerDownTargetRef.current !== e.currentTarget;
-        pointerDownTargetRef.current = null;
-        if (e.target === e.currentTarget && !startedInside) {
-          onCloseRef.current();
-        }
-      }}
+      {...backdropProps}
     >
       <div
         data-modal-header

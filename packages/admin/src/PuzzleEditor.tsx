@@ -98,22 +98,13 @@ export function PuzzleEditor({
         ? String(currentDisplayNumber)
         : '';
 
-  const savedWords = Array.isArray(loaded?.saved_words)
-    ? loaded.saved_words
-    : Array.isArray(loaded?.frozen_words)
-      ? loaded.frozen_words
-      : null;
-  const savedMaxScore =
-    typeof loaded?.saved_max_score === 'number'
-      ? loaded.saved_max_score
-      : typeof loaded?.frozen_max_score === 'number'
-        ? loaded.frozen_max_score
-        : undefined;
+  const savedWords = loaded?.saved_words ?? [];
+  const savedMaxScore = loaded?.saved_max_score;
 
   const usingLivePreview = previewTarget !== null;
-  const words = usingLivePreview ? (previewQuery.data?.words ?? []) : (savedWords ?? []);
+  const words = usingLivePreview ? (previewQuery.data?.words ?? []) : savedWords;
   const displayedMaxScore = usingLivePreview ? previewQuery.data?.max_score : savedMaxScore;
-  const wordsLetters = previewTarget?.lettersKey || activeLetters || newLetters;
+  const wordsLetters = previewTarget?.letters || activeLetters || newLetters;
   const wordsLoading = usingLivePreview ? previewQuery.isFetching : false;
   const loading = puzzleQuery.isFetching;
 
@@ -145,7 +136,6 @@ export function PuzzleEditor({
     setDraft({ slot: currentSlot, letters: activeLetters, center });
     setPreviewTarget({
       letters: activeLetters,
-      lettersKey: activeLetters,
       center,
     });
   };
@@ -261,7 +251,6 @@ export function PuzzleEditor({
     if (!csrfToken || !newLetters || !newCenter) return;
     setPreviewTarget({
       letters: newLetters,
-      lettersKey: newLetters,
       center: newCenter,
     });
   };
@@ -443,7 +432,6 @@ export function PuzzleEditor({
               setStatusMessage(null);
               setPreviewTarget({
                 letters: sLetters,
-                lettersKey: sLetters,
                 center: sCenter,
               });
             }}

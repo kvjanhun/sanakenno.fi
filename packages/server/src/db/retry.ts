@@ -11,13 +11,7 @@ export interface DbRetryLogInfo {
   message: string;
 }
 
-export interface ImmediateTransactionOptions {
-  maxRetries?: number;
-  retryDelayMs?: number;
-  onRetry?: (info: DbRetryLogInfo) => void;
-}
-
-export interface SingleWriteOptions {
+export interface RetryOptions {
   maxRetries?: number;
   retryDelayMs?: number;
   onRetry?: (info: DbRetryLogInfo) => void;
@@ -103,24 +97,9 @@ function emitDbRetryLog(
 export async function runImmediateTransactionWithRetry<T>(
   db: Kysely<Database>,
   work: (trx: Kysely<Database>) => Promise<T>,
-  options: ImmediateTransactionOptions = {},
+  options: RetryOptions = {},
 ): Promise<T> {
-  const maxRetries = options.maxRetries ?? 4;
-  const retryDelayMs = options.retryDelayMs ?? 50;
-
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await db.transaction().execute((trx) => work(trx));
-    } catch (error) {
-      if (!isSqliteBusyError(error) || attempt >= maxRetries) {
-        throw error;
-      }
-      const jitterMs = Math.floor(Math.random() * retryDelayMs);
-      const waitMs = retryDelayMs * (attempt + 1) + jitterMs;
-      emitDbRetryLog(error, attempt + 1, maxRetries, waitMs, options.onRetry);
-      await delay(waitMs);
-    }
-  }
+  return runSingleWriteWithRetry(() => db.transaction().execute(work), options);
 }
 
 /**
@@ -129,7 +108,7 @@ export async function runImmediateTransactionWithRetry<T>(
  */
 export async function runSingleWriteWithRetry<T>(
   work: () => Promise<T>,
-  options: SingleWriteOptions = {},
+  options: RetryOptions = {},
 ): Promise<T> {
   const maxRetries = options.maxRetries ?? 4;
   const retryDelayMs = options.retryDelayMs ?? 50;

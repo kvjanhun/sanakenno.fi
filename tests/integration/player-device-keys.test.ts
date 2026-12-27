@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import { AUTH_TOKEN_STORAGE_KEY } from '@sanakenno/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetPlayerAuthRateLimits } from '../../packages/server/src/features/player-auth/player-auth.routes.js';
+import { resetPlayerAuthRateLimits } from '../../packages/server/src/features/player-auth/player-auth.middleware.js';
 import { createTestHarness, type TestHarness } from '../../packages/server/src/testing.js';
 import {
   loadStoredToken,
@@ -8,10 +9,7 @@ import {
   STATS_STORAGE_KEY,
 } from '../../packages/web/src/features/gameplay/storage.js';
 import { resetInFlightPlayerInit } from '../../packages/web/src/features/player-sync/player-init.js';
-import {
-  AUTH_TOKEN_STORAGE_KEY,
-  PLAYER_KEY_STORAGE_KEY,
-} from '../../packages/web/src/features/player-sync/sync-reconcile.js';
+import { PLAYER_KEY_STORAGE_KEY } from '../../packages/web/src/features/player-sync/sync-reconcile.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
 
 /** The real store in this browser talks to the real server app; another device is plain requests. */

@@ -1,3 +1,4 @@
+import { AUTH_TOKEN_STORAGE_KEY } from '@sanakenno/shared';
 import {
   postPlayerAuthInit,
   postPlayerDeviceKey,
@@ -8,14 +9,15 @@ import {
 import { readClearMarker } from '../gameplay/clear-marker.js';
 import { loadStoredToken, removeFromStorage, saveToStorage } from '../gameplay/storage.js';
 import {
-  AUTH_TOKEN_STORAGE_KEY,
-  buildLocalPreferences,
-  hasPendingLocalPreferences,
   LINKED_STATE_STORAGE_KEY,
   PLAYER_KEY_STORAGE_KEY,
-  gatherLocalData,
   pullAndMergeData,
 } from './sync-reconcile.js';
+import {
+  buildLocalPreferences,
+  gatherLocalData,
+  hasPendingLocalPreferences,
+} from './sync-local.js';
 
 export interface PlayerSessionIdentity {
   token: string;

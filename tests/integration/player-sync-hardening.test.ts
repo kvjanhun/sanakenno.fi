@@ -4,7 +4,7 @@ import {
   resetEmailRateLimit,
   resetInitPlayerRateLimit,
   resetTransferCreateRateLimit,
-} from '../../packages/server/src/features/player-auth/player-auth.routes.js';
+} from '../../packages/server/src/features/player-auth/player-auth.middleware.js';
 import {
   DEFAULT_SEED_WORDS,
   setWordlist,

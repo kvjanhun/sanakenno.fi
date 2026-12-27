@@ -25,7 +25,6 @@ export interface GameplayModalsProps {
   onClearConnectToken: () => void;
   revealPuzzle: RevealPuzzleTarget | null;
   onSetRevealPuzzle: (target: RevealPuzzleTarget | null) => void;
-  onShare: () => void;
 }
 
 export function GameplayModals({
@@ -34,7 +33,6 @@ export function GameplayModals({
   onClearConnectToken,
   revealPuzzle,
   onSetRevealPuzzle,
-  onShare,
 }: GameplayModalsProps): React.JSX.Element {
   const showRules = useUiStore((s) => s.showRules);
   const showArchive = useUiStore((s) => s.showArchive);
@@ -42,11 +40,9 @@ export function GameplayModals({
   const showSettings = useUiStore((s) => s.showSettings);
   const showVersionHistory = useUiStore((s) => s.showVersionHistory);
   const showAuth = useUiStore((s) => s.showAuth);
-  const shareCopied = useUiStore((s) => s.shareCopied);
   const sessionCount = useAuthStore((s) => s.sessionCount);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
     const previewCelebration = (
       type: CelebrationOverlayType = 'nohint-allistyttava',
       palette?: ThemeId,
@@ -141,12 +137,7 @@ export function GameplayModals({
         />
       )}
       {showStats && (
-        <StatsModal
-          show={showStats}
-          onClose={() => useUiStore.getState().setShowStats(false)}
-          onShare={onShare}
-          shareCopied={shareCopied}
-        />
+        <StatsModal show={showStats} onClose={() => useUiStore.getState().setShowStats(false)} />
       )}
       <ConnectBanner token={connectToken} onClose={onClearConnectToken} />
     </>

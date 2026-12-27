@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  AUTH_TOKEN_STORAGE_KEY,
   STATS_STORAGE_KEY,
   type PlayerStats,
   type PuzzleResponse,
@@ -17,11 +18,8 @@ import {
 } from '../../packages/web/src/features/gameplay/storage.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
-import {
-  AUTH_TOKEN_STORAGE_KEY,
-  gatherLocalData,
-  pullAndMergeData,
-} from '../../packages/web/src/features/player-sync/sync-reconcile.js';
+import { gatherLocalData } from '../../packages/web/src/features/player-sync/sync-local.js';
+import { pullAndMergeData } from '../../packages/web/src/features/player-sync/sync-reconcile.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
 
 async function buildMockPuzzle(

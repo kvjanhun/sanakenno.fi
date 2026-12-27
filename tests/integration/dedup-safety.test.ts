@@ -13,7 +13,7 @@ import {
   createPlayerIdentity,
   createPlayerSession,
 } from '../../packages/server/src/features/player-auth/player-auth.queries.js';
-import { resetPlayerAuthRateLimits } from '../../packages/server/src/features/player-auth/player-auth.routes.js';
+import { resetPlayerAuthRateLimits } from '../../packages/server/src/features/player-auth/player-auth.middleware.js';
 import { runDeduplication } from '../../scripts/dedup-cloned-players.js';
 import { writeBeforeFirstTransaction } from './write-before-first-transaction.js';
 

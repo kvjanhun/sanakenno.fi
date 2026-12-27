@@ -15,7 +15,6 @@ const queryClient = new QueryClient({
 });
 
 function getIsAdminRoute(): boolean {
-  if (typeof window === 'undefined') return false;
   return window.location.hash.startsWith('#/admin');
 }
 

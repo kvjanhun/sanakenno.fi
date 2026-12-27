@@ -9,8 +9,6 @@ import {
   SyncPayloadSchema,
 } from './domain.js';
 
-export const SyncPuzzleStateSchema = PuzzleStateSchema;
-
 export const PlayerAuthInitResponseSchema = z.object({
   player_key: z.string().min(1),
   token: z.string().min(1),
@@ -29,8 +27,6 @@ export const DeviceKeyPayloadSchema = z.object({
   /** The key the device holds now, if any. It is returned unchanged when it still works. */
   player_key: z.string().trim().min(1).optional(),
 });
-
-export type DeviceKeyPayload = z.infer<typeof DeviceKeyPayloadSchema>;
 
 export const DeviceKeyResponseSchema = z.object({
   player_key: z.string().min(1),
@@ -65,8 +61,6 @@ export const TransferUsePayloadSchema = z.object({
   stats: PlayerStatsSchema.optional(),
   puzzle_states: z.array(PuzzleStateSchema).max(5000).optional(),
 });
-
-export type TransferUsePayload = z.infer<typeof TransferUsePayloadSchema>;
 
 export const TransferUseResponseSchema = SyncPayloadSchema.extend({
   token: z.string().min(1),

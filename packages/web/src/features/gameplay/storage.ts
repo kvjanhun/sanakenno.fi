@@ -237,7 +237,6 @@ export function loadCachedPuzzleResponse(dateKey: string): PuzzleResponse | null
  * and legacy unquoted raw strings (v1.0 format). Rewrites legacy values to canonical JSON.
  */
 export function loadStoredToken(key: string): string | null {
-  if (typeof window === 'undefined') return null;
   let raw: string | null = null;
   try {
     raw = window.localStorage.getItem(key);
@@ -282,8 +281,6 @@ export function getOrCreateTelemetrySessionId(): string {
     return existing.toLowerCase();
   }
   const fresh = generateHex32();
-  if (typeof window !== 'undefined') {
-    saveToStorage(TELEMETRY_SESSION_ID_KEY, fresh);
-  }
+  saveToStorage(TELEMETRY_SESSION_ID_KEY, fresh);
   return fresh;
 }
