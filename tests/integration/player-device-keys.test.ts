@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { AUTH_TOKEN_STORAGE_KEY } from '@sanakenno/shared';
+import { AUTH_TOKEN_STORAGE_KEY, type SyncPayload } from '@sanakenno/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetPlayerAuthRateLimits } from '../../packages/server/src/features/player-auth/player-auth.middleware.js';
 import { createTestHarness, type TestHarness } from '../../packages/server/src/testing.js';
 import {
+  loadFromStorage,
   loadStoredToken,
+  puzzleStateKey,
   saveToStorage,
   STATS_STORAGE_KEY,
 } from '../../packages/web/src/features/gameplay/storage.js';
@@ -102,6 +104,59 @@ describe('Device keys: a paired device keeps its player', () => {
       expect(await countPlayers()).toBe(1);
     },
   );
+
+  it('sends local progress when pairing and shows the account progress at once', async () => {
+    const other = await createOtherDevice();
+    const synced = await post('/sync/progress', other.token, {
+      puzzle_number: 1,
+      date: '2026-04-10',
+      found_words: ['kala'],
+      score: 1,
+      hints_unlocked: [],
+      score_before_hints: null,
+      max_score: 100,
+    });
+    expect(synced.status).toBe(200);
+    saveToStorage(puzzleStateKey(1), {
+      foundWords: ['kana'],
+      score: 1,
+      hintsUnlocked: [],
+      startedAt: 1000,
+      totalPausedMs: 0,
+      scoreBeforeHints: null,
+    });
+    // Slot 2 has a stats record but no stored board, so only the stats can carry it.
+    saveToStorage(STATS_STORAGE_KEY, {
+      version: 1,
+      records: [
+        {
+          puzzle_number: 2,
+          date: '2026-04-11',
+          best_rank: 'Hyvä',
+          best_score: 3,
+          max_score: 100,
+          words_found: 1,
+          hints_used: 0,
+          elapsed_ms: 1000,
+        },
+      ],
+    });
+    const revision = store().syncRevision;
+
+    await store().useTransfer((await createTicket(other.token)).code);
+
+    const res = await harness.app.request('/api/player/sync', {
+      headers: { Authorization: `Bearer ${other.token}` },
+    });
+    const account = (await res.json()) as SyncPayload;
+    const slotOne = account.puzzle_states?.find((s) => s.puzzle_number === 1);
+    expect(slotOne?.found_words.sort()).toEqual(['kala', 'kana']);
+    expect(account.stats?.records).toContainEqual(expect.objectContaining({ puzzle_number: 2 }));
+
+    const local = loadFromStorage<{ foundWords: string[] }>(puzzleStateKey(1));
+    expect(local?.foundWords.sort()).toEqual(['kala', 'kana']);
+    expect(store().syncRevision).toBeGreaterThan(revision);
+  });
 
   // Devices paired earlier hold no key, or the ID of the used ticket when paired by link.
   it.each([null, 'f'.repeat(64)])(

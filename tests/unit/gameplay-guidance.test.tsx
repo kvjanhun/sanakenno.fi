@@ -368,7 +368,7 @@ describe('Gameplay rejection feedback & hint discovery pop-up bubble', () => {
     let pushed = 0;
     applyServerPreferences(
       {
-        themeId: 'hehku',
+        themeId: 'metsa',
         themePreference: 'dark',
         hintNudgeDismissed: true,
         updated_at: '2026-12-21T10:00:00.000Z',
@@ -381,6 +381,11 @@ describe('Gameplay rejection feedback & hint discovery pop-up bubble', () => {
     expect(useUiStore.getState().hintNudgeVisible).toBe(false);
     expect(loadFromStorage<boolean>(HINT_NUDGE_DISMISSED_KEY)).toBe(true);
     expect(pushed).toBe(1); // local theme timestamp was newer
+    expect(buildLocalPreferences()).toMatchObject({
+      themeId: 'hehku',
+      themePreference: 'system',
+      updated_at: '2026-12-21T12:00:00.000Z',
+    });
 
     // 2) Local opt-out triggers push even when server theme timestamp is newer without opt-out
     pushed = 0;

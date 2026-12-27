@@ -4,6 +4,7 @@ import {
   DEFAULT_THEME_ID,
   STATS_STORAGE_KEY,
   type PlayerStats,
+  type PuzzleResponse,
 } from '../../packages/shared/src/index.js';
 import { getRawStorage, saveToStorage } from '../../packages/web/src/features/gameplay/storage.js';
 import {
@@ -294,5 +295,107 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     expect(screen.getByText('Zod')).toBeInTheDocument();
     expect(screen.getByText('Argon2')).toBeInTheDocument();
     expect(screen.getByText('libSQL (@libsql/client)')).toBeInTheDocument();
+  });
+
+  describe('sharing a result', () => {
+    const writeText = vi.fn(async (_text: string) => {});
+    const stubNavigator = (key: 'share' | 'clipboard', value: unknown) =>
+      Object.defineProperty(navigator, key, { configurable: true, value });
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      writeText.mockClear();
+      stubNavigator('clipboard', { writeText });
+      const puzzle: PuzzleResponse = {
+        center: 'a',
+        letters: ['a', 'e', 'i', 'k', 'l', 'n', 's'],
+        word_hashes: [],
+        hint_data: {
+          word_count: 0,
+          pangram_count: 0,
+          by_letter: {},
+          by_length: {},
+          by_pair: {},
+        },
+        max_score: 100,
+        puzzle_number: 57,
+        display_number: 12,
+        total_puzzles: 60,
+      };
+      useGameStore.setState({
+        puzzle,
+        score: 40,
+        hintsUnlocked: new Set(['tier1']),
+        scoreBeforeHints: 10,
+      });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(navigator, 'share');
+      Reflect.deleteProperty(navigator, 'clipboard');
+      useGameStore.getState().reset();
+    });
+
+    it('copies the result without a share sheet and confirms it for 2 s', async () => {
+      saveToStorage(STATS_STORAGE_KEY, {
+        version: 1,
+        records: [
+          {
+            puzzle_number: 57,
+            date: '2026-04-01',
+            best_rank: 'Onnistuja',
+            best_score: 40,
+            max_score: 100,
+            words_found: 5,
+            hints_used: 1,
+            elapsed_ms: 1000,
+          },
+        ],
+      });
+      render(<StatsModal show={true} onClose={() => {}} />);
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Jaa tulos' }));
+      });
+
+      expect(writeText).toHaveBeenCalledTimes(1);
+      const text = writeText.mock.calls[0]![0];
+      expect(text).toContain('Sanakenno #12\n');
+      expect(text).toContain('40/100 p.');
+      expect(text).toContain('10% ilman apuja');
+      expect(screen.getByRole('button', { name: 'Kopioitu!' })).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(2_000);
+      });
+      expect(screen.getByRole('button', { name: 'Jaa tulos' })).toBeInTheDocument();
+    });
+
+    it.each([
+      ['is completed', async () => {}, 0],
+      [
+        'is cancelled',
+        async () => {
+          throw new DOMException('cancelled', 'AbortError');
+        },
+        0,
+      ],
+      [
+        'fails',
+        async () => {
+          throw new DOMException('denied', 'NotAllowedError');
+        },
+        1,
+      ],
+    ])('uses the clipboard only if needed when sharing %s', async (_, share, copies) => {
+      const shareStub = vi.fn(share);
+      stubNavigator('share', shareStub);
+
+      await act(() => useGameStore.getState().copyStatus());
+
+      expect(shareStub).toHaveBeenCalledTimes(1);
+      expect(writeText).toHaveBeenCalledTimes(copies);
+      expect(useUiStore.getState().shareCopied).toBe(copies === 1);
+    });
   });
 });
