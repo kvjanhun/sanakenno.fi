@@ -11,6 +11,8 @@ export interface ModalShellProps {
   onEscape?: () => void;
   headerMeta?: ReactNode;
   subHeader?: ReactNode;
+  /** Changing this remounts the scrollable body, so new content starts at the top. */
+  bodyKey?: string;
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
@@ -32,6 +34,7 @@ export function ModalShell({
   onEscape,
   headerMeta,
   subHeader,
+  bodyKey,
   children,
   className = '',
   bodyClassName = '',
@@ -151,6 +154,7 @@ export function ModalShell({
       )}
 
       <div
+        key={bodyKey}
         data-modal-body
         className={`flex-auto min-h-0 overflow-y-auto overscroll-contain px-4 ${subHeader ? 'pt-1 pb-3.5' : 'py-3.5'} ${bodyClassName}`}
       >

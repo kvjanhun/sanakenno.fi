@@ -11,6 +11,19 @@ import { useKeyboard } from '../../packages/web/src/features/gameplay/useKeyboar
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { beforeEach } from 'vitest';
 
+function honeycomb(outerLetters: string[], onLetterPress: (letter: string) => void = vi.fn()) {
+  return (
+    <Honeycomb
+      center="a"
+      outerLetters={outerLetters}
+      pressedHexIndex={null}
+      onLetterPress={onLetterPress}
+      onHexDown={vi.fn()}
+      onHexUp={vi.fn()}
+    />
+  );
+}
+
 describe('Gameplay UI Components', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -204,16 +217,14 @@ describe('Gameplay UI Components', () => {
     const onToggleShowAll = vi.fn();
     const allLetters = new Set(['a', 'e', 'i', 'k', 'l', 'n', 's']);
 
-    render(
-      <FoundWords
-        foundWords={['kana', 'kansallinen']}
-        recentWords={['kansallinen', 'kana']}
-        showAll={false}
-        allLetters={allLetters}
-        onToggleShowAll={onToggleShowAll}
-        lastResubmittedWord={null}
-      />,
-    );
+    const props = {
+      foundWords: ['kana', 'kansallinen'],
+      recentWords: ['kansallinen', 'kana'],
+      allLetters,
+      onToggleShowAll,
+      lastResubmittedWord: null,
+    };
+    const { rerender } = render(<FoundWords {...props} showAll={false} />);
 
     expect(screen.getByTestId('found-words-count')).toHaveTextContent('2');
     const link = screen.getByRole('link', {
@@ -223,6 +234,11 @@ describe('Gameplay UI Components', () => {
     expect(screen.getByRole('button', { name: 'Kaikki' })).toHaveAttribute(
       'aria-expanded',
       'false',
+    );
+    rerender(<FoundWords {...props} showAll={true} />);
+    expect(screen.getByRole('button', { name: 'Vähemmän' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
     );
   });
 
@@ -360,16 +376,7 @@ describe('Gameplay UI Components', () => {
       useUiStore.getState().resetUi();
     });
 
-    const { rerender } = render(
-      <Honeycomb
-        center="a"
-        outerLetters={['e', 'i', 'k', 'l', 'n', 's']}
-        pressedHexIndex={null}
-        onLetterPress={vi.fn()}
-        onHexDown={vi.fn()}
-        onHexUp={vi.fn()}
-      />,
-    );
+    const { rerender } = render(honeycomb(['e', 'i', 'k', 'l', 'n', 's']));
 
     expect(useUiStore.getState().shuffleCount).toBe(0);
     for (const letter of ['A', 'E', 'I', 'K', 'L', 'N', 'S']) {
@@ -381,16 +388,7 @@ describe('Gameplay UI Components', () => {
       useUiStore.getState().triggerShuffleSpin();
     });
     expect(useUiStore.getState().shuffleCount).toBe(1);
-    rerender(
-      <Honeycomb
-        center="a"
-        outerLetters={['k', 'e', 'i', 's', 'n', 'l']}
-        pressedHexIndex={null}
-        onLetterPress={vi.fn()}
-        onHexDown={vi.fn()}
-        onHexUp={vi.fn()}
-      />,
-    );
+    rerender(honeycomb(['k', 'e', 'i', 's', 'n', 'l']));
 
     for (const letter of ['A', 'K', 'E', 'I', 'S', 'N', 'L']) {
       expect(screen.getByText(letter)).toBeInTheDocument();
@@ -401,20 +399,46 @@ describe('Gameplay UI Components', () => {
       useUiStore.getState().triggerShuffleSpin();
     });
     expect(useUiStore.getState().shuffleCount).toBe(2);
-    rerender(
-      <Honeycomb
-        center="a"
-        outerLetters={['s', 'k', 'e', 'l', 'i', 'n']}
-        pressedHexIndex={null}
-        onLetterPress={vi.fn()}
-        onHexDown={vi.fn()}
-        onHexUp={vi.fn()}
-      />,
-    );
+    rerender(honeycomb(['s', 'k', 'e', 'l', 'i', 'n']));
 
     for (const letter of ['A', 'S', 'K', 'E', 'L', 'I', 'N']) {
       expect(screen.getByText(letter)).toBeInTheDocument();
     }
+  });
+
+  it('ignores right and middle button presses on hexes and controls', () => {
+    vi.useFakeTimers();
+    const onLetterPress = vi.fn();
+    const onDelete = vi.fn();
+    const onClear = vi.fn();
+    render(
+      <>
+        {honeycomb(['e', 'i', 'k', 'l', 'n', 's'], onLetterPress)}
+        <GameControls
+          onDelete={onDelete}
+          onClear={onClear}
+          onShuffle={vi.fn()}
+          onShare={vi.fn()}
+          shareCopied={false}
+          onSubmit={vi.fn()}
+        />
+      </>,
+    );
+    const hexes = [screen.getByTestId('hex-cell-a'), screen.getByTestId('hex-cell-k')];
+    const deleteBtn = screen.getByRole('button', { name: 'Poista' });
+
+    for (const button of [1, 2]) {
+      for (const target of [...hexes, deleteBtn]) fireEvent.pointerDown(target, { button });
+      act(() => vi.advanceTimersByTime(400));
+    }
+    expect(onLetterPress).not.toHaveBeenCalled();
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(onClear).not.toHaveBeenCalled();
+
+    for (const target of [...hexes, deleteBtn]) fireEvent.pointerDown(target, { button: 0 });
+    expect(onLetterPress).toHaveBeenCalledTimes(2);
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 
   it('GameControls deactivates Poista, Sekoita, and OK when disabled while keeping Jaa active', () => {
