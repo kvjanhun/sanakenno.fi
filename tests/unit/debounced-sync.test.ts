@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PuzzleResponse, SyncProgressPayload } from '@sanakenno/shared';
+import type { PuzzleResponse, SyncProgressPayload, SyncProgressResponse } from '@sanakenno/shared';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
 import { AUTH_TOKEN_STORAGE_KEY } from '@sanakenno/shared';
 import { saveToStorage } from '../../packages/web/src/features/gameplay/storage.js';
 import * as clientModule from '../../packages/web/src/api/client.js';
+import { buildPuzzle, settle, stored } from './two-tabs.js';
 
 describe('Debounced Progress Sync', () => {
   beforeEach(async () => {
@@ -301,5 +302,94 @@ describe('Debounced Progress Sync', () => {
     expect(postSpy).toHaveBeenCalledTimes(1);
     postSpy.mockResolvedValue({ status: 'synced' });
     await useAuthStore.getState().flushPendingSync();
+  });
+
+  describe('stale sync answer', () => {
+    async function submit(word: string): Promise<void> {
+      for (const letter of word) useGameStore.getState().addLetter(letter);
+      await useGameStore.getState().submitWord();
+    }
+
+    // The player keeps playing while the first POST is open. The follow-up POST fails, so it
+    // cannot repair anything the first answer overwrote.
+    async function answerLate(
+      slot: number,
+      playWhileInFlight: () => Promise<void>,
+      serverWords: string[],
+    ) {
+      saveToStorage(AUTH_TOKEN_STORAGE_KEY, 'test-bearer-token');
+      vi.spyOn(clientModule, 'postWordFind').mockImplementation(() => {});
+      vi.spyOn(clientModule, 'postAchievement').mockImplementation(() => {});
+      let answer!: (value: SyncProgressResponse) => void;
+      const postSpy = vi
+        .spyOn(clientModule, 'postSyncProgress')
+        .mockResolvedValue({ status: 'synced' })
+        .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+        .mockRejectedValueOnce(new Error('Network down'));
+
+      await useGameStore.getState().loadPuzzle(await buildPuzzle(slot));
+      await submit('kana');
+      const flush = useAuthStore.getState().flushPendingSync();
+      await playWhileInFlight();
+      answer({
+        status: 'synced',
+        state: {
+          puzzle_number: slot,
+          found_words: serverWords,
+          score: serverWords.length,
+          hints_unlocked: [],
+          started_at: 0,
+          total_paused_ms: 0,
+          score_before_hints: null,
+          revealed: false,
+        },
+      });
+      await flush;
+      await settle();
+      expect(postSpy).toHaveBeenCalledTimes(2);
+      return postSpy;
+    }
+
+    function expectProgress(
+      slot: number,
+      words: string[],
+      score: number,
+      scoreBeforeHints: number,
+    ): void {
+      const saved = stored(slot)!;
+      expect([...saved.foundWords].sort()).toEqual(words);
+      expect(saved).toMatchObject({ hintsUnlocked: ['tier1'], scoreBeforeHints });
+      const board = useGameStore.getState();
+      expect([...board.foundWords].sort()).toEqual(words);
+      expect([...board.hintsUnlocked]).toEqual(['tier1']);
+      expect(board).toMatchObject({ score, scoreBeforeHints });
+    }
+
+    it('merges another device’s word with a word and hint added in flight', async () => {
+      const postSpy = await answerLate(
+        11,
+        async () => {
+          await submit('kala');
+          useGameStore.getState().unlockHint('tier1');
+        },
+        ['kana', 'sana'],
+      );
+
+      expectProgress(11, ['kala', 'kana', 'sana'], 3, 2);
+
+      await useAuthStore.getState().flushPendingSync();
+      expect(postSpy).toHaveBeenLastCalledWith(
+        'test-bearer-token',
+        expect.objectContaining({ found_words: expect.arrayContaining(['kala']) }),
+      );
+    });
+
+    it('keeps the score before hints when the first hint is unlocked in flight', async () => {
+      await answerLate(12, async () => useGameStore.getState().unlockHint('tier1'), ['kana']);
+
+      expectProgress(12, ['kana'], 1, 1);
+
+      await useAuthStore.getState().flushPendingSync();
+    });
   });
 });

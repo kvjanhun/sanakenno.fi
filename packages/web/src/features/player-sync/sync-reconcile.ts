@@ -93,7 +93,7 @@ export function applySyncedProgressResponse(response: SyncProgressResponse): boo
         mergedHints.length === 0
           ? null
           : serverCoversAllWords
-            ? serverState.score_before_hints
+            ? (serverState.score_before_hints ?? localParsed.scoreBeforeHints ?? null)
             : (localParsed.scoreBeforeHints ?? serverState.score_before_hints);
       const nextPersisted: PersistedPuzzleState = {
         foundWords: mergedWords,

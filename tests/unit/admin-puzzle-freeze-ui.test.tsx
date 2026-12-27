@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { VariationData } from '@sanakenno/shared';
@@ -9,6 +9,9 @@ const mockAdminGetSlots = vi.fn();
 const mockAdminGetPuzzleVariations = vi.fn();
 const mockAdminPreview = vi.fn();
 const mockAdminSavePuzzle = vi.fn();
+const mockAdminDeletePuzzle = vi.fn();
+const mockAdminSwapPuzzles = vi.fn();
+const mockAdminBlockWord = vi.fn();
 
 vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
   adminGetSlots: (...args: unknown[]) => mockAdminGetSlots(...args),
@@ -17,9 +20,9 @@ vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
   adminSavePuzzle: (...args: unknown[]) => mockAdminSavePuzzle(...args),
   adminGetSuggestion: vi.fn(),
   adminRejectSuggestion: vi.fn(),
-  adminDeletePuzzle: vi.fn(),
-  adminSwapPuzzles: vi.fn(),
-  adminBlockWord: vi.fn(),
+  adminDeletePuzzle: (...args: unknown[]) => mockAdminDeletePuzzle(...args),
+  adminSwapPuzzles: (...args: unknown[]) => mockAdminSwapPuzzles(...args),
+  adminBlockWord: (...args: unknown[]) => mockAdminBlockWord(...args),
 }));
 
 function renderWithQuery(ui: ReactElement) {
@@ -162,5 +165,61 @@ describe('PuzzleEditor Frozen Controls, Saved Words & Clone Flow (Specs 62 & 70)
     // Unfrozen controls remain enabled
     expect(screen.getByRole('button', { name: 'Poista kierrosta' })).toBeEnabled();
     expect(screen.getByLabelText(/Vaihda pelin/i)).toBeEnabled();
+  });
+
+  // Unfrozen slot 8 is game #2 of three, so game numbers never equal slot numbers.
+  async function renderUnfrozenGameTwo() {
+    mockAdminGetSlots.mockResolvedValue({
+      slots: [],
+      active_slots: [5, 8, 12],
+      total_puzzles: 3,
+      today_slot: 8,
+    });
+    mockAdminGetPuzzleVariations.mockResolvedValue({
+      slot: 8,
+      display_number: 2,
+      total_puzzles: 3,
+      prev_slot: 5,
+      next_slot: 12,
+      letters: ['a', 'e', 'i', 'k', 'l', 'n', 's'],
+      center: 'a',
+      variations: sampleVariations,
+      is_active: true,
+      is_frozen: false,
+      frozen_at: null,
+      saved_words: ['kala'],
+      saved_max_score: 1,
+    });
+    renderWithQuery(<PuzzleEditor />);
+    await screen.findByText('kala');
+  }
+
+  it('swaps the loaded puzzle with the slot behind the entered game number', async () => {
+    await renderUnfrozenGameTwo();
+
+    fireEvent.change(screen.getByLabelText(/Vaihda pelin/i), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Vaihda' }));
+
+    await waitFor(() => expect(mockAdminSwapPuzzles).toHaveBeenCalled());
+    expect(mockAdminSwapPuzzles.mock.calls).toEqual([['test-csrf', 8, 12]]);
+  });
+
+  it.each([
+    { button: 'Poista kierrosta', mutation: mockAdminDeletePuzzle, target: 8 },
+    { button: 'Estä kala', mutation: mockAdminBlockWord, target: 'kala' },
+  ])('runs "$button" only after the confirmation', async ({ button, mutation, target }) => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await renderUnfrozenGameTwo();
+
+    fireEvent.click(screen.getByRole('button', { name: button }));
+    // The mutation starts asynchronously: let it run before asserting that nothing did
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+    expect(mutation).not.toHaveBeenCalled();
+
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: button }));
+    await waitFor(() => expect(mutation).toHaveBeenCalled());
+    expect(mutation.mock.calls).toEqual([['test-csrf', target]]);
+    confirm.mockRestore();
   });
 });
