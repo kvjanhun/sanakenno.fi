@@ -67,8 +67,8 @@ const transferEmailErrorHook = zodErrorHook<{ Variables: PlayerVariables }>((err
 });
 
 /**
- * Run a write for the signed-in player, reading the session again under the write lock. Another
- * device may have revoked it, or a merge moved it to another player, since the middleware ran.
+ * Run a write for the signed-in player, reading the session again under the write lock, since
+ * another device may have revoked it after the middleware ran.
  * Returns null when the session is gone.
  */
 async function writeAsCurrentPlayer<T>(
@@ -206,7 +206,7 @@ export function createPlayerAuthRoutes(db: Kysely<Database>) {
         };
         try {
           result = await runImmediateTransactionWithRetry(db, async (trx) => {
-            // Read again under the write lock: a rotation or merge may have revoked or moved it.
+            // Read again under the write lock: a rotation may have revoked it.
             const playerId = ticket
               ? ((await getTransferTicket(trx, ticket.id))?.player_id ?? null)
               : await findPlayerIdByKey(trx, rawToken);

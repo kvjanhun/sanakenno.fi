@@ -14,8 +14,6 @@ sanakenno.fi/
   Dockerfile                 # Single-pass native build + slim runtime container (Node 22 Alpine, commit.txt stamp)
   scripts/
     create-admin.ts          # Admin credential provisioning CLI
-    dedup-cloned-players.ts  # Dry-run-by-default cloned player deduplication CLI (SQLite & Turso): matches exact-ms start times (one match alone needs words that contain each other), rereads and merges each group in one write transaction, moves deleted players' keys to the kept player, never runs migrations
-    dedup-merge-states.ts    # Pure merge of two players' progress in one puzzle, used by the dedup CLI
     filter-kotus-wordlist.ts # Kotus dictionary filtering & hyphenated lemma extractor
     screenshot-targets.ts    # Desktop/mobile screenshot scenario targets (incl. settings, version-history, long-word & rules) & CDP action builders
     screenshot.ts            # Single-CDP headless Chrome screenshot runner with auto server boot
