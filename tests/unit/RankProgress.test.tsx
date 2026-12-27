@@ -49,6 +49,22 @@ describe('RankProgress Component', () => {
     expect(panel).toHaveTextContent('18 p.');
   });
 
+  it('uses the singular "piste" for a score of one', () => {
+    render(
+      <RankProgress
+        score={1}
+        maxScore={100}
+        rank="Etsi sanoja!"
+        showRanks={false}
+        onToggleRanks={vi.fn()}
+        scoreBeforeHints={1}
+        hasUnlockedHints={false}
+      />,
+    );
+
+    expect(screen.getByTestId('score-display').textContent).toBe('1 piste');
+  });
+
   it('renders 0-100% total progress bar with intermediate rank notches, open blips, and no percentage labels', () => {
     const { container } = render(
       <RankProgress

@@ -173,6 +173,15 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     expect(window.sanakennoAnnounce).toBeUndefined();
   });
 
+  it('uses the singular "kerta" when an achievement target is one', () => {
+    render(<AnnouncementBanner />);
+
+    act(() => {
+      window.sanakennoAnnounce?.('achievement', 'unassisted_master', 'bronze');
+    });
+    expect(screen.getByTestId('announcement-subtitle').textContent).toMatch(/· 1 kerta$/);
+  });
+
   it('keeps MessageBar for points, Pangrammi! secondary chip, and word validation errors', () => {
     const { rerender } = render(
       <MessageBar message="+18" type="ok" secondaryMessage="Pangrammi!" secondaryType="special" />,

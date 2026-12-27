@@ -398,6 +398,8 @@ export function GameplayView(): React.JSX.Element {
                     void useGameStore.getState().submitWord();
                   }}
                   disabled={allFound}
+                  themeId={themeId}
+                  scheme={scheme}
                 />
               </div>
 

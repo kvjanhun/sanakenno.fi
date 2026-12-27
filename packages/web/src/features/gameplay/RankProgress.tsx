@@ -60,7 +60,7 @@ export function RankProgress({
             fontFamily: 'var(--font-game)',
           }}
         >
-          {score} pistettä
+          {score} {score === 1 ? 'piste' : 'pistettä'}
         </span>
         <button
           key={rank}

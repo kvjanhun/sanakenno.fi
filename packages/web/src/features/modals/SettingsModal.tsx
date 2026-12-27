@@ -263,7 +263,7 @@ export function SettingsModal({
 
           <Collapsible icon={ScaleIcon} title="Lisenssit">
             <div id="settings-licenses-panel" className="space-y-2">
-              <p className="text-[10px] m-0" style={{ color: 'var(--color-text-primary)' }}>
+              <p className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
                 Sanakenno käyttää seuraavia avoimen lähdekoodin kirjastoja ja aineistoja:
               </p>
               <div className="space-y-1">

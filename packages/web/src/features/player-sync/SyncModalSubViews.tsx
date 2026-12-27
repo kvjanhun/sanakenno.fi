@@ -32,7 +32,7 @@ export function SyncModalSubViews({
         className="space-y-4 text-sm"
         style={{ color: 'var(--color-text-primary)' }}
       >
-        <p className="m-0" style={{ color: 'var(--color-text-primary)' }}>
+        <p style={{ color: 'var(--color-text-primary)' }}>
           Lähetämme yhdistämislinkin sähköpostiisi. Voit avata sen toisella laitteella jatkaaksesi
           peliäsi.
         </p>
@@ -105,8 +105,8 @@ export function SyncModalSubViews({
   if (mode === 'sent') {
     return (
       <div className="space-y-4 text-sm text-center" style={{ color: 'var(--color-text-primary)' }}>
-        <p className="font-medium m-0">Linkki lähetetty osoitteeseen {emailInput}!</p>
-        <p className="m-0" style={{ color: 'var(--color-text-primary)' }}>
+        <p className="font-medium">Linkki lähetetty osoitteeseen {emailInput}!</p>
+        <p style={{ color: 'var(--color-text-primary)' }}>
           Avaa linkki sillä laitteella tai selaimella, johon haluat siirtää sanapelisi.
         </p>
         <button
@@ -124,11 +124,10 @@ export function SyncModalSubViews({
   if (mode === 'confirmUnlink') {
     return (
       <div className="space-y-4 text-sm" style={{ color: 'var(--color-text-primary)' }}>
-        <p className="font-semibold m-0" style={{ color: 'var(--color-text-primary)' }}>
+        <p className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>
           Haluatko lopettaa synkronoinnin?
         </p>
         <p
-          className="m-0"
           style={{
             color: 'var(--color-text-primary)',
             fontSize: '0.78rem',
@@ -170,11 +169,10 @@ export function SyncModalSubViews({
 
   return (
     <div className="space-y-4 text-sm" style={{ color: 'var(--color-text-primary)' }}>
-      <p className="font-semibold m-0" style={{ color: 'var(--color-error)' }}>
+      <p className="font-semibold" style={{ color: 'var(--color-error)' }}>
         Haluatko varmasti nollata tämän laitteen pelitiedot?
       </p>
       <p
-        className="m-0"
         style={{
           color: 'var(--color-text-primary)',
           fontSize: '0.78rem',
