@@ -29,12 +29,16 @@ describe('GET /api/health (Kysely + Hono RPC integration)', () => {
     });
   });
 
-  it('counts only active (is_active = 1) puzzles and reports 0 days_remaining after cycle wrap-around', async () => {
+  const countPuzzles = async () =>
+    (await harness.db.selectFrom('puzzles').select('slot').execute()).length;
+
+  it('counts only active (is_active = 1) puzzles', async () => {
     await harness.seed();
+    const seeded = await countPuzzles();
     await harness.db
       .insertInto('puzzles')
       .values({
-        slot: 3,
+        slot: seeded + 1,
         letters: 'a,i,o,p,r,s,t',
         center: 'a',
         is_active: 0,
@@ -45,14 +49,13 @@ describe('GET /api/health (Kysely + Hono RPC integration)', () => {
     const body = await res.json();
 
     expect(body.version).toBe(APP_VERSION);
-    expect(body.total_puzzles).toBe(2);
-    // Default seed epoch is 2026-01-01 with 2 puzzles -> wrapped past Cycle 1
-    expect(body.days_remaining).toBe(0);
+    expect(body.total_puzzles).toBe(seeded);
   });
 
   it('counts down days_remaining in an active cycle and returns 0 once daysSinceEpoch >= totalActive', async () => {
     await harness.seed();
     const today = getHelsinkiDateString();
+    const total = await countPuzzles();
 
     const setEpochAndFetch = async (epochDate: string) => {
       await harness.db
@@ -65,15 +68,15 @@ describe('GET /api/health (Kysely + Hono RPC integration)', () => {
       return HealthResponseSchema.parse(await res.json());
     };
 
-    // Pre-epoch: all 2 active puzzles remain
-    expect((await setEpochAndFetch(addDaysToIsoDate(today, 3))).days_remaining).toBe(2);
-    // Day 0 (epoch === today): 2 days remain (today + tomorrow)
-    expect((await setEpochAndFetch(today)).days_remaining).toBe(2);
-    // Day 1 (last fresh day): 1 day remains
-    expect((await setEpochAndFetch(addDaysToIsoDate(today, -1))).days_remaining).toBe(1);
-    // Day 2 (exact wrap, daysSinceEpoch === totalActive): 0 days remain
-    expect((await setEpochAndFetch(addDaysToIsoDate(today, -2))).days_remaining).toBe(0);
-    // Day 10 (well past wrap): stays 0 instead of resetting
-    expect((await setEpochAndFetch(addDaysToIsoDate(today, -10))).days_remaining).toBe(0);
+    // Pre-epoch: every active puzzle remains
+    expect((await setEpochAndFetch(addDaysToIsoDate(today, 3))).days_remaining).toBe(total);
+    // Day 0 (epoch === today): today counts as remaining
+    expect((await setEpochAndFetch(today)).days_remaining).toBe(total);
+    // Last fresh day: 1 day remains
+    expect((await setEpochAndFetch(addDaysToIsoDate(today, 1 - total))).days_remaining).toBe(1);
+    // Exact wrap (daysSinceEpoch === totalActive): 0 days remain
+    expect((await setEpochAndFetch(addDaysToIsoDate(today, -total))).days_remaining).toBe(0);
+    // Well past wrap: stays 0 instead of resetting
+    expect((await setEpochAndFetch(addDaysToIsoDate(today, -total - 8))).days_remaining).toBe(0);
   });
 });
