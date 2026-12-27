@@ -42,6 +42,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
   const fetchTransferTicket = useCallback(() => {
     setIsTicketLoading(true);
     setTicketError(null);
+    useAuthStore.getState().clearError();
     void useAuthStore
       .getState()
       .requestTransferTicket()
