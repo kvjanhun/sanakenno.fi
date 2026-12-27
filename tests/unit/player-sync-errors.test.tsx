@@ -100,6 +100,29 @@ describe('Sync dialogs show only real codes and Finnish errors', () => {
     });
   });
 
+  it('drops an old pairing error when a new code is requested', async () => {
+    logIn(null);
+    const net = stubNetwork({
+      '/transfer/ticket': offline,
+      '/transfer/use': json(400, { error: 'Tunniste on vanhentunut' }),
+    });
+    render(<SyncModal show={true} onClose={vi.fn()} />);
+    await screen.findByRole('button', { name: CREATE });
+    fireEvent.change(screen.getByLabelText(/6-numeroinen koodi/i), {
+      target: { value: '111-222' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Yhdistä' }));
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Tunniste on vanhentunut');
+    });
+
+    net.routes['/transfer/ticket'] = ticketOk;
+    fireEvent.click(screen.getByRole('button', { name: CREATE }));
+
+    expect(await screen.findByText('123-456')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('passes the server rate limit message through and forgets it on close', async () => {
     logIn(null);
     const net = stubNetwork({
