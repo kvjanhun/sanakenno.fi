@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deriveHintData } from '@sanakenno/shared';
 import { HintPanels } from '../../packages/web/src/features/gameplay/HintPanels.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
@@ -171,5 +171,55 @@ describe('Vihjeet Clues Deck & Granular Unlocks (Spec 16)', () => {
     fireEvent.click(screen.getByTestId('show-hints-button'));
     expect(screen.getByTestId('tier-tab-2')).toBeInTheDocument();
     expect(screen.getByTestId('hide-hints-button')).toBeInTheDocument();
+  });
+
+  describe('clue scroller overflow cue', () => {
+    const geometry = { scrollHeight: 136, clientHeight: 136 };
+
+    beforeEach(() => {
+      for (const key of ['scrollHeight', 'clientHeight'] as const) {
+        vi.spyOn(HTMLElement.prototype, key, 'get').mockImplementation(() => geometry[key]);
+      }
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    const openClues = () => {
+      render(
+        <HintPanels
+          hintsUnlocked={new Set(['tier2', 'pairs', 'tier4'])}
+          onUnlock={vi.fn()}
+          hintData={sampleHintData}
+        />,
+      );
+      fireEvent.click(screen.getByTestId('tier-tab-2'));
+      return screen.getByTestId('clue-scroller');
+    };
+
+    it('marks more content below, is focusable, and clears the mark at the end', () => {
+      geometry.scrollHeight = 220;
+      const scroller = openClues();
+
+      expect(scroller).toHaveAttribute('data-more-below', 'true');
+      expect(scroller).toHaveAttribute('tabindex', '0');
+      expect(screen.getByRole('region', { name: 'Vihjeet' })).toBe(scroller);
+      expect(screen.getByTestId('clue-scroller-cue')).toBeInTheDocument();
+
+      scroller.scrollTop = 84;
+      fireEvent.scroll(scroller);
+
+      expect(scroller).not.toHaveAttribute('data-more-below');
+      expect(scroller).toHaveAttribute('tabindex', '0');
+      expect(screen.queryByTestId('clue-scroller-cue')).not.toBeInTheDocument();
+    });
+
+    it('shows no cue and takes no focus when the clues fit', () => {
+      geometry.scrollHeight = 136;
+      const scroller = openClues();
+
+      expect(scroller).not.toHaveAttribute('data-more-below');
+      expect(scroller).not.toHaveAttribute('tabindex');
+      expect(screen.queryByRole('region', { name: 'Vihjeet' })).not.toBeInTheDocument();
+      expect(screen.queryByTestId('clue-scroller-cue')).not.toBeInTheDocument();
+    });
   });
 });

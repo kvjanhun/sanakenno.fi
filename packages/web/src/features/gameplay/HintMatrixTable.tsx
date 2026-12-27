@@ -25,7 +25,11 @@ export function HintMatrixTable({
 }: HintMatrixTableProps): React.JSX.Element {
   // Adaptive column width: generous breathing room (up to 32px) for typical puzzles,
   // dynamically tightening down to 17px when up to 16 columns must fit within 332px mobile width.
-  const colWidth = Math.max(17, Math.min(32, Math.floor(272 / Math.max(1, activeLengths.length))));
+  // Narrower screens share what is left after page padding and the two fixed columns (88px).
+  const colCount = Math.max(1, activeLengths.length);
+  const colWidth = Math.max(17, Math.min(32, Math.floor(272 / colCount)));
+  const width = `min(${colWidth}px, calc((100vw - 88px) / ${colCount}))`;
+  const colStyle = { width, minWidth: width, maxWidth: width };
 
   return (
     <div className="relative w-full h-full flex flex-col items-start justify-start">
@@ -42,14 +46,7 @@ export function HintMatrixTable({
           <col className="w-[28px] min-w-[28px] max-w-[28px]" />
           <col className="w-[32px] min-w-[32px] max-w-[32px]" />
           {activeLengths.map((len) => (
-            <col
-              key={len}
-              style={{
-                width: `${colWidth}px`,
-                minWidth: `${colWidth}px`,
-                maxWidth: `${colWidth}px`,
-              }}
-            />
+            <col key={len} style={colStyle} />
           ))}
         </colgroup>
         <thead>
@@ -68,9 +65,7 @@ export function HintMatrixTable({
                   key={len}
                   className="font-semibold pb-1 text-center text-[11px]"
                   style={{
-                    width: `${colWidth}px`,
-                    minWidth: `${colWidth}px`,
-                    maxWidth: `${colWidth}px`,
+                    ...colStyle,
                     color:
                       isRevealed && !lenDone ? 'var(--color-accent)' : 'var(--color-text-tertiary)',
                   }}
@@ -112,9 +107,7 @@ export function HintMatrixTable({
                       key={len}
                       className="text-center py-[1px]"
                       style={{
-                        width: `${colWidth}px`,
-                        minWidth: `${colWidth}px`,
-                        maxWidth: `${colWidth}px`,
+                        ...colStyle,
                         color: show ? 'var(--color-text-primary)' : FAINT,
                         fontWeight: show ? 600 : 400,
                       }}

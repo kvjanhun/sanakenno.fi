@@ -401,6 +401,16 @@ html {
   -webkit-mask-image: linear-gradient(to right, transparent 0, black 24px);
 }
 
+.clue-scroller[data-more-below='true'] {
+  mask-image: linear-gradient(to top, transparent 0, black 24px);
+  -webkit-mask-image: linear-gradient(to top, transparent 0, black 24px);
+}
+
+.clue-scroller:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
 @keyframes collapsible-reveal {
   from {
     opacity: 0;

@@ -1,4 +1,6 @@
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { DerivedHintData, PairEntry, SuffixEntry } from './hints.js';
+import { ChevronDownIcon } from './icons.js';
 
 /** Legacy constant preserved for compatibility. */
 export const MAX_SUFFIX_CELLS = 30;
@@ -283,6 +285,64 @@ export function SuffixClues({ suffixes }: { suffixes: SuffixEntry[] }): React.JS
   );
 }
 
+/**
+ * Scroll area for the clues inside the fixed-height deck. Fades the bottom edge
+ * and shows a chevron while more follows; focusable only when it can scroll.
+ */
+export function ClueScroller({ children }: { children: ReactNode }): React.JSX.Element {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [overflowing, setOverflowing] = useState(false);
+  const [moreBelow, setMoreBelow] = useState(false);
+
+  const measure = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setOverflowing(el.scrollHeight > el.clientHeight + 1);
+    setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+  };
+
+  useLayoutEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+
+    measure();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [children]);
+
+  return (
+    <>
+      <div
+        ref={scrollerRef}
+        data-testid="clue-scroller"
+        data-more-below={moreBelow ? 'true' : undefined}
+        className="clue-scroller w-full flex-1 min-h-0 overflow-y-auto overflow-x-hidden"
+        style={{ scrollbarWidth: 'thin' }}
+        onScroll={measure}
+        tabIndex={overflowing ? 0 : undefined}
+        role={overflowing ? 'region' : undefined}
+        aria-label={overflowing ? 'Vihjeet' : undefined}
+      >
+        {children}
+      </div>
+      {moreBelow && (
+        <span
+          data-testid="clue-scroller-cue"
+          aria-hidden="true"
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 pointer-events-none"
+          style={{ color: 'var(--color-accent)' }}
+        >
+          <ChevronDownIcon size={14} className="block" />
+        </span>
+      )}
+    </>
+  );
+}
+
 /** Complete 3-module Vihjeet clues container. */
 export function WordClues({
   data,
@@ -307,7 +367,7 @@ export function WordClues({
   return (
     <div
       data-testid="hint-content-vihjeet"
-      className="w-full h-full flex flex-col justify-between pt-0.5 pb-2"
+      className="w-full min-h-full flex flex-col justify-between pt-0.5 pb-2"
     >
       {/* 1. Pangrams */}
       <div

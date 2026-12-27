@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { HintMatrixTable } from './HintMatrixTable.js';
-import { LevelPips, LockedHintCard, WordClues } from './HintParts.js';
+import { ClueScroller, LevelPips, LockedHintCard, WordClues } from './HintParts.js';
 import { useHintData, type DerivedHintData } from './hints.js';
 import { BulbIcon, ChevronDownIcon, CloseIcon } from './icons.js';
 import { useUiStore } from './useUiStore.js';
@@ -67,7 +67,10 @@ export function HintPanels({
       style={{ color: 'var(--color-text-primary)', fontVariantNumeric: 'tabular-nums' }}
       data-testid="hint-words-counter"
     >
-      {data.wordsRemaining}/{data.wordCount} <span className="font-normal">sanaa jäljellä</span>
+      {data.wordsRemaining}/{data.wordCount}{' '}
+      <span className="font-normal">
+        <span className="max-[375px]:hidden">sanaa </span>jäljellä
+      </span>
     </span>
   );
 
@@ -225,7 +228,7 @@ export function HintPanels({
         data-testid={testId}
         aria-pressed={active}
         onClick={() => setActiveTab(tab)}
-        className="cursor-pointer border-none rounded-md px-2.5 py-1 text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 shrink-0"
+        className="cursor-pointer border-none rounded-md px-2.5 max-[375px]:px-1.5 py-1 text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 shrink-0"
         style={{
           backgroundColor: active ? 'var(--color-bg-primary)' : 'transparent',
           color: active ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
@@ -280,7 +283,7 @@ export function HintPanels({
       </div>
 
       {/* Content */}
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+      <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
         {activeTab === 'matrix' &&
           (matrixLevel === 0 ? (
             <LockedHintCard
@@ -305,7 +308,7 @@ export function HintPanels({
           ))}
 
         {activeTab === 'hints' && (
-          <div className="w-full h-full flex flex-col justify-start">
+          <ClueScroller>
             <WordClues
               data={data}
               hasPangrams={hasPangrams}
@@ -315,7 +318,7 @@ export function HintPanels({
               onUnlockPairs={() => onUnlock('pairs')}
               onUnlockSuffixes={() => onUnlock('tier4')}
             />
-          </div>
+          </ClueScroller>
         )}
       </div>
     </div>
