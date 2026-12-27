@@ -404,4 +404,36 @@ describe('Admin Puzzle Freeze Guards, Block Normalization & Saved Variations (Sp
     expect(unfrozenData.saved_max_score).toBeGreaterThan(0);
     expect(unfrozenData.frozen_words).toBeUndefined();
   });
+
+  it('rejects invalid letters and centers with 400 and writes nothing', async () => {
+    const invalid = [
+      { letters: 'a,i,o,p,r,s', center: 'a' },
+      { letters: 'a,a,i,o,p,r,s', center: 'a' },
+      // 8 entries, 7 unique: only the length check can reject this
+      { letters: 'a,a,i,o,p,r,s,t', center: 'a' },
+      { letters: 'a,i,o,p,r,s,t', center: 'k' },
+      { letters: 'a,e,i,k,l,n,1', center: 'a' },
+    ];
+    for (const puzzle of invalid) {
+      const res = await harness.client.api.admin.puzzle.$post(
+        { json: { ...puzzle, force: true } },
+        { headers: adminHeaders() },
+      );
+      expect(res.status, `${puzzle.letters} / ${puzzle.center}`).toBe(400);
+    }
+
+    const centerRes = await harness.client.api.admin.puzzle.center.$post(
+      { json: { slot: 3, center: 'o' } },
+      { headers: adminHeaders() },
+    );
+    expect(centerRes.status).toBe(400);
+
+    const rows = await harness.db
+      .selectFrom('puzzles')
+      .select(['slot', 'center'])
+      .orderBy('slot', 'asc')
+      .execute();
+    expect(rows).toHaveLength(4);
+    expect(rows[2]).toEqual({ slot: 3, center: 'k' });
+  });
 });

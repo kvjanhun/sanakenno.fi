@@ -101,7 +101,7 @@ describe('Admin Auth & Puzzle Editor (Kysely + Hono integration)', () => {
       expect(res.status).toBe(401);
     });
 
-    it('changes admin password and invalidates previous sessions', async () => {
+    it('changes admin password and accepts the new one at login', async () => {
       const changeRes = await harness.client.api.auth['change-password'].$post(
         {
           json: {
