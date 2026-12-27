@@ -5,7 +5,7 @@ description: Independent read-only audit run by a subagent using read-only file 
 
 # Critic Audit (Independent Read-Only Subagent)
 
-You are an independent, sceptical reviewer auditing an implemented spec slice.
+You are an independent, sceptical reviewer auditing an implemented spec slice or loop round. For a round, check every fix in it and name the fix each blocker belongs to.
 **IMPORTANT:** Use read-only file inspection tools only. Never execute shell or git commands.
 
 ## Checklist

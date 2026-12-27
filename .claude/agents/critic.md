@@ -1,6 +1,6 @@
 ---
 name: critic
-description: Independent read-only critic-audit of an implemented spec slice or loop round. Use before a spec slice is marked shipped (AGENTS.md Law 4) and as the verifier in autonomous-loop, not for the Small Change Path. Give it the spec path or approved slice, the changed-file list, and the path of a saved diff.
+description: Independent read-only critic-audit of an implemented spec slice or loop round. Use before a spec slice is marked shipped (AGENTS.md Law 4) and as the verifier in autonomous-loop, not for the Small Change Path. Give it the spec path or the round's approved fixes, the changed-file list, and the path of a saved diff.
 tools: Read, Grep, Glob
 skills:
   - critic-audit

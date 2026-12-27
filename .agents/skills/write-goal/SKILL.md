@@ -41,18 +41,19 @@ Constraints: never push to main or merge; never skip, delete or weaken a test or
 Stop early if a product or UX decision, missing access or a broken environment blocks the work: commit what is finished and write "BLOCKED: <reason>". Otherwise stop after <40> turns and report what is left.
 ```
 
-**Loop** (without a number to reach, drop the `Done when` line and the words in brackets):
+**Loop** (without a number to reach, drop the `Done when` line; fill in or drop the words in brackets):
 
 ```text
 /goal Follow .agents/skills/autonomous-loop/SKILL.md with this Frame.
 Lens: <area>
 Red lines: <files, behaviour or dependencies that must not change>; all PROJECT_MAP.md invariants; no DB migrations; no new dependencies
 Budget: max_rounds <3>
+[Candidates: <draft PR whose Approved, Not Done list to continue>]
 Done when: <command> reports <value> (today: <value>)
 Models: balanced
 Version History: Skip
 The run is complete when this conversation shows all of these:
-1. [The Done when result, or] every slice the skeptic approved recorded as accepted or rejected, or an early stop that the skill defines (such as NO_FINDINGS or 0 approved).
+1. [The Done when result, or] every fix the skeptic approved recorded as accepted, rejected or Approved, Not Done, or an early stop that the skill defines (such as NO_FINDINGS or 0 approved).
 2. A latest critic-audit verdict of "VERDICT: PASS" for each accepted round.
 3. If any round was accepted: after the last commit, `pnpm run check:agent` exiting 0, then `git status --short` printing nothing, and the draft pull request URL.
 4. The Curation Brief, including rejected ideas with reasons.
