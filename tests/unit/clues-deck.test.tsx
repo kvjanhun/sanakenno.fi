@@ -1,8 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deriveHintData } from '@sanakenno/shared';
 import { HintPanels } from '../../packages/web/src/features/gameplay/HintPanels.js';
-import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
+import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
+import {
+  HINT_NUDGE_AUTO_DISMISS_MS,
+  useUiStore,
+} from '../../packages/web/src/features/gameplay/useUiStore.js';
 
 describe('Vihjeet Clues Deck & Granular Unlocks (Spec 16)', () => {
   beforeEach(() => {
@@ -171,6 +175,76 @@ describe('Vihjeet Clues Deck & Granular Unlocks (Spec 16)', () => {
     fireEvent.click(screen.getByTestId('show-hints-button'));
     expect(screen.getByTestId('tier-tab-2')).toBeInTheDocument();
     expect(screen.getByTestId('hide-hints-button')).toBeInTheDocument();
+  });
+
+  describe('compact deck on short screens', () => {
+    const deck = () => screen.getByTestId('hint-deck');
+    const showNudge = () => act(() => useUiStore.getState().showHintNudge());
+    const timeOut = () => act(() => void vi.advanceTimersByTime(HINT_NUDGE_AUTO_DISMISS_MS));
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      useUiStore.getState().resetUi();
+      render(<HintPanels hintsUnlocked={new Set()} onUnlock={vi.fn()} hintData={sampleHintData} />);
+    });
+    afterEach(() => {
+      act(() => useGameStore.getState().reset());
+      vi.useRealTimers();
+    });
+
+    it('is compact only while hints are hidden', () => {
+      expect(deck()).toHaveAttribute('data-compact');
+      fireEvent.click(screen.getByTestId('show-hints-button'));
+      expect(deck()).not.toHaveAttribute('data-compact');
+      fireEvent.click(screen.getByTestId('hide-hints-button'));
+      expect(deck()).toHaveAttribute('data-compact');
+    });
+
+    it('keeps full height while the nudge shows and after it times out, until hints are opened and hidden', () => {
+      showNudge();
+      expect(deck()).not.toHaveAttribute('data-compact');
+      timeOut();
+      expect(screen.queryByTestId('hint-nudge-bubble')).not.toBeInTheDocument();
+      expect(deck()).not.toHaveAttribute('data-compact');
+
+      fireEvent.click(screen.getByTestId('show-hints-button'));
+      fireEvent.click(screen.getByTestId('hide-hints-button'));
+      expect(deck()).toHaveAttribute('data-compact');
+    });
+
+    it('is compact again once the player closes or opts out of the nudge', () => {
+      showNudge();
+      fireEvent.click(screen.getByRole('button', { name: 'Sulje vinkki' }));
+      expect(deck()).toHaveAttribute('data-compact');
+
+      showNudge();
+      expect(deck()).not.toHaveAttribute('data-compact');
+      fireEvent.click(screen.getByTestId('hint-nudge-opt-out'));
+      expect(deck()).toHaveAttribute('data-compact');
+    });
+
+    it('is compact again after the puzzle changes', async () => {
+      const load = async (slot: number) => {
+        const puzzle = {
+          center: 'a',
+          letters: ['a', 'e', 'i', 'k', 'l', 'n', 's'],
+          word_hashes: [],
+          hint_data: { word_count: 1, pangram_count: 0, by_letter: {}, by_length: {}, by_pair: {} },
+          max_score: 25,
+          puzzle_number: slot,
+          display_number: slot,
+          total_puzzles: 10,
+        };
+        await act(() => useGameStore.getState().loadPuzzle(puzzle));
+      };
+      await load(1);
+      showNudge();
+      timeOut();
+      expect(deck()).not.toHaveAttribute('data-compact');
+
+      await load(2);
+      expect(deck()).toHaveAttribute('data-compact');
+    });
   });
 
   describe('clue scroller overflow cue', () => {

@@ -3,6 +3,7 @@ import { HintMatrixTable } from './HintMatrixTable.js';
 import { ClueScroller, LevelPips, LockedHintCard, WordClues } from './HintParts.js';
 import { useHintData, type DerivedHintData } from './hints.js';
 import { BulbIcon, ChevronDownIcon, CloseIcon } from './icons.js';
+import { useGameStore } from './useGameStore.js';
 import { useUiStore } from './useUiStore.js';
 
 export interface HintPanelsProps {
@@ -13,8 +14,167 @@ export interface HintPanelsProps {
 
 export type HintTabType = 'matrix' | 'hints';
 
-/** Fixed deck height so the honeycomb never moves when levels open. */
+/**
+ * Fixed deck height so the honeycomb never moves when levels open. On short screens tokens.css
+ * shrinks the closed deck (`data-compact`), so there the honeycomb moves when hints open or close.
+ */
 const DECK_HEIGHT = '172px';
+
+/**
+ * The deck while hints are hidden. Mounted per puzzle, so opening hints or changing puzzle
+ * releases the held height.
+ */
+function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.Element {
+  const setHidden = useUiStore((s) => s.setHintsHidden);
+  const hintNudgeVisible = useUiStore((s) => s.hintNudgeVisible);
+  const dismissHintNudge = useUiStore((s) => s.dismissHintNudge);
+  const dismissHintNudgeForever = useUiStore((s) => s.dismissHintNudgeForever);
+  // The bubble times out on its own; shrinking the deck then would move the letters mid-tap.
+  const [held, setHeld] = useState(false);
+  if (hintNudgeVisible && !held) setHeld(true);
+  const fullHeight = hintNudgeVisible || held;
+
+  return (
+    <div
+      data-testid="hint-deck"
+      data-compact={fullHeight ? undefined : true}
+      className="hint-deck w-full flex flex-col select-none relative"
+      style={{
+        height: DECK_HEIGHT,
+        minHeight: DECK_HEIGHT,
+        maxHeight: DECK_HEIGHT,
+        overflow: 'visible',
+        fontFamily: 'var(--font-sans)',
+        marginTop: '4px',
+        marginBottom: '0.5rem',
+      }}
+    >
+      <div className="flex items-center justify-between shrink-0 mb-1.5" style={{ height: '30px' }}>
+        <div className="flex items-center">{counter}</div>
+        <button
+          type="button"
+          data-testid="show-hints-button"
+          aria-label="Näytä avut"
+          title="Näytä avut"
+          onClick={() => setHidden(false)}
+          className="cursor-pointer border-none bg-transparent rounded-md pl-2 pr-1 h-7 -mr-1 inline-flex items-center gap-1 text-[12px] font-semibold transition-colors hover:bg-[var(--color-bg-secondary)]"
+          style={{ color: 'var(--color-text-primary)' }}
+        >
+          <span>Näytä avut</span>
+          <span className="w-5 h-7 inline-flex items-center justify-center">
+            <ChevronDownIcon size={16} strokeWidth={2.5} />
+          </span>
+        </button>
+      </div>
+
+      {hintNudgeVisible && (
+        <div className="flex justify-end pt-1 relative z-10">
+          <div
+            role="status"
+            aria-live="polite"
+            data-testid="hint-nudge-bubble"
+            className="animate-announcement-in relative w-full max-w-[316px] rounded-xl px-3 py-2.5 flex flex-col gap-2"
+            style={{
+              backgroundColor: 'var(--color-bg-surface)',
+              border:
+                'var(--border-width-strong) solid color-mix(in srgb, var(--color-accent) 48%, var(--color-border))',
+              boxShadow: '0 6px 18px var(--color-button-shadow)',
+            }}
+          >
+            <span
+              aria-hidden="true"
+              className="w-2.5 h-2.5 rotate-45 pointer-events-none"
+              style={{
+                position: 'absolute',
+                top: '-6px',
+                right: '36px',
+                backgroundColor: 'var(--color-bg-surface)',
+                borderTop:
+                  'var(--border-width-strong) solid color-mix(in srgb, var(--color-accent) 48%, var(--color-border))',
+                borderLeft:
+                  'var(--border-width-strong) solid color-mix(in srgb, var(--color-accent) 48%, var(--color-border))',
+              }}
+            />
+
+            <div className="flex items-start gap-2.5 pr-5">
+              <div
+                className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                style={{
+                  backgroundColor:
+                    'color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-primary))',
+                  color: 'var(--color-accent)',
+                }}
+              >
+                <BulbIcon size={15} style={{ marginLeft: 0 }} />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div
+                  className="text-xs font-bold leading-snug"
+                  style={{ color: 'var(--color-text-primary)' }}
+                >
+                  Jumissa?
+                </div>
+                <p
+                  className="text-xs leading-snug m-0 mt-0.5"
+                  style={{ color: 'var(--color-text-primary)' }}
+                >
+                  Kokeile Avut-valikkoa — saat vihjeitä sanoihin.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5">
+              <button
+                type="button"
+                onClick={() => setHidden(false)}
+                className="h-7 px-2.5 rounded-lg border-none text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 active:scale-95 shrink-0"
+                style={{
+                  backgroundColor: 'var(--color-accent)',
+                  color: 'var(--color-on-accent)',
+                }}
+              >
+                Avaa avut
+              </button>
+
+              <label
+                className="inline-flex items-center gap-1.5 min-h-[28px] text-[11px] leading-tight cursor-pointer select-none"
+                style={{ color: 'var(--color-text-primary)' }}
+              >
+                <input
+                  type="checkbox"
+                  data-testid="hint-nudge-opt-out"
+                  checked={false}
+                  onChange={(e) => {
+                    if (!e.target.checked) return;
+                    setHeld(false);
+                    dismissHintNudgeForever();
+                  }}
+                  className="w-3.5 h-3.5 rounded shrink-0 cursor-pointer"
+                  style={{ accentColor: 'var(--color-accent)' }}
+                />
+                <span>Selvä, älä näytä uudelleen.</span>
+              </label>
+            </div>
+
+            <button
+              type="button"
+              aria-label="Sulje vinkki"
+              onClick={() => {
+                setHeld(false);
+                dismissHintNudge();
+              }}
+              className="absolute top-2 right-2 w-6 h-6 rounded-md border-none bg-transparent inline-flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--color-bg-secondary)]"
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
+              <CloseIcon size={14} />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function HintPanels({
   hintsUnlocked,
@@ -24,12 +184,10 @@ export function HintPanels({
   const storeHintData = useHintData();
   const data = propHintData ?? storeHintData;
   const [activeTab, setActiveTab] = useState<HintTabType>('matrix');
+  const puzzleNumber = useGameStore((s) => s.puzzle?.puzzle_number);
   const hidden = useUiStore((s) => s.hintsHidden);
   const setHidden = useUiStore((s) => s.setHintsHidden);
-  const hintNudgeVisible = useUiStore((s) => s.hintNudgeVisible);
   const showHintNudge = useUiStore((s) => s.showHintNudge);
-  const dismissHintNudge = useUiStore((s) => s.dismissHintNudge);
-  const dismissHintNudgeForever = useUiStore((s) => s.dismissHintNudgeForever);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -74,145 +232,7 @@ export function HintPanels({
     </span>
   );
 
-  if (hidden) {
-    return (
-      <div
-        data-testid="hint-deck"
-        className="w-full flex flex-col select-none relative"
-        style={{
-          height: DECK_HEIGHT,
-          minHeight: DECK_HEIGHT,
-          maxHeight: DECK_HEIGHT,
-          overflow: 'visible',
-          fontFamily: 'var(--font-sans)',
-          marginTop: '4px',
-          marginBottom: '0.5rem',
-        }}
-      >
-        <div
-          className="flex items-center justify-between shrink-0 mb-1.5"
-          style={{ height: '30px' }}
-        >
-          <div className="flex items-center">{counter}</div>
-          <button
-            type="button"
-            data-testid="show-hints-button"
-            aria-label="Näytä avut"
-            title="Näytä avut"
-            onClick={() => setHidden(false)}
-            className="cursor-pointer border-none bg-transparent rounded-md pl-2 pr-1 h-7 -mr-1 inline-flex items-center gap-1 text-[12px] font-semibold transition-colors hover:bg-[var(--color-bg-secondary)]"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
-            <span>Näytä avut</span>
-            <span className="w-5 h-7 inline-flex items-center justify-center">
-              <ChevronDownIcon size={16} strokeWidth={2.5} />
-            </span>
-          </button>
-        </div>
-
-        {hintNudgeVisible && (
-          <div className="flex justify-end pt-1 relative z-10">
-            <div
-              role="status"
-              aria-live="polite"
-              data-testid="hint-nudge-bubble"
-              className="animate-announcement-in relative w-full max-w-[316px] rounded-xl px-3 py-2.5 flex flex-col gap-2"
-              style={{
-                backgroundColor: 'var(--color-bg-surface)',
-                border:
-                  'var(--border-width-strong) solid color-mix(in srgb, var(--color-accent) 48%, var(--color-border))',
-                boxShadow: '0 6px 18px var(--color-button-shadow)',
-              }}
-            >
-              <span
-                aria-hidden="true"
-                className="w-2.5 h-2.5 rotate-45 pointer-events-none"
-                style={{
-                  position: 'absolute',
-                  top: '-6px',
-                  right: '36px',
-                  backgroundColor: 'var(--color-bg-surface)',
-                  borderTop:
-                    'var(--border-width-strong) solid color-mix(in srgb, var(--color-accent) 48%, var(--color-border))',
-                  borderLeft:
-                    'var(--border-width-strong) solid color-mix(in srgb, var(--color-accent) 48%, var(--color-border))',
-                }}
-              />
-
-              <div className="flex items-start gap-2.5 pr-5">
-                <div
-                  className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                  style={{
-                    backgroundColor:
-                      'color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-primary))',
-                    color: 'var(--color-accent)',
-                  }}
-                >
-                  <BulbIcon size={15} style={{ marginLeft: 0 }} />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div
-                    className="text-xs font-bold leading-snug"
-                    style={{ color: 'var(--color-text-primary)' }}
-                  >
-                    Jumissa?
-                  </div>
-                  <p
-                    className="text-xs leading-snug m-0 mt-0.5"
-                    style={{ color: 'var(--color-text-primary)' }}
-                  >
-                    Kokeile Avut-valikkoa — saat vihjeitä sanoihin.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5">
-                <button
-                  type="button"
-                  onClick={() => setHidden(false)}
-                  className="h-7 px-2.5 rounded-lg border-none text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 active:scale-95 shrink-0"
-                  style={{
-                    backgroundColor: 'var(--color-accent)',
-                    color: 'var(--color-on-accent)',
-                  }}
-                >
-                  Avaa avut
-                </button>
-
-                <label
-                  className="inline-flex items-center gap-1.5 min-h-[28px] text-[11px] leading-tight cursor-pointer select-none"
-                  style={{ color: 'var(--color-text-primary)' }}
-                >
-                  <input
-                    type="checkbox"
-                    data-testid="hint-nudge-opt-out"
-                    checked={false}
-                    onChange={(e) => {
-                      if (e.target.checked) dismissHintNudgeForever();
-                    }}
-                    className="w-3.5 h-3.5 rounded shrink-0 cursor-pointer"
-                    style={{ accentColor: 'var(--color-accent)' }}
-                  />
-                  <span>Selvä, älä näytä uudelleen.</span>
-                </label>
-              </div>
-
-              <button
-                type="button"
-                aria-label="Sulje vinkki"
-                onClick={dismissHintNudge}
-                className="absolute top-2 right-2 w-6 h-6 rounded-md border-none bg-transparent inline-flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--color-bg-secondary)]"
-                style={{ color: 'var(--color-text-secondary)' }}
-              >
-                <CloseIcon size={14} />
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
+  if (hidden) return <ClosedHintDeck key={puzzleNumber} counter={counter} />;
 
   const tabButton = (
     tab: HintTabType,

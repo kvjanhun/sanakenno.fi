@@ -418,6 +418,16 @@ html {
   -webkit-mask-image: linear-gradient(to right, transparent 0, black 24px);
 }
 
+/* Too short for the whole game: the closed hint deck gives its empty space to the honeycomb.
+   !important because the deck sets its full height inline. */
+@media (max-height: 769px) {
+  .hint-deck[data-compact] {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+  }
+}
+
 .clue-scroller[data-more-below='true'] {
   mask-image: linear-gradient(to top, transparent 0, black 24px);
   -webkit-mask-image: linear-gradient(to top, transparent 0, black 24px);
