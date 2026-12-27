@@ -4,7 +4,9 @@
     "date": "2026-12-27",
     "changes": [
       "Virheenkorjauksia ja parannuksia mm. arkistoon ja näppäimistösyötteisiin.",
-      "Useammassa ikkunassa auki olevat pelit päivittyvät nyt samanaikaisesti."
+      "Useammassa ikkunassa auki olevat pelit päivittyvät nyt samanaikaisesti.",
+      "Selkeytetty tekstejä ja värejä.",
+      "Parannettu pelattavuutta pienillä näytöillä."
     ]
   },
   {
