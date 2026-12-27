@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useUiStore } from '../gameplay/useUiStore.js';
 import { ModalShell } from '../modals/ModalShell.js';
 import { playerErrorMessage } from './player-error-message.js';
 import { SyncModalSubViews, type SyncSubViewMode } from './SyncModalSubViews.js';
@@ -103,6 +104,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
     if (!token) return;
     await useAuthStore.getState().useTransfer(token);
     if (!useAuthStore.getState().error) {
+      useUiStore.getState().showToast('Laite yhdistetty', 'ok', 3000);
       onClose();
     }
   }, [codeInput, onClose]);
@@ -142,7 +144,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
     >
       {isOptionsMode ? (
         <div className="space-y-4 text-sm" style={{ color: 'var(--color-text-primary)' }}>
-          <p className="m-0" style={{ color: 'var(--color-text-primary)' }}>
+          <p style={{ color: 'var(--color-text-primary)' }}>
             Pelitilanteesi tallentuu pilveen. Voit yhdistää toisen laitteen jakamalla koodin tai
             linkin.
           </p>
@@ -172,7 +174,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
             </span>
             {!ticketData && !isTicketLoading ? (
               <>
-                <p className="text-xs m-0" style={{ color: 'var(--color-text-primary)' }}>
+                <p className="text-xs" style={{ color: 'var(--color-text-primary)' }}>
                   Luo yhdistämiskoodi tai -linkki, jos haluat siirtää tämän laitteen pelitiedot
                   toiselle laitteelle.
                 </p>
@@ -251,7 +253,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                     </span>
                   </button>
                 </div>
-                <p className="text-[11px] m-0" style={{ color: 'var(--color-text-primary)' }}>
+                <p className="text-[11px]" style={{ color: 'var(--color-text-primary)' }}>
                   Kertakäyttöinen koodi ja linkki ovat voimassa 15 minuuttia.
                 </p>
                 <div className="flex flex-wrap gap-2 pt-0.5">

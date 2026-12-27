@@ -24,7 +24,6 @@ export function PaletteSwatches({
     <>
       {THEME_IDS.map((id: ThemeId) => {
         const selected = id === themeId;
-        const isMonoDark = id === 'mono' && scheme === 'dark';
         return (
           <button
             key={id}
@@ -46,11 +45,7 @@ export function PaletteSwatches({
             }}
           >
             {selected && (
-              <CheckIcon
-                size={16}
-                strokeWidth={3}
-                style={{ color: isMonoDark ? 'black' : 'white' }}
-              />
+              <CheckIcon size={16} strokeWidth={3} style={{ color: 'var(--color-on-accent)' }} />
             )}
           </button>
         );

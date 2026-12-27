@@ -4,7 +4,12 @@ import {
   type PlayerStats,
 } from '@sanakenno/shared';
 import { CheckIcon } from '../gameplay/icons.js';
-import { getTierToken, HexagonMedallion, TrophyIcon } from './achievementIcons.js';
+import {
+  getTierTextToken,
+  getTierToken,
+  HexagonMedallion,
+  TrophyIcon,
+} from './achievementIcons.js';
 
 export interface AchievementsListProps {
   stats: PlayerStats;
@@ -121,6 +126,9 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
         const isMaxCompleted = item.isCompleted;
         const isActivated = item.unlockedTier >= 1;
         const currentTierToken = item.currentTier ? getTierToken(item.currentTier.key) : undefined;
+        const currentTierText = item.currentTier
+          ? getTierTextToken(item.currentTier.key)
+          : undefined;
         const timelinePct = computeTimelineProgress(item);
 
         return (
@@ -163,7 +171,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                       className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider leading-none"
                       style={{
                         background: `color-mix(in srgb, ${currentTierToken} 18%, transparent)`,
-                        color: currentTierToken,
+                        color: currentTierText,
                         border: `var(--border-width) solid color-mix(in srgb, ${currentTierToken} 40%, transparent)`,
                       }}
                     >
@@ -185,9 +193,9 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                   className="text-xs font-sans font-bold tabular-nums leading-tight"
                   style={{
                     color: isMaxCompleted
-                      ? 'var(--color-tier-master)'
-                      : isActivated && currentTierToken
-                        ? currentTierToken
+                      ? getTierTextToken('master')
+                      : isActivated && currentTierText
+                        ? currentTierText
                         : 'var(--color-text-primary)',
                   }}
                 >
@@ -266,7 +274,9 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                       <span
                         className="text-[9.5px] font-bold mt-1 leading-tight tracking-tight"
                         style={{
-                          color: isUnlocked ? tokenColor : 'var(--color-text-tertiary)',
+                          color: isUnlocked
+                            ? getTierTextToken(tier.key)
+                            : 'var(--color-text-tertiary)',
                         }}
                       >
                         {tier.name}

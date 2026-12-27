@@ -51,10 +51,10 @@ export function ArchiveDayPanel({
         <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
           <div className="min-w-0">
             <div
-              className="h-5 text-sm font-semibold leading-none truncate flex items-center gap-1.5"
+              className="h-5 text-sm font-semibold leading-none truncate flex flex-wrap content-start items-center gap-x-1.5"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <span>{formatFinnishDate(entry.date)}</span>
+              <span className="h-5 flex items-center">{formatFinnishDate(entry.date)}</span>
               {entry.is_today && (
                 <span
                   className="text-[10px] font-semibold leading-none px-1.5 py-0.5 rounded"

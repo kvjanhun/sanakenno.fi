@@ -189,9 +189,9 @@ export function SettingsModal({
                   <span
                     className={
                       cloudStatus === 'active'
-                        ? 'text-[11px] font-semibold text-emerald-600 dark:text-emerald-400'
+                        ? 'text-[11px] font-semibold text-emerald-700 dark:text-emerald-400'
                         : cloudStatus === 'offline'
-                          ? 'text-[11px] font-semibold text-amber-600 dark:text-amber-400'
+                          ? 'text-[11px] font-semibold text-amber-700 dark:text-amber-400'
                           : 'text-[11px] font-semibold'
                     }
                     style={
@@ -263,7 +263,7 @@ export function SettingsModal({
 
           <Collapsible icon={ScaleIcon} title="Lisenssit">
             <div id="settings-licenses-panel" className="space-y-2">
-              <p className="text-[10px] m-0" style={{ color: 'var(--color-text-primary)' }}>
+              <p className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
                 Sanakenno käyttää seuraavia avoimen lähdekoodin kirjastoja ja aineistoja:
               </p>
               <div className="space-y-1">

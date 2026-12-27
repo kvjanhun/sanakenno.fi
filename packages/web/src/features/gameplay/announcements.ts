@@ -60,6 +60,13 @@ export function formatAnnouncementCount(value: number): string {
   return value >= 1000 ? value.toLocaleString('fi-FI') : String(value);
 }
 
+/** Target with its unit; a single "kerta" takes the Finnish nominative singular. */
+export function formatAchievementAmount(target: number, unit?: string): string {
+  if (target === 1 && unit === 'kertaa') return '1 kerta';
+  const unitSuffix = unit ? ` ${unit}` : '';
+  return `${formatAnnouncementCount(target)}${unitSuffix}`;
+}
+
 function findAchievementDef(idArg: unknown): AchievementDefinition {
   if (typeof idArg === 'string') {
     const match = ACHIEVEMENT_DEFINITIONS.find((d) => d.id === idArg);
@@ -94,13 +101,12 @@ export function triggerConsoleAnnouncement(
   if (kindKey === 'achievement' || kindKey === 'unlock') {
     const def = findAchievementDef(args[0] ?? 'total_words');
     const tier = findTier(def, args[1] ?? 'gold');
-    const unitSuffix = def.unit ? ` ${def.unit}` : '';
     item = {
       kind: 'achievement',
       category: 'achievement_unlocked',
       achievementId: def.id,
       title: def.title,
-      subtitle: `Uusi saavutus · ${formatAnnouncementCount(tier.target)}${unitSuffix}`,
+      subtitle: `Uusi saavutus · ${formatAchievementAmount(tier.target, def.unit)}`,
       tierKey: tier.key,
       tierName: tier.name,
     };

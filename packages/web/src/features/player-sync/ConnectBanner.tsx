@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useUiStore } from '../gameplay/useUiStore.js';
 import { ModalShell } from '../modals/ModalShell.js';
 import { playerErrorMessage } from './player-error-message.js';
 import { useAuthStore } from './useAuthStore.js';
@@ -37,6 +38,7 @@ export function ConnectBanner({ token, onClose }: ConnectBannerProps): React.JSX
         return;
       }
       setLoading(false);
+      useUiStore.getState().showToast('Laite yhdistetty', 'ok', 3000);
       onClose();
     } catch (err: unknown) {
       setError(playerErrorMessage(err, 'Yhdistäminen epäonnistui'));
@@ -54,7 +56,7 @@ export function ConnectBanner({ token, onClose }: ConnectBannerProps): React.JSX
       onClose={handleClose}
     >
       <div className="space-y-4 text-sm" style={{ color: 'var(--color-text-primary)' }}>
-        <p className="m-0" style={{ color: 'var(--color-text-primary)' }}>
+        <p style={{ color: 'var(--color-text-primary)' }}>
           Haluatko yhdistää tämän laitteen toiseen Sanakenno-tiliin? Kaikki löydetyt sanat ja
           tilastot yhdistetään.
         </p>

@@ -47,7 +47,7 @@ export function VersionHistoryModal({
         {MONTH_GROUPS.map((group) => (
           <section key={`${group.year}-${group.month}`} className="space-y-2">
             <h3
-              className="text-xs font-bold tracking-wide uppercase m-0"
+              className="text-xs font-bold tracking-wide uppercase"
               style={{ color: 'var(--color-text-primary)' }}
             >
               {group.label}

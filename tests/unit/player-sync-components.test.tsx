@@ -52,6 +52,7 @@ describe('Player Sync UI Components', () => {
         expect(mockUseTransfer).toHaveBeenCalledWith('sample-token-123');
         expect(onClose).toHaveBeenCalled();
       });
+      expect(useUiStore.getState().message).toBe('Laite yhdistetty');
     });
 
     it('stays open and renders inline error when useTransfer sets store error without throwing, and closes on Escape via ModalShell', async () => {
@@ -75,6 +76,7 @@ describe('Player Sync UI Components', () => {
         expect(screen.getByRole('alert')).toHaveTextContent('Virheellinen koodi');
       });
       expect(onClose).not.toHaveBeenCalled();
+      expect(useUiStore.getState().message).toBe('');
 
       // Escape closes via ModalShell
       fireEvent.keyDown(window, { key: 'Escape' });
@@ -83,6 +85,29 @@ describe('Player Sync UI Components', () => {
   });
 
   describe('SyncModal', () => {
+    it.each([
+      { error: null, message: 'Laite yhdistetty' },
+      { error: 'Virheellinen koodi', message: '' },
+    ])('shows "$message" after using a code when the store error is $error', async (outcome) => {
+      const useTransfer = vi.fn().mockImplementation(async () => {
+        useAuthStore.setState({ error: outcome.error });
+      });
+      useAuthStore.setState({ useTransfer });
+      const onClose = vi.fn();
+      render(<SyncModal show onClose={onClose} />);
+
+      fireEvent.change(screen.getByPlaceholderText('Esim. 123-456'), {
+        target: { value: '654-321' },
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Yhdistä' }));
+      });
+
+      expect(useTransfer).toHaveBeenCalledWith('654-321');
+      expect(useUiStore.getState().message).toBe(outcome.message);
+      expect(onClose).toHaveBeenCalledTimes(outcome.error ? 0 : 1);
+    });
+
     it('does not render when show is false', () => {
       render(<SyncModal show={false} onClose={vi.fn()} />);
       expect(screen.queryByText('Tämän laitteen yhdistämiskoodi')).not.toBeInTheDocument();
