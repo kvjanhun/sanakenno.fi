@@ -47,6 +47,8 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   desk('desktop-settings', 'view-settings'),
   desk('desktop-version-history', 'view-version-history'),
   desk('desktop-sync', 'view-sync'),
+  desk('desktop-sync-signed-in', 'view-sync-signed-in'),
+  desk('desktop-sync-remove', 'view-sync-remove'),
   desk('desktop-rules', 'view-rules'),
   desk('desktop-rules-bottom', 'view-rules-bottom'),
   desk('desktop-rules-device', 'view-rules-device'),
@@ -77,6 +79,8 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   mob('mobile-version-history-light', 'view-version-history-light'),
   mob('mobile-sync', 'view-sync'),
   mob('mobile-sync-light', 'view-sync-light'),
+  mob('mobile-sync-signed-in', 'view-sync-signed-in'),
+  mob('mobile-sync-remove', 'view-sync-remove'),
   mob('mobile-rules', 'view-rules'),
   mob('mobile-rules-light', 'view-rules-light'),
   mob('mobile-rules-bottom', 'view-rules-bottom'),
@@ -325,8 +329,18 @@ export function buildTargetActionSteps(action?: string): TargetEvalStep[] {
         await new Promise((r) => setTimeout(r, 100));
       }
     `;
+    const clickWhenShown = (label: string) => `
+      for (let i = 0; i < 30; i++) {
+        const btn = Array.from(document.querySelectorAll('dialog[open] button')).find((b) => b.textContent?.trim() === '${label}');
+        if (btn) { btn.click(); break; }
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    `;
+    // Creating a code signs the guest in, which shows the device controls.
+    const signIn = /signed-in|remove/.test(action) ? clickWhenShown('Luo yhdistämiskoodi') : '';
+    const openRemove = action.includes('remove') ? clickWhenShown('Poista muut laitteet') : '';
     steps.push({
-      expression: openDialogScript('Asetukset', openSyncFromSettings),
+      expression: openDialogScript('Asetukset', openSyncFromSettings + signIn + openRemove),
       awaitPromise: true,
       delayAfterMs: 400,
     });

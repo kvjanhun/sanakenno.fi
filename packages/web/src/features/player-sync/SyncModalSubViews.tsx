@@ -1,4 +1,5 @@
-export type SyncSubViewMode = 'email' | 'sent' | 'confirmUnlink' | 'confirmReset';
+export type SyncSubViewMode =
+  'email' | 'sent' | 'confirmUnlink' | 'confirmRemoveOthers' | 'confirmReset';
 
 export interface SyncModalSubViewsProps {
   mode: SyncSubViewMode;
@@ -9,6 +10,7 @@ export interface SyncModalSubViewsProps {
   onReturnToOptions: () => void;
   onSendEmail: () => Promise<void>;
   onUnlink: (clearLocalProgress: boolean) => Promise<void>;
+  onRemoveOthers: () => Promise<void>;
 }
 
 export function SyncModalSubViews({
@@ -20,6 +22,7 @@ export function SyncModalSubViews({
   onReturnToOptions,
   onSendEmail,
   onUnlink,
+  onRemoveOthers,
 }: SyncModalSubViewsProps): React.JSX.Element {
   if (mode === 'email') {
     return (
@@ -161,6 +164,64 @@ export function SyncModalSubViews({
             }}
           >
             {isLoading ? 'Lopetetaan...' : 'Lopeta synkronointi'}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (mode === 'confirmRemoveOthers') {
+    return (
+      <div className="space-y-4 text-sm" style={{ color: 'var(--color-text-primary)' }}>
+        <p className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+          Haluatko poistaa muut laitteet?
+        </p>
+        <p
+          style={{
+            color: 'var(--color-text-primary)',
+            fontSize: '0.78rem',
+            lineHeight: '1.4',
+          }}
+        >
+          Vain tämä laite jää synkronointiin. Muut laitteet pitävät omat pelitietonsa, mutta ne
+          eivät enää päivity tämän kanssa. Aiemmin luodut koodit ja linkit lakkaavat toimimasta.
+        </p>
+        {error && (
+          <div
+            role="alert"
+            className="p-3 rounded-lg text-sm font-medium"
+            style={{
+              backgroundColor: 'var(--color-bg-secondary)',
+              color: 'var(--color-error)',
+            }}
+          >
+            {error}
+          </div>
+        )}
+        <div className="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            onClick={onReturnToOptions}
+            className="min-h-9 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer inline-flex items-center justify-center"
+            style={{
+              backgroundColor: 'var(--color-bg-secondary)',
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-text-primary)',
+            }}
+          >
+            Peruuta
+          </button>
+          <button
+            type="button"
+            onClick={() => void onRemoveOthers()}
+            disabled={isLoading}
+            className="min-h-9 px-3 py-1.5 rounded-lg border-none text-xs font-semibold cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
+            style={{
+              backgroundColor: 'var(--color-accent)',
+              color: 'var(--color-on-accent)',
+            }}
+          >
+            {isLoading ? 'Poistetaan...' : 'Poista muut laitteet'}
           </button>
         </div>
       </div>

@@ -117,6 +117,12 @@ export const BASELINE_STATEMENTS: readonly string[] = [
 )`,
   `CREATE INDEX IF NOT EXISTS idx_player_sessions_expires ON player_sessions(expires_at)`,
   `CREATE INDEX IF NOT EXISTS idx_player_sessions_player  ON player_sessions(player_id)`,
+  `CREATE TABLE IF NOT EXISTS player_keys (
+    key_hash   TEXT PRIMARY KEY,
+    player_id  INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+  `CREATE INDEX IF NOT EXISTS idx_player_keys_player ON player_keys(player_id)`,
   `CREATE TABLE IF NOT EXISTS player_transfer_tickets (
     id         TEXT PRIMARY KEY,
     player_id  INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,

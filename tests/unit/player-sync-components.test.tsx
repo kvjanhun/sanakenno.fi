@@ -108,6 +108,41 @@ describe('Player Sync UI Components', () => {
       expect(onClose).toHaveBeenCalledTimes(outcome.error ? 0 : 1);
     });
 
+    it('removes other devices only after confirming, and stays open with the reason on failure', async () => {
+      const rotatePlayerKey = vi.fn().mockImplementationOnce(async () => {
+        useAuthStore.setState({ error: 'Muiden laitteiden poistaminen epäonnistui' });
+      });
+      useAuthStore.setState({ rotatePlayerKey });
+      const onClose = vi.fn();
+      render(<SyncModal show onClose={onClose} />);
+      const clickRemove = () =>
+        act(async () => {
+          fireEvent.click(screen.getByRole('button', { name: 'Poista muut laitteet' }));
+        });
+
+      await clickRemove();
+      expect(screen.getByText('Haluatko poistaa muut laitteet?')).toBeInTheDocument();
+      expect(rotatePlayerKey).not.toHaveBeenCalled();
+
+      await clickRemove();
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Muiden laitteiden poistaminen epäonnistui',
+      );
+      expect(onClose).not.toHaveBeenCalled();
+
+      useAuthStore.setState({ error: null });
+      await clickRemove();
+      expect(rotatePlayerKey).toHaveBeenCalledTimes(2);
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(useUiStore.getState().message).toBe('Muut laitteet poistettu');
+    });
+
+    it('offers no device removal to a guest', () => {
+      useAuthStore.setState({ isLoggedIn: false });
+      render(<SyncModal show onClose={vi.fn()} />);
+      expect(screen.queryByRole('button', { name: 'Poista muut laitteet' })).toBeNull();
+    });
+
     it('does not render when show is false', () => {
       render(<SyncModal show={false} onClose={vi.fn()} />);
       expect(screen.queryByText('Tämän laitteen yhdistämiskoodi')).not.toBeInTheDocument();

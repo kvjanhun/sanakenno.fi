@@ -76,6 +76,7 @@ export {
 } from './schemas/domain.js';
 export {
   TransferCreatePayloadSchema,
+  DeviceKeyPayloadSchema,
   TransferUsePayloadSchema,
   SyncProgressPayloadSchema,
   SyncProgressResponseSchema,
@@ -84,6 +85,8 @@ export {
   FailedGuessPayloadSchema,
   WordFindPayloadSchema,
   type PlayerAuthInitResponse,
+  type DeviceKeyResponse,
+  type PlayerAuthRotateResponse,
   type PlayerMeResponse,
   type TransferCreatePayload,
   type TransferTicketResponse,

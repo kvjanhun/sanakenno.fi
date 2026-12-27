@@ -1,6 +1,8 @@
 import { AUTH_TOKEN_STORAGE_KEY } from '@sanakenno/shared';
 import {
   postPlayerAuthInit,
+  postPlayerDeviceKey,
+  postPlayerRotate,
   postPlayerTransferUse,
   postSyncPreferences,
 } from '../../api/client.js';
@@ -43,7 +45,70 @@ export function hasLocalProgress(): boolean {
 export function clearStoredAuthCredentials(): void {
   removeFromStorage(AUTH_TOKEN_STORAGE_KEY);
   removeFromStorage(PLAYER_KEY_STORAGE_KEY);
+  removeFromStorage(PLAYER_KEY_CONFIRMED_STORAGE_KEY);
   removeFromStorage(LINKED_STATE_STORAGE_KEY);
+}
+
+/** Marks the stored key as one the server gave or accepted. Holds the start of that key. */
+const PLAYER_KEY_CONFIRMED_STORAGE_KEY = 'sanakenno_player_key_confirmed';
+
+function storeConfirmedPlayerKey(playerKey: string): void {
+  saveToStorage(PLAYER_KEY_STORAGE_KEY, playerKey);
+  saveToStorage(PLAYER_KEY_CONFIRMED_STORAGE_KEY, playerKey.slice(0, 8));
+}
+
+/**
+ * Store the key that signs this device in after redeeming `token`, and return it. Redeeming a ticket
+ * gives the device its own key. Redeeming a key gives none, so that key is kept and checked later.
+ */
+export function storeKeyFromTransfer(token: string, issuedKey?: string): string | null {
+  if (issuedKey) {
+    storeConfirmedPlayerKey(issuedKey);
+    return issuedKey;
+  }
+  if (/^[0-9a-f]{64}$/i.test(token)) {
+    saveToStorage(PLAYER_KEY_STORAGE_KEY, token);
+    return token;
+  }
+  removeFromStorage(PLAYER_KEY_STORAGE_KEY);
+  return null;
+}
+
+/**
+ * Make sure a signed-in device holds a key that works, so it can recover after its session expires.
+ * A device paired by link may hold the used ticket's ID in place of a key, so an unconfirmed key is
+ * checked once. Returns the stored key, or null when none was confirmed; the next start tries again.
+ */
+export async function ensureStoredPlayerKey(token: string): Promise<string | null> {
+  const existing = loadStoredToken(PLAYER_KEY_STORAGE_KEY);
+  if (existing && loadStoredToken(PLAYER_KEY_CONFIRMED_STORAGE_KEY) === existing.slice(0, 8)) {
+    return existing;
+  }
+  try {
+    const { player_key } = await postPlayerDeviceKey(token, existing);
+    // Logged out, paired or rotated meanwhile: the answer belongs to the earlier credentials.
+    if (
+      loadStoredToken(AUTH_TOKEN_STORAGE_KEY) !== token ||
+      loadStoredToken(PLAYER_KEY_STORAGE_KEY) !== existing
+    ) {
+      return null;
+    }
+    storeConfirmedPlayerKey(player_key);
+    return player_key;
+  } catch {
+    return null;
+  }
+}
+
+/** Change the player's key on the server, which signs out every other device, and store the new one. */
+export async function rotateStoredPlayerKey(token: string): Promise<string> {
+  // If the answer is lost the change may still have gone through, so the next start checks the key.
+  removeFromStorage(PLAYER_KEY_CONFIRMED_STORAGE_KEY);
+  const { player_key } = await postPlayerRotate(token);
+  if (loadStoredToken(AUTH_TOKEN_STORAGE_KEY) !== token) throw new Error('Signed out meanwhile');
+  storeConfirmedPlayerKey(player_key);
+  removeFromStorage(LINKED_STATE_STORAGE_KEY);
+  return player_key;
 }
 
 export type PlayerKeyRecoveryResult =
@@ -75,7 +140,7 @@ export async function recoverSessionWithPlayerKey(
     // Progress was deleted while the request was under way: its answer must not bring it back.
     if (readClearMarker() !== marker) return { status: 'transient_error' };
     saveToStorage(AUTH_TOKEN_STORAGE_KEY, res.token);
-    saveToStorage(PLAYER_KEY_STORAGE_KEY, storedPlayerKey);
+    storeConfirmedPlayerKey(storedPlayerKey);
     const sessionCount = res.session_count ?? 1;
     const isLinked = persistLinkedFlag(sessionCount);
     const changed = pullAndMergeData(res, onPushPreferences);
@@ -182,7 +247,7 @@ export async function createOrGetPlayerIdentity(
     if (readClearMarker() !== marker) return null;
 
     saveToStorage(AUTH_TOKEN_STORAGE_KEY, activeToken);
-    saveToStorage(PLAYER_KEY_STORAGE_KEY, player_key);
+    storeConfirmedPlayerKey(player_key);
 
     const identity: PlayerSessionIdentity = {
       token: activeToken,

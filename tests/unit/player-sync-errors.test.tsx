@@ -250,6 +250,11 @@ describe('Sync dialogs show only real codes and Finnish errors', () => {
         '/transfer/use',
         () => useAuthStore.getState().useTransfer('111-222'),
       ],
+      [
+        'Muiden laitteiden poistaminen epäonnistui',
+        '/auth/rotate',
+        () => useAuthStore.getState().rotatePlayerKey(),
+      ],
     ])('reads "%s"', async (fallback, path, action) => {
       if (path !== '/auth/init') logIn(null);
       const net = stubNetwork({ [path]: failure });
