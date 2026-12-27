@@ -235,7 +235,6 @@ describe('Celebration native <dialog> overlay', () => {
         onClearConnectToken={vi.fn()}
         revealPuzzle={null}
         onSetRevealPuzzle={vi.fn()}
-        onShare={vi.fn()}
       />,
     );
 

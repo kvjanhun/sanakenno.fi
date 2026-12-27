@@ -396,7 +396,6 @@ function ModalsHarness({ currentPuzzleNumber }: { currentPuzzleNumber: number | 
       onClearConnectToken={() => {}}
       revealPuzzle={revealPuzzle}
       onSetRevealPuzzle={setRevealPuzzle}
-      onShare={() => {}}
     />
   );
 }

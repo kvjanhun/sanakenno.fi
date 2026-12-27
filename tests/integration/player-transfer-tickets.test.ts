@@ -8,7 +8,7 @@ import {
   resetEmailRateLimit,
   resetPlayerAuthRateLimits,
   resetTransferCreateRateLimit,
-} from '../../packages/server/src/features/player-auth/player-auth.routes.js';
+} from '../../packages/server/src/features/player-auth/player-auth.middleware.js';
 import { bulkUpsertLocalData } from '../../packages/server/src/features/player-sync/player-sync.queries.js';
 import {
   DEFAULT_SEED_WORDS,

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  AUTH_TOKEN_STORAGE_KEY,
   STATS_STORAGE_KEY,
   type PlayerStats,
   type PuzzleResponse,
@@ -19,9 +20,8 @@ import {
   type PersistedPuzzleState,
 } from '../../packages/web/src/features/gameplay/storage.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
+import { gatherLocalData } from '../../packages/web/src/features/player-sync/sync-local.js';
 import {
-  AUTH_TOKEN_STORAGE_KEY,
-  gatherLocalData,
   pullAndMergeData,
   pushLocalDataAheadOfServer,
 } from '../../packages/web/src/features/player-sync/sync-reconcile.js';
@@ -133,7 +133,24 @@ describe('sync-reconcile monotonic elapsedMs & authoritative merge', () => {
     });
 
     const onApplied = vi.fn();
-    const { pushedPuzzles, done } = pushLocalDataAheadOfServer(
+    const syncProgress = vi.fn(async () => ({
+      status: 'synced' as const,
+      state: pState({
+        puzzle_number: 64,
+        found_words: ['kana', 'kala', 'lakana', 'kansallinen'],
+        score: 75,
+        elapsed_ms: 15_000,
+      }),
+      stats_record: rec({
+        puzzle_number: 64,
+        date: '2026-12-07',
+        best_rank: 'Ällistyttävä',
+        best_score: 75,
+        words_found: 4,
+        elapsed_ms: 15_000,
+      }),
+    }));
+    const done = pushLocalDataAheadOfServer(
       gatherLocalData(),
       {
         stats: {
@@ -158,28 +175,12 @@ describe('sync-reconcile monotonic elapsedMs & authoritative merge', () => {
         ],
       },
       {
-        syncProgress: async () => ({
-          status: 'synced',
-          state: pState({
-            puzzle_number: 64,
-            found_words: ['kana', 'kala', 'lakana', 'kansallinen'],
-            score: 75,
-            elapsed_ms: 15_000,
-          }),
-          stats_record: rec({
-            puzzle_number: 64,
-            date: '2026-12-07',
-            best_rank: 'Ällistyttävä',
-            best_score: 75,
-            words_found: 4,
-            elapsed_ms: 15_000,
-          }),
-        }),
+        syncProgress,
         onApplied,
       },
     );
 
-    expect(pushedPuzzles).toBe(1);
+    expect(syncProgress).toHaveBeenCalledTimes(1);
     expect(await done).toBe(true);
     expect(onApplied).toHaveBeenCalledTimes(1);
 
@@ -207,7 +208,7 @@ describe('sync-reconcile monotonic elapsedMs & authoritative merge', () => {
     });
 
     const pushed: unknown[] = [];
-    const { pushedPuzzles } = pushLocalDataAheadOfServer(
+    void pushLocalDataAheadOfServer(
       gathered,
       { stats: { version: 1, records: [] }, puzzle_states: [] },
       {
@@ -216,7 +217,7 @@ describe('sync-reconcile monotonic elapsedMs & authoritative merge', () => {
         },
       },
     );
-    expect(pushedPuzzles).toBe(1);
+    expect(pushed).toHaveLength(1);
     expect(pushed[0]).toMatchObject({ puzzle_number: 88, revealed: true });
 
     // Pull onto a clean device sets revealed_<slot> = 'true'
@@ -325,12 +326,11 @@ describe('sync-reconcile monotonic elapsedMs & authoritative merge', () => {
 
     // Must not treat stale higher local max_score alone as ahead of server
     const syncSpy = vi.fn().mockResolvedValue(undefined);
-    const { pushedPuzzles } = pushLocalDataAheadOfServer(
+    void pushLocalDataAheadOfServer(
       { stats: { version: 1, records: [localStats.records[0]!] }, puzzle_states: [] },
       { stats: { version: 1, records: [serverPayload.stats.records[0]!] }, puzzle_states: [] },
       { syncProgress: syncSpy },
     );
-    expect(pushedPuzzles).toBe(0);
     expect(syncSpy).not.toHaveBeenCalled();
   });
 

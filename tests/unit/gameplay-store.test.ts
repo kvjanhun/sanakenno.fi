@@ -135,9 +135,10 @@ describe('Gameplay hybrid stores (useGameStore + useUiStore + storage)', () => {
       metaPill: '1/1',
     });
 
-    // Shuffling triggers shuffleSpin
+    // Shuffling bumps the counter that drives the spin animation
+    const shufflesBefore = useUiStore.getState().shuffleCount;
     useGameStore.getState().shuffleLetters();
-    expect(useUiStore.getState().shuffleSpin).toBe(true);
+    expect(useUiStore.getState().shuffleCount).toBe(shufflesBefore + 1);
   });
 
   it('keeps Pangrammi! in MessageBar while queuing letter-cleared and two-row unassisted milestones in AnnouncementBanner', async () => {

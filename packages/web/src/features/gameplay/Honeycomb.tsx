@@ -133,6 +133,42 @@ export function Honeycomb({
     if (focused instanceof HTMLElement || focused instanceof SVGElement) focused.blur();
   }, []);
 
+  // Everything the outer and center cells share; `key` must stay on the element itself.
+  const cellProps = (index: number, letter: string) => ({
+    'data-testid': `hex-cell-${letter}`,
+    role: 'button',
+    tabIndex: disabled ? -1 : 0,
+    'aria-disabled': disabled || undefined,
+    className: 'hex-cell',
+    style: {
+      cursor: disabled ? 'default' : 'pointer',
+    },
+    onKeyDown: handleHexKeyDown(index, letter),
+    onMouseDown: disabled ? undefined : handleHexMouseDown,
+    onPointerDown: disabled
+      ? undefined
+      : (e: React.PointerEvent<SVGGElement>) => {
+          if (e.button !== 0) return;
+          handledByPointerRef.current = true;
+          (e.target as Element).releasePointerCapture?.(e.pointerId);
+          onHexDown(index);
+          onLetterPress(letter);
+        },
+    onClick: disabled
+      ? undefined
+      : () => {
+          if (handledByPointerRef.current) {
+            handledByPointerRef.current = false;
+            return;
+          }
+          onHexDown(index);
+          onLetterPress(letter);
+          onHexUp();
+        },
+    onPointerUp: disabled ? undefined : onHexUp,
+    onPointerLeave: disabled ? undefined : onHexUp,
+  });
+
   return (
     <svg
       ref={svgRef}
@@ -175,44 +211,9 @@ export function Honeycomb({
           return (
             <g
               key={i}
-              data-testid={`hex-cell-${hex.letter}`}
+              {...cellProps(i, hex.letter)}
               data-hex-center="false"
-              role="button"
-              tabIndex={disabled ? -1 : 0}
               aria-label={`Kirjain ${hex.letter.toUpperCase()}`}
-              aria-disabled={disabled || undefined}
-              className="hex-cell"
-              style={{
-                cursor: disabled ? 'default' : 'pointer',
-              }}
-              onKeyDown={handleHexKeyDown(i, hex.letter)}
-              onMouseDown={disabled ? undefined : handleHexMouseDown}
-              onPointerDown={
-                disabled
-                  ? undefined
-                  : (e) => {
-                      if (e.button !== 0) return;
-                      handledByPointerRef.current = true;
-                      (e.target as Element).releasePointerCapture?.(e.pointerId);
-                      onHexDown(i);
-                      onLetterPress(hex.letter);
-                    }
-              }
-              onClick={
-                disabled
-                  ? undefined
-                  : () => {
-                      if (handledByPointerRef.current) {
-                        handledByPointerRef.current = false;
-                        return;
-                      }
-                      onHexDown(i);
-                      onLetterPress(hex.letter);
-                      onHexUp();
-                    }
-              }
-              onPointerUp={disabled ? undefined : onHexUp}
-              onPointerLeave={disabled ? undefined : onHexUp}
             >
               <polygon
                 aria-hidden="true"
@@ -260,44 +261,9 @@ export function Honeycomb({
         return (
           <g
             key={i}
-            data-testid={`hex-cell-${hex.letter}`}
+            {...cellProps(i, hex.letter)}
             data-hex-center="true"
-            role="button"
-            tabIndex={disabled ? -1 : 0}
             aria-label={`Keskuskirjain ${hex.letter.toUpperCase()}`}
-            aria-disabled={disabled || undefined}
-            className="hex-cell"
-            style={{
-              cursor: disabled ? 'default' : 'pointer',
-            }}
-            onKeyDown={handleHexKeyDown(i, hex.letter)}
-            onMouseDown={disabled ? undefined : handleHexMouseDown}
-            onPointerDown={
-              disabled
-                ? undefined
-                : (e) => {
-                    if (e.button !== 0) return;
-                    handledByPointerRef.current = true;
-                    (e.target as Element).releasePointerCapture?.(e.pointerId);
-                    onHexDown(i);
-                    onLetterPress(hex.letter);
-                  }
-            }
-            onClick={
-              disabled
-                ? undefined
-                : () => {
-                    if (handledByPointerRef.current) {
-                      handledByPointerRef.current = false;
-                      return;
-                    }
-                    onHexDown(i);
-                    onLetterPress(hex.letter);
-                    onHexUp();
-                  }
-            }
-            onPointerUp={disabled ? undefined : onHexUp}
-            onPointerLeave={disabled ? undefined : onHexUp}
           >
             <polygon
               aria-hidden="true"

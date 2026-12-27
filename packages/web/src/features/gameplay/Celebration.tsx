@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useModalDialog } from '../modals/useModalDialog.js';
 import { ShareIcon } from './icons.js';
 
 export type CelebrationOverlayType = 'allistyttava' | 'nohint-allistyttava' | 'taysikenno';
@@ -28,8 +29,6 @@ export function Celebration({
   onClose,
   onShare,
 }: CelebrationProps): React.JSX.Element | null {
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const pointerDownTargetRef = useRef<EventTarget | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -43,26 +42,7 @@ export function Celebration({
     return () => clearTimeout(timer);
   }, [show, type, autoCloseMs]);
 
-  useEffect(() => {
-    if (!show || !type) return;
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (!dialog.open) {
-      dialog.showModal();
-    }
-    dialog.focus({ preventScroll: true });
-
-    return () => {
-      if (dialog.open) {
-        dialog.close();
-      }
-      if (opener && document.contains(opener)) {
-        opener.focus({ preventScroll: true });
-      }
-    };
-  }, [show, type]);
+  const { dialogRef, backdropProps } = useModalDialog(show ? type : null, onClose);
 
   if (!show || !type) return null;
 
@@ -111,20 +91,7 @@ export function Celebration({
         e.preventDefault();
         onCloseRef.current();
       }}
-      onPointerDown={(e) => {
-        pointerDownTargetRef.current = e.target;
-      }}
-      onMouseDown={(e) => {
-        pointerDownTargetRef.current = e.target;
-      }}
-      onClick={(e) => {
-        const startedInside =
-          pointerDownTargetRef.current !== null && pointerDownTargetRef.current !== e.currentTarget;
-        pointerDownTargetRef.current = null;
-        if (e.target === e.currentTarget && !startedInside) {
-          onCloseRef.current();
-        }
-      }}
+      {...backdropProps}
     >
       <div className="p-6 text-center">
         <h2

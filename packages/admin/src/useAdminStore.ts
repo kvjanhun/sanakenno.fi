@@ -10,7 +10,6 @@ export interface AdminState {
   checkSession: () => Promise<void>;
   login: (username: string, password: string) => Promise<boolean>;
   logout: () => Promise<void>;
-  clearError: () => void;
 }
 
 export const useAdminStore = create<AdminState>((set, get) => ({
@@ -19,8 +18,6 @@ export const useAdminStore = create<AdminState>((set, get) => ({
   csrfToken: null,
   isLoading: true,
   error: null,
-
-  clearError: () => set({ error: null }),
 
   checkSession: async () => {
     set({ isLoading: true, error: null });

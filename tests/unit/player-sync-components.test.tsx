@@ -337,7 +337,6 @@ describe('Player Sync UI Components', () => {
           onClearConnectToken={vi.fn()}
           revealPuzzle={null}
           onSetRevealPuzzle={vi.fn()}
-          onShare={vi.fn()}
         />,
       );
 

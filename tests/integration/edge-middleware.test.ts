@@ -6,8 +6,8 @@ import { createDb } from '../../packages/server/src/db/connection.js';
 import {
   createMaintenanceApp,
   createServerApp,
-  EDGE_SECURITY_HEADERS,
 } from '../../packages/server/src/edge-middleware.js';
+import { EXPECTED_SECURITY_HEADERS } from './security-headers.js';
 
 describe('Cloud Run Edge Middleware & Static Serving', () => {
   let tempStaticDir: string;
@@ -101,7 +101,7 @@ describe('Cloud Run Edge Middleware & Static Serving', () => {
     });
     expect(res.status).toBe(200);
 
-    for (const [header, expectedValue] of Object.entries(EDGE_SECURITY_HEADERS)) {
+    for (const [header, expectedValue] of Object.entries(EXPECTED_SECURITY_HEADERS)) {
       expect(res.headers.get(header)).toBe(expectedValue);
     }
 
@@ -118,6 +118,13 @@ describe('Cloud Run Edge Middleware & Static Serving', () => {
     expect(rootRes.status).toBe(200);
     expect(rootRes.headers.get('cache-control')).toBe('no-cache');
     expect(await rootRes.text()).toContain('<title>Sanakenno</title>');
+
+    const indexRes = await app.request('https://sanakenno.fi/index.html', {
+      headers: { Host: 'sanakenno.fi' },
+    });
+    expect(indexRes.status).toBe(200);
+    expect(indexRes.headers.get('cache-control')).toBe('no-cache');
+    expect(await indexRes.text()).toContain('<title>Sanakenno</title>');
 
     const assetRes = await app.request('https://sanakenno.fi/assets/app-abc123.js', {
       headers: { Host: 'sanakenno.fi' },

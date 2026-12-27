@@ -2,13 +2,13 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 
 export function useIsDesktop(): boolean {
   const getMatches = () => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+    if (typeof window.matchMedia !== 'function') return true;
     return window.matchMedia('(min-width: 768px)').matches;
   };
   const [isDesktop, setIsDesktop] = useState(getMatches);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    if (typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia('(min-width: 768px)');
     setIsDesktop(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);

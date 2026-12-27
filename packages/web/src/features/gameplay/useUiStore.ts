@@ -46,7 +46,6 @@ export interface UiState {
   showAuth: boolean;
   viewingPuzzleDate: string | null;
   pangramRipple: boolean;
-  shuffleSpin: boolean;
   shuffleCount: number;
   /** Persisted player preference: collapse the hint deck to a single row. */
   hintsHidden: boolean;
@@ -63,7 +62,6 @@ export interface UiState {
   dismissHintNudgeForever: () => void;
   setHintNudgeDismissedLocal: (dismissed: boolean) => void;
   clearHintNudgePersistenceLocal: () => void;
-  resetFailedGuessStreak: () => void;
   resetGuessNudge: () => void;
   showToast: (
     msg: string,
@@ -100,7 +98,6 @@ let hintNudgeTimer: ReturnType<typeof setTimeout> | null = null;
 let messageTimer: ReturnType<typeof setTimeout> | null = null;
 let shakeTimer: ReturnType<typeof setTimeout> | null = null;
 let rippleTimer: ReturnType<typeof setTimeout> | null = null;
-let shuffleTimer: ReturnType<typeof setTimeout> | null = null;
 
 function clearAnnouncementTimer(): void {
   if (announcementTimer !== null) {
@@ -117,53 +114,56 @@ function clearHintNudgeTimer(): void {
 }
 
 function readStoredHintNudgeDismissed(): boolean {
-  if (typeof window === 'undefined') return false;
   return loadFromStorage<boolean>(HINT_NUDGE_DISMISSED_KEY) === true;
 }
 
 function readStoredHintNudgeLastShownDate(): string | null {
-  if (typeof window === 'undefined') return null;
   const stored = loadFromStorage<string>(HINT_NUDGE_LAST_SHOWN_DATE_KEY);
   return typeof stored === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(stored) ? stored : null;
 }
 
 function getAnnouncementDuration(item: Announcement): number {
-  if (item.durationMs && item.durationMs > 0) return item.durationMs;
   return item.kind === 'achievement'
     ? DEFAULT_ACHIEVEMENT_ANNOUNCEMENT_MS
     : DEFAULT_GAMEPLAY_ANNOUNCEMENT_MS;
 }
 
+/** A function so that a reset reads the stored nudge values again. */
+function initialUiState() {
+  return {
+    message: '',
+    messageType: 'ok',
+    secondaryMessage: '',
+    secondaryType: 'ok',
+    activeAnnouncement: null,
+    announcementQueue: [],
+    celebration: null,
+    wordShake: false,
+    wordRejected: false,
+    lastResubmittedWord: null,
+    shareCopied: false,
+    pressedHexIndex: null,
+    showRanks: false,
+    showRules: false,
+    showAllFoundWords: false,
+    showArchive: false,
+    showStats: false,
+    showSettings: false,
+    showVersionHistory: false,
+    showAuth: false,
+    viewingPuzzleDate: null,
+    pangramRipple: false,
+    shuffleCount: 0,
+    hintsHidden: true,
+    consecutiveFailedGuesses: 0,
+    hintNudgeDismissed: readStoredHintNudgeDismissed(),
+    hintNudgeLastShownDate: readStoredHintNudgeLastShownDate(),
+    hintNudgeVisible: false,
+  } satisfies Partial<UiState>;
+}
+
 export const useUiStore = create<UiState>()((set, get) => ({
-  message: '',
-  messageType: 'ok',
-  secondaryMessage: '',
-  secondaryType: 'ok',
-  activeAnnouncement: null,
-  announcementQueue: [],
-  celebration: null,
-  wordShake: false,
-  wordRejected: false,
-  lastResubmittedWord: null,
-  shareCopied: false,
-  pressedHexIndex: null,
-  showRanks: false,
-  showRules: false,
-  showAllFoundWords: false,
-  showArchive: false,
-  showStats: false,
-  showSettings: false,
-  showVersionHistory: false,
-  showAuth: false,
-  viewingPuzzleDate: null,
-  pangramRipple: false,
-  shuffleSpin: false,
-  shuffleCount: 0,
-  hintsHidden: true,
-  consecutiveFailedGuesses: 0,
-  hintNudgeDismissed: readStoredHintNudgeDismissed(),
-  hintNudgeLastShownDate: readStoredHintNudgeLastShownDate(),
-  hintNudgeVisible: false,
+  ...initialUiState(),
 
   setHintsHidden: (hintsHidden) => {
     if (!hintsHidden) {
@@ -197,9 +197,7 @@ export const useUiStore = create<UiState>()((set, get) => ({
     clearHintNudgeTimer();
     const recordDate = options?.recordDate;
     if (recordDate) {
-      if (typeof window !== 'undefined') {
-        saveToStorage(HINT_NUDGE_LAST_SHOWN_DATE_KEY, recordDate);
-      }
+      saveToStorage(HINT_NUDGE_LAST_SHOWN_DATE_KEY, recordDate);
       set({ hintNudgeVisible: true, hintNudgeLastShownDate: recordDate });
     } else {
       set({ hintNudgeVisible: true });
@@ -217,21 +215,17 @@ export const useUiStore = create<UiState>()((set, get) => ({
 
   dismissHintNudgeForever: () => {
     clearHintNudgeTimer();
-    if (typeof window !== 'undefined') {
-      saveToStorage(HINT_NUDGE_DISMISSED_KEY, true);
-      saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
-    }
+    saveToStorage(HINT_NUDGE_DISMISSED_KEY, true);
+    saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
     set({ hintNudgeDismissed: true, hintNudgeVisible: false });
     notifyPreferenceChanged();
   },
 
   setHintNudgeDismissedLocal: (dismissed) => {
-    if (typeof window !== 'undefined') {
-      if (dismissed) {
-        saveToStorage(HINT_NUDGE_DISMISSED_KEY, true);
-      } else {
-        removeFromStorage(HINT_NUDGE_DISMISSED_KEY);
-      }
+    if (dismissed) {
+      saveToStorage(HINT_NUDGE_DISMISSED_KEY, true);
+    } else {
+      removeFromStorage(HINT_NUDGE_DISMISSED_KEY);
     }
     if (dismissed) {
       clearHintNudgeTimer();
@@ -244,20 +238,13 @@ export const useUiStore = create<UiState>()((set, get) => ({
 
   clearHintNudgePersistenceLocal: () => {
     clearHintNudgeTimer();
-    if (typeof window !== 'undefined') {
-      removeFromStorage(HINT_NUDGE_DISMISSED_KEY);
-      removeFromStorage(HINT_NUDGE_LAST_SHOWN_DATE_KEY);
-    }
+    removeFromStorage(HINT_NUDGE_DISMISSED_KEY);
+    removeFromStorage(HINT_NUDGE_LAST_SHOWN_DATE_KEY);
     set({
       hintNudgeDismissed: false,
       hintNudgeLastShownDate: null,
       hintNudgeVisible: false,
     });
-  },
-
-  resetFailedGuessStreak: () => {
-    clearHintNudgeTimer();
-    set({ consecutiveFailedGuesses: 0, hintNudgeVisible: false });
   },
 
   resetGuessNudge: () => {
@@ -358,17 +345,7 @@ export const useUiStore = create<UiState>()((set, get) => ({
     }, 600);
   },
 
-  triggerShuffleSpin: () => {
-    if (shuffleTimer !== null) clearTimeout(shuffleTimer);
-    set((state) => ({
-      shuffleSpin: true,
-      shuffleCount: state.shuffleCount + 1,
-    }));
-    shuffleTimer = setTimeout(() => {
-      set({ shuffleSpin: false });
-      shuffleTimer = null;
-    }, 250);
-  },
+  triggerShuffleSpin: () => set((s) => ({ shuffleCount: s.shuffleCount + 1 })),
 
   clearWordRejection: () => {
     set({ wordRejected: false, wordShake: false });
@@ -402,40 +379,6 @@ export const useUiStore = create<UiState>()((set, get) => ({
       clearTimeout(rippleTimer);
       rippleTimer = null;
     }
-    if (shuffleTimer !== null) {
-      clearTimeout(shuffleTimer);
-      shuffleTimer = null;
-    }
-    set({
-      message: '',
-      messageType: 'ok',
-      secondaryMessage: '',
-      secondaryType: 'ok',
-      activeAnnouncement: null,
-      announcementQueue: [],
-      celebration: null,
-      wordShake: false,
-      wordRejected: false,
-      lastResubmittedWord: null,
-      shareCopied: false,
-      pressedHexIndex: null,
-      showRanks: false,
-      showRules: false,
-      showAllFoundWords: false,
-      showArchive: false,
-      showStats: false,
-      showSettings: false,
-      showVersionHistory: false,
-      showAuth: false,
-      viewingPuzzleDate: null,
-      pangramRipple: false,
-      shuffleSpin: false,
-      shuffleCount: 0,
-      hintsHidden: true,
-      consecutiveFailedGuesses: 0,
-      hintNudgeDismissed: readStoredHintNudgeDismissed(),
-      hintNudgeLastShownDate: readStoredHintNudgeLastShownDate(),
-      hintNudgeVisible: false,
-    });
+    set(initialUiState());
   },
 }));

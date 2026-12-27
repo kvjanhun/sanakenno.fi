@@ -1,13 +1,7 @@
 import { create } from 'zustand';
 import { DEFAULT_THEME_ID, THEME_IDS, type ThemeId } from '@sanakenno/shared';
 import { getRawStorage, loadFromStorage, saveToStorage } from '../gameplay/storage.js';
-import {
-  notifyPreferenceChanged,
-  PREFERENCES_UPDATED_AT_KEY,
-  registerPreferenceSyncCallback,
-} from './preference-sync.js';
-
-export { notifyPreferenceChanged, PREFERENCES_UPDATED_AT_KEY, registerPreferenceSyncCallback };
+import { notifyPreferenceChanged, PREFERENCES_UPDATED_AT_KEY } from './preference-sync.js';
 
 export const PALETTE_STORAGE_KEY = 'sanakenno_palette';
 export const THEME_ID_STORAGE_KEY = 'sanakenno_theme_id';
@@ -49,7 +43,6 @@ function isValidThemeId(val: unknown): val is ThemeId {
 }
 
 function readStoredPalette(): ThemeId {
-  if (typeof window === 'undefined') return DEFAULT_THEME_ID;
   const candidates = [
     loadFromStorage<string>(THEME_ID_STORAGE_KEY),
     loadFromStorage<string>(PALETTE_STORAGE_KEY),
@@ -65,12 +58,10 @@ function readStoredPalette(): ThemeId {
 }
 
 function persistPalette(id: ThemeId): void {
-  if (typeof window === 'undefined') return;
   saveToStorage(THEME_ID_STORAGE_KEY, id);
 }
 
 function applyPaletteToRoot(id: ThemeId): void {
-  if (typeof document === 'undefined') return;
   document.documentElement.setAttribute('data-palette', id);
 }
 
@@ -90,9 +81,7 @@ export const usePaletteStore = create<PaletteState>()((set) => ({
   setThemeId: (id: ThemeId) => {
     const next = isValidThemeId(id) ? id : DEFAULT_THEME_ID;
     persistPalette(next);
-    if (typeof window !== 'undefined') {
-      saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
-    }
+    saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
     applyPaletteToRoot(next);
     set({ themeId: next });
     notifyPreferenceChanged();

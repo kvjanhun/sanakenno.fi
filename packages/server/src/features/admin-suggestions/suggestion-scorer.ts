@@ -179,14 +179,6 @@ export function recentPenaltyFromStats(
   return letterPenalty + centerCount * 8;
 }
 
-export function recentPenalty(
-  letters: string[],
-  center: string,
-  recent: Array<{ letters: string; center: string }>,
-): number {
-  return recentPenaltyFromStats(letters, center, buildRecentPenaltyStats(recent));
-}
-
 export const SIBLING_CENTER_REJECTION_PENALTY = 45;
 
 /**

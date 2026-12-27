@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createMaintenanceApp,
-  EDGE_SECURITY_HEADERS,
-} from '../../packages/server/src/edge-middleware.js';
+import { createMaintenanceApp } from '../../packages/server/src/edge-middleware.js';
+import { EXPECTED_SECURITY_HEADERS } from './security-headers.js';
 
 describe('Zero-DB Maintenance Mode', () => {
   it('returns 200 maintenance status on /api/health and 200 on /commit.txt', async () => {
@@ -29,6 +27,13 @@ describe('Zero-DB Maintenance Mode', () => {
       error: 'Huoltokatko käynnissä. Yritä hetken kuluttua uudelleen.',
     });
 
+    const bareRes = await app.request('/api');
+    expect(bareRes.status).toBe(503);
+    expect(bareRes.headers.get('Retry-After')).toBe('120');
+    expect(await bareRes.json()).toEqual({
+      error: 'Huoltokatko käynnissä. Yritä hetken kuluttua uudelleen.',
+    });
+
     const syncRes = await app.request('/api/player/sync/progress', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -51,7 +56,7 @@ describe('Zero-DB Maintenance Mode', () => {
     expect(rootRes.headers.get('Cache-Control')).toBe('no-store');
     expect(rootRes.headers.get('Content-Type')).toContain('text/html');
 
-    for (const [header, value] of Object.entries(EDGE_SECURITY_HEADERS)) {
+    for (const [header, value] of Object.entries(EXPECTED_SECURITY_HEADERS)) {
       expect(rootRes.headers.get(header)).toBe(value);
     }
 

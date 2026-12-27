@@ -1,5 +1,4 @@
 import {
-  AUTH_TOKEN_STORAGE_KEY,
   emptyStats,
   getHelsinkiDateString,
   isPuzzleStateBetterThanServer,
@@ -27,28 +26,8 @@ import {
   setRawStorage,
   type PersistedPuzzleState,
 } from '../gameplay/storage.js';
-import { PREFERENCES_UPDATED_AT_KEY } from '../theme/usePaletteStore.js';
-import {
-  applyServerPreferences,
-  buildLocalPreferences,
-  buildRevealedSyncPayload,
-  clearAllLocalProgress,
-  clearLocalHintNudgeState,
-  gatherLocalData,
-  hasPendingLocalPreferences,
-} from './sync-local.js';
+import { applyServerPreferences, gatherLocalData } from './sync-local.js';
 
-export {
-  applyServerPreferences,
-  AUTH_TOKEN_STORAGE_KEY,
-  buildLocalPreferences,
-  buildRevealedSyncPayload,
-  clearAllLocalProgress,
-  clearLocalHintNudgeState,
-  gatherLocalData,
-  hasPendingLocalPreferences,
-  PREFERENCES_UPDATED_AT_KEY,
-};
 export const PLAYER_KEY_STORAGE_KEY = 'sanakenno_player_key';
 export const LINKED_STATE_STORAGE_KEY = 'sanakenno_device_linked';
 
@@ -311,8 +290,7 @@ export function pushLocalDataAheadOfServer(
     syncProgress: (payload: SyncProgressPayload) => Promise<SyncProgressResponse | void>;
     onApplied?: () => void;
   },
-): { pushedPuzzles: number; done: Promise<boolean> } {
-  let pushedPuzzles = 0;
+): Promise<boolean> {
   const pending: Promise<boolean>[] = [];
 
   const localStatsByPuzzle = new Map(
@@ -371,17 +349,14 @@ export function pushLocalDataAheadOfServer(
         .then((res) => (res ? applySyncedProgressResponse(res) : false))
         .catch(() => false);
       pending.push(task);
-      pushedPuzzles++;
     }
   }
 
-  const done = Promise.all(pending).then((results) => {
+  return Promise.all(pending).then((results) => {
     const applied = results.some(Boolean);
     if (applied) {
       actions.onApplied?.();
     }
     return applied;
   });
-
-  return { pushedPuzzles, done };
 }

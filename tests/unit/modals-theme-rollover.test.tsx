@@ -10,6 +10,7 @@ import {
   msUntilMidnight,
   useMidnightRollover,
 } from '../../packages/web/src/features/gameplay/useMidnightRollover.js';
+import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { NextPuzzleCountdown } from '../../packages/web/src/features/modals/NextPuzzleCountdown.js';
 import { RulesModal } from '../../packages/web/src/features/modals/RulesModal.js';
@@ -225,10 +226,12 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     };
     saveToStorage(STATS_STORAGE_KEY, sampleStats);
 
-    const onShare = vi.fn();
+    const { copyStatus } = useGameStore.getState();
+    const copySpy = vi.fn(async () => {});
+    useGameStore.setState({ copyStatus: copySpy });
     render(
       <div>
-        <StatsModal show={true} onClose={() => {}} onShare={onShare} />
+        <StatsModal show={true} onClose={() => {}} />
         <RulesModal show={true} onClose={() => {}} />
       </div>,
     );
@@ -246,7 +249,8 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     expect(screen.getByText('Saavutetut tasot')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Jaa tulos' }));
-    expect(onShare).toHaveBeenCalledTimes(1);
+    expect(copySpy).toHaveBeenCalledTimes(1);
+    useGameStore.setState({ copyStatus });
 
     expect(screen.getByText('Peliohjeet')).toBeInTheDocument();
     const rulesDialog = screen.getByRole('dialog', { name: 'Peliohjeet' });

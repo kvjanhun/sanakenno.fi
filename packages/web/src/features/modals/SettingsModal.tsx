@@ -61,12 +61,9 @@ export function SettingsModal({
   const scheme = useThemePreferenceStore((s) => s.resolvedScheme);
 
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
-  const [isOnline, setIsOnline] = useState<boolean>(() =>
-    typeof navigator !== 'undefined' ? navigator.onLine : true,
-  );
+  const [isOnline, setIsOnline] = useState<boolean>(() => navigator.onLine);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
     setIsOnline(navigator.onLine);

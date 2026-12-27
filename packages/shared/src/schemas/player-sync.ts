@@ -9,8 +9,6 @@ import {
   SyncPayloadSchema,
 } from './domain.js';
 
-export const SyncPuzzleStateSchema = PuzzleStateSchema;
-
 export const PlayerAuthInitResponseSchema = z.object({
   player_key: z.string().min(1),
   token: z.string().min(1),
@@ -18,12 +16,6 @@ export const PlayerAuthInitResponseSchema = z.object({
 });
 
 export type PlayerAuthInitResponse = z.infer<typeof PlayerAuthInitResponseSchema>;
-
-export const PlayerAuthRotateResponseSchema = z.object({
-  player_key: z.string().min(1),
-});
-
-export type PlayerAuthRotateResponse = z.infer<typeof PlayerAuthRotateResponseSchema>;
 
 export const PlayerMeResponseSchema = z.object({
   player_id: z.number().int().positive(),
@@ -52,8 +44,6 @@ export const TransferUsePayloadSchema = z.object({
   stats: PlayerStatsSchema.optional(),
   puzzle_states: z.array(PuzzleStateSchema).max(5000).optional(),
 });
-
-export type TransferUsePayload = z.infer<typeof TransferUsePayloadSchema>;
 
 export const TransferUseResponseSchema = SyncPayloadSchema.extend({
   token: z.string().min(1),

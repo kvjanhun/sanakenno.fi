@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   computeAverageCompletion,
   computeLifetimeNoHintStats,
@@ -23,26 +23,54 @@ import { ModalShell } from './ModalShell.js';
 export interface StatsModalProps {
   show: boolean;
   onClose: () => void;
-  onShare?: () => void;
-  shareCopied?: boolean;
+}
+
+/** Centred label and value tile; `divider` draws the line towards the next tile. */
+function Stat({
+  label,
+  value,
+  accent,
+  divider,
+}: {
+  label: string;
+  value: ReactNode;
+  accent?: boolean;
+  divider?: boolean;
+}): React.JSX.Element {
+  return (
+    <div
+      className="flex flex-col items-center"
+      style={
+        divider
+          ? {
+              borderRight:
+                'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
+            }
+          : undefined
+      }
+    >
+      <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
+        {label}
+      </span>
+      <span
+        className="text-xs font-bold tabular-nums"
+        style={{ color: accent ? 'var(--color-accent)' : 'var(--color-text-primary)' }}
+      >
+        {value}
+      </span>
+    </div>
+  );
 }
 
 /**
  * Player statistics modal rendering lifetime stats, current/best streak,
  * rank distribution, no-hint milestone stats, and share action.
  */
-export function StatsModal({
-  show,
-  onClose,
-  onShare,
-  shareCopied: propShareCopied,
-}: StatsModalProps): React.JSX.Element {
+export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Element {
   const [stats, setStats] = useState<PlayerStats>(emptyStats());
   const [activeTab, setActiveTab] = useState<'summary' | 'achievements'>('summary');
-  const storeShareCopied = useUiStore((s) => s.shareCopied);
-  const hasPuzzle = useGameStore((s) => s.puzzle !== null);
+  const shareCopied = useUiStore((s) => s.shareCopied);
   const syncRevision = useAuthStore((s) => s.syncRevision);
-  const shareCopied = propShareCopied !== undefined ? propShareCopied : storeShareCopied;
 
   useEffect(() => {
     if (show) {
@@ -65,14 +93,6 @@ export function StatsModal({
   const maxCount = Math.max(1, ...Object.values(rankDist));
 
   const ranksLowestFirst = [...RANKS].reverse();
-
-  const handleShareClick = () => {
-    if (onShare) {
-      onShare();
-    } else {
-      void useGameStore.getState().copyStatus();
-    }
-  };
 
   return (
     <ModalShell
@@ -189,51 +209,9 @@ export function StatsModal({
                   'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
               }}
             >
-              <div
-                className="flex flex-col items-center"
-                style={{
-                  borderRight:
-                    'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
-                }}
-              >
-                <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
-                  Pelattuja pelejä
-                </span>
-                <span
-                  className="text-xs font-bold tabular-nums"
-                  style={{ color: 'var(--color-text-primary)' }}
-                >
-                  {records.length}
-                </span>
-              </div>
-              <div
-                className="flex flex-col items-center"
-                style={{
-                  borderRight:
-                    'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
-                }}
-              >
-                <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
-                  Putki
-                </span>
-                <span
-                  className="text-xs font-bold tabular-nums"
-                  style={{ color: 'var(--color-accent)' }}
-                >
-                  {currentStreak}
-                </span>
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
-                  Pisin putki
-                </span>
-                <span
-                  className="text-xs font-bold tabular-nums"
-                  style={{ color: 'var(--color-text-primary)' }}
-                >
-                  {bestStreak}
-                </span>
-              </div>
+              <Stat label="Pelattuja pelejä" value={records.length} divider />
+              <Stat label="Putki" value={currentStreak} accent divider />
+              <Stat label="Pisin putki" value={bestStreak} />
             </div>
 
             {/* Average completion track */}
@@ -277,34 +255,8 @@ export function StatsModal({
               }}
             >
               <div className="grid grid-cols-2 gap-1 text-center">
-                <div
-                  className="flex flex-col items-center"
-                  style={{
-                    borderRight:
-                      'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
-                  }}
-                >
-                  <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
-                    Sanoja löydetty
-                  </span>
-                  <span
-                    className="text-xs font-bold tabular-nums"
-                    style={{ color: 'var(--color-text-primary)' }}
-                  >
-                    {lifetime.totalWords}
-                  </span>
-                </div>
-                <div className="flex flex-col items-center">
-                  <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
-                    Pangrammeja
-                  </span>
-                  <span
-                    className="text-xs font-bold tabular-nums"
-                    style={{ color: 'var(--color-text-primary)' }}
-                  >
-                    {lifetime.totalPangrams}
-                  </span>
-                </div>
+                <Stat label="Sanoja löydetty" value={lifetime.totalWords} divider />
+                <Stat label="Pangrammeja" value={lifetime.totalPangrams} />
               </div>
 
               <div
@@ -425,51 +377,27 @@ export function StatsModal({
                   'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
               }}
             >
-              <div
-                className="flex flex-col items-center"
-                style={{
-                  borderRight:
-                    'var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border))',
-                }}
-              >
-                <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
-                  Paras tulos
-                </span>
-                <span
-                  className="text-xs font-bold tabular-nums"
-                  style={{ color: 'var(--color-text-primary)' }}
-                >
-                  {noHintLifetime.highestPercentage.toFixed(0)} %
-                </span>
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
-                  Ällistyttäviä pelejä
-                </span>
-                <span
-                  className="text-xs font-bold tabular-nums"
-                  style={{ color: 'var(--color-accent)' }}
-                >
-                  {noHintLifetime.topTierCount}
-                </span>
-              </div>
+              <Stat
+                label="Paras tulos"
+                value={<>{noHintLifetime.highestPercentage.toFixed(0)} %</>}
+                divider
+              />
+              <Stat label="Ällistyttäviä pelejä" value={noHintLifetime.topTierCount} accent />
             </div>
           </div>
 
-          {(hasPuzzle || onShare !== undefined) && (
-            <button
-              type="button"
-              onClick={handleShareClick}
-              className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-lg font-semibold text-xs cursor-pointer border-none transition-opacity hover:opacity-90 mt-0.5"
-              style={{
-                backgroundColor: 'var(--color-accent)',
-                color: 'var(--color-on-accent)',
-              }}
-            >
-              <ShareIcon size={14} strokeWidth={2.5} />
-              <span>{shareCopied ? 'Kopioitu!' : 'Jaa tulos'}</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => void useGameStore.getState().copyStatus()}
+            className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-lg font-semibold text-xs cursor-pointer border-none transition-opacity hover:opacity-90 mt-0.5"
+            style={{
+              backgroundColor: 'var(--color-accent)',
+              color: 'var(--color-on-accent)',
+            }}
+          >
+            <ShareIcon size={14} strokeWidth={2.5} />
+            <span>{shareCopied ? 'Kopioitu!' : 'Jaa tulos'}</span>
+          </button>
         </div>
       )}
     </ModalShell>

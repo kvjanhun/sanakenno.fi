@@ -12,24 +12,14 @@ import {
 import { runMigrationsAsync } from './async-migrations.js';
 import { LibsqlDialect } from './libsql-dialect.js';
 import {
-  isSqliteBusyError,
   runImmediateTransactionWithRetry,
   runSingleWriteWithRetry,
   type DbRetryLogInfo,
-  type ImmediateTransactionOptions,
-  type SingleWriteOptions,
 } from './retry.js';
 import type { Database } from './schema.js';
 
 export type DbEngine = 'kysely-sqlite' | 'kysely-libsql';
-export {
-  isSqliteBusyError,
-  runImmediateTransactionWithRetry,
-  runSingleWriteWithRetry,
-  type DbRetryLogInfo,
-  type ImmediateTransactionOptions,
-  type SingleWriteOptions,
-};
+export { runImmediateTransactionWithRetry, runSingleWriteWithRetry, type DbRetryLogInfo };
 
 /**
  * Custom Kysely SQLite driver that begins transactions with `BEGIN IMMEDIATE`

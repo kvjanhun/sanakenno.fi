@@ -10,7 +10,6 @@ import {
   DEFAULT_SEED_WORDS,
   FINNISH_LETTERS,
   getCanonicalLemma,
-  getLemmaMap,
   getWordlist,
   hashWord,
   isPangram,
@@ -75,7 +74,6 @@ describe('wordlist engine (unit)', () => {
     expect(getCanonicalLemma('lähiitä')).toBe('lähi-itä');
     expect(getCanonicalLemma('lähi-itä')).toBe('lähi-itä');
     expect(getCanonicalLemma('kana')).toBe('kana');
-    expect(getLemmaMap().get('lähiitä')).toBe('lähi-itä');
   });
 
   it('guarantees hyphen normalization invariant: both hyphenated and un-hyphenated forms yield identical hash', () => {

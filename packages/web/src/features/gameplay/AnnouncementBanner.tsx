@@ -24,7 +24,6 @@ export function AnnouncementBanner(): React.JSX.Element | null {
   const enqueueAnnouncement = useUiStore((s) => s.enqueueAnnouncement);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
     const announce = (type?: string, ...args: unknown[]) =>
       triggerConsoleAnnouncement(enqueueAnnouncement, type, ...args);
     window.sanakennoAnnounce = announce;

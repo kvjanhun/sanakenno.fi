@@ -216,46 +216,31 @@ export async function upsertCanonicalPuzzleProgress(
     frozen_stats: frozenStats,
   };
 
+  const columns = {
+    found_words: JSON.stringify(canonical.found_words),
+    score: canonical.score,
+    hints_unlocked: JSON.stringify(canonical.hints_unlocked),
+    started_at: canonical.started_at,
+    total_paused_ms: canonical.total_paused_ms,
+    score_before_hints: canonical.score_before_hints ?? null,
+    revealed: canonical.revealed ? 1 : 0,
+    date: canonical.date ?? null,
+    max_score: canonical.max_score ?? 0,
+    is_daily: canonical.is_daily ? 1 : 0,
+    played_at_date: canonical.played_at_date ?? null,
+    elapsed_ms: canonical.elapsed_ms ?? 0,
+    frozen_stats_json: canonical.frozen_stats ? JSON.stringify(canonical.frozen_stats) : null,
+  };
+
   if (!existing) {
     await db
       .insertInto('player_puzzle_states')
-      .values({
-        player_id: playerId,
-        puzzle_number: canonical.puzzle_number,
-        found_words: JSON.stringify(canonical.found_words),
-        score: canonical.score,
-        hints_unlocked: JSON.stringify(canonical.hints_unlocked),
-        started_at: canonical.started_at,
-        total_paused_ms: canonical.total_paused_ms,
-        score_before_hints: canonical.score_before_hints ?? null,
-        revealed: canonical.revealed ? 1 : 0,
-        date: canonical.date ?? null,
-        max_score: canonical.max_score ?? 0,
-        is_daily: canonical.is_daily ? 1 : 0,
-        played_at_date: canonical.played_at_date ?? null,
-        elapsed_ms: canonical.elapsed_ms ?? 0,
-        frozen_stats_json: canonical.frozen_stats ? JSON.stringify(canonical.frozen_stats) : null,
-      })
+      .values({ player_id: playerId, puzzle_number: canonical.puzzle_number, ...columns })
       .execute();
   } else {
     await db
       .updateTable('player_puzzle_states')
-      .set({
-        found_words: JSON.stringify(canonical.found_words),
-        score: canonical.score,
-        hints_unlocked: JSON.stringify(canonical.hints_unlocked),
-        started_at: canonical.started_at,
-        total_paused_ms: canonical.total_paused_ms,
-        score_before_hints: canonical.score_before_hints ?? null,
-        revealed: canonical.revealed ? 1 : 0,
-        date: canonical.date ?? null,
-        max_score: canonical.max_score ?? 0,
-        is_daily: canonical.is_daily ? 1 : 0,
-        played_at_date: canonical.played_at_date ?? null,
-        elapsed_ms: canonical.elapsed_ms ?? 0,
-        frozen_stats_json: canonical.frozen_stats ? JSON.stringify(canonical.frozen_stats) : null,
-        updated_at: sql<string>`datetime('now')`,
-      })
+      .set({ ...columns, updated_at: sql<string>`datetime('now')` })
       .where('player_id', '=', playerId)
       .where('puzzle_number', '=', canonical.puzzle_number)
       .execute();

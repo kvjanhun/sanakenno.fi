@@ -235,5 +235,3 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
     </div>
   );
 }
-
-export default AdminLayout;

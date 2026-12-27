@@ -16,13 +16,6 @@ export {
   AdminWordFindsQuerySchema,
   AdminHardestWordsQuerySchema,
   AdminHardestWordsResponseSchema,
-  type AdminLoginPayload,
-  type AdminChangePasswordPayload,
-  type AdminPuzzleSavePayload,
-  type AdminPuzzleSwapPayload,
-  type AdminPuzzleCenterPayload,
-  type AdminPreviewPayload,
-  type AdminBlockWordPayload,
   type PangramQualityGrade,
   type SuggestionQualityGrade,
   type AdminCombinationVariation,
@@ -31,11 +24,9 @@ export {
   type AdminSuggestionOverlap,
   type AdminSuggestionResponse,
   type AdminSuggestionRejection,
-  type AdminSuggestionRejectionPayload,
   type AdminAchievementsResponse,
   type AdminFailedGuessesResponse,
   type AdminWordFindsResponse,
-  type AdminHardestWordItem,
   type AdminHardestWordsResponse,
 } from './schemas/admin.js';
 export {
@@ -49,14 +40,11 @@ export {
   AdminWordReviewDecisionItemSchema,
   AdminWordReviewListResponseSchema,
   type WordDecision,
-  type AdminWordReviewCandidate,
   type AdminWordReviewNextResponse,
-  type AdminWordReviewDecisionPayload,
-  type AdminWordReviewDecisionResponse,
   type AdminWordReviewDecisionItem,
   type AdminWordReviewListResponse,
 } from './schemas/admin-word-review.js';
-export { HealthResponseSchema, type HealthResponse } from './schemas/health.js';
+export { HealthResponseSchema } from './schemas/health.js';
 export {
   APP_VERSION,
   CALVER_REGEX,
@@ -87,7 +75,6 @@ export {
   PuzzleStateSchema,
 } from './schemas/domain.js';
 export {
-  SyncPuzzleStateSchema,
   TransferCreatePayloadSchema,
   TransferUsePayloadSchema,
   SyncProgressPayloadSchema,
@@ -97,11 +84,9 @@ export {
   FailedGuessPayloadSchema,
   WordFindPayloadSchema,
   type PlayerAuthInitResponse,
-  type PlayerAuthRotateResponse,
   type PlayerMeResponse,
   type TransferCreatePayload,
   type TransferTicketResponse,
-  type TransferUsePayload,
   type TransferUseResponse,
   type SyncProgressResponse,
   type AchievementPayload,
@@ -120,7 +105,6 @@ export {
   rankForScore,
   rankThresholds,
   noHintMilestoneStates,
-  progressToNextRank,
   colorizeWord,
   toColumns,
   type Rank,
