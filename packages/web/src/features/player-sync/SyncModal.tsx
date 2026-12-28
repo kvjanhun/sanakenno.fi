@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { TabletSmartphoneIcon, TrashIcon, UnlinkIcon } from '../gameplay/icons.js';
+import { TabletSmartphoneIcon, TrashIcon, UnlinkIcon, type IconProps } from '../gameplay/icons.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { MenuRow } from '../modals/MenuRow.js';
 import { ModalShell } from '../modals/ModalShell.js';
 import { pairIcons } from '../theme/ColorIcon.js';
+import { useMultiColor } from '../theme/usePaletteStore.js';
 import { playerErrorMessage } from './player-error-message.js';
 import {
   EMPTY_FIELD_ACTION_STYLE,
@@ -14,7 +15,11 @@ import { useAuthStore } from './useAuthStore.js';
 
 const UnlinkDeviceIcon = pairIcons(UnlinkIcon, 'broken-link', 24);
 const OtherDevicesIcon = pairIcons(TabletSmartphoneIcon, 'smartphone-tablet', 24);
-const ResetIcon = pairIcons(TrashIcon, 'full-trash', 24);
+
+/** A line icon in every palette, because red means deleting. As wide as the color icons above it. */
+function ResetIcon({ style, ...props }: IconProps): React.JSX.Element {
+  return <TrashIcon {...props} style={{ ...style, marginInline: useMultiColor() ? 2 : 0 }} />;
+}
 
 export interface SyncModalProps {
   show: boolean;
@@ -187,7 +192,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
             <span
-              className="text-xs font-bold uppercase tracking-wider block"
+              className="text-sm font-bold block"
               style={{ color: 'var(--color-text-primary)' }}
             >
               Tämän laitteen yhdistämiskoodi
@@ -324,7 +329,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
             <span
-              className="text-xs font-bold uppercase tracking-wider block"
+              className="text-sm font-bold block"
               style={{ color: 'var(--color-text-primary)' }}
             >
               Yhdistä toinen laite

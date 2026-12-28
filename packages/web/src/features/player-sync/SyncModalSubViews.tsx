@@ -63,7 +63,7 @@ export function SyncModalSubViews({
         <div className="space-y-1.5">
           <label
             htmlFor="sync-email-input"
-            className="text-xs font-bold uppercase tracking-wider block"
+            className="text-sm font-bold block"
             style={{ color: 'var(--color-text-primary)' }}
           >
             Sähköpostiosoite

@@ -3,9 +3,6 @@ import { RANKS } from '@sanakenno/shared';
 import { rankColor } from '../theme/rank-colors.js';
 import { useGameStore } from './useGameStore.js';
 
-const SHADING =
-  'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%)';
-
 const rankPct = (name: string) => RANKS.find((r) => r.name === name)?.pct ?? 0;
 
 /** The rank the player just rose from, or null when the rank changed because a board was loaded. */
@@ -39,8 +36,8 @@ export function RankBarFill({
       style={{
         width: `${progress}%`,
         backgroundColor: rankColor(rank),
-        backgroundImage: SHADING,
-        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.15)',
+        backgroundImage: 'var(--shading-bar)',
+        boxShadow: 'var(--shadow-bar)',
       }}
     >
       {risenFrom && (
@@ -48,7 +45,7 @@ export function RankBarFill({
           key={rank}
           className="absolute inset-0 rank-color-fade"
           data-testid="rank-color-fade"
-          style={{ backgroundColor: rankColor(risenFrom), backgroundImage: SHADING }}
+          style={{ backgroundColor: rankColor(risenFrom), backgroundImage: 'var(--shading-bar)' }}
         />
       )}
     </div>

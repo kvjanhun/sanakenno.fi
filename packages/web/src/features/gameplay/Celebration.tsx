@@ -60,7 +60,7 @@ export function Celebration({
           target: maxScore,
           closeLabel: 'OK',
           cardClass: 'celebration-card-intense',
-          icon: 'approval',
+          icon: 'full-comb',
         }
       : type === 'nohint-allistyttava'
         ? {

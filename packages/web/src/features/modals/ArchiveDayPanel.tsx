@@ -69,11 +69,14 @@ export function ArchiveDayPanel({
               )}
             </div>
             <div
-              className="h-4 text-xs leading-none flex items-center gap-1"
+              className="h-4 overflow-hidden text-xs leading-4 flex flex-wrap gap-x-1"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <span className="font-medium">Kenno #{entry.display_number}</span>
-              <span>· {wordCountDifficultyLabel(entry.word_count)}</span>
+              {/* The difficulty drops out of the row when it does not fit beside the number */}
+              <span className="font-medium whitespace-nowrap">Kenno #{entry.display_number}</span>
+              <span className="whitespace-nowrap">
+                · {wordCountDifficultyLabel(entry.word_count)}
+              </span>
             </div>
           </div>
 
@@ -128,10 +131,10 @@ export function ArchiveDayPanel({
         </button>
       </div>
 
-      {/* Separate 7-Letter Tiles */}
-      <div className="flex items-center justify-center gap-1.5 font-[var(--font-mono)]">
+      {/* The seven letters: tiles, and in the multi-color palette small honeycomb cells */}
+      <div className="letter-tiles flex items-center justify-center font-[var(--font-mono)]">
         <span
-          className="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold shadow-xs"
+          className="letter-tile flex items-center justify-center text-sm font-bold shadow-xs"
           style={{
             backgroundColor: 'var(--color-center-tile)',
             color: 'var(--color-on-center-tile)',
@@ -143,7 +146,7 @@ export function ArchiveDayPanel({
         {outerLetters.map((l, i) => (
           <span
             key={i}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold"
+            className="letter-tile flex items-center justify-center text-xs font-semibold"
             style={{
               backgroundColor: 'var(--color-raised)',
               border: 'var(--border-width) solid var(--color-outline)',

@@ -362,6 +362,24 @@
   --opacity-action-empty: 0.5;
   --shadow-track: inset 0 1px 2px rgba(0, 0, 0, 0.12);
   --shadow-rank-track: inset 0 1.5px 3px rgba(0, 0, 0, 0.12);
+
+  /* Shading of the center cell, the keys and the filled part of bars. `moni` is flat. */
+  --opacity-gloss: 1;
+  --shadow-key:
+    0 2px 5px -4px var(--color-button-shadow), 0 10px 20px -16px var(--color-button-shadow);
+  --shading-bar: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+  --shadow-bar: 0 1px 2px rgba(0, 0, 0, 0.15);
+
+  /* The circles for "Vaalea", "Tumma" and "Automaattinen", the same in both schemes */
+  --color-mode-light: #ffffff;
+  --color-mode-dark: #1a1a1a;
+  --color-mode-edge: #7f8692;
+
   --shadow-selected: none;
   --selected-ring-width: var(--border-width-strong);
 
@@ -403,6 +421,9 @@
 /* tests/unit/multi-color-contrast.test.ts guards the pairs.                */
 /* ------------------------------------------------------------------------ */
 [data-palette='moni'] {
+  --color-hex-hi: #e9ecf1;
+  --color-hex-lo: var(--color-hex-hi);
+  --color-hex-stroke: var(--color-hex-hi);
   --color-bg-secondary: #f3f4f7;
   --color-raised: #ffffff;
   --color-float: #ffffff;
@@ -429,6 +450,10 @@
   --opacity-action-empty: 1;
   --shadow-track: none;
   --shadow-rank-track: none;
+  --opacity-gloss: 0;
+  --shadow-key: none;
+  --shading-bar: none;
+  --shadow-bar: none;
   --shadow-float: 0 0 0 0.5px var(--color-border), 0 10px 30px var(--color-button-shadow);
   --shadow-selected: inset 0 0 0 calc(1.5px - var(--border-width)) var(--color-selected-border);
   --selected-ring-width: 1.5px;
@@ -515,6 +540,9 @@
 }
 @media (prefers-color-scheme: dark) {
   [data-palette='moni']:not([data-theme='light']) {
+    --color-hex-hi: #303236;
+    --color-hex-lo: var(--color-hex-hi);
+    --color-hex-stroke: var(--color-hex-hi);
     --color-bg-secondary: #262729;
     --color-raised: #37393d;
     --color-float: #2e3034;
@@ -553,6 +581,9 @@
   }
 }
 [data-theme='dark'][data-palette='moni'] {
+  --color-hex-hi: #303236;
+  --color-hex-lo: var(--color-hex-hi);
+  --color-hex-stroke: var(--color-hex-hi);
   --color-bg-secondary: #262729;
   --color-raised: #37393d;
   --color-float: #2e3034;
@@ -756,6 +787,43 @@ html {
     var(--color-clue) calc(var(--matrix-shade) + var(--words) * 6%),
     var(--color-bg-primary)
   );
+}
+
+/* A row that scrolls sideways fades out where it is cut. The space after the last item is as wide
+   as the fade, so the end of the row is never faded. */
+.fade-end {
+  --fade-width: 28px;
+  mask-image: linear-gradient(to left, transparent, black var(--fade-width));
+}
+
+.fade-end-space {
+  padding-right: var(--fade-width);
+}
+
+/* The letters of the selected day in the archive */
+.letter-tiles {
+  gap: 6px;
+}
+
+.letter-tile {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+[data-palette='moni'] .letter-tiles {
+  gap: 4px;
+}
+
+[data-palette='moni'] .letter-tile {
+  width: 30px;
+  height: 34px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+[data-palette='moni'] .letter-tile:not(:first-child) {
+  font-size: 13px;
 }
 
 @keyframes celebration-glow {

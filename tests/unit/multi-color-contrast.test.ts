@@ -152,6 +152,9 @@ const TEXT_PAIRS = [
   ['text-secondary', 'word-pangram-missed'],
   ['text-primary', 'points'],
   ['on-word-pangram', 'points-pangram'],
+  // Spec 96. The found mark in the hint matrix is `success` on the page, above.
+  ['text-primary', 'hex-hi'],
+  ['text-primary', 'hex-lo'],
 ] as const;
 
 const ACHIEVEMENT_TIERS = ['bronze', 'silver', 'gold', 'diamond', 'master'] as const;
@@ -171,6 +174,9 @@ const MARK_PAIRS = [
   ['selected-border', 'bg-primary'],
   ['milestone', 'bg-primary'],
   ['icon', 'bg-primary'],
+  // The circles for "Vaalea", "Tumma" and "Automaattinen" on their buttons
+  ['mode-edge', 'raised'],
+  ['mode-edge', 'selected'],
   // Hint level dots on both tabs, and the arrow that shows more hints
   ['clue', 'bg-primary'],
   ['clue', 'raised'],

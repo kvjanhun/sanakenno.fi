@@ -212,7 +212,7 @@ describe('StatsModal Achievements & Streak UI', () => {
 
       for (const [label, value, icon] of [
         ['Pelejä', '1', 'puzzle'],
-        ['Sanoja löydetty', '1234', 'alphabetical-sorting-az'],
+        ['Sanoja löydetty', '1\u00a0234', 'alphabetical-sorting-az'],
         ['Pangrammeja', '5', 'flash-on'],
         ['Paras tulos', '50 %', 'rating'],
         ['Ällistyttäviä pelejä', '0', 'diploma-2'],

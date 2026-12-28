@@ -6,6 +6,7 @@ import {
   computeRankDistribution,
   computeStreak,
   emptyStats,
+  formatFinnishNumber,
   getCanonicalLemma,
   rankForScore,
   RANKS,
@@ -214,10 +215,10 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
           >
             {/* Header: Trophy icon + KAIKKI PELIT + played games */}
             <div className="flex items-center gap-2">
-              <IconTile line={TrophyIcon} flat="rating" />
+              {!inColor && <IconTile line={TrophyIcon} flat="rating" />}
               <div>
                 <h3
-                  className="text-xs font-bold uppercase tracking-wider m-0 leading-none"
+                  className="text-sm font-bold m-0 leading-none"
                   data-stats-heading="all-games"
                   style={{ color: 'var(--color-heading)' }}
                 >
@@ -227,7 +228,8 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                   className="text-[11px] m-0 mt-0.5 leading-none"
                   style={{ color: 'var(--color-text-primary)' }}
                 >
-                  {records.length} {records.length === 1 ? 'pelattu peli' : 'pelattua peliä'}
+                  {formatFinnishNumber(records.length)}{' '}
+                  {records.length === 1 ? 'pelattu peli' : 'pelattua peliä'}
                 </p>
               </div>
             </div>
@@ -241,17 +243,21 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
               <Stat
                 icon="puzzle"
                 label={inColor ? 'Pelejä' : 'Pelattuja pelejä'}
-                value={records.length}
+                value={formatFinnishNumber(records.length)}
                 divider
               />
               <Stat
                 icon="planner"
                 label="Putki"
-                value={currentStreak}
+                value={formatFinnishNumber(currentStreak)}
                 tone="var(--color-game)"
                 divider
               />
-              <Stat icon="positive-dynamic" label="Pisin putki" value={bestStreak} />
+              <Stat
+                icon="positive-dynamic"
+                label="Pisin putki"
+                value={formatFinnishNumber(bestStreak)}
+              />
             </div>
 
             {/* Average completion track */}
@@ -277,8 +283,8 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                   className="h-full rounded-full transition-all duration-500"
                   style={{
                     width: `${Math.min(100, avgCompletion)}%`,
-                    background: `linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), ${rankColor(rankForScore(avgCompletion, 100))}`,
-                    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.15)',
+                    background: `var(--shading-bar), ${rankColor(rankForScore(avgCompletion, 100))}`,
+                    boxShadow: 'var(--shadow-bar)',
                   }}
                 />
               </div>
@@ -294,10 +300,14 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                 <Stat
                   icon="alphabetical-sorting-az"
                   label="Sanoja löydetty"
-                  value={lifetime.totalWords}
+                  value={formatFinnishNumber(lifetime.totalWords)}
                   divider
                 />
-                <Stat icon="flash-on" label="Pangrammeja" value={lifetime.totalPangrams} />
+                <Stat
+                  icon="flash-on"
+                  label="Pangrammeja"
+                  value={formatFinnishNumber(lifetime.totalPangrams)}
+                />
               </div>
 
               <div
@@ -308,11 +318,15 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                     : { borderTop: 'var(--border-width) solid var(--color-panel-border)' }
                 }
               >
-                <span className="text-[10.5px]" style={{ color: 'var(--color-text-primary)' }}>
+                <span
+                  className={inColor ? 'flex items-center gap-2 text-[11px]' : 'text-[10.5px]'}
+                  style={{ color: 'var(--color-text-primary)' }}
+                >
+                  {inColor && <FlatIcon name="ruler" size={22} />}
                   Pisin sana
                 </span>
                 <span
-                  className="font-semibold text-right truncate max-w-[200px]"
+                  className={`text-right truncate max-w-[200px] ${inColor ? 'text-[13px] font-bold' : 'font-semibold'}`}
                   style={{ color: 'var(--color-text-primary)' }}
                 >
                   {lifetime.longestWord ? getCanonicalLemma(lifetime.longestWord) : '—'}
@@ -323,7 +337,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
             {/* Saavutetut tasot (ranks) across all games */}
             <div data-stats-all-ranks className="flex flex-col gap-1 pt-1">
               <div
-                className="text-[10.5px] font-bold uppercase tracking-wider px-1"
+                className="text-xs font-bold px-1"
                 style={{ color: 'var(--color-text-primary)' }}
               >
                 Saavutetut tasot
@@ -362,8 +376,8 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                             className="h-full rounded-full transition-all duration-300"
                             style={{
                               width: `${pct}%`,
-                              background: `linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), ${rankColor(rank.name)}`,
-                              boxShadow: '0 1px 2px rgba(0, 0, 0, 0.15)',
+                              background: `var(--shading-bar), ${rankColor(rank.name)}`,
+                              boxShadow: 'var(--shadow-bar)',
                             }}
                           />
                         )}
@@ -375,7 +389,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                             count > 0 ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)',
                         }}
                       >
-                        {count || ''}
+                        {count > 0 && formatFinnishNumber(count)}
                       </span>
                     </div>
                   );
@@ -395,7 +409,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
           >
             <div>
               <h3
-                className="text-xs font-bold uppercase tracking-wider m-0 leading-none"
+                className="text-sm font-bold m-0 leading-none"
                 data-stats-heading="no-hint"
                 style={{ color: 'var(--color-text-primary)' }}
               >
@@ -423,7 +437,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
               <Stat
                 icon="diploma-2"
                 label="Ällistyttäviä pelejä"
-                value={noHintLifetime.topTierCount}
+                value={formatFinnishNumber(noHintLifetime.topTierCount)}
                 tone="var(--color-link)"
               />
             </div>

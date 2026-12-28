@@ -199,7 +199,7 @@ describe('Celebration native <dialog> overlay', () => {
     usePaletteStore.getState().setLocal('moni');
     expect(iconFor('allistyttava')).toBe('rating');
     expect(iconFor('nohint-allistyttava')).toBe('medal-gold');
-    expect(iconFor('taysikenno')).toBe('approval');
+    expect(iconFor('taysikenno')).toBe('full-comb');
 
     usePaletteStore.getState().setLocal('meri');
     expect(iconFor('taysikenno')).toBeUndefined();

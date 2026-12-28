@@ -70,8 +70,9 @@ export function PaletteSwatches({
         style={{
           backgroundColor: multiSelected ? 'var(--color-selected)' : 'var(--color-raised)',
           border: multiSelected
-            ? '1.5px solid var(--color-selected-border)'
+            ? 'var(--border-width) solid var(--color-selected-border)'
             : 'var(--border-width) solid var(--color-outline)',
+          boxShadow: multiSelected ? 'var(--shadow-selected)' : undefined,
           color: 'var(--color-text-primary)',
           boxSizing: 'border-box',
         }}

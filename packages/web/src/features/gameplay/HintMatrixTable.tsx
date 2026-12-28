@@ -19,7 +19,8 @@ const matrixCellStyle = (remaining: number): CSSProperties =>
 /**
  * 2D Matrix Table rendering starting letters, totals column, and word lengths.
  * When isRevealed is false (level 1), length columns render faint dots.
- * When isRevealed is true (level 2), all counts count down dynamically.
+ * When isRevealed is true (level 2), all counts count down dynamically, and a cell whose words are
+ * all found gets a dot. A cell that never had words keeps the faint dot.
  */
 export function HintMatrixTable({
   data,
@@ -107,8 +108,10 @@ export function HintMatrixTable({
                   {done ? '✓' : totalLeft}
                 </td>
                 {activeLengths.map((len) => {
-                  const rem = data.matrix.cells[letter]?.[len]?.remaining ?? 0;
+                  const cell = data.matrix.cells[letter]?.[len];
+                  const rem = cell?.remaining ?? 0;
                   const show = isRevealed && rem > 0;
+                  const allFound = isRevealed && rem === 0 && (cell?.total ?? 0) > 0;
                   return (
                     <td
                       key={len}
@@ -123,6 +126,13 @@ export function HintMatrixTable({
                         <span className="matrix-cell" style={matrixCellStyle(rem)}>
                           {rem}
                         </span>
+                      ) : allFound ? (
+                        <span
+                          role="img"
+                          aria-label="Kaikki löydetty"
+                          className="mx-auto block h-[5px] w-[5px] rounded-full"
+                          style={{ backgroundColor: 'var(--color-success)' }}
+                        />
                       ) : (
                         '·'
                       )}

@@ -1,5 +1,6 @@
 import {
   evaluateAchievements,
+  formatFinnishNumber,
   type PlayerAchievementProgress,
   type PlayerStats,
 } from '@sanakenno/shared';
@@ -63,7 +64,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
             <IconTile line={TrophyIcon} flat="rating" />
             <div>
               <h3
-                className="text-xs font-bold uppercase tracking-wider m-0 leading-none"
+                className="text-sm font-bold m-0 leading-none"
                 style={{ color: 'var(--color-heading)' }}
               >
                 Saavutukset
@@ -87,7 +88,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
               color: 'var(--color-text-primary)',
             }}
           >
-            <span style={{ color: 'var(--color-value)' }}>{overallPercentage}%</span>
+            <span style={{ color: 'var(--color-value)' }}>{overallPercentage} %</span>
           </div>
         </div>
 
@@ -108,9 +109,9 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
               width: `${(totalUnlockedTiers / totalPossibleTiers) * 100}%`,
               background:
                 totalUnlockedTiers === totalPossibleTiers
-                  ? 'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-tier-master)'
-                  : 'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-meter)',
-              boxShadow: '0 1px 2px rgba(0, 0, 0, 0.15)',
+                  ? 'var(--shading-bar), var(--color-tier-master)'
+                  : 'var(--shading-bar), var(--color-meter)',
+              boxShadow: 'var(--shadow-bar)',
             }}
           />
         </div>
@@ -152,7 +153,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                   </h4>
                   {item.currentTier && (
                     <span
-                      className="tier-pill text-[9.5px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider leading-none"
+                      className="tier-pill text-[10.5px] font-bold px-1.5 py-0.5 rounded-md leading-none"
                       style={{ color: currentTierText }}
                     >
                       {item.currentTier.name}
@@ -181,9 +182,10 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                           : 'var(--color-text-primary)',
                   }}
                 >
-                  {isMaxCompleted
-                    ? item.currentValue
-                    : `${item.currentValue} / ${item.nextTierTarget}`}
+                  {[item.currentValue, item.nextTierTarget]
+                    .filter((count) => count !== null)
+                    .map(formatFinnishNumber)
+                    .join(' / ')}
                 </div>
                 <div
                   className="text-[10px] leading-tight mt-0.5"
@@ -250,13 +252,15 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                         )}
                       </div>
 
-                      {/* Tier Name: colored when unlocked, neutral when locked */}
+                      {/* Tier Name: in the tier's color when unlocked, except in the multi-color palette */}
                       <span
                         className="text-[9.5px] font-bold mt-1 leading-tight tracking-tight"
                         style={{
-                          color: isUnlocked
-                            ? getTierTextToken(tier.key)
-                            : 'var(--color-text-tertiary)',
+                          color: !isUnlocked
+                            ? 'var(--color-text-tertiary)'
+                            : inColor
+                              ? 'var(--color-text-primary)'
+                              : getTierTextToken(tier.key),
                         }}
                       >
                         {tier.name}
@@ -271,7 +275,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                             : 'var(--color-text-tertiary)',
                         }}
                       >
-                        {tier.target >= 1000 ? tier.target.toLocaleString('fi-FI') : tier.target}
+                        {formatFinnishNumber(tier.target)}
                       </span>
                     </div>
                   );

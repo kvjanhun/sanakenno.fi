@@ -65,7 +65,14 @@ describe('Color icons (Spec 88)', () => {
       expect(headerButton(name).querySelector('svg')).not.toBeInTheDocument();
     }
     expect(privacyRow.querySelector('img')).toHaveAttribute('data-flat', 'data-protection');
-    expect(settings.getByRole('radio', { name: 'Tumma' })).toBeInTheDocument();
+    for (const [name, mode] of [
+      ['Automaattinen', 'system'],
+      ['Vaalea', 'light'],
+      ['Tumma', 'dark'],
+    ] as const) {
+      const button = settings.getByRole('radio', { name });
+      expect(within(button).getByTestId(`mode-circle-${mode}`)).toBeInTheDocument();
+    }
 
     fireEvent.click(settings.getByRole('radio', { name: 'Meri' }));
     expectLineIcons();

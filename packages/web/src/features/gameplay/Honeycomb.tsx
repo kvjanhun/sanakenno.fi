@@ -284,6 +284,7 @@ export function Honeycomb({
               d={hexPath(hex.x, hex.y, 46)}
               style={{
                 fill: 'url(#hex-center-overlay)',
+                opacity: 'var(--opacity-gloss)',
                 pointerEvents: 'none',
               }}
             />

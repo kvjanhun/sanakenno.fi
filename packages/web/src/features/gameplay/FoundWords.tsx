@@ -120,8 +120,11 @@ export function FoundWords({
           ))}
         </div>
       ) : (
-        <div ref={scrollContainerRef} className="w-full overflow-x-auto scrollbar-none">
-          <div className="flex gap-1.5" style={{ flexWrap: 'nowrap', width: 'max-content' }}>
+        <div ref={scrollContainerRef} className="fade-end w-full overflow-x-auto scrollbar-none">
+          <div
+            className="fade-end-space flex gap-1.5"
+            style={{ flexWrap: 'nowrap', width: 'max-content' }}
+          >
             {collapsed.map((word) => {
               const displayWord = getCanonicalLemma(word);
               const pangram = isPangram(word, allLetters);

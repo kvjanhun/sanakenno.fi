@@ -1,7 +1,6 @@
 import type { ComponentType, CSSProperties } from 'react';
 import alphabeticalSortingAz from '../../assets/flat-color/alphabetical-sorting-az.svg';
 import approval from '../../assets/flat-color/approval.svg';
-import automatic from '../../assets/flat-color/automatic.svg';
 import barChart from '../../assets/flat-color/bar-chart.svg';
 import brokenLink from '../../assets/flat-color/broken-link.svg';
 import calendar from '../../assets/flat-color/calendar.svg';
@@ -11,16 +10,14 @@ import copyright from '../../assets/flat-color/copyright.svg';
 import dataProtection from '../../assets/flat-color/data-protection.svg';
 import diploma2 from '../../assets/flat-color/diploma-2.svg';
 import flashOn from '../../assets/flat-color/flash-on.svg';
-import fullTrash from '../../assets/flat-color/full-trash.svg';
+import fullComb from '../../assets/flat-color/full-comb.svg';
 import globe from '../../assets/flat-color/globe.svg';
 import idea from '../../assets/flat-color/idea.svg';
 import info from '../../assets/flat-color/info.svg';
-import landscape from '../../assets/flat-color/landscape.svg';
 import medalBronze from '../../assets/flat-color/medal-bronze.svg';
 import medalGold from '../../assets/flat-color/medal-gold.svg';
 import medalSilver from '../../assets/flat-color/medal-silver.svg';
 import multipleDevices from '../../assets/flat-color/multiple-devices.svg';
-import nightLandscape from '../../assets/flat-color/night-landscape.svg';
 import phoneAndroid from '../../assets/flat-color/phone-android.svg';
 import planner from '../../assets/flat-color/planner.svg';
 import positiveDynamic from '../../assets/flat-color/positive-dynamic.svg';
@@ -35,12 +32,11 @@ import { useMultiColor } from './usePaletteStore.js';
 
 /**
  * Flat Color Icons by Icons8, MIT, see OPEN_SOURCE_LICENSES.md. The medals are made for this app
- * from the disc and the star of `rating`.
+ * from the disc and the star of `rating`, and `full-comb` is drawn for it.
  */
 const FLAT = {
   'alphabetical-sorting-az': alphabeticalSortingAz,
   approval,
-  automatic,
   'bar-chart': barChart,
   'broken-link': brokenLink,
   calendar,
@@ -50,16 +46,14 @@ const FLAT = {
   'data-protection': dataProtection,
   'diploma-2': diploma2,
   'flash-on': flashOn,
-  'full-trash': fullTrash,
+  'full-comb': fullComb,
   globe,
   idea,
   info,
-  landscape,
   'medal-bronze': medalBronze,
   'medal-gold': medalGold,
   'medal-silver': medalSilver,
   'multiple-devices': multipleDevices,
-  'night-landscape': nightLandscape,
   'phone-android': phoneAndroid,
   planner,
   'positive-dynamic': positiveDynamic,

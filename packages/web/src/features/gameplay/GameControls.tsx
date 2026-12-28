@@ -112,8 +112,7 @@ function ControlButton({
         backgroundColor: 'transparent',
         color: isAccent ? 'var(--color-on-action)' : 'var(--color-text-primary)',
         border: `var(--border-width) solid ${isAccent ? 'var(--color-action-border)' : 'var(--color-hex-stroke)'}`,
-        boxShadow:
-          '0 2px 5px -4px var(--color-button-shadow), 0 10px 20px -16px var(--color-button-shadow)',
+        boxShadow: 'var(--shadow-key)',
         outlineColor: 'var(--color-link)',
       }}
     >
@@ -133,7 +132,7 @@ function ControlButton({
           background: isAccent
             ? accentGloss
             : 'linear-gradient(180deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.03) 40%, transparent 70%)',
-          opacity: isAccent ? 0.7 : 1,
+          opacity: `calc(${isAccent ? 0.7 : 1} * var(--opacity-gloss))`,
         }}
       />
       <span className="pointer-events-none relative z-10 flex items-center justify-center">

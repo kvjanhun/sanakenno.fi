@@ -13,6 +13,11 @@ export const MIN_WORD_LENGTH = 4;
 /** Maximum accepted word length across client input and telemetry (covers longest 30-char Kotus words). */
 export const MAX_WORD_LENGTH = 32;
 
+/** Format a count with Finnish thousands grouping: 2089 becomes "2 089" (non-breaking space). */
+export function formatFinnishNumber(value: number): string {
+  return value.toLocaleString('fi-FI');
+}
+
 /**
  * Normalize a raw candidate word by trimming, lowercasing, and stripping standard/non-breaking hyphens.
  */

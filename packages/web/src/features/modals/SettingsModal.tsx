@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { APP_VERSION, type ThemePreference } from '@sanakenno/shared';
 import {
   ExternalLinkIcon,
@@ -14,6 +14,7 @@ import {
   type IconProps,
 } from '../gameplay/icons.js';
 import { ColorIcon, pairIcons } from '../theme/ColorIcon.js';
+import { ModeIcon } from '../theme/ModeIcon.js';
 import { PaletteSwatches } from '../theme/ThemeSelector.js';
 import { usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
@@ -37,11 +38,11 @@ export interface SettingsModalProps {
 const THEME_CHOICES: readonly {
   id: ThemePreference;
   label: string;
-  icon: (props: IconProps) => React.JSX.Element;
+  icon: ComponentType<IconProps>;
 }[] = [
-  { id: 'system', label: 'Automaattinen', icon: pairIcons(MonitorIcon, 'automatic', 16) },
-  { id: 'light', label: 'Vaalea', icon: pairIcons(SunIcon, 'landscape', 16) },
-  { id: 'dark', label: 'Tumma', icon: pairIcons(MoonIcon, 'night-landscape', 16) },
+  { id: 'system', label: 'Automaattinen', icon: MonitorIcon },
+  { id: 'light', label: 'Vaalea', icon: SunIcon },
+  { id: 'dark', label: 'Tumma', icon: MoonIcon },
 ];
 
 const LicensesIcon = pairIcons(ScaleIcon, 'copyright', 24);
@@ -100,10 +101,7 @@ export function SettingsModal({
     >
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <h3
-            className="text-xs font-bold tracking-wide uppercase"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
+          <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
             Ulkoasu
           </h3>
 
@@ -128,7 +126,6 @@ export function SettingsModal({
             >
               {THEME_CHOICES.map((choice) => {
                 const selected = choice.id === preference;
-                const Icon = choice.icon;
                 const isAuto = choice.id === 'system';
                 return (
                   <button
@@ -152,7 +149,7 @@ export function SettingsModal({
                       color: selected ? 'var(--color-on-selected)' : 'var(--color-text-primary)',
                     }}
                   >
-                    <Icon size={13} strokeWidth={2.5} className="shrink-0" />
+                    <ModeIcon mode={choice.id} line={choice.icon} />
                     <span>{choice.label}</span>
                   </button>
                 );
@@ -162,10 +159,7 @@ export function SettingsModal({
         </div>
 
         <div className="space-y-1.5">
-          <h3
-            className="text-xs font-bold tracking-wide uppercase"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
+          <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
             Synkronointi
           </h3>
           {syncSlot ?? (

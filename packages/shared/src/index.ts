@@ -155,6 +155,7 @@ export {
   FINNISH_LETTERS,
   MIN_WORD_LENGTH,
   MAX_WORD_LENGTH,
+  formatFinnishNumber,
   normalizeWord,
   isFinnishAlphabetOnly,
   normalizeLettersKey,

@@ -246,6 +246,37 @@ describe('RankProgress Component', () => {
     expect(panelNoHints).toContainElement(screen.getByTestId('milestone-pip-25'));
   });
 
+  it.each([
+    [0, 'Hyvä alku', 3],
+    [2, 'Hyvä alku', 1],
+    [3, 'Nyt mennään!', 10],
+    [89, 'Ällistyttävä', 1],
+    [90, 'Täysi kenno', 38],
+    [127, 'Täysi kenno', 1],
+    [128, null, 0],
+  ])(
+    'says at %i / 128 points how many are missing from the next rank only (Spec 96)',
+    (score, next, missing) => {
+      render(
+        <RankProgress
+          score={score}
+          maxScore={128}
+          rank={rankForScore(score, 128)}
+          showRanks={true}
+          onToggleRanks={vi.fn()}
+          scoreBeforeHints={score}
+          hasUnlockedHints={false}
+        />,
+      );
+
+      const rows = within(screen.getByTestId('rank-thresholds-panel')).getAllByRole('listitem');
+      const withMissing = rows.filter((row) => row.textContent!.includes('vielä'));
+      expect(withMissing.map((row) => row.textContent)).toEqual(
+        next === null ? [] : [`${next}vielä ${missing} p.${score + missing}`],
+      );
+    },
+  );
+
   describe('medals for points without hints (Spec 93)', () => {
     const initialThemeId = usePaletteStore.getState().themeId;
     afterEach(() => act(() => usePaletteStore.getState().setLocal(initialThemeId)));
@@ -315,8 +346,8 @@ describe('RankProgress Component', () => {
       );
 
       const dots = screen.getAllByTestId('rank-dot');
-      expect(dots.map((dot) => dot.closest('li')!.textContent)).toEqual(
-        [...RANKS].reverse().map((rank) => `${rank.name}${rank.pct}`),
+      expect(dots.map((dot) => dot.parentElement!.textContent)).toEqual(
+        [...RANKS].reverse().map((rank) => rank.name),
       );
       expect(new Set(dots.map((dot) => dot.style.backgroundColor)).size).toBe(RANKS.length);
 

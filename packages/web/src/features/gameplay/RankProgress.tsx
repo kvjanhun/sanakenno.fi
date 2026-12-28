@@ -42,6 +42,7 @@ export function RankProgress({
   const inColor = useMultiColor();
   const totalProgress = maxScore > 0 ? Math.min(100, Math.max(0, (score / maxScore) * 100)) : 0;
   const thresholds = rankThresholds(rank, maxScore);
+  const nextRank = thresholds.find((t) => t.points > score);
   const noHintMilestones = noHintMilestoneStates(scoreBeforeHints, maxScore);
   const currentNoHintMilestone = [...noHintMilestones].reverse().find((item) => item.unlocked);
   const currentNoHintText =
@@ -275,7 +276,18 @@ export function RankProgress({
                   <RankDot rank={t.name} testId="rank-dot" />
                   {t.name}
                 </span>
-                <span>{t.points}</span>
+                <span className="tabular-nums">
+                  {t === nextRank && (
+                    <span
+                      data-testid="points-to-next-rank"
+                      className="mr-2.5 text-xs"
+                      style={{ color: 'var(--color-text-secondary)' }}
+                    >
+                      vielä {t.points - score} p.
+                    </span>
+                  )}
+                  {t.points}
+                </span>
               </li>
             ))}
           </ul>

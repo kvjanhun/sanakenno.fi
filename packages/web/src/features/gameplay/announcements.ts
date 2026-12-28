@@ -7,6 +7,7 @@ import {
   type AchievementTierName,
   type NoHintMilestone,
   type ThemeId,
+  formatFinnishNumber,
 } from '@sanakenno/shared';
 import type { CelebrationOverlayType } from './Celebration.js';
 
@@ -63,16 +64,11 @@ declare global {
   }
 }
 
-/** Format large counts using Finnish thousands grouping, matching AchievementsList. */
-export function formatAnnouncementCount(value: number): string {
-  return value >= 1000 ? value.toLocaleString('fi-FI') : String(value);
-}
-
 /** Target with its unit; a single "kerta" takes the Finnish nominative singular. */
 export function formatAchievementAmount(target: number, unit?: string): string {
   if (target === 1 && unit === 'kertaa') return '1 kerta';
   const unitSuffix = unit ? ` ${unit}` : '';
-  return `${formatAnnouncementCount(target)}${unitSuffix}`;
+  return `${formatFinnishNumber(target)}${unitSuffix}`;
 }
 
 function findAchievementDef(idArg: unknown): AchievementDefinition {

@@ -16,8 +16,10 @@ const LINE_SIZES = {
   28: { box: 28, reached: 26, open: 24, lost: 26, strokeWidth: 2.3 },
 } as const;
 
-/** The medal fills this share of its box, and so does the disc that waits for it. */
-const DISC_SHARE = 28 / 32;
+/** The disc of the medal files with their star cut out of it, for a medal that waits. */
+const OPEN_MEDAL =
+  'M24 3a21 21 0 1 0 0 42a21 21 0 1 0 0-42z' +
+  'm0 8l3.9 7.9l8.7 1.3l-6.3 6.1l1.5 8.7l-7.8-4.1l-7.8 4.1l1.5-8.7l-6.3-6.1l8.7-1.3z';
 const LOST_DOT_PX = 6;
 
 export interface NoHintMarkProps {
@@ -36,14 +38,17 @@ export function NoHintMark({ pct, state, size }: NoHintMarkProps): React.JSX.Ele
 
   let mark: React.JSX.Element;
   if (inColor) {
-    const diameter = state === 'lost' ? LOST_DOT_PX : size * DISC_SHARE;
     mark =
       state === 'reached' ? (
         <FlatIcon name={NO_HINT_MEDALS[pct]} size={size} />
+      ) : state === 'open' ? (
+        <svg viewBox="0 0 48 48" width={size} height={size} fill="var(--color-mark-open)">
+          <path fillRule="evenodd" d={OPEN_MEDAL} />
+        </svg>
       ) : (
         <span
           className="rounded-full"
-          style={{ width: diameter, height: diameter, background: 'var(--color-mark-open)' }}
+          style={{ width: LOST_DOT_PX, height: LOST_DOT_PX, background: 'var(--color-mark-open)' }}
         />
       );
   } else if (state === 'reached') {

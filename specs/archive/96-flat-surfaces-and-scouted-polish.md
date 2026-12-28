@@ -1,6 +1,6 @@
 # Spec 96: Flat Surfaces & Scouted Polish
 
-Status: approved
+Status: shipped
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 95
@@ -55,18 +55,20 @@ Remove the last glossy shading from the `moni` palette, and make the small fixes
 | The reset row has the red line icon instead of the purple `full-trash` | `SyncModal` | `moni` |
 | Version numbers in primary text, since blue is for what can be pressed | `VersionHistoryModal` | `moni` |
 
+- **Added while building:** the circles of Automaattinen, Vaalea and Tumma are in a new component, `ModeIcon`. `formatFinnishNumber` in the shared package groups thousands, and also replaces the helper that the announcements had. `approval.svg` stays, because the achievement "Täysi kenno" uses it. In light Hehku the accent-colored matrix dot has 2.9:1 contrast against the page, like everything else in that accent.
+
 - **Version History:** `Amend current entry:` add "Tasolistalla näkyy matka seuraavalle tasolle"
 
 ## 4. Acceptance Criteria & Verification
 
 ### New / Updated Tests (real boundaries, not mock-only)
 
-- [ ] **UI Interaction (`RankProgress`):** only the next rank shows the missing points, the number is right just below a limit, and nothing is shown at Täysi kenno.
-- [ ] **UI Interaction (`HintMatrixTable`):** a cell whose last word is found gets the dot, and a cell that never had words does not. Before the lengths are opened no cell has it.
-- [ ] **Unit (`multi-color-contrast.test.ts`):** the letters on the new hexagon color, and the matrix dot against the page.
+- [x] **UI Interaction (`RankProgress`):** only the next rank shows the missing points, the number is right just below a limit, and nothing is shown at Täysi kenno.
+- [x] **UI Interaction (`HintMatrixTable`):** a cell whose last word is found gets the dot, and a cell that never had words does not. Before the lengths are opened no cell has it.
+- [x] **Unit (`multi-color-contrast.test.ts`):** the letters on the new hexagon color, and the matrix dot against the page.
 
 ### Visual & Mechanical Gate
 
-- [ ] **The six other palettes:** repeat the before and after comparison of Spec 92 against commit `950f047`. The only differences are the changes marked "every palette", and none of them has a green dot.
-- [ ] **Visual Inspection (`pnpm run screenshot all`):** `moni` in light and dark at 390px & 1280px, compared with the mockup, and the game, matrix, archive and statistics at 320px.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **The six other palettes:** repeat the before and after comparison of Spec 92 against commit `950f047`. The only differences are the changes marked "every palette", and none of them has a green dot.
+- [x] **Visual Inspection (`pnpm run screenshot all`):** `moni` in light and dark at 390px & 1280px, compared with the mockup, and the game, matrix, archive and statistics at 320px.
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%
