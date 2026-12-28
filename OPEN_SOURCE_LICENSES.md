@@ -42,7 +42,7 @@ The Android robot is reproduced or modified from work created and shared by Goog
 
 | Component | License | Copyright Holder / Author | Link |
 | :--- | :--- | :--- | :--- |
-| **Vite** | MIT | Evan You | [vite.dev](https://vite.dev) |
+| **Vite** | MIT | VoidZero Inc. and Vite contributors | [vite.dev](https://vite.dev) |
 | **Tailwind CSS** | MIT | Tailwind Labs, Inc. | [tailwindcss.com](https://tailwindcss.com) |
 | **Workbox** / `vite-plugin-pwa` | MIT | Google LLC / Antfu | [developer.chrome.com/docs/workbox](https://developer.chrome.com/docs/workbox) |
 

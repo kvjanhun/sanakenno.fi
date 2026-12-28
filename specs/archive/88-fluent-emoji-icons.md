@@ -5,6 +5,8 @@ Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 87
 
+**Icon set replaced on 2026-12-28:** the curator found Fluent Emoji too much like emojis. The app now uses Icons8's Flat Color Icons from `packages/web/src/assets/flat-color/`, and `ColorIcon.tsx` shows which icon goes where. The rest of this spec still holds.
+
 ## 1. Objective
 
 Show ready-made color icons from Microsoft's Fluent Emoji (flat version) in the `moni` palette. The other palettes keep the current line icons.

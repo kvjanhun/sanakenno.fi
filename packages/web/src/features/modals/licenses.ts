@@ -35,7 +35,7 @@ export const OPEN_LICENSES: readonly OpenLicenseEntry[] = [
   {
     name: 'Vite',
     license: 'MIT',
-    copyright: 'Evan You',
+    copyright: 'VoidZero Inc. and Vite contributors',
     url: 'https://vite.dev',
     type: 'tool',
   },
