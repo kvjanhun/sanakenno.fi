@@ -69,5 +69,5 @@ In every palette the color of a message tells what happened: orange for a pangra
 
 - The tests of the rejected words, the highlight and the scrolling row are in a new file, `tests/unit/word-messages.test.tsx`, because `gameplay-guidance.test.tsx` is close to the length limit.
 - The row stays where it scrolled to when the highlight ends. The next found word scrolls it back to the start, as before.
-- The yellow bolt beside a pangram in `PuzzleWordsModal` and Peliohjeet is a library icon in its own colors, so it stays yellow. The curator can decide on it in staging.
+- The yellow bolt beside a pangram in `PuzzleWordsModal` and Peliohjeet was yellow in the library's own colors. It is recolored to the orange of the center letter (`#e8650c`) in the asset itself, so it is orange in statistics and achievements too.
 - The row of recent words fades with a mask, and Chrome draws that row with differences of up to 2 of 255 color steps even between two captures of the same version. The comparison of the six other palettes ignores differences of up to 3.

@@ -32,7 +32,8 @@ import { useMultiColor } from './usePaletteStore.js';
 
 /**
  * Flat Color Icons by Icons8, MIT, see OPEN_SOURCE_LICENSES.md. The medals are made for this app
- * from the disc and the star of `rating`, and `full-comb` is drawn for it.
+ * from the disc and the star of `rating`, and `full-comb` is drawn for it. `flash-on` is recolored
+ * from yellow to the orange of pangrams.
  */
 const FLAT = {
   'alphabetical-sorting-az': alphabeticalSortingAz,
