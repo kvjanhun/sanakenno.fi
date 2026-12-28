@@ -10,8 +10,13 @@ import {
 
 /** Display settings of this device. They are never sent to the server. */
 export const RANK_BAR_STORAGE_KEY = 'sanakenno_rank_bar';
+export const CONTROL_LAYOUT_STORAGE_KEY = 'sanakenno_control_layout';
 export const COLOR_ICONS_STORAGE_KEY = 'sanakenno_color_icons';
 export const OWN_COLOR_STORAGE_KEY = 'sanakenno_own_color';
+
+/** Where the keys of the game are: below the honeycomb, beside it, or beside the typed word. */
+export const CONTROL_LAYOUTS = ['below', 'side', 'word'] as const;
+export type ControlLayout = (typeof CONTROL_LAYOUTS)[number];
 
 const DEFAULT_OWN_COLOR: AccentThemeId = 'yo';
 
@@ -20,10 +25,12 @@ export interface DisplaySettingsState {
   rankBar: boolean;
   /** Color icons on or off, or null until the player has chosen. */
   colorIcons: boolean | null;
+  controlLayout: ControlLayout;
   /** The color that "Oma väri" brings back. */
   ownColor: AccentThemeId;
   setRankBar: (on: boolean) => void;
   setColorIcons: (on: boolean) => void;
+  setControlLayout: (layout: ControlLayout) => void;
   /** Re-read from localStorage. */
   hydrate: () => void;
 }
@@ -32,12 +39,17 @@ function isAccent(id: ThemeId | null): id is AccentThemeId {
   return (ACCENT_THEME_IDS as readonly (ThemeId | null)[]).includes(id);
 }
 
-function readStored(): Pick<DisplaySettingsState, 'rankBar' | 'colorIcons' | 'ownColor'> {
+function readStored(): Pick<
+  DisplaySettingsState,
+  'rankBar' | 'colorIcons' | 'controlLayout' | 'ownColor'
+> {
   const current = usePaletteStore.getState().themeId;
   const stored = loadFromStorage<ThemeId>(OWN_COLOR_STORAGE_KEY);
+  const layout = loadFromStorage<ControlLayout>(CONTROL_LAYOUT_STORAGE_KEY);
   return {
     rankBar: loadFromStorage<boolean>(RANK_BAR_STORAGE_KEY) === true,
     colorIcons: loadFromStorage<boolean>(COLOR_ICONS_STORAGE_KEY),
+    controlLayout: CONTROL_LAYOUTS.find((known) => known === layout) ?? 'below',
     ownColor: isAccent(current) ? current : isAccent(stored) ? stored : DEFAULT_OWN_COLOR,
   };
 }
@@ -51,6 +63,10 @@ export const useDisplaySettingsStore = create<DisplaySettingsState>()((set) => (
   setColorIcons: (on) => {
     saveToStorage(COLOR_ICONS_STORAGE_KEY, on);
     set({ colorIcons: on });
+  },
+  setControlLayout: (layout) => {
+    saveToStorage(CONTROL_LAYOUT_STORAGE_KEY, layout);
+    set({ controlLayout: layout });
   },
   hydrate: () => set(readStored()),
 }));

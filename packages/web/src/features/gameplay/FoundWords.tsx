@@ -15,6 +15,8 @@ export interface FoundWordsProps {
   onToggleShowAll: () => void;
   lastResubmittedWord: string | null;
   customWordHashes?: string[];
+  /** The share key, when the layout of the keys has it here. */
+  shareButton?: React.ReactNode;
 }
 
 export function FoundWords({
@@ -25,6 +27,7 @@ export function FoundWords({
   onToggleShowAll,
   lastResubmittedWord,
   customWordHashes,
+  shareButton,
 }: FoundWordsProps): React.JSX.Element | null {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -58,7 +61,9 @@ export function FoundWords({
     else if (right > visibleRight) row.scrollLeft += right - visibleRight;
   }, [lastResubmittedWord, showAll]);
 
-  if (foundWords.length === 0) return null;
+  if (foundWords.length === 0) {
+    return shareButton ? <div className="flex justify-end">{shareButton}</div> : null;
+  }
 
   const countText = foundWords.length === 1 ? 'löydetty sana' : 'löydettyä sanaa';
   const showToggle = foundWords.length >= 1;
@@ -80,26 +85,29 @@ export function FoundWords({
           </span>
           <span>{countText}</span>
         </div>
-        {showToggle && (
-          <button
-            type="button"
-            onClick={onToggleShowAll}
-            aria-expanded={showAll}
-            className="flex items-center gap-1 text-sm font-medium cursor-pointer bg-transparent border-none px-2 py-2 -mx-2 -my-2 rounded-lg transition-colors"
-            style={{ color: 'var(--color-link)' }}
-          >
-            <span>{showAll ? 'Vähemmän' : 'Kaikki'}</span>
-            <span
-              aria-hidden="true"
-              className="inline-flex h-3.5 w-3.5 items-center justify-center transition-transform duration-150"
-              style={{
-                transform: showAll ? 'rotate(180deg)' : 'rotate(0deg)',
-              }}
+        <div className="flex items-center gap-2">
+          {shareButton}
+          {showToggle && (
+            <button
+              type="button"
+              onClick={onToggleShowAll}
+              aria-expanded={showAll}
+              className="flex items-center gap-1 text-sm font-medium cursor-pointer bg-transparent border-none px-2 py-2 -mx-2 -my-2 rounded-lg transition-colors"
+              style={{ color: 'var(--color-link)' }}
             >
-              <ChevronDownIcon size={14} strokeWidth={2.5} />
-            </span>
-          </button>
-        )}
+              <span>{showAll ? 'Vähemmän' : 'Kaikki'}</span>
+              <span
+                aria-hidden="true"
+                className="inline-flex h-3.5 w-3.5 items-center justify-center transition-transform duration-150"
+                style={{
+                  transform: showAll ? 'rotate(180deg)' : 'rotate(0deg)',
+                }}
+              >
+                <ChevronDownIcon size={14} strokeWidth={2.5} />
+              </span>
+            </button>
+          )}
+        </div>
       </div>
 
       {showAll ? (

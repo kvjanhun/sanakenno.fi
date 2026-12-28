@@ -22,7 +22,7 @@ interface CelebrationConfig {
   target: number;
   closeLabel: string;
   cardClass: string;
-  /** Shown above the heading in the multi-color palette. */
+  /** Shown above the heading with color icons. */
   icon: FlatIconName;
 }
 

@@ -45,6 +45,7 @@ import {
   TabletSmartphone,
   Trash2,
   Trophy,
+  Undo2,
   Unlink,
   UserRoundPen,
   WifiOff,
@@ -254,6 +255,10 @@ export function AndroidIcon({ size = 16, className, style }: IconProps): React.J
       }}
     />
   );
+}
+
+export function UndoIcon(props: IconProps): React.JSX.Element {
+  return <Undo2 size={20} strokeWidth={2.2} aria-hidden="true" {...props} />;
 }
 
 export function BookOpenIcon(props: IconProps): React.JSX.Element {

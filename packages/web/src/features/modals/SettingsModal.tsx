@@ -21,6 +21,7 @@ import { RANK_THEME_ID, usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { Collapsible } from './Collapsible.js';
+import { ControlLayoutChoices } from './ControlLayoutChoices.js';
 import { OPEN_LICENSES } from './licenses.js';
 import { MenuRow } from './MenuRow.js';
 import { ModalShell } from './ModalShell.js';
@@ -169,6 +170,18 @@ export function SettingsModal({
                 onChange={setRankBar}
               />
             )}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
+            Pelipainikkeet
+          </h3>
+          <div
+            className="p-2.5 rounded-xl"
+            style={{ backgroundColor: 'var(--color-bg-secondary)' }}
+          >
+            <ControlLayoutChoices />
           </div>
         </div>
 

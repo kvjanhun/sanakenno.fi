@@ -25,6 +25,8 @@ export interface GameState {
   puzzle: Puzzle | null;
   outerLetters: string[];
   currentWord: string;
+  /** The last word sent on this board, accepted or not, for `recallWord`. Not saved. */
+  lastSubmittedWord: string | null;
   foundWords: Set<string>;
   score: number;
   hintsUnlocked: Set<string>;
@@ -42,6 +44,8 @@ export interface GameState {
   addLetter: (letter: string) => void;
   deleteLetter: () => void;
   clearWord: () => void;
+  /** Put the last submitted word in place of the typed one. */
+  recallWord: () => void;
   shuffleLetters: () => void;
   submitWord: () => Promise<void>;
   unlockHint: (id: string) => void;
@@ -103,6 +107,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
   puzzle: null,
   outerLetters: [],
   currentWord: '',
+  lastSubmittedWord: null,
   ...emptyProgress(),
   timerEpoch: 0,
 
@@ -135,6 +140,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
       puzzle: data,
       outerLetters: data.letters.filter((l) => l !== data.center),
       currentWord: '',
+      lastSubmittedWord: null,
       ...emptyProgress(),
     });
     await get().loadState();
@@ -170,6 +176,13 @@ export const useGameStore = create<GameState>()((set, get) => ({
     set({ currentWord: '' });
   },
 
+  recallWord: () => {
+    const { lastSubmittedWord } = get();
+    if (lastSubmittedWord === null) return;
+    useUiStore.getState().clearWordRejection();
+    set({ currentWord: lastSubmittedWord });
+  },
+
   shuffleLetters: () => {
     useUiStore.getState().triggerShuffleSpin();
     set((s) => ({ outerLetters: fisherYatesShuffle(s.outerLetters) }));
@@ -180,6 +193,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
     const state = get();
     const { puzzle, currentWord, foundWords } = state;
     if (!puzzle) return;
+    if (currentWord) set({ lastSubmittedWord: currentWord });
 
     const normalized = currentWord.toLowerCase().replace(/-/g, '');
     if (normalized.length < 4) return rejectWord('Liian lyhyt!', 'error');
@@ -335,6 +349,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
       puzzle: null,
       outerLetters: [],
       currentWord: '',
+      lastSubmittedWord: null,
       ...emptyProgress(),
       timerEpoch: s.timerEpoch + 1,
     }));

@@ -16,7 +16,7 @@ import { useAuthStore } from './useAuthStore.js';
 const UnlinkDeviceIcon = pairIcons(UnlinkIcon, 'broken-link', 24);
 const OtherDevicesIcon = pairIcons(TabletSmartphoneIcon, 'smartphone-tablet', 24);
 
-/** A line icon in every palette, because red means deleting. As wide as the color icons above it. */
+/** Always a line icon, because red means deleting. As wide as the color icons above it. */
 function ResetIcon({ style, ...props }: IconProps): React.JSX.Element {
   return <TrashIcon {...props} style={{ ...style, marginInline: useColorIcons() ? 2 : 0 }} />;
 }

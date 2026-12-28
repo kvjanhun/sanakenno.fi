@@ -1,9 +1,10 @@
 # Spec 100: Optional Compact Game Controls
 
-Status: approved
+Status: shipped
 Branch: spec/98-101-queue
 Execution: sequential
 Depends on: Spec 99
+
 ## 1. Objective
 
 Two optional layouts for the game controls save vertical space: "Kennon vieressä" (keys beside the comb) and "Sanan vieressä" (a word bar above it).
@@ -32,8 +33,8 @@ Two optional layouts for the game controls save vertical space: "Kennon vieress�
 
 ## 4. Acceptance Criteria & Verification
 
-- [ ] **UI Interaction:** in each layout, delete, hold to clear, shuffle, share and accept work by pointer and by keyboard focus.
-- [ ] **UI Interaction:** recall brings back an accepted and a rejected word, and is disabled on a new board.
-- [ ] **UI Interaction:** the layout survives a reload, and is not in the synced preferences.
-- [ ] **Visual Inspection:** all three layouts at 360px, 390px & 1280px, both themes, with an empty, a short and a 15-letter word, and with all words found.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **UI Interaction:** in each layout, delete, hold to clear, shuffle, share and accept work by pointer and by keyboard focus.
+- [x] **UI Interaction:** recall brings back an accepted and a rejected word, and is disabled on a new board.
+- [x] **UI Interaction:** the layout survives a reload, and is not in the synced preferences.
+- [x] **Visual Inspection:** all three layouts at 360px, 390px & 1280px, both themes, with an empty, a short and a 15-letter word, and with all words found.
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

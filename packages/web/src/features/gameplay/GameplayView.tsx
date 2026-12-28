@@ -3,18 +3,15 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
 import { applyRankToRoot } from '../theme/rank-colors.js';
-import { usePaletteStore } from '../theme/usePaletteStore.js';
-import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
+import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { AnnouncementBanner } from './AnnouncementBanner.js';
 import { Celebration } from './Celebration.js';
 import { FoundWords } from './FoundWords.js';
-import { GameControls } from './GameControls.js';
 import { GameplayModals, type RevealPuzzleTarget } from './GameplayModals.js';
 import { HintPanels } from './HintPanels.js';
-import { Honeycomb } from './Honeycomb.js';
 import { ArrowLeftIcon, CalendarIcon, BookOpenIcon, SettingsIcon, StatsIcon } from './icons.js';
 import { ColorIcon } from '../theme/ColorIcon.js';
-import { MessageBar } from './MessageBar.js';
+import { PlayArea } from './PlayArea.js';
 import { RankProgress } from './RankProgress.js';
 import { setLiveElapsedMsReader, useGameStore } from './useGameStore.js';
 import { useGameTimer } from './useGameTimer.js';
@@ -23,31 +20,22 @@ import { useMidnightRollover } from './useMidnightRollover.js';
 import { usePuzzleQuery } from './usePuzzleQuery.js';
 import { useScrollBoundaryGuard } from './useScrollBoundaryGuard.js';
 import { useUiStore } from './useUiStore.js';
-import { WordInput } from './WordInput.js';
+import { InlineShareButton } from './WordBar.js';
 
 export function GameplayView(): React.JSX.Element {
   const queryClient = useQueryClient();
   const viewingPuzzleDate = useUiStore((s) => s.viewingPuzzleDate);
   const { data, isError, refetch } = usePuzzleQuery(viewingPuzzleDate);
 
-  const themeId = usePaletteStore((s) => s.themeId);
-  const scheme = useThemePreferenceStore((s) => s.resolvedScheme);
-
   const [revealPuzzle, setRevealPuzzle] = useState<RevealPuzzleTarget | null>(null);
 
   const puzzle = useGameStore((s) => s.puzzle);
-  const currentWord = useGameStore((s) => s.currentWord);
   const score = useGameStore((s) => s.score);
   const foundWords = useGameStore((s) => s.foundWords);
-  const outerLetters = useGameStore((s) => s.outerLetters);
   const hintsUnlocked = useGameStore((s) => s.hintsUnlocked);
   const scoreBeforeHints = useGameStore((s) => s.scoreBeforeHints);
   const timerEpoch = useGameStore((s) => s.timerEpoch);
 
-  const message = useUiStore((s) => s.message);
-  const messageType = useUiStore((s) => s.messageType);
-  const secondaryMessage = useUiStore((s) => s.secondaryMessage);
-  const secondaryType = useUiStore((s) => s.secondaryType);
   const showRanks = useUiStore((s) => s.showRanks);
   const showRules = useUiStore((s) => s.showRules);
   const showAllFoundWords = useUiStore((s) => s.showAllFoundWords);
@@ -57,10 +45,9 @@ export function GameplayView(): React.JSX.Element {
   const showVersionHistory = useUiStore((s) => s.showVersionHistory);
   const showAuth = useUiStore((s) => s.showAuth);
   const celebration = useUiStore((s) => s.celebration);
-  const wordShake = useUiStore((s) => s.wordShake);
   const lastResubmittedWord = useUiStore((s) => s.lastResubmittedWord);
   const shareCopied = useUiStore((s) => s.shareCopied);
-  const pressedHexIndex = useUiStore((s) => s.pressedHexIndex);
+  const shareAboveWords = useDisplaySettingsStore((s) => s.controlLayout === 'word');
 
   const displayScoreBeforeHints = hintsUnlocked.size === 0 ? score : (scoreBeforeHints ?? 0);
 
@@ -357,57 +344,13 @@ export function GameplayView(): React.JSX.Element {
                 onUnlock={(id) => useGameStore.getState().unlockHint(id)}
               />
 
-              <div className="mb-2">
-                <WordInput
-                  currentWord={currentWord}
-                  center={center}
-                  allLetters={allLetters}
-                  shake={wordShake}
-                  allFound={allFound}
-                  wordCount={board.hint_data.word_count}
-                />
-              </div>
-
-              {!allFound && (
-                <div className="mb-2">
-                  <MessageBar
-                    message={message}
-                    type={messageType}
-                    secondaryMessage={secondaryMessage}
-                    secondaryType={secondaryType}
-                  />
-                </div>
-              )}
-
-              <div className="flex justify-center mb-3" style={{ opacity: allFound ? 0.7 : 1 }}>
-                <Honeycomb
-                  center={center}
-                  outerLetters={outerLetters}
-                  pressedHexIndex={pressedHexIndex}
-                  disabled={allFound}
-                  themeId={themeId}
-                  scheme={scheme}
-                  onLetterPress={(letter) => useGameStore.getState().addLetter(letter)}
-                  onHexDown={(idx) => useUiStore.getState().setPressedHexIndex(idx)}
-                  onHexUp={() => useUiStore.getState().setPressedHexIndex(null)}
-                />
-              </div>
-
-              <div className="mb-3">
-                <GameControls
-                  onDelete={() => useGameStore.getState().deleteLetter()}
-                  onClear={() => useGameStore.getState().clearWord()}
-                  onShuffle={() => useGameStore.getState().shuffleLetters()}
-                  onShare={handleShare}
-                  shareCopied={shareCopied}
-                  onSubmit={() => {
-                    void useGameStore.getState().submitWord();
-                  }}
-                  disabled={allFound}
-                  themeId={themeId}
-                  scheme={scheme}
-                />
-              </div>
+              <PlayArea
+                center={center}
+                allLetters={allLetters}
+                wordCount={board.hint_data.word_count}
+                allFound={allFound}
+                onShare={handleShare}
+              />
 
               <div className="w-full min-h-[56px]">
                 <FoundWords
@@ -420,6 +363,11 @@ export function GameplayView(): React.JSX.Element {
                   }
                   lastResubmittedWord={lastResubmittedWord}
                   customWordHashes={board.custom_word_hashes}
+                  shareButton={
+                    shareAboveWords && (
+                      <InlineShareButton onShare={handleShare} shareCopied={shareCopied} />
+                    )
+                  }
                 />
               </div>
             </>

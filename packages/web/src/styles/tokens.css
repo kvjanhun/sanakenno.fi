@@ -900,6 +900,13 @@ html {
   -webkit-mask-image: linear-gradient(to right, transparent 0, black 24px);
 }
 
+/* Too narrow for the keys beside the honeycomb at their full size */
+@media (max-width: 345px) {
+  .side-keys {
+    zoom: 0.88;
+  }
+}
+
 /* Too short for the whole game: the closed hint deck gives its empty space to the honeycomb.
    !important because the deck sets its full height inline. */
 @media (max-height: 769px) {

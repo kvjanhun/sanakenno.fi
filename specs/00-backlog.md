@@ -104,7 +104,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 97  | [Message Colors](archive/97-message-colors.md) | `shipped` | Color messages by what happened in every palette: pangrams orange, words that are unknown or already found yellow, and words that break the rules red. Pangrams are orange everywhere in `moni`. |
 | 98  | [Rank Color or Own Color](archive/98-rank-color-or-own-color.md) | `shipped` | Replace the multi-color look with one color that follows the rank or is the player's own, and start from honey yellow. |
 | 99  | [Calmer Color Icons](archive/99-calmer-color-icons.md) | `shipped` | Recolor the color icons, replace five of them, and add a switch for color icons. |
-| 100 | [Optional Compact Game Controls](100-optional-compact-game-controls.md) | `approved` | Add two optional control layouts, keys beside the comb and a word bar, saved only on the device. |
+| 100 | [Optional Compact Game Controls](archive/100-optional-compact-game-controls.md) | `shipped` | Add two optional control layouts, keys beside the comb and a word bar, saved only on the device. |
 | 101 | [Collapsible Sections in Peliohjeet](101-collapsible-peliohjeet-sections.md) | `approved` | Make "Avut", "Asenna sovelluksena" and "Pelaa näppäimistöllä" collapsible. |
 
 ## Future Ideas

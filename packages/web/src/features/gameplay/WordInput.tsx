@@ -8,7 +8,18 @@ export interface WordInputProps {
   shake: boolean;
   allFound: boolean;
   wordCount?: number;
+  /** In the field of the word bar: taller, and a long word shrinks to fit. */
+  inBar?: boolean;
 }
+
+const WORD_FONT_PX = 30;
+/** Space on both sides of a letter, and the width of a letter as a share of the font size. */
+const LETTER_GAP_PX = 2;
+const LETTER_WIDTH_EM = 0.72;
+
+/** In the word bar a word of more than about eight letters shrinks to the width of its field. */
+const barFontSize = (letters: number) =>
+  `min(${WORD_FONT_PX}px, (100cqw - ${letters * LETTER_GAP_PX}px) / ${letters * LETTER_WIDTH_EM})`;
 
 const COLOR_MAP: Record<string, string> = {
   accent: 'var(--color-game)',
@@ -23,6 +34,7 @@ export function WordInput({
   shake,
   allFound,
   wordCount,
+  inBar = false,
 }: WordInputProps): React.JSX.Element {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -52,7 +64,7 @@ export function WordInput({
   if (allFound) {
     return (
       <div
-        className="text-center text-lg font-semibold"
+        className={`text-center font-semibold ${inBar ? 'text-sm' : 'text-lg'}`}
         style={{ color: 'var(--color-success)' }}
         aria-live="polite"
         aria-atomic="true"
@@ -63,6 +75,8 @@ export function WordInput({
     );
   }
 
+  const height = inBar ? '46px' : '38px';
+  const fontSize = inBar && currentWord ? barFontSize(currentWord.length) : `${WORD_FONT_PX}px`;
   const chars = currentWord ? colorizeWord(currentWord, center, allLetters) : null;
 
   return (
@@ -71,11 +85,11 @@ export function WordInput({
       className={`word-input-viewport flex items-center justify-end overflow-hidden font-semibold leading-none${shake ? ' word-shake' : ''}`}
       style={{
         fontFamily: 'var(--font-game)',
-        fontSize: '30px',
+        fontSize,
         fontKerning: 'normal',
         letterSpacing: '0',
-        minHeight: '38px',
-        height: '38px',
+        minHeight: height,
+        height,
       }}
       aria-live="polite"
       aria-atomic="true"
