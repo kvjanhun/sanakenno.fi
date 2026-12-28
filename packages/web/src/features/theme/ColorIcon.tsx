@@ -27,7 +27,7 @@ import technologist from '../../assets/fluent/technologist.svg';
 import trophy from '../../assets/fluent/trophy.svg';
 import wastebasket from '../../assets/fluent/wastebasket.svg';
 import type { IconProps } from '../gameplay/icons.js';
-import { MULTI_COLOR_THEME_ID, usePaletteStore } from './usePaletteStore.js';
+import { useMultiColor } from './usePaletteStore.js';
 
 /**
  * Fluent Emoji (flat) by Microsoft, MIT, see OPEN_SOURCE_LICENSES.md. The medals are drawn for this
@@ -67,11 +67,6 @@ const FLUENT = {
 const FLUENT_EDGE = 2 / 32;
 
 export type FluentIconName = keyof typeof FLUENT;
-
-/** Whether the current palette shows color icons instead of line icons. */
-export function useColorIcons(): boolean {
-  return usePaletteStore((s) => s.themeId === MULTI_COLOR_THEME_ID);
-}
 
 export interface FluentIconProps {
   name: FluentIconName;
@@ -124,7 +119,7 @@ export function ColorIcon({
   className = '',
   ...lineProps
 }: ColorIconProps): React.JSX.Element {
-  const inColor = useColorIcons();
+  const inColor = useMultiColor();
   if (!inColor) return <Line size={size} className={className} {...lineProps} />;
   return (
     <FluentIcon
@@ -176,7 +171,7 @@ export function IconTile({
   colorSize = 28,
   strokeWidth = 2.4,
 }: IconTileProps): React.JSX.Element {
-  const inColor = useColorIcons();
+  const inColor = useMultiColor();
   return (
     <div
       className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"

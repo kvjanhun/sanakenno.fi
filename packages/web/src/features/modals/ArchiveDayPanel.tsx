@@ -1,5 +1,6 @@
 import { wordCountDifficultyLabel, type ArchiveEntry, type PlayerStats } from '@sanakenno/shared';
 import { ChevronLeftIcon, ChevronRightIcon, EyeIcon } from '../gameplay/icons.js';
+import { RankDot } from '../theme/RankDot.js';
 import { formatFinnishDate, getArchivePlayStatus } from './archiveStatus.js';
 
 export interface ArchiveDayPanelProps {
@@ -81,7 +82,7 @@ export function ArchiveDayPanel({
               <span
                 aria-label="Vastaukset paljastettu"
                 title="Vastaukset paljastettu"
-                style={{ color: 'var(--color-link)' }}
+                style={{ color: 'var(--color-revealed)' }}
               >
                 <EyeIcon />
               </span>
@@ -93,10 +94,14 @@ export function ArchiveDayPanel({
                 aria-label={`${status.rank}, ${status.wordsFound}/${entry.word_count} sanaa`}
               >
                 <span
-                  className="block truncate font-semibold"
-                  style={{ color: 'var(--color-link)' }}
+                  className="flex items-center justify-end gap-1.5 font-semibold"
+                  style={{ color: 'var(--color-value)' }}
                 >
-                  {status.rank}
+                  <RankDot
+                    rank={status.rank ?? ''}
+                    className={status.isRevealed ? 'max-[408px]:hidden' : 'max-[385px]:hidden'}
+                  />
+                  <span className="truncate">{status.rank}</span>
                 </span>
                 <span className="block" style={{ color: 'var(--color-text-primary)' }}>
                   {status.wordsFound}/{entry.word_count} sanaa

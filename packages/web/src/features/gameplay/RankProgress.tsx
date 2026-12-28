@@ -6,8 +6,8 @@ import {
   type NoHintMilestoneState,
 } from '@sanakenno/shared';
 import { NoHintMark, type NoHintMarkProps } from '../theme/NoHintMark.js';
-import { rankColor } from '../theme/rank-colors.js';
-import { MULTI_COLOR_THEME_ID, usePaletteStore } from '../theme/usePaletteStore.js';
+import { RankDot } from '../theme/RankDot.js';
+import { useMultiColor } from '../theme/usePaletteStore.js';
 import { ChevronDownIcon } from './icons.js';
 import { RankBarFill } from './RankBarFill.js';
 
@@ -29,26 +29,6 @@ const NO_HINT_STATE_TEXTS: Record<NoHintMarkProps['state'], string> = {
   open: 'Tavoite ilman apuja',
 };
 
-/** Dot in the color of a rank, always next to the rank's name. */
-function RankDot({
-  rank,
-  testId,
-  className = '',
-}: {
-  rank: string;
-  testId: string;
-  className?: string;
-}): React.JSX.Element {
-  return (
-    <span
-      aria-hidden="true"
-      data-testid={testId}
-      className={`h-2.5 w-2.5 shrink-0 rounded-full ${className}`}
-      style={{ backgroundColor: rankColor(rank) }}
-    />
-  );
-}
-
 export function RankProgress({
   score,
   maxScore,
@@ -59,7 +39,7 @@ export function RankProgress({
   hasUnlockedHints,
 }: RankProgressProps): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
-  const hasRankColors = usePaletteStore((s) => s.themeId === MULTI_COLOR_THEME_ID);
+  const inColor = useMultiColor();
   const totalProgress = maxScore > 0 ? Math.min(100, Math.max(0, (score / maxScore) * 100)) : 0;
   const thresholds = rankThresholds(rank, maxScore);
   const noHintMilestones = noHintMilestoneStates(scoreBeforeHints, maxScore);
@@ -112,7 +92,7 @@ export function RankProgress({
           type="button"
           onClick={onToggleRanks}
           data-testid="rank-button"
-          className={`flex items-center gap-1 ${hasRankColors ? 'pl-3' : 'pl-4.5'} pr-3 py-1 text-sm rounded-full cursor-pointer border-none rank-pulse`}
+          className={`flex items-center gap-1 ${inColor ? 'pl-3' : 'pl-4.5'} pr-3 py-1 text-sm rounded-full cursor-pointer border-none rank-pulse`}
           style={{
             backgroundColor: 'var(--color-rank-button)',
             color: 'var(--color-on-rank-button)',
@@ -122,7 +102,7 @@ export function RankProgress({
           }}
           aria-expanded={showRanks}
         >
-          {hasRankColors && <RankDot rank={rank} testId="rank-button-dot" className="mr-1" />}
+          <RankDot rank={rank} testId="rank-button-dot" className="mr-1" />
           <span>{rank}</span>
           <span
             aria-hidden="true"
@@ -278,21 +258,21 @@ export function RankProgress({
             </div>
           </div>
           <ul
-            className={`list-none p-0 m-0 text-sm ${hasRankColors ? '' : 'space-y-1'}`}
+            className={`list-none p-0 m-0 text-sm ${inColor ? '' : 'space-y-1'}`}
             style={{ padding: '0.5rem 0.75rem' }}
           >
             {thresholds.map((t) => (
               <li
                 key={t.name}
-                className={`flex justify-between ${hasRankColors ? '-mx-2 rounded-md px-2 py-0.5' : ''}`}
+                className={`flex justify-between ${inColor ? '-mx-2 rounded-md px-2 py-0.5' : ''}`}
                 style={{
-                  backgroundColor: hasRankColors && t.isCurrent ? 'var(--color-chip)' : undefined,
+                  backgroundColor: inColor && t.isCurrent ? 'var(--color-chip)' : undefined,
                   color: t.isCurrent ? 'var(--color-rank-current)' : 'var(--color-text-primary)',
                   fontWeight: t.isCurrent ? 700 : 400,
                 }}
               >
                 <span className="flex items-center gap-2">
-                  {hasRankColors && <RankDot rank={t.name} testId="rank-dot" />}
+                  <RankDot rank={t.name} testId="rank-dot" />
                   {t.name}
                 </span>
                 <span>{t.points}</span>

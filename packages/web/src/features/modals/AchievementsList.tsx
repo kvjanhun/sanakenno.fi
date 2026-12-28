@@ -6,6 +6,7 @@ import {
 import { CheckIcon } from '../gameplay/icons.js';
 import { IconTile } from '../theme/ColorIcon.js';
 import { toneStyle } from '../theme/tone.js';
+import { useMultiColor } from '../theme/usePaletteStore.js';
 import {
   getTierTextToken,
   getTierToken,
@@ -40,6 +41,7 @@ function computeTimelineProgress(item: PlayerAchievementProgress): number {
 }
 
 export function AchievementsList({ stats, streak }: AchievementsListProps): React.JSX.Element {
+  const inColor = useMultiColor();
   const achievements = evaluateAchievements(stats, streak);
   const totalUnlockedTiers = achievements.reduce((sum, item) => sum + item.unlockedTier, 0);
   const totalPossibleTiers = achievements.reduce((sum, item) => sum + item.tiers.length, 0);
@@ -85,7 +87,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
               color: 'var(--color-text-primary)',
             }}
           >
-            <span style={{ color: 'var(--color-link)' }}>{overallPercentage}%</span>
+            <span style={{ color: 'var(--color-value)' }}>{overallPercentage}%</span>
           </div>
         </div>
 
@@ -170,11 +172,13 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                 <div
                   className="text-xs font-sans font-bold tabular-nums leading-tight"
                   style={{
-                    color: isMaxCompleted
-                      ? getTierTextToken('master')
-                      : isActivated && currentTierText
-                        ? currentTierText
-                        : 'var(--color-text-primary)',
+                    color: inColor
+                      ? 'var(--color-text-primary)'
+                      : isMaxCompleted
+                        ? getTierTextToken('master')
+                        : isActivated && currentTierText
+                          ? currentTierText
+                          : 'var(--color-text-primary)',
                   }}
                 >
                   {isMaxCompleted
@@ -194,7 +198,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
             <div className="relative pt-1 pb-0.5">
               {/* Connected Track Line behind nodes */}
               <div
-                className="absolute left-[10%] right-[10%] top-[12px] h-[2px] rounded-full z-0 overflow-hidden"
+                className={`absolute left-[10%] right-[10%] top-[12px] ${inColor ? 'h-[3px]' : 'h-[2px]'} rounded-full z-0 overflow-hidden`}
                 style={{ background: 'var(--color-track)' }}
               >
                 <div

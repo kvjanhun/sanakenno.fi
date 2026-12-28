@@ -1,6 +1,7 @@
 import type { NoHintMilestone } from '@sanakenno/shared';
 import { CircleIcon, CircleOffIcon, CircleStarIcon } from '../gameplay/icons.js';
-import { FluentIcon, useColorIcons, type FluentIconName } from './ColorIcon.js';
+import { FluentIcon, type FluentIconName } from './ColorIcon.js';
+import { useMultiColor } from './usePaletteStore.js';
 
 /** Medal for each limit of points without hints, in the multi-color palette. */
 export const NO_HINT_MEDALS: Record<NoHintMilestone['pct'], FluentIconName> = {
@@ -29,7 +30,7 @@ export interface NoHintMarkProps {
 
 /** Decorative mark for one limit of points without hints. Every state takes up the same space. */
 export function NoHintMark({ pct, state, size }: NoHintMarkProps): React.JSX.Element {
-  const inColor = useColorIcons();
+  const inColor = useMultiColor();
   const line = LINE_SIZES[size];
   const box = inColor ? size : line.box;
 

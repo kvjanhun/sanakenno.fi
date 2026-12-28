@@ -259,7 +259,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
       </div>,
     );
 
-    expect(screen.getByText('Pelattuja pelejä')).toBeInTheDocument();
+    expect(screen.getByText('Pelejä')).toBeInTheDocument(); // the default palette is "Monivärinen"
     expect(
       screen
         .getByRole('tablist', { name: 'Tilastojen välilehdet' })

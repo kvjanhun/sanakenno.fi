@@ -379,6 +379,17 @@
   --color-upgrade: var(--color-bg-primary); /* opens the word lengths in the matrix */
   --color-on-upgrade: var(--color-link);
   --color-upgrade-border: var(--color-link);
+
+  /* Archive, statistics, achievements and Peliohjeet */
+  --color-value: var(--color-link); /* a highlighted number, or the rank of a day */
+  --color-today-ring: color-mix(in srgb, var(--color-action) 60%, transparent);
+  --color-revealed: var(--color-link); /* the eye beside a day whose answers were shown */
+  --color-word-pangram: color-mix(in srgb, var(--color-game) 10%, var(--color-bg-secondary));
+  --color-word-pangram-missed: var(--color-word-pangram);
+  --color-word-pangram-border: color-mix(in srgb, var(--color-game) 40%, var(--color-border));
+  --color-on-word-pangram: var(--color-text-primary);
+  --color-points: var(--color-badge);
+  --color-points-pangram: var(--color-badge);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -437,6 +448,16 @@
   --color-on-upgrade: var(--color-on-action);
   --color-upgrade-border: var(--color-action);
 
+  --color-value: var(--color-text-primary);
+  --color-today-ring: transparent;
+  --color-revealed: var(--color-text-secondary);
+  --color-word-pangram: var(--color-found-pangram);
+  --color-word-pangram-missed: var(--color-bg-secondary);
+  --color-word-pangram-border: transparent;
+  --color-on-word-pangram: var(--color-on-found-pangram);
+  --color-points: var(--color-raised);
+  --color-points-pangram: var(--color-found-pangram);
+
   --color-tier-bronze: #bd6a2a;
   --color-tier-silver: #75849b;
   --color-tier-gold: #b67800;
@@ -447,7 +468,7 @@
   --color-action: #1f5ae0;
   --color-on-action: #ffffff;
   --color-action-border: var(--color-action);
-  --color-meter: var(--color-link);
+  --color-meter: var(--color-tier-gold);
   --color-link: #1f5ae0;
   --color-hint: #4a5975;
   --color-game: #b84a00;

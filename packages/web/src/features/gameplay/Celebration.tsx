@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useModalDialog } from '../modals/useModalDialog.js';
-import { FluentIcon, useColorIcons, type FluentIconName } from '../theme/ColorIcon.js';
+import { FluentIcon, type FluentIconName } from '../theme/ColorIcon.js';
 import { NO_HINT_MEDALS } from '../theme/NoHintMark.js';
+import { useMultiColor } from '../theme/usePaletteStore.js';
 import { ShareIcon } from './icons.js';
 
 export type CelebrationOverlayType = 'allistyttava' | 'nohint-allistyttava' | 'taysikenno';
@@ -36,7 +37,7 @@ export function Celebration({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const inColor = useColorIcons();
+  const inColor = useMultiColor();
   const autoCloseMs = type === 'taysikenno' ? 8000 : 5000;
 
   useEffect(() => {

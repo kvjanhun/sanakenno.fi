@@ -267,13 +267,19 @@ export function PuzzleWordsModal({
                     className="min-h-8 px-1.5 sm:px-2 py-1 rounded-lg font-[var(--font-mono)] text-xs sm:text-[13px] leading-snug flex items-center gap-1 sm:gap-1.5 transition-colors"
                     linkClassName="hover:bg-[var(--color-bg-secondary)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-link)]"
                     style={{
-                      color: found ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+                      color: !found
+                        ? 'var(--color-text-secondary)'
+                        : pangram
+                          ? 'var(--color-on-word-pangram)'
+                          : 'var(--color-text-primary)',
                       fontWeight: pangram ? 700 : found ? 600 : 400,
-                      backgroundColor: pangram
-                        ? 'color-mix(in srgb, var(--color-game) 10%, var(--color-bg-secondary))'
-                        : undefined,
+                      backgroundColor: !pangram
+                        ? undefined
+                        : found
+                          ? 'var(--color-word-pangram)'
+                          : 'var(--color-word-pangram-missed)',
                       border: pangram
-                        ? 'var(--border-width) solid color-mix(in srgb, var(--color-game) 40%, var(--color-border))'
+                        ? 'var(--border-width) solid var(--color-word-pangram-border)'
                         : 'var(--border-width) solid transparent',
                     }}
                   >
@@ -282,7 +288,7 @@ export function PuzzleWordsModal({
                         size={12}
                         strokeWidth={2.75}
                         className="shrink-0"
-                        style={{ color: 'var(--color-link)' }}
+                        style={{ color: 'var(--color-success)' }}
                       />
                     ) : (
                       <span

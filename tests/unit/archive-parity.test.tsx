@@ -15,6 +15,7 @@ import {
 } from '../../packages/web/src/features/gameplay/storage.js';
 import { ArchiveModal } from '../../packages/web/src/features/modals/ArchiveModal.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
+import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 const mockEntries: ArchiveResponse = [
   {
@@ -92,6 +93,7 @@ function createWrapper() {
 
 describe('Archive & Achievements Täysi kenno Parity (Spec 63)', () => {
   beforeEach(() => {
+    usePaletteStore.getState().setLocal('meri');
     window.localStorage.clear();
   });
 
@@ -198,7 +200,7 @@ describe('Archive & Achievements Täysi kenno Parity (Spec 63)', () => {
     // Today (slot 25) initially unplayed in ArchiveDayPanel
     expect(screen.getByText('Ei pelattu')).toBeInTheDocument();
 
-    // Verify calendar indicator dots match full-board (accent) vs non-full-board (tertiary)
+    // In a one-accent palette the dots tell a full board (accent) from the others (tertiary)
     const dotFor = (displayNumber: number) =>
       screen
         .getByTestId(`archive-entry-${displayNumber}`)

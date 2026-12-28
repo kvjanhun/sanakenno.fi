@@ -29,6 +29,7 @@ import {
   type IconProps,
 } from '../gameplay/icons.js';
 import { ColorIcon, IconTile, type FluentIconName } from '../theme/ColorIcon.js';
+import { useMultiColor } from '../theme/usePaletteStore.js';
 import { Collapsible } from './Collapsible.js';
 import { ModalShell } from './ModalShell.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
@@ -90,18 +91,48 @@ function RulesCard({
   );
 }
 
-/** Accent icon beside a short text whose key term is bold. */
-function IconRow({ icon: Icon, children }: { icon: Icon; children: ReactNode }): React.JSX.Element {
+/** The other cells of the honeycomb, which the multi-color palette uses as bullets. */
+function OuterHexagonIcon(props: IconProps): React.JSX.Element {
+  return (
+    <HexagonIcon
+      {...props}
+      className="fill-current"
+      style={{ ...props.style, color: 'var(--color-mark-open)' }}
+    />
+  );
+}
+
+/** Icon beside a short text whose key term is bold. */
+function IconRow({
+  icon: Icon,
+  size = 16,
+  children,
+}: {
+  icon: Icon;
+  size?: number;
+  children: ReactNode;
+}): React.JSX.Element {
   return (
     <li className="flex items-start gap-2.5">
       <span
         className="w-7 h-[1.375em] flex items-center justify-center shrink-0"
         style={{ color: 'var(--color-icon)' }}
       >
-        <Icon size={16} style={{ marginLeft: 0 }} />
+        <Icon size={size} style={{ marginLeft: 0 }} />
       </span>
       <span className="min-w-0">{children}</span>
     </li>
+  );
+}
+
+/** A rule of the game: a line icon, or a cell of the honeycomb in the multi-color palette. */
+function RuleRow({ icon, children }: { icon: Icon; children: ReactNode }): React.JSX.Element {
+  const inColor = useMultiColor();
+  const hexagon = icon === CenterHexagonIcon ? icon : OuterHexagonIcon;
+  return (
+    <IconRow icon={inColor ? hexagon : icon} size={inColor ? 13 : 16}>
+      {children}
+    </IconRow>
   );
 }
 
@@ -122,12 +153,19 @@ function SplitRow({ label, value }: { label: ReactNode; value: ReactNode }): Rea
   );
 }
 
-function PointsBadge({ children }: { children: ReactNode }): React.JSX.Element {
+function PointsBadge({
+  pangram = false,
+  children,
+}: {
+  pangram?: boolean;
+  children: ReactNode;
+}): React.JSX.Element {
   return (
     <span
       className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold tabular-nums"
       style={{
-        backgroundColor: 'var(--color-badge)',
+        backgroundColor: pangram ? 'var(--color-points-pangram)' : 'var(--color-points)',
+        color: pangram ? 'var(--color-on-word-pangram)' : undefined,
       }}
     >
       {children}
@@ -220,16 +258,16 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
       >
         <RulesCard id="rules-words" icon={ListChecksIcon} fluent="scroll" title="Pelin säännöt">
           <IconRows>
-            <IconRow icon={CenterHexagonIcon}>
+            <RuleRow icon={CenterHexagonIcon}>
               <Strong>Keskimmäinen kirjain</Strong> on pakollinen.
-            </IconRow>
-            <IconRow icon={RulerIcon}>
+            </RuleRow>
+            <RuleRow icon={RulerIcon}>
               Sanassa on oltava <Strong>vähintään 4 kirjainta</Strong>.
-            </IconRow>
-            <IconRow icon={RepeatIcon}>
+            </RuleRow>
+            <RuleRow icon={RepeatIcon}>
               <Strong>Samaa kirjainta</Strong> voi käyttää monta kertaa.
-            </IconRow>
-            <IconRow icon={BookOpenIcon}>
+            </RuleRow>
+            <RuleRow icon={BookOpenIcon}>
               Sanan on oltava <Strong>perusmuodossa</Strong> ja löytyä{' '}
               <a
                 href={KOTUS_WORDLIST_URL}
@@ -244,12 +282,12 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
                 Kotuksen sanalistasta
               </a>
               .
-            </IconRow>
-            <IconRow icon={LinkIcon}>
+            </RuleRow>
+            <RuleRow icon={LinkIcon}>
               <Strong>Yhdyssanatkin</Strong> kelpaavat. Yhdysviivan voi jättää pois:{' '}
               <span className="font-semibold whitespace-nowrap">palo-ovi</span> ja{' '}
               <span className="font-semibold">paloovi</span> ovat molemmat hyväksyttäviä.
-            </IconRow>
+            </RuleRow>
           </IconRows>
         </RulesCard>
 
@@ -264,7 +302,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
                 </>
               }
               value={
-                <PointsBadge>
+                <PointsBadge pangram>
                   <ColorIcon
                     line={SparklesIcon}
                     fluent="sparkles"
@@ -281,14 +319,14 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
 
         <RulesCard id="rules-hints" icon={BulbIcon} fluent="light-bulb" title="Avut">
           <IconRows>
-            <IconRow icon={Grid3x3Icon}>
+            <RuleRow icon={Grid3x3Icon}>
               <span className="block font-bold">Matriisi</span>
               Jäljellä olevien sanojen määrä alkukirjaimen ja pituuden mukaan.
-            </IconRow>
-            <IconRow icon={EyeIcon}>
+            </RuleRow>
+            <RuleRow icon={EyeIcon}>
               <span className="block font-bold">Vihjeet</span>
               Pangrammien alkukirjaimet ja pituudet sekä yleisimmät alkuparit ja päätteet.
-            </IconRow>
+            </RuleRow>
           </IconRows>
         </RulesCard>
 

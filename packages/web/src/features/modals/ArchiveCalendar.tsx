@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import type { ArchiveEntry, PlayerStats } from '@sanakenno/shared';
 import { ChevronLeftIcon, ChevronRightIcon } from '../gameplay/icons.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
+import { rankColor } from '../theme/rank-colors.js';
+import { useMultiColor } from '../theme/usePaletteStore.js';
 import {
   formatFinnishMonth,
   getArchivePlayStatus,
@@ -42,6 +44,7 @@ export function ArchiveCalendar({
   availableYearMonths,
   playerStats: propPlayerStats,
 }: ArchiveCalendarProps): React.JSX.Element {
+  const inColor = useMultiColor();
   const currentKey = `${yearMonth.year}-${String(yearMonth.monthIndex + 1).padStart(2, '0')}`;
   const currentIndex = availableYearMonths.indexOf(currentKey);
   const canGoPrev = currentIndex > 0;
@@ -179,7 +182,7 @@ export function ArchiveCalendar({
                 boxShadow: isSelected
                   ? 'inset 0 0 0 var(--selected-ring-width) var(--color-action)'
                   : entry.is_today
-                    ? 'inset 0 0 0 var(--border-width) color-mix(in srgb, var(--color-action) 60%, transparent)'
+                    ? 'inset 0 0 0 var(--border-width) var(--color-today-ring)'
                     : isCurrent
                       ? 'inset 0 0 0 var(--border-width) var(--color-border)'
                       : undefined,
@@ -198,11 +201,13 @@ export function ArchiveCalendar({
               <span className="h-2 flex items-center justify-center mt-0.5">
                 {status.played && (
                   <span
-                    className="w-1.5 h-1.5 rounded-full"
+                    className={`rounded-full ${inColor ? 'w-4 h-1' : 'w-1.5 h-1.5'}`}
                     style={{
-                      backgroundColor: status.isFullBoard
-                        ? 'var(--color-game)'
-                        : 'var(--color-text-tertiary)',
+                      backgroundColor: inColor
+                        ? rankColor(status.rank ?? '')
+                        : status.isFullBoard
+                          ? 'var(--color-game)'
+                          : 'var(--color-text-tertiary)',
                     }}
                     title={status.rank ?? undefined}
                   />

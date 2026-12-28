@@ -144,6 +144,14 @@ const TEXT_PAIRS = [
   ['on-message-special', 'message-special'],
   ['on-message-error', 'message-error'],
   ['on-upgrade', 'upgrade'],
+  // Spec 95
+  ['value', 'bg-secondary'],
+  ['value', 'raised'],
+  ['revealed', 'bg-secondary'],
+  ['on-word-pangram', 'word-pangram'],
+  ['text-secondary', 'word-pangram-missed'],
+  ['text-primary', 'points'],
+  ['on-word-pangram', 'points-pangram'],
 ] as const;
 
 const ACHIEVEMENT_TIERS = ['bronze', 'silver', 'gold', 'diamond', 'master'] as const;
@@ -171,9 +179,17 @@ const MARK_PAIRS = [
   // The celebration card, the empty bar in the game and in the statistics, the rank list and
   // the current rank in it, and the archive
   ...RANK_TOKENS.flatMap((rank) =>
-    (['bg-primary', 'bg-secondary', 'rank-track', 'track', 'chip', 'raised'] as const).map(
-      (surface) => [rank, surface] as const,
-    ),
+    (
+      [
+        'bg-primary',
+        'bg-secondary',
+        'rank-track',
+        'track',
+        'chip',
+        'raised',
+        'day-selected',
+      ] as const
+    ).map((surface) => [rank, surface] as const),
   ),
   ...TIER_TOKENS.flatMap((tier) => [[tier, 'track'] as const, [tier, 'bg-secondary'] as const]),
 ] as const;

@@ -144,3 +144,8 @@ export const usePaletteStore = create<PaletteState>()((set) => ({
     set({ themeId: resolved });
   },
 }));
+
+/** Whether the palette is the multi-color one, for components that look different in it. */
+export function useMultiColor(): boolean {
+  return usePaletteStore((s) => s.themeId === MULTI_COLOR_THEME_ID);
+}
