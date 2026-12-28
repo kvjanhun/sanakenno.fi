@@ -3,6 +3,7 @@ import {
   AndroidIcon,
   BookOpenIcon,
   BulbIcon,
+  ChevronDownIcon,
   CommandIcon,
   CornerDownLeftIcon,
   DeleteIcon,
@@ -29,7 +30,7 @@ import {
   type IconProps,
 } from '../gameplay/icons.js';
 import { ColorIcon, IconTile, type FlatIconName } from '../theme/ColorIcon.js';
-import { useMultiColor } from '../theme/usePaletteStore.js';
+import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 import { Collapsible } from './Collapsible.js';
 import { ModalShell } from './ModalShell.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
@@ -55,43 +56,63 @@ function CenterHexagonIcon(props: IconProps): React.JSX.Element {
   );
 }
 
+/** A section of the rules. A collapsible one starts closed and then shows only its heading. */
 function RulesCard({
   id,
   icon,
   flat,
   title,
+  collapsible = false,
   children,
 }: {
   id: string;
   icon: Icon;
   flat: FlatIconName;
   title: string;
+  collapsible?: boolean;
   children: ReactNode;
 }): React.JSX.Element {
+  const style = { backgroundColor: 'var(--color-bg-secondary)' };
+  const heading = (
+    <>
+      <IconTile
+        line={icon}
+        flat={flat}
+        background="var(--color-action)"
+        color="var(--color-on-action)"
+        strokeWidth={2.5}
+      />
+      <h3 id={id} className="m-0 text-[15px] font-bold leading-tight">
+        {title}
+      </h3>
+    </>
+  );
+
+  if (!collapsible) {
+    return (
+      <section aria-labelledby={id} className="rounded-xl p-3" style={style}>
+        <div className="flex items-center gap-2.5 mb-2.5">{heading}</div>
+        {children}
+      </section>
+    );
+  }
   return (
-    <section
-      aria-labelledby={id}
-      className="rounded-xl p-3"
-      style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-    >
-      <div className="flex items-center gap-2.5 mb-2.5">
-        <IconTile
-          line={icon}
-          flat={flat}
-          background="var(--color-action)"
-          color="var(--color-on-action)"
+    // A named group, because an open section must not turn the chevrons of the rows inside it
+    <details className="group/section rounded-xl" style={style}>
+      <summary className="flex items-center gap-2.5 rounded-xl p-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]">
+        {heading}
+        <ChevronDownIcon
+          size={14}
           strokeWidth={2.5}
+          className="ml-auto mr-1 shrink-0 transition-transform duration-150 group-open/section:rotate-180 text-[var(--color-text-secondary)] group-open/section:text-[var(--color-link)]"
         />
-        <h3 id={id} className="m-0 text-[15px] font-bold leading-tight">
-          {title}
-        </h3>
-      </div>
-      {children}
-    </section>
+      </summary>
+      <div className="collapsible-content px-3 pb-3">{children}</div>
+    </details>
   );
 }
 
-/** The other cells of the honeycomb, which the multi-color palette uses as bullets. */
+/** The other cells of the honeycomb, the bullets that go with color icons. */
 function OuterHexagonIcon(props: IconProps): React.JSX.Element {
   return (
     <HexagonIcon
@@ -125,9 +146,9 @@ function IconRow({
   );
 }
 
-/** A rule of the game: a line icon, or a cell of the honeycomb in the multi-color palette. */
+/** A rule of the game: a line icon, or a cell of the honeycomb with color icons. */
 function RuleRow({ icon, children }: { icon: Icon; children: ReactNode }): React.JSX.Element {
-  const inColor = useMultiColor();
+  const inColor = useColorIcons();
   const hexagon = icon === CenterHexagonIcon ? icon : OuterHexagonIcon;
   return (
     <IconRow icon={inColor ? hexagon : icon} size={inColor ? 13 : 16}>
@@ -317,7 +338,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
           </dl>
         </RulesCard>
 
-        <RulesCard id="rules-hints" icon={BulbIcon} flat="idea" title="Avut">
+        <RulesCard id="rules-hints" icon={BulbIcon} flat="idea" title="Avut" collapsible>
           <IconRows>
             <RuleRow icon={Grid3x3Icon}>
               <span className="block font-bold">Matriisi</span>
@@ -335,6 +356,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
           icon={DownloadIcon}
           flat="multiple-devices"
           title="Asenna sovelluksena"
+          collapsible
         >
           <p className="m-0 mb-2">Asenna Sanakenno laitteellesi.</p>
           <div className="space-y-1.5">
@@ -414,8 +436,9 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
         <RulesCard
           id="rules-keyboard"
           icon={KeyboardIcon}
-          flat="command-line"
+          flat="keyboard"
           title="Pelaa näppäimistöllä"
+          collapsible
         >
           <dl className="m-0">
             <SplitRow label="Lähetä sana" value={<Key label="Enter" icon={CornerDownLeftIcon} />} />

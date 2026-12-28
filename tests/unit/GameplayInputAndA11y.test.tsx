@@ -428,9 +428,28 @@ describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
       'Command',
       'Askelpalautin',
     ]);
-    expect(screen.getByRole('region', { name: 'Pelaa näppäimistöllä' })).toHaveTextContent(
+    expect(screen.getByText('Pelaa näppäimistöllä').closest('details')).toHaveTextContent(
       'tyhjennät sanan pitämällä Poista-painiketta pohjassa',
     );
+  });
+
+  it('RulesModal starts with three sections closed each time it opens (Spec 101)', () => {
+    const modal = (show: boolean) => <RulesModal show={show} onClose={vi.fn()} />;
+    const { rerender } = render(modal(true));
+    const section = (title: string) => screen.getByText(title).closest('details');
+    const titles = ['Avut', 'Asenna sovelluksena', 'Pelaa näppäimistöllä'];
+    const open = () => titles.map((title) => section(title)!.open);
+
+    expect(section('Pelin säännöt')).toBeNull();
+    expect(section('Pisteytys')).toBeNull();
+    expect(open()).toEqual([false, false, false]);
+
+    for (const title of titles) fireEvent.click(screen.getByText(title));
+    expect(open()).toEqual([true, true, true]);
+
+    rerender(modal(false));
+    rerender(modal(true));
+    expect(open()).toEqual([false, false, false]);
   });
 
   it('RulesModal shows install steps for one device at a time', () => {
@@ -439,7 +458,7 @@ describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
     unmount();
 
     render(<RulesModal show={true} onClose={vi.fn()} />);
-    const card = screen.getByRole('region', { name: 'Asenna sovelluksena' });
+    const card = screen.getByText('Asenna sovelluksena').closest('details')!;
     expect(
       within(card).getByText(/pelata päivän kennoa, jos olet jo avannut sen/),
     ).toBeInTheDocument();

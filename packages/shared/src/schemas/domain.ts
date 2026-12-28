@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { THEME_IDS } from '../auth-types.js';
+import { CONTROL_LAYOUTS, THEME_IDS } from '../auth-types.js';
 import { MAX_WORD_LENGTH } from '../finnish.js';
 
 export const HintPangramDetailSchema = z.object({
@@ -55,20 +55,29 @@ export const PuzzleStateSchema = z.object({
   elapsed_ms: z.number().int().nonnegative().optional(),
 });
 
+const isDate = (value: string) => !Number.isNaN(Date.parse(value));
+
+/** A choice this version does not know is dropped, and the others are kept. */
+const displayChoice = <T extends z.ZodTypeAny>(value: T) =>
+  z
+    .object({ value, chosenAt: z.string().refine(isDate) })
+    .optional()
+    .catch(undefined);
+
+const DisplaySettingsSchema = z.object({
+  controlLayout: displayChoice(z.enum(CONTROL_LAYOUTS)),
+  colorIcons: displayChoice(z.boolean()),
+  rankBar: displayChoice(z.boolean()),
+});
+
 export const PlayerPreferencesSchema = z.object({
   themeId: z.enum(THEME_IDS).optional().catch(undefined),
   themeChosen: z.literal(true).optional().catch(undefined),
-  themeChosenAt: z
-    .string()
-    .refine((value) => !Number.isNaN(Date.parse(value)))
-    .optional()
-    .catch(undefined),
+  themeChosenAt: z.string().refine(isDate).optional().catch(undefined),
   themePreference: z.enum(['light', 'dark', 'system']).optional().catch(undefined),
   hintNudgeDismissed: z.boolean().optional().catch(undefined),
-  updated_at: z
-    .string()
-    .min(1)
-    .refine((value) => !Number.isNaN(Date.parse(value)), 'Virheellinen aikaleima'),
+  display: DisplaySettingsSchema.optional().catch(undefined),
+  updated_at: z.string().min(1).refine(isDate, 'Virheellinen aikaleima'),
 });
 
 export const SyncPayloadSchema = z.object({

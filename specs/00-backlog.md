@@ -102,6 +102,11 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 95  | [Archive, Statistics & Peliohjeet](archive/95-archive-statistics-and-rules-colors.md) | `shipped` | Color archive days by the rank reached, show statistics in tiles with icons and drop the grey line icons of Peliohjeet in `moni`. |
 | 96  | [Flat Surfaces & Scouted Polish](archive/96-flat-surfaces-and-scouted-polish.md) | `shipped` | Add missing points to the rank list, found marks to the hint matrix and Finnish number style in every palette. The flat surfaces in `moni` were taken back. |
 | 97  | [Message Colors](archive/97-message-colors.md) | `shipped` | Color messages by what happened in every palette: pangrams orange, words that are unknown or already found yellow, and words that break the rules red. Pangrams are orange everywhere in `moni`. |
+| 98  | [Rank Color or Own Color](archive/98-rank-color-or-own-color.md) | `shipped` | Replace the multi-color look with one color that follows the rank or is the player's own, and start from honey yellow. |
+| 99  | [Calmer Color Icons](archive/99-calmer-color-icons.md) | `shipped` | Recolor the color icons, replace five of them, and add a switch for color icons. |
+| 100 | [Optional Compact Game Controls](archive/100-optional-compact-game-controls.md) | `shipped` | Add two optional control layouts, keys beside the comb and a word bar, saved only on the device. |
+| 101 | [Collapsible Sections in Peliohjeet](archive/101-collapsible-peliohjeet-sections.md) | `shipped` | Make "Avut", "Asenna sovelluksena" and "Pelaa näppäimistöllä" collapsible. |
+| 102 | [Sync the Display Settings](archive/102-sync-display-settings.md) | `shipped` | Sync the key layout, color icons and rank colors in the bar with the player, each by its latest choice, and turn color icons on by default. |
 
 ## Future Ideas
 

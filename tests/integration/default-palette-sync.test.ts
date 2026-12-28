@@ -16,9 +16,16 @@ async function loadStores() {
     await import('../../packages/web/src/features/theme/usePaletteStore.js');
   const { useThemePreferenceStore } =
     await import('../../packages/web/src/features/theme/useThemePreferenceStore.js');
+  const { useDisplaySettingsStore } =
+    await import('../../packages/web/src/features/theme/useDisplaySettingsStore.js');
   const { useAuthStore } =
     await import('../../packages/web/src/features/player-sync/useAuthStore.js');
-  return { palette: usePaletteStore, scheme: useThemePreferenceStore, auth: useAuthStore };
+  return {
+    palette: usePaletteStore,
+    scheme: useThemePreferenceStore,
+    display: useDisplaySettingsStore,
+    auth: useAuthStore,
+  };
 }
 
 /** One browser: its own `localStorage` contents, swapped in while the device is in use. */
@@ -64,15 +71,17 @@ class Device {
   }
 }
 
-describe('Default palette across devices (web stores against the real server)', () => {
+describe('Palette and display settings across devices (web stores against the real server)', () => {
   let harness: Awaited<ReturnType<typeof createTestHarness>>;
   let token: string;
   let playerKey: string;
   let requests = 0;
+  let saves = 0;
 
   beforeEach(async () => {
     harness = await createTestHarness();
     vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith('/sync/preferences')) saves++;
       // Each request has its own address, so many device starts do not hit the rate limits.
       const headers = new Headers(init?.headers);
       headers.set('x-forwarded-for', `203.0.113.${++requests}`);
@@ -80,7 +89,10 @@ describe('Default palette across devices (web stores against the real server)', 
       if (!res.ok) throw new Error(`${String(input)} answered ${res.status}`);
       return res;
     });
-    const res = await harness.client.api.player.auth.init.$post();
+    const res = await harness.client.api.player.auth.init.$post(undefined, {
+      headers: { 'x-forwarded-for': `203.0.113.${++requests}` },
+    });
+    expect(res.status).toBeLessThan(300);
     ({ token, player_key: playerKey } = (await res.json()) as {
       token: string;
       player_key: string;
@@ -330,5 +342,109 @@ describe('Default palette across devices (web stores against the real server)', 
     expect(await saved()).not.toHaveProperty('themeChosen');
     expect(device.read(PALETTE_KEY)).toBeNull();
     expect(device.read('sanakenno_theme_chosen')).toBeNull();
+  });
+
+  describe('display settings (Spec 102)', () => {
+    const DEFAULTS = { controlLayout: 'below', colorIcons: true, rankBar: false };
+    const shown = async (device: Device) => {
+      let result = {};
+      await device.open(async ({ auth, display }) => {
+        await auth.getState().initialize();
+        const { controlLayout, colorIcons, rankBar } = display.getState();
+        result = { controlLayout, colorIcons, rankBar };
+      });
+      return result;
+    };
+
+    it('brings each choice to the other devices and saves nothing for defaults', async () => {
+      const [a, b] = [paired(), paired()];
+      expect(await shown(a)).toEqual(DEFAULTS);
+      expect(await shown(b)).toEqual(DEFAULTS);
+      expect(await savedRow()).toBeNull();
+
+      await a.open(({ display }) => display.getState().setControlLayout('side'));
+      // Open since before that choice, so it saves without having seen it
+      await b.open(({ display }) => display.getState().setColorIcons(false));
+      const both = { ...DEFAULTS, controlLayout: 'side', colorIcons: false };
+      expect(await shown(a)).toEqual(both);
+      saves = 0;
+      for (const device of [a, b, paired()]) expect(await shown(device)).toEqual(both);
+      expect(saves).toBe(0);
+    });
+
+    it('lets the choice made last win, also when it arrives first', async () => {
+      const offline = paired({
+        sanakenno_control_layout: 'word',
+        sanakenno_display_chosen_at: { controlLayout: '2026-01-02T00:00:00.000Z' },
+      });
+      const untimed = paired({ sanakenno_control_layout: 'below', sanakenno_rank_bar: true });
+      const a = paired();
+      await a.open(({ display }) => display.getState().setControlLayout('side'));
+
+      const result = { ...DEFAULTS, controlLayout: 'side', rankBar: true };
+      expect(await shown(offline)).toMatchObject({ controlLayout: 'side' });
+      expect(await shown(untimed)).toEqual(result);
+      expect(await shown(a)).toEqual(result);
+    });
+
+    it('sends a choice made before the player had any saved preferences', async () => {
+      const device = paired({
+        sanakenno_control_layout: 'word',
+        sanakenno_display_chosen_at: { controlLayout: '2026-01-02T00:00:00.000Z' },
+      });
+      await device.start();
+      expect(await shown(paired())).toEqual({ ...DEFAULTS, controlLayout: 'word' });
+    });
+
+    it('keeps the newer choice when an older one reaches the server after it', async () => {
+      const save = (value: 'side' | 'word', chosenAt: string, updated_at: string) =>
+        savePreferences({ display: { controlLayout: { value, chosenAt } }, updated_at });
+      const [T1, T2] = ['2026-01-01T00:00:00.000Z', '2026-02-01T00:00:00.000Z'];
+      await save('side', T2, T1);
+      await save('word', T1, T2); // a newer save with an older choice
+      expect((await saved()).display?.controlLayout?.value).toBe('side');
+      await save('word', '2026-03-01T00:00:00.000Z', T1); // an older save with a newer choice
+      expect((await saved()).display?.controlLayout?.value).toBe('word');
+    });
+
+    it('ignores a layout that only a newer app version knows', async () => {
+      const device = paired({ sanakenno_control_layout: 'side' });
+      await device.open(({ display }) =>
+        display.getState().setLocal({
+          controlLayout: { value: 'left' as 'side', chosenAt: '2026-01-01T00:00:00.000Z' },
+          rankBar: { value: true, chosenAt: '2026-01-01T00:00:00.000Z' },
+        }),
+      );
+      expect(await shown(device)).toEqual({ ...DEFAULTS, controlLayout: 'side', rankBar: true });
+    });
+
+    it('does not bring back an old mode or color with a new layout', async () => {
+      const a = paired();
+      const b = paired();
+      await a.open(({ scheme }) => scheme.getState().setPreference('light'));
+      await b.start();
+      await a.open(({ scheme, palette }) => {
+        scheme.getState().setPreference('dark');
+        palette.getState().setThemeId('meri');
+      });
+
+      await b.open(({ display }) => display.getState().setControlLayout('word'));
+      expect(await saved()).toMatchObject({
+        themeId: 'meri',
+        themePreference: 'dark',
+        display: { controlLayout: { value: 'word' } },
+      });
+      expect(await b.start()).toBe('meri');
+      expect(b.read('sanakenno_theme_preference')).toBe('dark');
+    });
+
+    it('keeps the choices when an app version without them saves', async () => {
+      await paired().open(({ display }) => display.getState().setColorIcons(false));
+      await savePreferences({ themePreference: 'dark', updated_at: '2099-01-01T00:00:00.000Z' });
+      expect(await saved()).toMatchObject({
+        themePreference: 'dark',
+        display: { colorIcons: { value: false } },
+      });
+    });
   });
 });

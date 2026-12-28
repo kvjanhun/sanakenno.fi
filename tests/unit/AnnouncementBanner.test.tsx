@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnnouncementBanner } from '../../packages/web/src/features/gameplay/AnnouncementBanner.js';
 import { MessageBar } from '../../packages/web/src/features/gameplay/MessageBar.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
+import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
@@ -10,6 +11,7 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     vi.useFakeTimers();
     act(() => {
       usePaletteStore.getState().setLocal('meri');
+      useDisplaySettingsStore.setState({ colorIcons: false });
       useUiStore.getState().resetUi();
     });
   });
@@ -74,8 +76,11 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     expect(screen.getByTestId('announcement-tier-pill')).toHaveTextContent('Pronssi');
   });
 
-  it('shows a bronze medal at 25% and a silver one at 50% in "Monivärinen" (Spec 93)', () => {
-    act(() => usePaletteStore.getState().setLocal('moni'));
+  it('shows a bronze medal at 25% and a silver one at 50% in "Tason mukaan" (Spec 93)', () => {
+    act(() => {
+      usePaletteStore.getState().setLocal('moni');
+      useDisplaySettingsStore.setState({ colorIcons: true });
+    });
     render(<AnnouncementBanner />);
     const medalAt = (pct: 25 | 50) => {
       act(() => void window.sanakennoAnnounce!('milestone', pct));
@@ -90,9 +95,10 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     expect(medalAt(50)).toEqual(['Avuitta taitava', 'medal-silver']);
   });
 
-  it('shows color icons instead of the medallion and the line star in "Monivärinen"', () => {
+  it('shows color icons instead of the medallion and the line star in "Tason mukaan"', () => {
     act(() => {
       usePaletteStore.getState().setLocal('moni');
+      useDisplaySettingsStore.setState({ colorIcons: true });
       useUiStore.getState().enqueueAnnouncement({
         kind: 'gameplay',
         category: 'no_hint_milestone',

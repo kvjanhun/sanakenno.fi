@@ -48,6 +48,14 @@ describe('VersionHistoryModal & SettingsModal navigation', () => {
     });
   });
 
+  it('shows the heading of a version above its changes', () => {
+    render(<VersionHistoryModal show onClose={() => {}} onBack={() => {}} />);
+    const entry = VERSION_HISTORY.find(({ heading }) => heading)!;
+    const card = within(screen.getByTestId(`version-entry-${entry.version}`));
+    expect(card.getByText(entry.heading!).nextElementSibling).toBe(card.getByRole('list'));
+    expect(card.getAllByRole('listitem').map((li) => li.textContent)).toEqual(entry.changes);
+  });
+
   it('opens Versiohistoria from SettingsModal, renders newest-first month groups, navigates back, and closes cleanly', () => {
     render(<SettingsAndHistoryHarness />);
 

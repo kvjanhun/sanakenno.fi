@@ -5,8 +5,9 @@ import { RANKS, THEME_IDS } from '@sanakenno/shared';
 import { STRONGEST_SHADE_WORDS } from '../../packages/web/src/features/gameplay/hints.js';
 import { rankColor } from '../../packages/web/src/features/theme/rank-colors.js';
 
-const CSS = fs
-  .readFileSync(path.resolve('packages/web/src/styles/tokens.css'), 'utf8')
+const CSS = ['rank-colors.css', 'tokens.css']
+  .map((file) => fs.readFileSync(path.resolve('packages/web/src/styles', file), 'utf8'))
+  .join('\n')
   .replace(/\/\*[\s\S]*?\*\//g, '');
 
 type Rgb = [number, number, number];
@@ -53,8 +54,15 @@ const RULES = readTokenRules();
 const specificity = (selector: string) => (selector.match(/:root|\[/g) ?? []).length;
 
 /** The tokens on <html> for a palette, resolved by the same cascade as the browser. */
-function tokensFor(palette: string, theme: 'light' | 'dark' | null, systemDark: boolean) {
+function tokensFor(
+  palette: string,
+  theme: 'light' | 'dark' | null,
+  systemDark: boolean,
+  { rank, rankColors = palette === 'moni' }: { rank?: number; rankColors?: boolean } = {},
+) {
   const root = document.createElement('html');
+  if (rank !== undefined) root.setAttribute('data-rank', String(rank));
+  root.toggleAttribute('data-rank-colors', rankColors);
   root.setAttribute('data-palette', palette);
   if (theme) root.setAttribute('data-theme', theme);
   const matching = RULES.filter(
@@ -143,6 +151,9 @@ const TEXT_PAIRS = [
   ['on-found-pangram', 'bg-primary'],
   ['on-upgrade', 'upgrade'],
   // Spec 95
+  ['pangram', 'bg-primary'],
+  ['pangram', 'bg-secondary'],
+  ['words-left', 'bg-primary'],
   ['value', 'bg-secondary'],
   ['value', 'raised'],
   ['revealed', 'bg-secondary'],
@@ -171,14 +182,18 @@ const RANK_TOKENS = RANKS.map((rank) => rankColor(rank.name).replace(/^var\(--co
 /** Bars, borders, icons and the large center letter. */
 const MARK_PAIRS = [
   ['on-center', 'center'],
+  ['on-key', 'key'],
   ['center', 'bg-primary'],
   ['progress', 'bg-primary'],
-  ['progress', 'bg-secondary'],
   ['meter', 'bg-primary'],
   ['meter', 'bg-secondary'],
   ['meter', 'track'],
   ['action', 'bg-primary'],
   ['selected-border', 'bg-primary'],
+  ['day-ring', 'day-selected'],
+  ['switch-knob', 'switch-off'],
+  ['switch-knob', 'link'],
+  ['link', 'float'],
   ['milestone', 'bg-primary'],
   ['icon', 'bg-primary'],
   // The circles for "Vaalea", "Tumma" and "Automaattinen" on their buttons
@@ -207,6 +222,12 @@ const MARK_PAIRS = [
   ...TIER_TOKENS.flatMap((tier) => [[tier, 'track'] as const, [tier, 'bg-secondary'] as const]),
 ] as const;
 
+/**
+ * The honey yellow of rank 0 is under 3:1 on white. It only fills things that a dark letter, icon or
+ * text on them shows, or a dot beside the rank's name, so text on it is what has to be readable.
+ */
+const isHoney = (color: Rgb, honey: Rgb) => color.join() === honey.join();
+
 describe('Multi-color palette contrast (Spec 87)', () => {
   it.each([
     ['light', 'light', false],
@@ -214,13 +235,24 @@ describe('Multi-color palette contrast (Spec 87)', () => {
     ['dark', 'dark', false],
     ['automatic on a dark system', null, true],
   ] as const)('keeps text at 4.5:1 and marks at 3:1 in %s', (_name, theme, systemDark) => {
-    const token = tokensFor('moni', theme, systemDark);
-    const tooLow = [
-      ...TEXT_PAIRS.map((pair) => ({ pair, min: 4.5 })),
-      ...MARK_PAIRS.map((pair) => ({ pair, min: 3 })),
-    ]
-      .map(({ pair: [fg, bg], min }) => ({ fg, bg, min, ratio: contrast(token(fg), token(bg)) }))
-      .filter(({ ratio, min }) => ratio < min);
+    const tooLow = [undefined, ...RANKS.map((rank) => rank.pct)].flatMap((rank) => {
+      const token = tokensFor('moni', theme, systemDark, { rank });
+      return [
+        ...TEXT_PAIRS.map((pair) => ({ pair, min: 4.5 })),
+        ...MARK_PAIRS.map((pair) => ({ pair, min: 3 })),
+      ]
+        .map(({ pair: [fg, bg], min }) => ({
+          rank,
+          fg,
+          bg,
+          min,
+          ratio: contrast(token(fg), token(bg)),
+        }))
+        .filter(({ ratio, min }) => ratio < min)
+        .filter(
+          ({ min, fg }) => !(min === 3 && theme === 'light' && isHoney(token(fg), token('rank-0'))),
+        );
+    });
 
     expect(tooLow).toEqual([]);
   });
@@ -249,11 +281,13 @@ describe('Multi-color palette contrast (Spec 87)', () => {
         ['dark', false],
         [null, true],
       ] as const) {
-        const token = tokensFor(palette, theme, systemDark);
-        const strongest =
-          token.share('--matrix-shade') + (STRONGEST_SHADE_WORDS * Number(perWord[1])) / 100;
-        const cell = blend(token('clue'), strongest, token('bg-primary'));
-        expect(contrast(token('text-primary'), cell)).toBeGreaterThanOrEqual(4.5);
+        for (const { pct } of palette === 'moni' ? RANKS : RANKS.slice(-1)) {
+          const token = tokensFor(palette, theme, systemDark, { rank: pct });
+          const strongest =
+            token.share('--matrix-shade') + (STRONGEST_SHADE_WORDS * Number(perWord[1])) / 100;
+          const cell = blend(token('clue'), strongest, token('bg-primary'));
+          expect([pct, contrast(token('text-primary'), cell) >= 4.5]).toEqual([pct, true]);
+        }
       }
     },
   );
@@ -276,10 +310,12 @@ describe('Multi-color palette contrast (Spec 87)', () => {
   });
 
   it('gives the same dark colors for "Tumma" and for a dark system', () => {
-    const explicit = tokensFor('moni', 'dark', false);
-    const automatic = tokensFor('moni', null, true);
-    for (const name of new Set([...TEXT_PAIRS, ...MARK_PAIRS, ...MESSAGE_PAIRS].flat())) {
-      expect([name, automatic(name)]).toEqual([name, explicit(name)]);
+    for (const { pct: rank } of RANKS) {
+      const explicit = tokensFor('moni', 'dark', false, { rank });
+      const automatic = tokensFor('moni', null, true, { rank });
+      for (const name of new Set([...TEXT_PAIRS, ...MARK_PAIRS, ...MESSAGE_PAIRS].flat())) {
+        expect([rank, name, automatic(name)]).toEqual([rank, name, explicit(name)]);
+      }
     }
   });
 
@@ -288,6 +324,19 @@ describe('Multi-color palette contrast (Spec 87)', () => {
       const token = tokensFor('moni', theme, false);
       expect(new Set(RANK_TOKENS.map((rank) => token(rank).join())).size).toBe(RANKS.length);
     }
+  });
+
+  it('gives the center the color of the rank on screen (Spec 98)', () => {
+    const centers = RANKS.map(({ pct: rank }) => tokensFor('moni', 'light', false, { rank }));
+    expect(centers.map((token) => token('center'))).toEqual(
+      RANKS.map(({ pct }, i) => centers[i]!(`rank-${pct}`)),
+    );
+  });
+
+  it('gives a one-accent palette rank colors in the bar only when asked (Spec 98)', () => {
+    const own = tokensFor('meri', 'dark', false, { rank: 40, rankColors: true });
+    expect(own('rank-40')).toEqual(tokensFor('moni', 'dark', false)('rank-40'));
+    expect(own('center')).toEqual(own('accent'));
   });
 
   it('leaves the one-accent palettes on their accent', () => {

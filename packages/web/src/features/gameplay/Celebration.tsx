@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useModalDialog } from '../modals/useModalDialog.js';
 import { FlatIcon, type FlatIconName } from '../theme/ColorIcon.js';
 import { NO_HINT_MEDALS } from '../theme/NoHintMark.js';
-import { useMultiColor } from '../theme/usePaletteStore.js';
+import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 import { ShareIcon } from './icons.js';
 
 export type CelebrationOverlayType = 'allistyttava' | 'nohint-allistyttava' | 'taysikenno';
@@ -22,7 +22,7 @@ interface CelebrationConfig {
   target: number;
   closeLabel: string;
   cardClass: string;
-  /** Shown above the heading in the multi-color palette. */
+  /** Shown above the heading with color icons. */
   icon: FlatIconName;
 }
 
@@ -37,7 +37,7 @@ export function Celebration({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const inColor = useMultiColor();
+  const inColor = useColorIcons();
   const autoCloseMs = type === 'taysikenno' ? 8000 : 5000;
 
   useEffect(() => {

@@ -1,19 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
-import { usePaletteStore } from '../theme/usePaletteStore.js';
-import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
+import { applyRankToRoot } from '../theme/rank-colors.js';
+import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { AnnouncementBanner } from './AnnouncementBanner.js';
 import { Celebration } from './Celebration.js';
 import { FoundWords } from './FoundWords.js';
-import { GameControls } from './GameControls.js';
 import { GameplayModals, type RevealPuzzleTarget } from './GameplayModals.js';
 import { HintPanels } from './HintPanels.js';
-import { Honeycomb } from './Honeycomb.js';
-import { ArrowLeftIcon, CalendarIcon, CircleHelpIcon, SettingsIcon, StatsIcon } from './icons.js';
+import { ArrowLeftIcon, CalendarIcon, BookOpenIcon, SettingsIcon, StatsIcon } from './icons.js';
 import { ColorIcon } from '../theme/ColorIcon.js';
-import { MessageBar } from './MessageBar.js';
+import { PlayArea } from './PlayArea.js';
 import { RankProgress } from './RankProgress.js';
 import { setLiveElapsedMsReader, useGameStore } from './useGameStore.js';
 import { useGameTimer } from './useGameTimer.js';
@@ -22,31 +20,22 @@ import { useMidnightRollover } from './useMidnightRollover.js';
 import { usePuzzleQuery } from './usePuzzleQuery.js';
 import { useScrollBoundaryGuard } from './useScrollBoundaryGuard.js';
 import { useUiStore } from './useUiStore.js';
-import { WordInput } from './WordInput.js';
+import { InlineShareButton } from './WordBar.js';
 
 export function GameplayView(): React.JSX.Element {
   const queryClient = useQueryClient();
   const viewingPuzzleDate = useUiStore((s) => s.viewingPuzzleDate);
   const { data, isError, refetch } = usePuzzleQuery(viewingPuzzleDate);
 
-  const themeId = usePaletteStore((s) => s.themeId);
-  const scheme = useThemePreferenceStore((s) => s.resolvedScheme);
-
   const [revealPuzzle, setRevealPuzzle] = useState<RevealPuzzleTarget | null>(null);
 
   const puzzle = useGameStore((s) => s.puzzle);
-  const currentWord = useGameStore((s) => s.currentWord);
   const score = useGameStore((s) => s.score);
   const foundWords = useGameStore((s) => s.foundWords);
-  const outerLetters = useGameStore((s) => s.outerLetters);
   const hintsUnlocked = useGameStore((s) => s.hintsUnlocked);
   const scoreBeforeHints = useGameStore((s) => s.scoreBeforeHints);
   const timerEpoch = useGameStore((s) => s.timerEpoch);
 
-  const message = useUiStore((s) => s.message);
-  const messageType = useUiStore((s) => s.messageType);
-  const secondaryMessage = useUiStore((s) => s.secondaryMessage);
-  const secondaryType = useUiStore((s) => s.secondaryType);
   const showRanks = useUiStore((s) => s.showRanks);
   const showRules = useUiStore((s) => s.showRules);
   const showAllFoundWords = useUiStore((s) => s.showAllFoundWords);
@@ -56,10 +45,9 @@ export function GameplayView(): React.JSX.Element {
   const showVersionHistory = useUiStore((s) => s.showVersionHistory);
   const showAuth = useUiStore((s) => s.showAuth);
   const celebration = useUiStore((s) => s.celebration);
-  const wordShake = useUiStore((s) => s.wordShake);
   const lastResubmittedWord = useUiStore((s) => s.lastResubmittedWord);
   const shareCopied = useUiStore((s) => s.shareCopied);
-  const pressedHexIndex = useUiStore((s) => s.pressedHexIndex);
+  const controlLayout = useDisplaySettingsStore((s) => s.controlLayout);
 
   const displayScoreBeforeHints = hintsUnlocked.size === 0 ? score : (scoreBeforeHints ?? 0);
 
@@ -164,6 +152,12 @@ export function GameplayView(): React.JSX.Element {
   const center = board?.center ?? '';
   const allLetters = storeState.allLetters();
   const rank = storeState.rank();
+  const hasBoard = board !== null;
+  // While another board loads, the previous rank keeps its color.
+  useLayoutEffect(() => {
+    if (hasBoard) applyRankToRoot(rank);
+  }, [hasBoard, rank]);
+
   const recentFoundWords = storeState.recentFoundWords();
   const sortedFoundWords = storeState.sortedFoundWords();
   const allFound = board !== null && foundWords.size === board.hint_data.word_count;
@@ -258,7 +252,7 @@ export function GameplayView(): React.JSX.Element {
               className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <ColorIcon line={CircleHelpIcon} flat="info" size={20} colorSize={26} />
+              <ColorIcon line={BookOpenIcon} flat="open-book" size={20} colorSize={26} />
             </button>
             <button
               type="button"
@@ -284,6 +278,7 @@ export function GameplayView(): React.JSX.Element {
       <main
         ref={mainScrollRef}
         data-game-scroll
+        data-keys={controlLayout}
         className="absolute left-0 right-0 bottom-0 z-10 overflow-y-auto overscroll-contain game-scroll-surface"
         style={{
           top: 'calc(env(safe-area-inset-top) + 3rem)',
@@ -350,57 +345,13 @@ export function GameplayView(): React.JSX.Element {
                 onUnlock={(id) => useGameStore.getState().unlockHint(id)}
               />
 
-              <div className="mb-2">
-                <WordInput
-                  currentWord={currentWord}
-                  center={center}
-                  allLetters={allLetters}
-                  shake={wordShake}
-                  allFound={allFound}
-                  wordCount={board.hint_data.word_count}
-                />
-              </div>
-
-              {!allFound && (
-                <div className="mb-2">
-                  <MessageBar
-                    message={message}
-                    type={messageType}
-                    secondaryMessage={secondaryMessage}
-                    secondaryType={secondaryType}
-                  />
-                </div>
-              )}
-
-              <div className="flex justify-center mb-3" style={{ opacity: allFound ? 0.7 : 1 }}>
-                <Honeycomb
-                  center={center}
-                  outerLetters={outerLetters}
-                  pressedHexIndex={pressedHexIndex}
-                  disabled={allFound}
-                  themeId={themeId}
-                  scheme={scheme}
-                  onLetterPress={(letter) => useGameStore.getState().addLetter(letter)}
-                  onHexDown={(idx) => useUiStore.getState().setPressedHexIndex(idx)}
-                  onHexUp={() => useUiStore.getState().setPressedHexIndex(null)}
-                />
-              </div>
-
-              <div className="mb-3">
-                <GameControls
-                  onDelete={() => useGameStore.getState().deleteLetter()}
-                  onClear={() => useGameStore.getState().clearWord()}
-                  onShuffle={() => useGameStore.getState().shuffleLetters()}
-                  onShare={handleShare}
-                  shareCopied={shareCopied}
-                  onSubmit={() => {
-                    void useGameStore.getState().submitWord();
-                  }}
-                  disabled={allFound}
-                  themeId={themeId}
-                  scheme={scheme}
-                />
-              </div>
+              <PlayArea
+                center={center}
+                allLetters={allLetters}
+                wordCount={board.hint_data.word_count}
+                allFound={allFound}
+                onShare={handleShare}
+              />
 
               <div className="w-full min-h-[56px]">
                 <FoundWords
@@ -413,6 +364,11 @@ export function GameplayView(): React.JSX.Element {
                   }
                   lastResubmittedWord={lastResubmittedWord}
                   customWordHashes={board.custom_word_hashes}
+                  shareButton={
+                    controlLayout === 'word' && (
+                      <InlineShareButton onShare={handleShare} shareCopied={shareCopied} />
+                    )
+                  }
                 />
               </div>
             </>

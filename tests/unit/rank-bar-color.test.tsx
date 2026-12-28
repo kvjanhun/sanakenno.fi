@@ -66,6 +66,7 @@ describe('Rank color of the progress bar (Spec 89)', () => {
   it('changes the bar color only when a word reaches a new rank, and fades it only then', async () => {
     const fill = () => screen.getByTestId('rank-progress-fill');
     const barColor = () => fill().style.backgroundColor;
+    const boardRank = () => document.documentElement.dataset.rank; // Spec 98
     const submit = (word: string) => {
       for (const key of [...word, 'Enter']) fireEvent.keyDown(window, { key });
     };
@@ -84,6 +85,7 @@ describe('Rank color of the progress bar (Spec 89)', () => {
       expect(screen.getByTestId('rank-button')).toHaveTextContent('Nyt mennään!'),
     );
     const savedRankColor = barColor();
+    expect(boardRank()).toBe('10');
     expect(screen.queryByTestId('rank-color-fade')).not.toBeInTheDocument();
 
     // 18 + 1 = 19 points of 100: still the same rank
@@ -98,6 +100,7 @@ describe('Rank color of the progress bar (Spec 89)', () => {
     submit('kala');
     await waitFor(() => expect(screen.getByTestId('rank-button')).toHaveTextContent('Onnistuja'));
     expect(barColor()).not.toBe(savedRankColor);
+    expect(boardRank()).toBe('20');
     expect(screen.getByTestId('rank-color-fade').style.backgroundColor).toBe(savedRankColor);
 
     // Another puzzle with a higher rank is not a rise
@@ -110,6 +113,7 @@ describe('Rank color of the progress bar (Spec 89)', () => {
     await waitFor(() =>
       expect(screen.getByTestId('rank-button')).toHaveTextContent('Ällistyttävä'),
     );
+    expect(boardRank()).toBe('70');
     expect(screen.queryByTestId('rank-color-fade')).not.toBeInTheDocument();
     unmount();
   });

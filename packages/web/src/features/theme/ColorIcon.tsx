@@ -5,19 +5,18 @@ import barChart from '../../assets/flat-color/bar-chart.svg';
 import brokenLink from '../../assets/flat-color/broken-link.svg';
 import calendar from '../../assets/flat-color/calendar.svg';
 import clock from '../../assets/flat-color/clock.svg';
-import commandLine from '../../assets/flat-color/command-line.svg';
-import copyright from '../../assets/flat-color/copyright.svg';
 import dataProtection from '../../assets/flat-color/data-protection.svg';
 import diploma2 from '../../assets/flat-color/diploma-2.svg';
 import flashOn from '../../assets/flat-color/flash-on.svg';
 import fullComb from '../../assets/flat-color/full-comb.svg';
-import globe from '../../assets/flat-color/globe.svg';
 import idea from '../../assets/flat-color/idea.svg';
-import info from '../../assets/flat-color/info.svg';
+import keyboard from '../../assets/flat-color/keyboard.svg';
+import license from '../../assets/flat-color/license.svg';
 import medalBronze from '../../assets/flat-color/medal-bronze.svg';
 import medalGold from '../../assets/flat-color/medal-gold.svg';
 import medalSilver from '../../assets/flat-color/medal-silver.svg';
 import multipleDevices from '../../assets/flat-color/multiple-devices.svg';
+import openBook from '../../assets/flat-color/open-book.svg';
 import phoneAndroid from '../../assets/flat-color/phone-android.svg';
 import planner from '../../assets/flat-color/planner.svg';
 import positiveDynamic from '../../assets/flat-color/positive-dynamic.svg';
@@ -27,13 +26,13 @@ import ruler from '../../assets/flat-color/ruler.svg';
 import rules from '../../assets/flat-color/rules.svg';
 import settings from '../../assets/flat-color/settings.svg';
 import smartphoneTablet from '../../assets/flat-color/smartphone-tablet.svg';
+import webPage from '../../assets/flat-color/web-page.svg';
 import type { IconProps } from '../gameplay/icons.js';
-import { useMultiColor } from './usePaletteStore.js';
+import { useColorIcons } from './useDisplaySettingsStore.js';
 
 /**
- * Flat Color Icons by Icons8, MIT, see OPEN_SOURCE_LICENSES.md. The medals are made for this app
- * from the disc and the star of `rating`, and `full-comb` is drawn for it. `flash-on` is recolored
- * from yellow to the orange of pangrams.
+ * Flat Color Icons by Icons8, MIT. Several are recolored to blue, teal, slate and amber, and some
+ * are drawn for this app. OPEN_SOURCE_LICENSES.md lists both.
  */
 const FLAT = {
   'alphabetical-sorting-az': alphabeticalSortingAz,
@@ -42,19 +41,18 @@ const FLAT = {
   'broken-link': brokenLink,
   calendar,
   clock,
-  'command-line': commandLine,
-  copyright,
   'data-protection': dataProtection,
   'diploma-2': diploma2,
   'flash-on': flashOn,
   'full-comb': fullComb,
-  globe,
   idea,
-  info,
+  keyboard,
+  license,
   'medal-bronze': medalBronze,
   'medal-gold': medalGold,
   'medal-silver': medalSilver,
   'multiple-devices': multipleDevices,
+  'open-book': openBook,
   'phone-android': phoneAndroid,
   planner,
   'positive-dynamic': positiveDynamic,
@@ -64,6 +62,7 @@ const FLAT = {
   rules,
   settings,
   'smartphone-tablet': smartphoneTablet,
+  'web-page': webPage,
 } as const;
 
 /** Empty edge on each side of the drawings, as a share of their width. */
@@ -79,7 +78,7 @@ export interface FlatIconProps {
   style?: CSSProperties;
 }
 
-/** Decorative color icon. Use it only in the multi-color palette. */
+/** Decorative color icon. Use it only when `useColorIcons()` is true. */
 export function FlatIcon({ name, size, className = '', style }: FlatIconProps): React.JSX.Element {
   return (
     <img
@@ -107,7 +106,7 @@ export interface ColorIconProps extends IconProps {
   muted?: boolean;
 }
 
-/** Decorative icon that is in color in the multi-color palette and a line icon in the others. */
+/** Decorative icon: in color or as a line, as the player has chosen (`useColorIcons`). */
 export function ColorIcon({
   line: Line,
   flat,
@@ -117,7 +116,7 @@ export function ColorIcon({
   className = '',
   ...lineProps
 }: ColorIconProps): React.JSX.Element {
-  const inColor = useMultiColor();
+  const inColor = useColorIcons();
   if (!inColor) return <Line size={size} className={className} {...lineProps} />;
   return (
     <FlatIcon
@@ -151,7 +150,7 @@ export function pairIcons(
 export interface IconTileProps {
   line: ComponentType<IconProps>;
   flat: FlatIconName;
-  /** Tile and line icon colors in the one-accent palettes. */
+  /** Tile and line icon colors of the line icon. */
   background?: string;
   color?: string;
   size?: number;
@@ -169,7 +168,7 @@ export function IconTile({
   colorSize = 28,
   strokeWidth = 2.4,
 }: IconTileProps): React.JSX.Element {
-  const inColor = useMultiColor();
+  const inColor = useColorIcons();
   return (
     <div
       className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"

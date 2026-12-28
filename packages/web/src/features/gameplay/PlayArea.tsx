@@ -1,0 +1,121 @@
+import { usePaletteStore } from '../theme/usePaletteStore.js';
+import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
+import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
+import { GameControls } from './GameControls.js';
+import { Honeycomb } from './Honeycomb.js';
+import { MessageBar } from './MessageBar.js';
+import { SideKeys } from './SideKeys.js';
+import { useGameStore } from './useGameStore.js';
+import { useUiStore } from './useUiStore.js';
+import { WordBar } from './WordBar.js';
+import { WordInput } from './WordInput.js';
+
+export interface PlayAreaProps {
+  center: string;
+  allLetters: Set<string>;
+  wordCount: number;
+  allFound: boolean;
+  onShare: () => void;
+}
+
+/** The typed word, its message, the honeycomb and the keys, in the layout the player has chosen. */
+export function PlayArea({
+  center,
+  allLetters,
+  wordCount,
+  allFound,
+  onShare,
+}: PlayAreaProps): React.JSX.Element {
+  const layout = useDisplaySettingsStore((s) => s.controlLayout);
+  const themeId = usePaletteStore((s) => s.themeId);
+  const scheme = useThemePreferenceStore((s) => s.resolvedScheme);
+
+  const currentWord = useGameStore((s) => s.currentWord);
+  const outerLetters = useGameStore((s) => s.outerLetters);
+  const canRecall = useGameStore((s) => s.lastSubmittedWord !== null);
+
+  const message = useUiStore((s) => s.message);
+  const messageType = useUiStore((s) => s.messageType);
+  const secondaryMessage = useUiStore((s) => s.secondaryMessage);
+  const secondaryType = useUiStore((s) => s.secondaryType);
+  const wordShake = useUiStore((s) => s.wordShake);
+  const shareCopied = useUiStore((s) => s.shareCopied);
+  const pressedHexIndex = useUiStore((s) => s.pressedHexIndex);
+
+  const controls = {
+    onDelete: () => useGameStore.getState().deleteLetter(),
+    onClear: () => useGameStore.getState().clearWord(),
+    onShuffle: () => useGameStore.getState().shuffleLetters(),
+    onSubmit: () => void useGameStore.getState().submitWord(),
+    onShare,
+    shareCopied,
+    disabled: allFound,
+  };
+
+  const word = (
+    <WordInput
+      currentWord={currentWord}
+      center={center}
+      allLetters={allLetters}
+      shake={wordShake}
+      allFound={allFound}
+      wordCount={wordCount}
+      inBar={layout === 'word'}
+    />
+  );
+
+  const honeycomb = (
+    <div className="flex justify-center" style={{ opacity: allFound ? 0.7 : 1 }}>
+      <Honeycomb
+        center={center}
+        outerLetters={outerLetters}
+        pressedHexIndex={pressedHexIndex}
+        disabled={allFound}
+        themeId={themeId}
+        scheme={scheme}
+        onLetterPress={(letter) => useGameStore.getState().addLetter(letter)}
+        onHexDown={(idx) => useUiStore.getState().setPressedHexIndex(idx)}
+        onHexUp={() => useUiStore.getState().setPressedHexIndex(null)}
+      />
+    </div>
+  );
+
+  return (
+    <>
+      <div className="mb-2">
+        {layout === 'word' ? <WordBar {...controls}>{word}</WordBar> : word}
+      </div>
+
+      {!allFound && (
+        <div className="mb-2">
+          <MessageBar
+            message={message}
+            type={messageType}
+            secondaryMessage={secondaryMessage}
+            secondaryType={secondaryType}
+          />
+        </div>
+      )}
+
+      <div className="mb-3">
+        {layout === 'side' ? (
+          <SideKeys
+            {...controls}
+            onRecall={() => useGameStore.getState().recallWord()}
+            canRecall={canRecall}
+          >
+            {honeycomb}
+          </SideKeys>
+        ) : (
+          honeycomb
+        )}
+      </div>
+
+      {layout === 'below' && (
+        <div className="mb-3">
+          <GameControls {...controls} />
+        </div>
+      )}
+    </>
+  );
+}

@@ -131,7 +131,7 @@ export function ArchiveDayPanel({
         </button>
       </div>
 
-      {/* The seven letters: tiles, and in the multi-color palette small honeycomb cells */}
+      {/* The seven letters: tiles, and in "Tason mukaan" small honeycomb cells */}
       <div className="letter-tiles flex items-center justify-center font-[var(--font-mono)]">
         <span
           className="letter-tile flex items-center justify-center text-sm font-bold shadow-xs"

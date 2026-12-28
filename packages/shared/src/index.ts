@@ -169,6 +169,7 @@ export { isLikelyInflectedGuess, wordCountDifficultyLabel } from './inflection-h
 export {
   AUTH_TOKEN_STORAGE_KEY,
   DEFAULT_THEME_ID,
+  CONTROL_LAYOUTS,
   THEME_IDS,
   type SyncPuzzleState,
   type SyncProgressPayload,
@@ -176,7 +177,12 @@ export {
   type PlayerPreferences,
   type ThemeId,
   type ThemePreference,
+  type ControlLayout,
+  type DisplayChoice,
+  type DisplaySettings,
 } from './auth-types.js';
+
+export { isSameDisplaySettings, mergeDisplaySettings } from './display-settings.js';
 
 export {
   isSamePalette,

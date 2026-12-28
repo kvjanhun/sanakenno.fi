@@ -20,7 +20,7 @@ import { useUiStore } from '../gameplay/useUiStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { FlatIcon, IconTile, type FlatIconName } from '../theme/ColorIcon.js';
 import { rankColor } from '../theme/rank-colors.js';
-import { useMultiColor } from '../theme/usePaletteStore.js';
+import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 import { AchievementsList } from './AchievementsList.js';
 import { TrophyIcon } from './achievementIcons.js';
 import { ModalShell } from './ModalShell.js';
@@ -31,7 +31,7 @@ export interface StatsModalProps {
 }
 
 /**
- * One number with its label. In the multi-color palette it is a tile of its own with an icon,
+ * One number with its label. With color icons it is a tile of its own with an icon,
  * otherwise a centred column in a shared panel, where `divider` draws the line towards the next one.
  */
 function Stat({
@@ -47,7 +47,7 @@ function Stat({
   tone?: string;
   divider?: boolean;
 }): React.JSX.Element {
-  const inColor = useMultiColor();
+  const inColor = useColorIcons();
   if (inColor) {
     // The number is above its label, but a screen reader reads the label first. On a narrow phone
     // the label moves below the icon, so that it fits in a third of the row,
@@ -126,8 +126,8 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
 
   const ranksLowestFirst = [...RANKS].reverse();
 
-  // The numbers share a panel, except in the multi-color palette, where each has its own tile
-  const inColor = useMultiColor();
+  // The numbers share a panel, except with color icons, where each has its own tile
+  const inColor = useColorIcons();
   const panel = inColor
     ? { className: 'gap-1.5', style: undefined }
     : {

@@ -18,8 +18,13 @@ import { RulesModal } from '../../packages/web/src/features/modals/RulesModal.js
 import { SettingsModal } from '../../packages/web/src/features/modals/SettingsModal.js';
 import { StatsModal } from '../../packages/web/src/features/modals/StatsModal.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
+import { PREFERENCES_UPDATED_AT_KEY } from '../../packages/web/src/features/theme/preference-sync.js';
 import { ThemeSelector } from '../../packages/web/src/features/theme/ThemeSelector.js';
 import { ThemeToggle } from '../../packages/web/src/features/theme/ThemeToggle.js';
+import {
+  OWN_COLOR_STORAGE_KEY,
+  useDisplaySettingsStore,
+} from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 import {
   PALETTE_STORAGE_KEY,
   THEME_ID_STORAGE_KEY,
@@ -93,6 +98,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     // Open ThemeSelector menu and select Metsä
     fireEvent.click(screen.getByRole('button', { name: 'Valitse väriteema' }));
     expect(screen.queryByText('Metsä')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Oma väri' }));
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Metsä' }));
     expect(usePaletteStore.getState().themeId).toBe('metsa');
     expect(document.documentElement.getAttribute('data-palette')).toBe('metsa');
@@ -103,6 +109,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 
     // Switch palette and theme via SettingsModal radio controls
+    fireEvent.click(screen.getByRole('radio', { name: 'Oma väri' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Yö' }));
     expect(usePaletteStore.getState().themeId).toBe('yo');
     expect(document.documentElement.getAttribute('data-palette')).toBe('yo');
@@ -117,26 +124,71 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     expect(document.documentElement.getAttribute('data-theme')).toBeNull();
   });
 
-  it('offers "Monivärinen" next to the one-accent palettes in the same radio group', () => {
+  it('shows the swatches only under "Oma väri" and brings back the last own color (Spec 98)', () => {
+    window.localStorage.clear();
+    act(() => useDisplaySettingsStore.getState().hydrate());
     render(<SettingsModal show={true} onClose={() => {}} />);
-    const group = screen.getByRole('radiogroup', { name: 'Väriteema' });
-    const multi = within(group).getByRole('radio', { name: 'Monivärinen' });
-    expect(within(group).getAllByRole('radio')).toHaveLength(7);
-    expect(multi).toBeChecked();
+    const mode = within(screen.getByRole('radiogroup', { name: 'Väri' }));
+    const swatches = () => screen.queryByRole('radiogroup', { name: 'Oma väri' });
+    const palette = () => document.documentElement.getAttribute('data-palette');
+    const byRank = mode.getByRole('radio', { name: 'Tason mukaan' });
+    const own = mode.getByRole('radio', { name: 'Oma väri' });
+    expect(byRank).toBeChecked();
+    expect(swatches()).toBeNull();
 
-    fireEvent.click(within(group).getByRole('radio', { name: 'Hehku' }));
-    expect(multi).not.toBeChecked();
-    expect(document.documentElement.getAttribute('data-palette')).toBe('hehku');
+    fireEvent.click(own);
+    expect(own).toBeChecked();
+    expect(palette()).toBe('yo');
+    expect(within(swatches()!).getAllByRole('radio')).toHaveLength(6);
 
-    fireEvent.click(multi);
-    expect(multi).toBeChecked();
-    expect(document.documentElement.getAttribute('data-palette')).toBe('moni');
+    fireEvent.click(within(swatches()!).getByRole('radio', { name: 'Meri' }));
+    expect(palette()).toBe('meri');
+    fireEvent.click(own); // already chosen, so it keeps the color
+    expect(palette()).toBe('meri');
+
+    fireEvent.click(byRank);
+    expect(swatches()).toBeNull();
     expect(JSON.parse(getRawStorage(THEME_ID_STORAGE_KEY) ?? '""')).toBe('moni');
 
-    fireEvent.click(within(group).getByRole('radio', { name: 'Meri' }));
-    expect(multi).not.toBeChecked();
-    expect(document.documentElement.getAttribute('data-palette')).toBe('meri');
-    expect(JSON.parse(getRawStorage(THEME_ID_STORAGE_KEY) ?? '""')).toBe('meri');
+    act(() => useDisplaySettingsStore.getState().hydrate()); // as after a reload
+    fireEvent.click(own);
+    expect(palette()).toBe('meri');
+  });
+
+  it('brings back a color that was picked before the app saved it separately (Spec 98)', () => {
+    act(() => usePaletteStore.getState().setLocal('meri'));
+    window.localStorage.removeItem(OWN_COLOR_STORAGE_KEY);
+    render(<SettingsModal show={true} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Tason mukaan' }));
+    act(() => useDisplaySettingsStore.getState().hydrate()); // as after a reload
+    fireEvent.click(screen.getByRole('radio', { name: 'Oma väri' }));
+    expect(usePaletteStore.getState().themeId).toBe('meri');
+  });
+
+  it('keeps the rank bar switch and leaves the time of the other preferences alone (Spec 102)', () => {
+    const hasRankColors = () => document.documentElement.hasAttribute('data-rank-colors');
+    render(<SettingsModal show={true} onClose={() => {}} />);
+    const name = /^Etenemispalkki tason värissä/;
+    expect(screen.queryByRole('switch', { name })).toBeNull();
+    expect(hasRankColors()).toBe(true);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Oma väri' }));
+    const rankBar = screen.getByRole('switch', { name });
+    expect(rankBar).not.toBeChecked();
+    expect(hasRankColors()).toBe(false);
+
+    // With a new time here, an old light or dark mode would replace a newer one
+    const synced = window.localStorage.getItem(PREFERENCES_UPDATED_AT_KEY);
+    fireEvent.click(rankBar);
+    expect(rankBar).toBeChecked();
+    expect(hasRankColors()).toBe(true);
+    expect(window.localStorage.getItem(PREFERENCES_UPDATED_AT_KEY)).toBe(synced);
+
+    act(() => useDisplaySettingsStore.setState({ rankBar: false }));
+    act(() => useDisplaySettingsStore.getState().hydrate());
+    expect(rankBar).toBeChecked();
+    fireEvent.click(rankBar);
+    expect(hasRankColors()).toBe(false);
   });
 
   it('renders SettingsModal with single sync management button and dual cloud/device indicator', () => {
@@ -259,7 +311,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
       </div>,
     );
 
-    expect(screen.getByText('Pelejä')).toBeInTheDocument(); // the default palette is "Monivärinen"
+    expect(screen.getByText('Pelejä')).toBeInTheDocument(); // the default palette is "Tason mukaan"
     expect(
       screen
         .getByRole('tablist', { name: 'Tilastojen välilehdet' })

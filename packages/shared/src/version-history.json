@@ -1,5 +1,15 @@
 [
   {
+    "version": "2026.12.10",
+    "date": "2026-12-29",
+    "heading": "Uusia asetuksia!",
+    "changes": [
+      "Teeman väri tason mukaan",
+      "Pelipainikkeiden sijainti",
+      "Värilliset tai yksiväriset kuvakkeet"
+    ]
+  },
+  {
     "version": "2026.12.9",
     "date": "2026-12-28",
     "changes": [

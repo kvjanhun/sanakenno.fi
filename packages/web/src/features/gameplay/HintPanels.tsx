@@ -136,7 +136,7 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
                     dismissHintNudgeForever();
                   }}
                   className="w-3.5 h-3.5 rounded shrink-0 cursor-pointer"
-                  style={{ accentColor: 'var(--color-action)' }}
+                  style={{ accentColor: 'var(--color-link)' }}
                 />
                 <span>Selvä, älä näytä uudelleen.</span>
               </label>
@@ -209,7 +209,9 @@ export function HintPanels({
       style={{ color: 'var(--color-text-primary)', fontVariantNumeric: 'tabular-nums' }}
       data-testid="hint-words-counter"
     >
-      {data.wordsRemaining}/{data.wordCount}{' '}
+      <span style={{ color: 'var(--color-words-left)' }}>
+        {data.wordsRemaining}/{data.wordCount}
+      </span>{' '}
       <span className="font-normal">
         <span className="max-[375px]:hidden">sanaa </span>jäljellä
       </span>

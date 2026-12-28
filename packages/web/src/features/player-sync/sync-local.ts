@@ -1,7 +1,9 @@
 import {
   emptyStats,
   getHelsinkiDateString,
+  isSameDisplaySettings,
   isSamePalette,
+  mergeDisplaySettings,
   mergePalette,
   resolveThemeId,
   STATS_STORAGE_KEY,
@@ -27,6 +29,7 @@ import {
 } from '../gameplay/storage.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { PREFERENCES_UPDATED_AT_KEY } from '../theme/preference-sync.js';
+import { readDisplayChoices, useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { readStoredPalette, usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
 
@@ -173,7 +176,9 @@ export function clearLocalHintNudgeState(): void {
 
 export function hasPendingLocalPreferences(): boolean {
   const localTs = loadFromStorage<string>(PREFERENCES_UPDATED_AT_KEY);
-  return Boolean((localTs && Date.parse(localTs) > 0) || isHintNudgeDismissedLocally());
+  return Boolean(
+    (localTs && Date.parse(localTs) > 0) || isHintNudgeDismissedLocally() || readDisplayChoices(),
+  );
 }
 
 /** The palette this device has to offer to others: none while the player is on the default. */
@@ -184,10 +189,12 @@ function localPalette(): PalettePreference {
 
 export function buildLocalPreferences(): PlayerPreferences {
   const hintNudgeDismissed = isHintNudgeDismissedLocally();
+  const display = readDisplayChoices();
   return {
     ...localPalette(),
     themePreference: useThemePreferenceStore.getState().preference,
     ...(hintNudgeDismissed ? { hintNudgeDismissed: true } : {}),
+    ...(display ? { display } : {}),
     updated_at: loadFromStorage<string>(PREFERENCES_UPDATED_AT_KEY) ?? new Date(0).toISOString(),
   };
 }
@@ -200,7 +207,7 @@ export function applyServerPreferences(
   const localDismissed = isHintNudgeDismissedLocally();
 
   if (!server) {
-    if (Date.parse(localTs) > 0 || localDismissed) syncPush();
+    if (hasPendingLocalPreferences()) syncPush();
     return;
   }
 
@@ -217,7 +224,13 @@ export function applyServerPreferences(
       .getState()
       .setLocal(palette.themeId, palette.themeChosen, palette.themeChosenAt);
   }
-  const needsPush = needsPushForDismissed || !isSamePalette(palette, server);
+  // So does each display setting.
+  const display = mergeDisplaySettings(readDisplayChoices(), server.display);
+  useDisplaySettingsStore.getState().setLocal(display);
+  const needsPush =
+    needsPushForDismissed ||
+    !isSamePalette(palette, server) ||
+    !isSameDisplaySettings(display, server.display);
 
   if (Date.parse(localTs) >= Date.parse(server.updated_at)) {
     if (Date.parse(localTs) > Date.parse(server.updated_at) || needsPush) {

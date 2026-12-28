@@ -1,95 +1,116 @@
 import { useEffect, useRef, useState } from 'react';
-import { type ThemeId, type ThemePreference } from '@sanakenno/shared';
+import { RANKS, type ThemeId, type ThemePreference } from '@sanakenno/shared';
 import { CheckIcon, PaletteIcon } from '../gameplay/icons.js';
+import { rankColor } from './rank-colors.js';
+import { useDisplaySettingsStore } from './useDisplaySettingsStore.js';
 import {
   ACCENT_THEME_IDS,
-  MULTI_COLOR_DOTS,
-  MULTI_COLOR_THEME_ID,
   PALETTE_LABELS,
   paletteAccent,
+  RANK_THEME_ID,
   usePaletteStore,
 } from './usePaletteStore.js';
 import { resolveScheme, useThemePreferenceStore } from './useThemePreferenceStore.js';
 
-export interface PaletteSwatchesProps {
+/** Every other rank, so that the dots fit beside the label. */
+const RANK_DOTS = RANKS.filter((_, i) => i % 2 === 1)
+  .map((rank) => rank.name)
+  .reverse();
+
+export interface ColorChoicesProps {
   themeId: ThemeId;
   scheme: 'light' | 'dark';
   onSelect: (id: ThemeId) => void;
   itemRole?: 'radio' | 'menuitemradio';
-  compact?: boolean;
 }
 
 /**
- * Shared palette choices used in ThemeSelector and SettingsModal: a swatch for each one-accent
- * palette, then a full-width button for the multi-color one. The parent is a six-column grid.
+ * The color choices of ThemeSelector and SettingsModal: "Tason mukaan" or "Oma väri", and a swatch
+ * for each own color while "Oma väri" is chosen.
  */
-export function PaletteSwatches({
+export function ColorChoices({
   themeId,
   scheme,
   onSelect,
   itemRole = 'radio',
-  compact = false,
-}: PaletteSwatchesProps): React.JSX.Element {
-  const multiSelected = themeId === MULTI_COLOR_THEME_ID;
+}: ColorChoicesProps): React.JSX.Element {
+  const ownColor = useDisplaySettingsStore((s) => s.ownColor);
+  const byRank = themeId === RANK_THEME_ID;
+  const groupRole = itemRole === 'radio' ? 'radiogroup' : 'group';
   return (
-    <>
-      {ACCENT_THEME_IDS.map((id) => {
-        const selected = id === themeId;
-        return (
-          <button
-            key={id}
-            type="button"
-            role={itemRole}
-            aria-checked={selected}
-            aria-label={PALETTE_LABELS[id]}
-            onClick={() => onSelect(id)}
-            className={`flex items-center justify-center rounded-lg cursor-pointer p-0 transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)] ${
-              compact ? 'w-full h-9' : 'w-11 h-8'
-            }`}
-            style={{
-              backgroundColor: paletteAccent(id, scheme),
-              border: selected
-                ? 'var(--border-width-strong) solid var(--color-text-primary)'
-                : 'var(--border-width) solid var(--color-outline)',
-              boxShadow: selected ? 'inset 0 0 0 1.5px var(--color-bg-primary)' : undefined,
-              boxSizing: 'border-box',
-            }}
-          >
-            {selected && (
-              <CheckIcon size={16} strokeWidth={3} style={{ color: 'var(--color-on-action)' }} />
-            )}
-          </button>
-        );
-      })}
-      <button
-        type="button"
-        role={itemRole}
-        aria-checked={multiSelected}
-        onClick={() => onSelect(MULTI_COLOR_THEME_ID)}
-        className="col-span-full h-9 flex items-center justify-center gap-2 rounded-lg cursor-pointer text-xs font-semibold transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
-        style={{
-          backgroundColor: multiSelected ? 'var(--color-selected)' : 'var(--color-raised)',
-          border: multiSelected
-            ? 'var(--border-width) solid var(--color-selected-border)'
-            : 'var(--border-width) solid var(--color-outline)',
-          boxShadow: multiSelected ? 'var(--shadow-selected)' : undefined,
-          color: 'var(--color-text-primary)',
-          boxSizing: 'border-box',
-        }}
-      >
-        <span className="flex gap-1" aria-hidden="true">
-          {MULTI_COLOR_DOTS.map((color) => (
-            <span
-              key={color}
-              className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: color }}
-            />
-          ))}
-        </span>
-        <span>{PALETTE_LABELS[MULTI_COLOR_THEME_ID]}</span>
-        {multiSelected && <CheckIcon size={14} strokeWidth={3} />}
-      </button>
-    </>
+    <div className="space-y-2">
+      <div role={groupRole} aria-label="Väri" className="grid grid-cols-2 gap-1.5">
+        {[true, false].map((forRank) => {
+          const selected = forRank === byRank;
+          return (
+            <button
+              key={String(forRank)}
+              type="button"
+              role={itemRole}
+              aria-checked={selected}
+              onClick={() => {
+                if (!selected) onSelect(forRank ? RANK_THEME_ID : ownColor);
+              }}
+              className="h-9 px-1.5 flex items-center justify-center gap-2 rounded-lg cursor-pointer text-xs font-semibold whitespace-nowrap transition-transform active:scale-95"
+              style={{
+                backgroundColor: selected ? 'var(--color-selected)' : 'var(--color-raised)',
+                border: `var(--border-width) solid ${selected ? 'var(--color-selected-border)' : 'var(--color-outline)'}`,
+                boxShadow: selected ? 'var(--shadow-selected)' : undefined,
+                color: selected ? 'var(--color-on-selected)' : 'var(--color-text-primary)',
+              }}
+            >
+              {forRank && byRank && (
+                <span className="flex gap-0.5" aria-hidden="true">
+                  {RANK_DOTS.map((rank) => (
+                    <span
+                      key={rank}
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{ backgroundColor: rankColor(rank) }}
+                    />
+                  ))}
+                </span>
+              )}
+              <span>{forRank ? PALETTE_LABELS[RANK_THEME_ID] : 'Oma väri'}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {!byRank && (
+        <div role={groupRole} aria-label="Oma väri" className="grid grid-cols-6 gap-1.5">
+          {ACCENT_THEME_IDS.map((id) => {
+            const selected = id === themeId;
+            return (
+              <button
+                key={id}
+                type="button"
+                role={itemRole}
+                aria-checked={selected}
+                aria-label={PALETTE_LABELS[id]}
+                onClick={() => onSelect(id)}
+                className="w-full min-w-9 h-9 flex items-center justify-center rounded-lg cursor-pointer p-0 transition-transform active:scale-95"
+                style={{
+                  backgroundColor: paletteAccent(id, scheme),
+                  border: selected
+                    ? 'var(--border-width-strong) solid var(--color-text-primary)'
+                    : 'var(--border-width) solid var(--color-outline)',
+                  boxShadow: selected ? 'inset 0 0 0 1.5px var(--color-bg-primary)' : undefined,
+                  boxSizing: 'border-box',
+                }}
+              >
+                {selected && (
+                  <CheckIcon
+                    size={16}
+                    strokeWidth={3}
+                    style={{ color: 'var(--color-on-action)' }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -164,15 +185,12 @@ export function ThemeSelector({
             boxShadow: '0 12px 30px var(--color-button-shadow)',
           }}
         >
-          <div className="grid grid-cols-6 gap-1.5 w-max">
-            <PaletteSwatches
+          <div className="w-64">
+            <ColorChoices
               themeId={themeId}
               scheme={scheme}
               itemRole="menuitemradio"
-              onSelect={(id) => {
-                setThemeId(id);
-                setOpen(false);
-              }}
+              onSelect={setThemeId}
             />
           </div>
         </div>

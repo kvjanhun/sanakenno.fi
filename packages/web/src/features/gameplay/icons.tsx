@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
-  CircleHelp,
   CircleOff,
   Command,
   CornerDownLeft,
@@ -46,6 +45,7 @@ import {
   TabletSmartphone,
   Trash2,
   Trophy,
+  Undo2,
   Unlink,
   UserRoundPen,
   WifiOff,
@@ -145,10 +145,6 @@ export function CalendarIcon(props: IconProps): React.JSX.Element {
 
 export function StatsIcon(props: IconProps): React.JSX.Element {
   return <BarChart2 size={20} strokeWidth={3} aria-hidden="true" {...props} />;
-}
-
-export function CircleHelpIcon(props: IconProps): React.JSX.Element {
-  return <CircleHelp size={20} strokeWidth={2.5} aria-hidden="true" {...props} />;
 }
 
 export function SettingsIcon(props: IconProps): React.JSX.Element {
@@ -259,6 +255,10 @@ export function AndroidIcon({ size = 16, className, style }: IconProps): React.J
       }}
     />
   );
+}
+
+export function UndoIcon(props: IconProps): React.JSX.Element {
+  return <Undo2 size={20} strokeWidth={2.2} aria-hidden="true" {...props} />;
 }
 
 export function BookOpenIcon(props: IconProps): React.JSX.Element {

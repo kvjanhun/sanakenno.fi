@@ -24,19 +24,14 @@ export const PALETTE_LABELS: Record<ThemeId, string> = {
   yo: 'Yö',
   aamu: 'Aamu',
   mono: 'Hiili',
-  moni: 'Monivärinen',
+  moni: 'Tason mukaan',
 };
 
-/** The palette with several colors. All others have one accent. */
-export const MULTI_COLOR_THEME_ID = 'moni' satisfies ThemeId;
-export type AccentThemeId = Exclude<ThemeId, typeof MULTI_COLOR_THEME_ID>;
+/** The palette whose color follows the rank on screen. All others have one accent. */
+export const RANK_THEME_ID = 'moni' satisfies ThemeId;
+export type AccentThemeId = Exclude<ThemeId, typeof RANK_THEME_ID>;
 
-export const ACCENT_THEME_IDS = THEME_IDS.filter(
-  (id): id is AccentThemeId => id !== MULTI_COLOR_THEME_ID,
-);
-
-/** Dots that stand for the multi-color palette in the palette choices. */
-export const MULTI_COLOR_DOTS = ['#e8650c', '#2b69ea', '#4caf50', '#f44336'] as const;
+export const ACCENT_THEME_IDS = THEME_IDS.filter((id): id is AccentThemeId => id !== RANK_THEME_ID);
 
 /** Accent swatch colour for a palette in the resolved scheme. */
 export function paletteAccent(id: AccentThemeId, scheme: 'light' | 'dark'): string {
@@ -145,7 +140,7 @@ export const usePaletteStore = create<PaletteState>()((set) => ({
   },
 }));
 
-/** Whether the palette is the multi-color one, for components that look different in it. */
+/** Whether the color follows the rank, for components that look different in that palette. */
 export function useMultiColor(): boolean {
-  return usePaletteStore((s) => s.themeId === MULTI_COLOR_THEME_ID);
+  return usePaletteStore((s) => s.themeId === RANK_THEME_ID);
 }

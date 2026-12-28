@@ -181,11 +181,10 @@ describe('Architectural Fitness Guardrails', () => {
     expect(violations).toEqual([]);
   });
 
-  it('requires every var(--color-*) referenced in @sanakenno/web and @sanakenno/admin to be defined in tokens.css', () => {
-    const tokensCss = fs.readFileSync(
-      path.join(ROOT, 'packages/web/src/styles/tokens.css'),
-      'utf8',
-    );
+  it('requires every var(--color-*) referenced in @sanakenno/web and @sanakenno/admin to be defined in the styles folder', () => {
+    const tokensCss = walkFiles(path.join(ROOT, 'packages/web/src/styles'), ['.css'])
+      .map((file) => fs.readFileSync(file, 'utf8'))
+      .join('\n');
     const definedTokens = new Set<string>();
     for (const match of tokensCss.matchAll(/(--color-[a-z0-9-]+)\s*:/g)) {
       definedTokens.add(match[1]!);

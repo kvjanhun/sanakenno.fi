@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './rank-colors.css';
 @source '../../../admin/src';
 
 @theme {
@@ -323,14 +324,19 @@
   --color-selected: var(--color-accent);
   --color-on-selected: var(--color-on-accent);
   --color-selected-border: var(--color-accent-faded);
+  --color-day-ring: var(--color-action); /* around the selected day in the archive */
   --color-day-selected: color-mix(in srgb, var(--color-action) 16%, var(--color-bg-secondary));
 
   /* The game: center cell and its letter elsewhere */
   --color-center: var(--color-accent);
+  --color-key: var(--color-action); /* the accept key beside the comb */
+  --color-on-key: var(--color-on-action);
   --color-on-center: var(--color-on-accent);
   --color-center-tile: var(--color-accent);
   --color-on-center-tile: var(--color-on-accent);
   --color-game: var(--color-accent);
+  --color-pangram: var(--color-game);
+  --color-words-left: var(--color-text-primary);
   --color-hint: var(--color-accent);
 
   /* Progress */
@@ -405,6 +411,13 @@
   --color-mode-dark: #1a1a1a;
   --color-mode-edge: #7f8692;
 
+  /* The center and the accept key in the drawings of the key layouts, on a chosen card */
+  --color-selected-mark: var(--color-on-selected);
+
+  /* Switches in the settings: off, and the knob on both */
+  --color-switch-off: #7f8692;
+  --color-switch-knob: var(--color-bg-primary);
+
   --shadow-selected: none;
   --selected-ring-width: var(--border-width-strong);
 
@@ -435,8 +448,8 @@
 }
 
 /* ------------------------------------------------------------------------ */
-/* moni — several colors, each with one job (PROJECT_MAP.md lists them), on  */
-/* grey steps without outlines. Must come AFTER the roles it overrides.     */
+/* moni — "Tason mukaan": the color of the rank on screen (rank-colors.css), */
+/* on grey steps without outlines. Must come AFTER the roles it overrides.  */
 /* tests/unit/multi-color-contrast.test.ts guards the pairs.                */
 /* ------------------------------------------------------------------------ */
 [data-palette='moni'] {
@@ -446,7 +459,7 @@
   --color-chip: #f3f4f7;
   --color-track: #e9ebf0;
   --color-mark-open: #c6cbd5;
-  --color-action-soft: #e6edfd;
+  --color-action-soft: color-mix(in srgb, var(--color-now-fill) 12%, var(--color-bg-primary));
   --color-danger-soft: #fdeaea;
   --color-error: #c81e1e;
 
@@ -472,7 +485,7 @@
 
   --color-success: #1b7a3a;
   --color-done: var(--color-success);
-  --color-clue: #6a45c9;
+  --color-clue: var(--color-link);
   --color-matrix-label: var(--color-text-primary);
   --color-matrix-length: var(--color-text-secondary);
   --color-puzzle-number: var(--color-text-secondary);
@@ -500,39 +513,35 @@
   --color-accent: #1f5ae0;
   --color-accent-faded: var(--color-accent);
   --color-on-accent: #ffffff;
-  --color-action: #1f5ae0;
-  --color-on-action: #ffffff;
-  --color-action-border: var(--color-action);
+  --color-action: var(--color-now-button);
+  --color-on-action: var(--color-now-on-fill);
+  --color-action-border: var(--color-key);
   --color-meter: var(--color-tier-gold);
-  --color-link: #1f5ae0;
+  --color-link: var(--color-now-text);
   --color-hint: #4a5975;
-  --color-game: #b84a00;
+  --color-game: var(--color-link);
+  --color-pangram: #b84a00;
+  --color-words-left: var(--color-link);
 
-  /* White on this orange is 3.3:1: only for the large center letter */
-  --color-center: #e8650c;
-  --color-on-center: #ffffff;
-  --color-center-tile: #c65000;
-  --color-on-center-tile: #ffffff;
-  --color-progress: #e8650c;
-  --color-on-progress: #ffffff;
+  --color-center: var(--color-now-fill);
+  --color-on-center: var(--color-now-on-fill);
+  --color-key: var(--color-center);
+  --color-on-key: var(--color-on-center);
+  --color-center-tile: var(--color-action);
+  --color-on-center-tile: var(--color-on-action);
+  --color-progress: var(--color-now-fill);
+  --color-on-progress: var(--color-now-on-fill);
   --color-milestone: var(--color-game);
 
   --color-rank-button: var(--color-chip);
   --color-on-rank-button: var(--color-text-primary);
   --color-rank-current: var(--color-text-primary);
 
-  --color-rank-0: #7b8494;
-  --color-rank-2: #1f7ae0;
-  --color-rank-10: #0d9488;
-  --color-rank-20: #2e8b3d;
-  --color-rank-40: #d63a9b;
-  --color-rank-55: #cf2233;
-  --color-rank-70: #dd5b00;
-  --color-rank-100: #8b3fd9;
-
-  --color-selected: color-mix(in srgb, var(--color-action) 12%, var(--color-bg-primary));
+  --color-selected: color-mix(in srgb, var(--color-now-fill) 12%, var(--color-bg-primary));
   --color-on-selected: var(--color-text-primary);
-  --color-selected-border: var(--color-action);
+  --color-selected-border: var(--color-link);
+  --color-selected-mark: var(--color-center);
+  --color-day-ring: var(--color-link);
   --color-day-selected: var(--color-selected);
 
   --color-heading: var(--color-text-primary);
@@ -540,24 +549,23 @@
   --color-panel: var(--color-raised);
   --color-panel-header: var(--color-bg-secondary);
   --color-panel-border: var(--color-outline);
-  --color-badge: color-mix(in srgb, var(--color-action) 12%, var(--color-bg-primary));
+  --color-badge: color-mix(in srgb, var(--color-link) 12%, var(--color-bg-primary));
   --color-badge-soft: var(--color-badge);
   --color-on-badge: var(--color-link);
 }
 @media (prefers-color-scheme: dark) {
   [data-palette='moni']:not([data-theme='light']) {
+    --matrix-shade: 9%; /* honey yellow is light too */
     --color-bg-secondary: #262729;
     --color-raised: #37393d;
     --color-float: #2e3034;
     --color-chip: #37393d;
     --color-track: #3a3c40;
     --color-mark-open: #55585f;
-    --color-action-soft: #22324f;
     --color-danger-soft: #42262a;
     --color-error: #f98080;
 
     --color-success: #63d488;
-    --color-clue: #b39bff;
 
     --color-tier-bronze: #e08a3c;
     --color-tier-silver: #93a5bf;
@@ -565,34 +573,22 @@
 
     --color-accent: #5fb0ff;
     --color-on-accent: #1a1a1a;
-    --color-action: #2b69ea;
-    --color-link: #5fb0ff;
     --color-hint: #b9bec7;
-    --color-game: #ff9147;
-
-    --color-rank-0: #8f97a6;
-    --color-rank-2: #3d95f5;
-    --color-rank-10: #1fb5a5;
-    --color-rank-20: #3fae52;
-    --color-rank-40: #ee6fc0;
-    --color-rank-55: #f0525f;
-    --color-rank-70: #ff8c3a;
-    --color-rank-100: #a968f0;
+    --color-pangram: #ff9147;
   }
 }
 [data-theme='dark'][data-palette='moni'] {
+  --matrix-shade: 9%;
   --color-bg-secondary: #262729;
   --color-raised: #37393d;
   --color-float: #2e3034;
   --color-chip: #37393d;
   --color-track: #3a3c40;
   --color-mark-open: #55585f;
-  --color-action-soft: #22324f;
   --color-danger-soft: #42262a;
   --color-error: #f98080;
 
   --color-success: #63d488;
-  --color-clue: #b39bff;
 
   --color-tier-bronze: #e08a3c;
   --color-tier-silver: #93a5bf;
@@ -600,19 +596,8 @@
 
   --color-accent: #5fb0ff;
   --color-on-accent: #1a1a1a;
-  --color-action: #2b69ea;
-  --color-link: #5fb0ff;
   --color-hint: #b9bec7;
-  --color-game: #ff9147;
-
-  --color-rank-0: #8f97a6;
-  --color-rank-2: #3d95f5;
-  --color-rank-10: #1fb5a5;
-  --color-rank-20: #3fae52;
-  --color-rank-40: #ee6fc0;
-  --color-rank-55: #f0525f;
-  --color-rank-70: #ff8c3a;
-  --color-rank-100: #a968f0;
+  --color-pangram: #ff9147;
 }
 
 body {
@@ -767,6 +752,11 @@ html {
   border-radius: 9999px;
 }
 
+/* The rank button is filled with the accent, so the dot needs an edge there */
+[data-palette]:not([data-palette='moni']) .rank-button-dot {
+  box-shadow: 0 0 0 1.5px var(--color-on-rank-button);
+}
+
 /* More words left (--words, up to six) give a stronger shade of the hint color */
 .matrix-cell {
   display: block;
@@ -914,14 +904,35 @@ html {
   -webkit-mask-image: linear-gradient(to right, transparent 0, black 24px);
 }
 
-/* Too short for the whole game: the closed hint deck gives its empty space to the honeycomb.
-   !important because the deck sets its full height inline. */
-@media (max-height: 769px) {
-  .hint-deck[data-compact] {
-    height: 44px !important;
-    min-height: 44px !important;
-    max-height: 44px !important;
+/* Too narrow for the keys beside the honeycomb at their full size */
+@media (max-width: 345px) {
+  .side-keys {
+    zoom: 0.88;
   }
+}
+
+/* Too short for the whole game: the closed hint deck gives the honeycomb as much of its empty space
+   as is missing. --rest-height is everything but the deck, down to the row of found words. svh does
+   not count the space behind the browser's own bars. !important because the deck sets its full
+   height inline. */
+[data-game-scroll] {
+  --rest-height: 600px;
+}
+[data-game-scroll][data-keys='side'] {
+  --rest-height: 544px;
+}
+[data-game-scroll][data-keys='word'] {
+  --rest-height: 552px;
+}
+.hint-deck[data-compact] {
+  --deck-height: clamp(
+    44px,
+    100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--rest-height),
+    172px
+  );
+  height: var(--deck-height) !important;
+  min-height: var(--deck-height) !important;
+  max-height: var(--deck-height) !important;
 }
 
 .clue-scroller[data-more-below='true'] {
