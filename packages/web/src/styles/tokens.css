@@ -411,6 +411,9 @@
   --color-mode-dark: #1a1a1a;
   --color-mode-edge: #7f8692;
 
+  /* The center and the accept key in the drawings of the key layouts, on a chosen card */
+  --color-selected-mark: var(--color-on-selected);
+
   /* Switches in the settings: off, and the knob on both */
   --color-switch-off: #7f8692;
   --color-switch-knob: var(--color-bg-primary);
@@ -537,6 +540,7 @@
   --color-selected: color-mix(in srgb, var(--color-now-fill) 12%, var(--color-bg-primary));
   --color-on-selected: var(--color-text-primary);
   --color-selected-border: var(--color-link);
+  --color-selected-mark: var(--color-center);
   --color-day-ring: var(--color-link);
   --color-day-selected: var(--color-selected);
 

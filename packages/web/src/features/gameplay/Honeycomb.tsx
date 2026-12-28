@@ -5,6 +5,7 @@ import {
   getHoneycombCenterOverlayVariant,
   type ThemeId,
 } from '@sanakenno/shared';
+import { computeHexes, hexPath, hexPoints } from './key-geometry.js';
 import { useUiStore } from './useUiStore.js';
 
 export interface HoneycombProps {
@@ -17,50 +18,6 @@ export interface HoneycombProps {
   onLetterPress: (letter: string) => void;
   onHexDown: (index: number) => void;
   onHexUp: () => void;
-}
-
-interface HexCell {
-  x: number;
-  y: number;
-  letter: string;
-  isCenter: boolean;
-}
-
-function hexPoints(cx: number, cy: number, r: number): string {
-  const pts: string[] = [];
-  for (let i = 0; i < 6; i++) {
-    const angle = (Math.PI / 180) * (60 * i - 30);
-    pts.push(`${(cx + r * Math.cos(angle)).toFixed(2)},${(cy + r * Math.sin(angle)).toFixed(2)}`);
-  }
-  return pts.join(' ');
-}
-
-function hexPath(cx: number, cy: number, r: number): string {
-  const pts: string[] = [];
-  for (let i = 0; i < 6; i++) {
-    const angle = (Math.PI / 180) * (60 * i - 30);
-    pts.push(`${(cx + r * Math.cos(angle)).toFixed(2)} ${(cy + r * Math.sin(angle)).toFixed(2)}`);
-  }
-  return `M ${pts.join(' L ')} Z`;
-}
-
-function computeHexes(center: string, outerLetters: string[]): HexCell[] {
-  const R = 50;
-  const dx = R * Math.sqrt(3);
-  const dy = R * 1.5;
-  const cx = 150;
-  const cy = 150;
-  const ol = outerLetters;
-
-  return [
-    { x: cx - dx / 2, y: cy - dy, letter: ol[0] ?? '', isCenter: false },
-    { x: cx + dx / 2, y: cy - dy, letter: ol[1] ?? '', isCenter: false },
-    { x: cx - dx, y: cy, letter: ol[2] ?? '', isCenter: false },
-    { x: cx, y: cy, letter: center, isCenter: true },
-    { x: cx + dx, y: cy, letter: ol[3] ?? '', isCenter: false },
-    { x: cx - dx / 2, y: cy + dy, letter: ol[4] ?? '', isCenter: false },
-    { x: cx + dx / 2, y: cy + dy, letter: ol[5] ?? '', isCenter: false },
-  ];
 }
 
 export function Honeycomb({

@@ -8,39 +8,13 @@ import {
   UndoIcon,
   type IconProps,
 } from './icons.js';
+import { COMB_RIGHT_PX, SIDE_KEY_SHAPES } from './key-geometry.js';
 import { ShareCopied } from './ShareCopied.js';
 import { usePreventTouch, usePressAction, type PressAction } from './usePressAction.js';
 
-/** Drawings in px from the corner of the key. The honeycomb is drawn at the same scale. */
-const SHAPES = {
-  // A cell of radius 38, where letters have 46, so that the gap to the letters is 14 px and not 7.
-  // Its outer side is a rounded rectangle.
-  hexagon: {
-    width: 88,
-    height: 76,
-    path: 'M32.9 0H76Q88 0 88 12V64Q88 76 76 76H32.9L0 57V19Z',
-    iconX: 49,
-  },
-  narrow: {
-    width: 45,
-    height: 46,
-    path: 'M12 0H33Q45 0 45 12V34Q45 46 33 46H12Q0 46 0 34V12Q0 0 12 0Z',
-    iconX: 22.5,
-  },
-  small: {
-    width: 48,
-    height: 44,
-    path: 'M12 0H36Q48 0 48 12V32Q48 44 36 44H12Q0 44 0 32V12Q0 0 12 0Z',
-    iconX: 24,
-  },
-} as const;
-
-/** The honeycomb is 264 px wide, and its center is 185 px from the outer edge of the right keys. */
-const COMB_RIGHT_PX = 185 - 264 / 2;
-
 interface SideKeyProps extends PressAction {
   label: string;
-  shape: keyof typeof SHAPES;
+  shape: keyof typeof SIDE_KEY_SHAPES;
   Icon: ComponentType<IconProps>;
   iconSize: number;
   accent?: boolean;
@@ -59,7 +33,7 @@ function SideKey({
 }: SideKeyProps): React.JSX.Element {
   const ref = usePreventTouch<HTMLButtonElement>();
   const press = usePressAction(action);
-  const { width, height, path, iconX } = SHAPES[shape];
+  const { width, height, path, iconX } = SIDE_KEY_SHAPES[shape];
   return (
     <button
       ref={ref}

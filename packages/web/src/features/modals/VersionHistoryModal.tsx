@@ -78,8 +78,16 @@ export function VersionHistoryModal({
                     </time>
                   </div>
 
+                  {entry.heading && (
+                    <p
+                      className="m-0 mt-2.5 text-xs font-bold leading-snug"
+                      style={{ color: 'var(--color-text-primary)' }}
+                    >
+                      {entry.heading}
+                    </p>
+                  )}
                   <ul
-                    className="list-disc m-0 mt-2.5 pl-4 space-y-0.5 text-xs leading-snug marker:text-[var(--color-text-tertiary)]"
+                    className={`list-disc m-0 ${entry.heading ? 'mt-1' : 'mt-2.5'} pl-4 space-y-0.5 text-xs leading-snug marker:text-[var(--color-text-tertiary)]`}
                     style={{ color: 'var(--color-text-primary)' }}
                   >
                     {entry.changes.map((change, idx) => (

@@ -100,7 +100,7 @@ Daily puzzle rotation strictly follows `Europe/Helsinki` midnight.
 
 - **Single Source of Truth:** `packages/shared/src/version-history.json` drives `APP_VERSION`, `GET /api/health`, `SettingsModal`, and `VersionHistoryModal`. Workspace `package.json` files stay at `0.1.0`.
 - **Scope, Daily Cap & Contiguity:** Unpadded CalVer `YYYY.M.N` aligned to `Europe/Helsinki` calendar months, contiguous `1..K` per month, **maximum one version per `Europe/Helsinki` calendar day** (strictly decreasing `YYYY-MM-DD` dates across newest-first entries), bumped for player-facing releases only (skip pure admin, infrastructure, refactor, test, or chore slices). When `version-history.json` already has an entry for today's `Europe/Helsinki` date, subsequent player-facing changes on that day are listed under that same version rather than incrementing `N`.
-- **Finnish Copy Style:** 1–3 concise Finnish noun or participle phrases per player-facing slice (up to 10 bullets per daily version when multiple slices ship on the same day; 2–8 words per bullet, no trailing periods, no internal or technical jargon — e.g., `"Arkiston parannuksia"`, `"Muutettu kursorin tyyliä"`).
+- **Finnish Copy Style:** 1–3 concise Finnish noun or participle phrases per player-facing slice (an optional `heading` line introduces them; up to 10 bullets per daily version when multiple slices ship on the same day; 2–8 words per bullet, no trailing periods, no internal or technical jargon — e.g., `"Arkiston parannuksia"`, `"Muutettu kursorin tyyliä"`).
 
 ### 8. Text Colour & Weight Hierarchy
 

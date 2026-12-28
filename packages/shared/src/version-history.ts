@@ -50,6 +50,8 @@ export const VersionHistoryEntrySchema = z.object({
     .string()
     .regex(ISO_DATE_REGEX, 'Date must match YYYY-MM-DD')
     .refine((value) => parseIsoDateParts(value) !== null, 'Date must be a valid calendar date'),
+  /** A line above the changes, when they need an introduction. */
+  heading: z.string().trim().min(1).optional(),
   changes: z.array(z.string().trim().min(1)).min(1).max(10),
 });
 

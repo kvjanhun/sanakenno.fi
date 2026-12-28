@@ -2,10 +2,11 @@
   {
     "version": "2026.12.10",
     "date": "2026-12-29",
+    "heading": "Uusia asetuksia!",
     "changes": [
-      "Pelin väri vaihtuu tason mukaan tai on oma valintasi",
-      "Uudistetut kuvakkeet, jotka voi vaihtaa yksivärisiksi",
-      "Kaksi uutta tilaa säästävää painikeasettelua asetuksissa"
+      "Teeman väri tason mukaan",
+      "Pelipainikkeiden sijainti",
+      "Värilliset tai yksiväriset kuvakkeet"
     ]
   },
   {
