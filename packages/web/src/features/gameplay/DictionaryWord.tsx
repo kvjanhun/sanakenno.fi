@@ -10,6 +10,8 @@ export interface DictionaryWordProps {
   linkClassName?: string;
   style?: CSSProperties;
   showTitle?: boolean;
+  /** Marks an already found word that was submitted again, so that its row can scroll to it. */
+  refound?: boolean;
   children: ReactNode;
 }
 
@@ -21,11 +23,12 @@ export function DictionaryWord({
   linkClassName = '',
   style,
   showTitle = false,
+  refound,
   children,
 }: DictionaryWordProps): React.JSX.Element {
   if (!hasEntry) {
     return (
-      <span className={className} style={style}>
+      <span data-refound={refound || undefined} className={className} style={style}>
         {children}
       </span>
     );
@@ -34,6 +37,7 @@ export function DictionaryWord({
   const label = `Avaa sanan "${getCanonicalLemma(word)}" määritelmä Kotuksessa`;
   return (
     <a
+      data-refound={refound || undefined}
       href={buildKotusUrl(word)}
       target="_blank"
       rel="noopener noreferrer"

@@ -4,6 +4,9 @@ import { DictionaryWord } from './DictionaryWord.js';
 import { ChevronDownIcon } from './icons.js';
 import { useCustomWords } from './useCustomWords.js';
 
+/** Where the row of recent words fades out, `--fade-width` in tokens.css. */
+const FADE_WIDTH_PX = 28;
+
 export interface FoundWordsProps {
   foundWords: string[];
   recentWords: string[];
@@ -42,6 +45,18 @@ export function FoundWords({
       scrollContainerRef.current.scrollLeft = 0;
     }
   }, [count, latestWord]);
+
+  // Bring the highlighted word into the visible part of the row. scrollIntoView could also move the page.
+  useEffect(() => {
+    const row = scrollContainerRef.current;
+    const word = lastResubmittedWord === null ? null : row?.querySelector('[data-refound]');
+    if (!row || !word) return;
+    const visible = row.getBoundingClientRect();
+    const { left, right } = word.getBoundingClientRect();
+    const visibleRight = visible.right - FADE_WIDTH_PX;
+    if (left < visible.left) row.scrollLeft -= visible.left - left;
+    else if (right > visibleRight) row.scrollLeft += right - visibleRight;
+  }, [lastResubmittedWord, showAll]);
 
   if (foundWords.length === 0) return null;
 
@@ -93,23 +108,31 @@ export function FoundWords({
             <ul key={ci} className="list-none p-0 m-0">
               {col.map((word) => {
                 const displayWord = getCanonicalLemma(word);
+                const refound = word === lastResubmittedWord;
+                const pangram = isPangram(word, allLetters);
                 return (
                   <li
                     key={word}
                     className="font-[var(--font-mono)] text-sm transition-colors duration-300"
                     style={{
-                      color:
-                        word === lastResubmittedWord
-                          ? 'var(--color-link)'
+                      color: refound
+                        ? 'var(--color-on-refound)'
+                        : pangram
+                          ? 'var(--color-on-found-pangram)'
                           : 'var(--color-text-primary)',
-                      fontWeight: isPangram(word, allLetters) ? 700 : 400,
+                      fontWeight: pangram ? 700 : 400,
                     }}
                   >
                     <DictionaryWord
                       word={word}
                       hasEntry={!customWords.has(word)}
                       showTitle
-                      style={{ color: 'inherit' }}
+                      refound={refound}
+                      className={refound ? '-mx-[5px] rounded-md px-[5px]' : ''}
+                      style={{
+                        color: 'inherit',
+                        backgroundColor: refound ? 'var(--color-refound)' : undefined,
+                      }}
                     >
                       {displayWord}
                     </DictionaryWord>
@@ -127,19 +150,20 @@ export function FoundWords({
           >
             {collapsed.map((word) => {
               const displayWord = getCanonicalLemma(word);
+              const refound = word === lastResubmittedWord;
               const pangram = isPangram(word, allLetters);
-              const [background, color] =
-                word === lastResubmittedWord
-                  ? ['var(--color-action)', 'var(--color-on-action)']
-                  : pangram
-                    ? ['var(--color-found-pangram)', 'var(--color-on-found-pangram)']
-                    : ['var(--color-bg-secondary)', 'var(--color-text-primary)'];
+              const [background, color] = refound
+                ? ['var(--color-refound)', 'var(--color-on-refound)']
+                : pangram
+                  ? ['var(--color-found-pangram)', 'var(--color-on-found-pangram)']
+                  : ['var(--color-bg-secondary)', 'var(--color-text-primary)'];
               return (
                 <DictionaryWord
                   key={word}
                   word={word}
                   hasEntry={!customWords.has(word)}
                   showTitle
+                  refound={refound}
                   className="font-[var(--font-mono)] text-sm px-2 py-0.5 rounded-full transition-colors duration-300 animate-pill-slide-in"
                   style={{
                     flexShrink: 0,

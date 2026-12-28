@@ -140,9 +140,7 @@ const TEXT_PAIRS = [
   ['matrix-length', 'bg-primary'],
   ['puzzle-number', 'bg-primary'],
   ['on-found-pangram', 'found-pangram'],
-  ['on-message-ok', 'message-ok'],
-  ['on-message-special', 'message-special'],
-  ['on-message-error', 'message-error'],
+  ['on-found-pangram', 'bg-primary'],
   ['on-upgrade', 'upgrade'],
   // Spec 95
   ['value', 'bg-secondary'],
@@ -155,6 +153,15 @@ const TEXT_PAIRS = [
   // Spec 96. The found mark in the hint matrix is `success` on the page, above.
   ['text-primary', 'hex-hi'],
   ['text-primary', 'hex-lo'],
+] as const;
+
+/** The same in every palette (Spec 97). */
+const MESSAGE_PAIRS = [
+  ['on-message-ok', 'message-ok'],
+  ['on-message-special', 'message-special'],
+  ['on-message-notice', 'message-notice'],
+  ['on-message-error', 'message-error'],
+  ['on-refound', 'refound'],
 ] as const;
 
 const ACHIEVEMENT_TIERS = ['bronze', 'silver', 'gold', 'diamond', 'master'] as const;
@@ -251,10 +258,27 @@ describe('Multi-color palette contrast (Spec 87)', () => {
     },
   );
 
+  it('gives messages the same readable colors in every palette (Spec 97)', () => {
+    for (const [theme, systemDark] of [
+      ['light', true],
+      ['dark', false],
+      [null, true],
+    ] as const) {
+      const colors = THEME_IDS.map((palette) => {
+        const token = tokensFor(palette, theme, systemDark);
+        for (const [fg, bg] of MESSAGE_PAIRS) {
+          expect([fg, contrast(token(fg), token(bg)) >= 4.5]).toEqual([fg, true]);
+        }
+        return MESSAGE_PAIRS.flat().map((name) => token(name).join());
+      });
+      expect(new Set(colors.map(String)).size).toBe(1);
+    }
+  });
+
   it('gives the same dark colors for "Tumma" and for a dark system', () => {
     const explicit = tokensFor('moni', 'dark', false);
     const automatic = tokensFor('moni', null, true);
-    for (const name of new Set([...TEXT_PAIRS, ...MARK_PAIRS].flat())) {
+    for (const name of new Set([...TEXT_PAIRS, ...MARK_PAIRS, ...MESSAGE_PAIRS].flat())) {
       expect([name, automatic(name)]).toEqual([name, explicit(name)]);
     }
   });

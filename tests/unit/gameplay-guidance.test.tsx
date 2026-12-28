@@ -152,7 +152,7 @@ describe('Gameplay rejection feedback & hint discovery pop-up bubble', () => {
 
     await typeAndSubmit('kanan');
     expect(useUiStore.getState().message).toBe('Ei sanakirjassa');
-    expect(useUiStore.getState().messageType).toBe('error');
+    expect(useUiStore.getState().messageType).toBe('notice');
     expect(mockPostFailedGuess).toHaveBeenCalledTimes(1);
     expect(mockPostFailedGuess).toHaveBeenCalledWith(expect.objectContaining({ word: 'kanan' }));
 

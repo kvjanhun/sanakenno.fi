@@ -1,6 +1,6 @@
 # Spec 97: Message Colors
 
-Status: approved
+Status: shipped
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 96
@@ -55,12 +55,19 @@ In every palette the color of a message tells what happened: orange for a pangra
 
 ### New / Updated Tests (real boundaries, not mock-only)
 
-- [ ] **UI Interaction (`gameplay-guidance.test.tsx`):** submitting each kind of rejected word gives the type in the table above, including a word found meanwhile in another tab.
-- [ ] **UI Interaction (`FoundWords`):** submitting a found word highlights it in the row and in the open list, and the highlight ends with the message.
-- [ ] **Unit (`multi-color-contrast.test.ts`):** the text and background pairs above, in light and dark.
+- [x] **UI Interaction (`gameplay-guidance.test.tsx`):** submitting each kind of rejected word gives the type in the table above, including a word found meanwhile in another tab.
+- [x] **UI Interaction (`FoundWords`):** submitting a found word highlights it in the row and in the open list, and the highlight ends with the message.
+- [x] **Unit (`multi-color-contrast.test.ts`):** the text and background pairs above, in light and dark.
 
 ### Visual & Mechanical Gate
 
-- [ ] **Visual Inspection:** all seven messages, a highlighted word outside the visible part of the row, and the pangram colors in every view that uses them, in light and dark at 390px & 1280px. Orange and red are easy to tell apart. The messages and the highlight also in the six other palettes, in light and dark.
-- [ ] **The six other palettes:** compared with the last commit of Spec 96, only the messages and the highlighted word differ.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Visual Inspection:** all seven messages, a highlighted word outside the visible part of the row, and the pangram colors in every view that uses them, in light and dark at 390px & 1280px. Orange and red are easy to tell apart. The messages and the highlight also in the six other palettes, in light and dark.
+- [x] **The six other palettes:** compared with the last commit of Spec 96, only the messages and the highlighted word differ.
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+
+## 5. Added While Building
+
+- The tests of the rejected words, the highlight and the scrolling row are in a new file, `tests/unit/word-messages.test.tsx`, because `gameplay-guidance.test.tsx` is close to the length limit.
+- The row stays where it scrolled to when the highlight ends. The next found word scrolls it back to the start, as before.
+- The yellow bolt beside a pangram in `PuzzleWordsModal` and Peliohjeet is a library icon in its own colors, so it stays yellow. The curator can decide on it in staging.
+- The row of recent words fades with a mask, and Chrome draws that row with differences of up to 2 of 255 color steps even between two captures of the same version. The comparison of the six other palettes ignores differences of up to 3.

@@ -110,17 +110,18 @@ Daily puzzle rotation strictly follows `Europe/Helsinki` midnight.
 - In every palette a cell of the hint matrix has the hint color behind its number, stronger the more words are left (`.matrix-cell`). `--matrix-shade` sets the lightest shade, and the strongest keeps the number at 4.5:1 contrast in every palette. When the lengths are open, a cell whose words are all found has a dot in `--color-success` (green in `moni`, the accent in the others), and a cell that never had words keeps a faint dot.
 - The open rank list shows on the row of the next rank how many points are missing from it.
 - Section headings in settings, version history, sync, statistics and achievements are 14px bold in normal case (`"Saavutetut tasot"` 12px). Counts in `StatsModal` and `AchievementsList` use Finnish grouping (`formatFinnishNumber`), and a percentage has a space before the sign.
+- Messages below the typed word have the same colors in every palette: green when it went well, orange for a pangram, yellow (`notice`) for a word that is not in the dictionary or was already found, and red (`error`) for a word that breaks the rules. An already found word is highlighted in yellow in the row of recent words, which scrolls to it, and in the open list, as long as its message shows.
 - Hint section labels are a bold title followed by a regular-weight explanation, with no separator character.
 - In `moni` every color has one job, and grey steps (`--color-bg-secondary`, `--color-raised`, `--color-chip`, `--color-track`) separate cards, pills and buttons instead of outlines, so `--color-outline` is transparent there. Cells, keys and bars are also flat in `moni`: `--opacity-gloss`, `--shadow-key`, `--shading-bar` and `--shadow-bar` turn off the shading that the other palettes have. The color icons keep their own colors.
 
 | Color in `moni` | Only for |
 | --------------- | -------- |
 | Blue | What the player can press, what is selected, and small labels and numbers (found words in the game, `"tänään"`, license names, install steps) |
-| Orange | The center letter, also in the typed word with its cursor, the dot in the logo and the last 30 minutes of the countdown |
+| Orange | The center letter, also in the typed word with its cursor, pangrams, the dot in the logo and the last 30 minutes of the countdown |
 | Green | Found and done |
-| Gold | Pangrams |
+| Yellow | A notice about a word: not in the dictionary, or already found (also its highlight in the found words) |
 | Violet | Hints |
-| Red | Deleting, signing out and errors in forms |
+| Red | Deleting, signing out, errors in forms and words that break the rules |
 | Rank colors | The player's level |
 | Tier colors | Achievements and points "ilman apuja" |
 

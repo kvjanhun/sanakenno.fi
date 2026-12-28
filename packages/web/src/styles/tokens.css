@@ -44,6 +44,16 @@
   --color-hex-lo: #ececec;
   --color-hex-stroke: #e0e0e0;
   --color-button-shadow: #1a1a1a26;
+  --color-message-ok: #dcf3e2;
+  --color-on-message-ok: #1b7a3a;
+  --color-message-special: #ffd6b0;
+  --color-on-message-special: #8a3800;
+  --color-message-notice: #ffedb8;
+  --color-on-message-notice: #7a5300;
+  --color-message-error: #fde2e2;
+  --color-on-message-error: #b91c1c;
+  --color-refound: #ffd54a; /* a found word that is submitted again, the same in dark */
+  --color-on-refound: #1a1a1a;
   --color-on-accent: #ffffff;
   --color-error: #dc2626;
   --color-on-error: #ffffff;
@@ -103,6 +113,14 @@
     --color-hex-lo: #252525;
     --color-hex-stroke: #3e3e3e;
     --color-button-shadow: #0000005c;
+    --color-message-ok: #1d3a28;
+    --color-on-message-ok: #63d488;
+    --color-message-special: #5a3512;
+    --color-on-message-special: #ffb575;
+    --color-message-notice: #453815;
+    --color-on-message-notice: #ffd766;
+    --color-message-error: #4a2327;
+    --color-on-message-error: #ff9d9d;
     --color-error: #f87171;
     --color-on-error: #1a1a1a;
     --color-on-tier: #1a1a1a;
@@ -140,6 +158,14 @@
   --color-hex-lo: #252525;
   --color-hex-stroke: #3e3e3e;
   --color-button-shadow: #0000005c;
+  --color-message-ok: #1d3a28;
+  --color-on-message-ok: #63d488;
+  --color-message-special: #5a3512;
+  --color-on-message-special: #ffb575;
+  --color-message-notice: #453815;
+  --color-on-message-notice: #ffd766;
+  --color-message-error: #4a2327;
+  --color-on-message-error: #ff9d9d;
   --color-error: #f87171;
   --color-on-error: #1a1a1a;
   --color-on-tier: #1a1a1a;
@@ -383,7 +409,7 @@
   --shadow-selected: none;
   --selected-ring-width: var(--border-width-strong);
 
-  /* Game view: found words, hints and messages */
+  /* Game view: found words and hints. Messages have the same colors in every palette, above. */
   --color-success: var(--color-link);
   --color-announcement-tile: color-mix(in srgb, var(--color-success) 16%, var(--color-bg-primary));
   --color-done: var(--color-text-tertiary); /* nothing left to find in a hint */
@@ -393,12 +419,6 @@
   --color-puzzle-number: var(--color-game);
   --color-found-pangram: var(--color-bg-secondary);
   --color-on-found-pangram: var(--color-text-primary);
-  --color-message-ok: transparent;
-  --color-on-message-ok: var(--color-text-primary);
-  --color-message-special: var(--color-action);
-  --color-on-message-special: var(--color-on-action);
-  --color-message-error: var(--color-text-primary);
-  --color-on-message-error: var(--color-bg-primary);
   --color-upgrade: var(--color-bg-primary); /* opens the word lengths in the matrix */
   --color-on-upgrade: var(--color-link);
   --color-upgrade-border: var(--color-link);
@@ -464,15 +484,9 @@
   --color-matrix-label: var(--color-text-primary);
   --color-matrix-length: var(--color-text-secondary);
   --color-puzzle-number: var(--color-text-secondary);
-  --color-found-pangram: #ffedb8;
-  --color-on-found-pangram: #7a5300;
-  --color-message-ok: #dcf3e2;
+  --color-found-pangram: var(--color-message-special);
+  --color-on-found-pangram: var(--color-on-message-special);
   --color-announcement-tile: var(--color-message-ok);
-  --color-on-message-ok: var(--color-success);
-  --color-message-special: var(--color-found-pangram);
-  --color-on-message-special: var(--color-on-found-pangram);
-  --color-message-error: var(--color-bg-secondary);
-  --color-on-message-error: var(--color-text-primary);
   --color-upgrade: var(--color-action);
   --color-on-upgrade: var(--color-on-action);
   --color-upgrade-border: var(--color-action);
@@ -555,9 +569,6 @@
 
     --color-success: #63d488;
     --color-clue: #b39bff;
-    --color-found-pangram: #453815;
-    --color-on-found-pangram: #ffd766;
-    --color-message-ok: #1d3a28;
 
     --color-tier-bronze: #e08a3c;
     --color-tier-silver: #93a5bf;
@@ -596,9 +607,6 @@
 
   --color-success: #63d488;
   --color-clue: #b39bff;
-  --color-found-pangram: #453815;
-  --color-on-found-pangram: #ffd766;
-  --color-message-ok: #1d3a28;
 
   --color-tier-bronze: #e08a3c;
   --color-tier-silver: #93a5bf;
@@ -771,10 +779,6 @@ html {
 .message-chip {
   padding: 0.1rem 0.6rem;
   border-radius: 9999px;
-}
-
-:root:not([data-palette='moni']) .message-chip[data-type='ok'] {
-  padding: 0;
 }
 
 /* More words left (--words, up to six) give a stronger shade of the hint color */

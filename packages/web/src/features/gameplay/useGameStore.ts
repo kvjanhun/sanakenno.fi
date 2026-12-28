@@ -82,15 +82,21 @@ function fisherYatesShuffle<T>(arr: readonly T[]): T[] {
   return a;
 }
 
-function rejectWord(msg: string, resubmittedWord: string | null = null): void {
+/** Show why a word was not accepted: `error` if it breaks the rules, otherwise `notice`. */
+function rejectWord(
+  msg: string,
+  type: 'error' | 'notice',
+  resubmittedWord: string | null = null,
+): void {
   const ui = useUiStore.getState();
-  ui.triggerWordShake(resubmittedWord);
-  ui.showToast(msg, 'error', 2000, '', 'ok', () => {
+  ui.showToast(msg, type, 2000, '', 'ok', () => {
     if (useUiStore.getState().wordRejected) {
       useUiStore.getState().clearWordRejection();
       useGameStore.setState({ currentWord: '' });
     }
   });
+  // After the message, because a new message ends the highlight of the previous word
+  ui.triggerWordShake(resubmittedWord);
 }
 
 export const useGameStore = create<GameState>()((set, get) => ({
@@ -176,16 +182,16 @@ export const useGameStore = create<GameState>()((set, get) => ({
     if (!puzzle) return;
 
     const normalized = currentWord.toLowerCase().replace(/-/g, '');
-    if (normalized.length < 4) return rejectWord('Liian lyhyt!');
+    if (normalized.length < 4) return rejectWord('Liian lyhyt!', 'error');
     if (!normalized.includes(puzzle.center)) {
-      return rejectWord(`Kirjain '${puzzle.center.toUpperCase()}' puuttuu!`);
+      return rejectWord(`Kirjain '${puzzle.center.toUpperCase()}' puuttuu!`, 'error');
     }
 
     const validLetters = state.allLetters();
     for (const ch of normalized) {
-      if (!validLetters.has(ch)) return rejectWord('Käytä vain annettuja kirjaimia!');
+      if (!validLetters.has(ch)) return rejectWord('Käytä vain annettuja kirjaimia!', 'error');
     }
-    if (foundWords.has(normalized)) return rejectWord('Löysit jo tämän!', normalized);
+    if (foundWords.has(normalized)) return rejectWord('Löysit jo tämän!', 'notice', normalized);
 
     await get().absorbStoredProgress();
     const wordHash = await hashWord(normalized);
@@ -198,7 +204,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
     if (fresh.foundWords.has(normalized) || (isValid && isStored)) {
       void get().absorbStoredProgress();
       // A double Enter submits the same word twice; the first one has already cleared the input.
-      if (fresh.currentWord === currentWord) rejectWord('Löysit jo tämän!', normalized);
+      if (fresh.currentWord === currentWord) rejectWord('Löysit jo tämän!', 'notice', normalized);
       return;
     }
 
@@ -224,7 +230,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
       if (shouldNudge) {
         ui.showHintNudge({ recordDate: todayHelsinki });
       }
-      return rejectWord('Ei sanakirjassa');
+      return rejectWord('Ei sanakirjassa', 'notice');
     }
 
     const freshValidLetters = fresh.allLetters();

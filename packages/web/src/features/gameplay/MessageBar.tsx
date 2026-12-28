@@ -1,20 +1,15 @@
+import type { MessageType } from './useUiStore.js';
+
 export interface MessageBarProps {
   message: string;
-  type: 'ok' | 'error' | 'special';
+  type: MessageType;
   secondaryMessage?: string;
-  secondaryType?: 'ok' | 'error' | 'special';
+  secondaryType?: MessageType;
 }
 
-function Chip({
-  text,
-  type,
-}: {
-  text: string;
-  type: 'ok' | 'error' | 'special';
-}): React.JSX.Element {
+function Chip({ text, type }: { text: string; type: MessageType }): React.JSX.Element {
   return (
     <span
-      data-type={type}
       className="message-chip"
       style={{
         background: `var(--color-message-${type})`,
