@@ -105,9 +105,9 @@ export function RankProgress({
           style={{
             height: '15px',
             boxSizing: 'border-box',
-            backgroundColor: 'var(--color-bg-secondary)',
-            borderColor: 'var(--color-border)',
-            boxShadow: 'inset 0 1.5px 3px rgba(0, 0, 0, 0.12)',
+            backgroundColor: 'var(--color-rank-track)',
+            borderColor: 'var(--color-outline)',
+            boxShadow: 'var(--shadow-rank-track)',
           }}
           role="progressbar"
           aria-label="Pistetilanne"
@@ -197,6 +197,7 @@ export function RankProgress({
       {showRanks && (
         <div
           data-testid="rank-thresholds-panel"
+          className="rank-panel"
           style={{
             position: 'absolute',
             top: '100%',
@@ -204,17 +205,14 @@ export function RankProgress({
             right: 0,
             zIndex: 20,
             background: 'var(--color-bg-primary)',
-            border: 'var(--border-width) solid var(--color-border)',
-            borderRadius: '0 0 10px 10px',
             marginTop: '0.35rem',
-            boxShadow: '0 4px 16px var(--color-button-shadow)',
             overflow: 'hidden',
           }}
         >
           <div
             data-testid="rank-panel-no-hints"
             style={{
-              borderBottom: 'var(--border-width) solid var(--color-border)',
+              borderBottom: 'var(--border-width) solid var(--color-outline)',
               padding: '0.65rem 0.85rem',
               background: 'var(--color-bg-secondary)',
             }}

@@ -105,7 +105,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
             className="flex rounded-lg p-1 gap-1"
             style={{
               background: 'var(--color-bg-secondary)',
-              border: 'var(--border-width) solid var(--color-border)',
+              border: 'var(--border-width) solid var(--color-outline)',
             }}
             role="tablist"
             aria-label="Tilastojen välilehdet"
@@ -117,7 +117,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
               onClick={() => setActiveTab('summary')}
               className="flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer border-none"
               style={{
-                background: activeTab === 'summary' ? 'var(--color-bg-primary)' : 'transparent',
+                background: activeTab === 'summary' ? 'var(--color-raised)' : 'transparent',
                 color:
                   activeTab === 'summary'
                     ? 'var(--color-text-primary)'
@@ -135,8 +135,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
               onClick={() => setActiveTab('achievements')}
               className="flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer border-none"
               style={{
-                background:
-                  activeTab === 'achievements' ? 'var(--color-bg-primary)' : 'transparent',
+                background: activeTab === 'achievements' ? 'var(--color-raised)' : 'transparent',
                 color:
                   activeTab === 'achievements'
                     ? 'var(--color-text-primary)'
@@ -164,7 +163,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
             className="p-3 rounded-xl flex flex-col gap-2 transition-all"
             style={{
               background: 'var(--color-bg-secondary)',
-              border: 'var(--border-width) solid var(--color-border)',
+              border: 'var(--border-width) solid var(--color-outline)',
             }}
             data-stats-section="all-games"
           >
@@ -215,9 +214,9 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                 style={{
                   height: '10px',
                   boxSizing: 'border-box',
-                  backgroundColor: 'var(--color-bg-primary)',
-                  borderColor: 'var(--color-border)',
-                  boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.12)',
+                  backgroundColor: 'var(--color-track)',
+                  borderColor: 'var(--color-outline)',
+                  boxShadow: 'var(--shadow-track)',
                 }}
               >
                 <div
@@ -296,9 +295,9 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                         style={{
                           height: '8px',
                           boxSizing: 'border-box',
-                          backgroundColor: 'var(--color-bg-primary)',
-                          borderColor: 'var(--color-border)',
-                          boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.12)',
+                          backgroundColor: 'var(--color-track)',
+                          borderColor: 'var(--color-outline)',
+                          boxShadow: 'var(--shadow-track)',
                         }}
                       >
                         {count > 0 && (
@@ -334,7 +333,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
             className="p-3 rounded-xl flex flex-col gap-2 transition-all"
             style={{
               background: 'var(--color-bg-secondary)',
-              border: 'var(--border-width) solid var(--color-border)',
+              border: 'var(--border-width) solid var(--color-outline)',
             }}
           >
             <div>

@@ -1,6 +1,6 @@
 # Spec 92: Color Jobs & Quiet Surfaces
 
-Status: approved
+Status: shipped
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 91
@@ -77,13 +77,13 @@ This is the first of four specs (92–95) that polish the multi-color theme afte
 
   A few values differ slightly from the mockup, where they missed the contrast limits: light Sanavalmis, silver and gold are darker, and the dark grey card is a touch darker.
 
-- **If one role has two different values today** (for example `--color-chip`), split it into two roles instead of changing how another palette looks. The same goes for any use that no role here fits.
+- **If one role has two different values today** (for example `--color-chip`), split it into two roles instead of changing how another palette looks. The same goes for any use that no role here fits. Split while building: `--color-modal-header-hover`, `--color-outline-open` (an open row), `--color-button-plain` ("Takaisin" beside "Paljasta vastaukset"), `--color-action-empty` with its text and opacity, `--color-sign-out` with its icon and button colors for signing a device out, and `--color-tier-pill` under a tier's pill, so that its text stays readable on every surface. The current rank row gets its background in Spec 94.
 - **Frontend Slice (`@sanakenno/web`):**
   - Use the roles in `ModalShell`, `MenuRow`, `Collapsible`, `SettingsModal`, `ThemeSelector`, `SyncModal`, `ConnectBanner`, `NextPuzzleCountdown`, `PuzzleWordsModal`, `HintPanels` tabs, `StatsModal`, `AchievementsList`, `ArchiveModal`, `ArchiveDayPanel` and `RankProgress`.
   - Borders keep their width and only change color, so nothing moves.
   - Floating things (open rank list, announcement, hint bubble) have a soft shadow and a 0.5px hairline in `--color-border`, because the grey shade alone does not lift them off the page. The colored left edge of announcements goes away in `moni`.
   - Achievement cards lose their colored frames and glow in `moni`. The tier shows in the pill, dots and bar.
-  - "Yhdistä" in the sync view is grey with `--color-text-secondary` text while the code field is empty, instead of pale blue.
+  - "Yhdistä" in the sync view is grey with `--color-text-secondary` text while the code field is empty, instead of pale blue. "Lähetä linkki" in the same view does the same while the email field is empty.
 - **`PROJECT_MAP.md`:** record the table of color jobs as an invariant.
 - **Version History:** `Skip (the bullets of Spec 91 cover the whole theme)`
 
@@ -91,10 +91,10 @@ This is the first of four specs (92–95) that polish the multi-color theme afte
 
 ### New / Updated Tests (real boundaries, not mock-only)
 
-- [ ] **Unit (`tests/unit/multi-color-contrast.test.ts`):** the new text pairs (link on `action-soft`, error on `danger-soft`, primary and link text on `raised` and `chip`) every rank color against `rank-track`, `track`, `chip` and `raised`, and bronze, silver and gold against `track` and `bg-secondary`, in light and dark.
+- [x] **Unit (`tests/unit/multi-color-contrast.test.ts`):** the new text pairs (link on `action-soft`, error on `danger-soft`, primary and link text on `raised` and `chip`) every rank color against `rank-track`, `track`, `chip` and `raised`, and bronze, silver and gold against `track` and `bg-secondary`, in light and dark.
 
 ### Visual & Mechanical Gate
 
-- [ ] **Identical pixels in the six other palettes:** repeat the throwaway before and after comparison of Spec 86, against the last commit of Spec 91. Any differing pixel is a bug. The same check is repeated after 93, 94 and 95.
-- [ ] **Visual Inspection (`pnpm run screenshot all`):** `moni` in light and dark at 390px & 1280px, compared with the mockup.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Identical pixels in the six other palettes:** repeat the throwaway before and after comparison of Spec 86, against the last commit of Spec 91. Any differing pixel is a bug. The same check is repeated after 93, 94 and 95.
+- [x] **Visual Inspection (`pnpm run screenshot all`):** `moni` in light and dark at 390px & 1280px, compared with the mockup.
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

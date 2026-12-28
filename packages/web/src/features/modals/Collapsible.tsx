@@ -33,7 +33,7 @@ export function Collapsible({
   return (
     <details
       name={group}
-      className="group rounded-lg border bg-[var(--color-bg-primary)] border-[var(--color-border)] open:border-[color-mix(in_srgb,var(--color-link)_55%,var(--color-border))] transition-colors"
+      className="group rounded-lg border bg-[var(--color-raised)] border-[var(--color-outline)] open:border-[var(--color-outline-open)] transition-colors"
     >
       <summary
         onClick={group ? (e) => closeOthersInGroup(e.currentTarget, group) : undefined}

@@ -131,7 +131,7 @@ export function Celebration({
             style={{
               backgroundColor: 'var(--color-bg-secondary)',
               color: 'var(--color-text-primary)',
-              border: 'var(--border-width) solid var(--color-border)',
+              border: 'var(--border-width) solid var(--color-outline)',
             }}
           >
             {config.closeLabel}

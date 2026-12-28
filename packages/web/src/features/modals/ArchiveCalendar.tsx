@@ -177,7 +177,7 @@ export function ArchiveCalendar({
                   ? 'var(--color-day-selected)'
                   : 'var(--color-bg-secondary)',
                 boxShadow: isSelected
-                  ? 'inset 0 0 0 var(--border-width-strong) var(--color-action)'
+                  ? 'inset 0 0 0 var(--selected-ring-width) var(--color-action)'
                   : entry.is_today
                     ? 'inset 0 0 0 var(--border-width) color-mix(in srgb, var(--color-action) 60%, transparent)'
                     : isCurrent

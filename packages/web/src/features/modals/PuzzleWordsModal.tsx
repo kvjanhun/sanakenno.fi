@@ -164,8 +164,8 @@ export function PuzzleWordsModal({
           <span
             className="text-xs font-medium tabular-nums px-2 py-0.5 rounded-md border"
             style={{
-              backgroundColor: 'var(--color-bg-primary)',
-              borderColor: 'var(--color-border)',
+              backgroundColor: 'var(--color-chip)',
+              borderColor: 'var(--color-outline)',
               color: 'var(--color-text-primary)',
             }}
           >
@@ -180,7 +180,7 @@ export function PuzzleWordsModal({
               className="flex rounded-lg p-1 gap-1"
               style={{
                 background: 'var(--color-bg-secondary)',
-                border: 'var(--border-width) solid var(--color-border)',
+                border: 'var(--border-width) solid var(--color-outline)',
               }}
               role="tablist"
               aria-label="Sanalistan suodatin"
@@ -203,12 +203,12 @@ export function PuzzleWordsModal({
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
                     className="flex-1 min-h-8 py-1 px-2 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-link)]"
                     style={{
-                      background: isSelected ? 'var(--color-bg-primary)' : 'transparent',
+                      background: isSelected ? 'var(--color-raised)' : 'transparent',
                       color: isSelected
                         ? 'var(--color-text-primary)'
                         : 'var(--color-text-secondary)',
                       border: isSelected
-                        ? 'var(--border-width) solid var(--color-border)'
+                        ? 'var(--border-width) solid var(--color-outline)'
                         : 'var(--border-width) solid transparent',
                       boxShadow: isSelected ? '0 1px 3px var(--color-button-shadow)' : 'none',
                     }}

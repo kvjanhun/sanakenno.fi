@@ -34,8 +34,8 @@ export function VersionHistoryModal({
         <span
           className="font-mono text-xs font-medium tabular-nums px-2 py-0.5 rounded-md border"
           style={{
-            backgroundColor: 'var(--color-bg-primary)',
-            borderColor: 'var(--color-border)',
+            backgroundColor: 'var(--color-chip)',
+            borderColor: 'var(--color-outline)',
             color: 'var(--color-text-primary)',
           }}
         >
@@ -65,8 +65,8 @@ export function VersionHistoryModal({
                     <span
                       className="font-mono text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md border"
                       style={{
-                        backgroundColor: 'var(--color-bg-primary)',
-                        borderColor: 'var(--color-border)',
+                        backgroundColor: 'var(--color-raised)',
+                        borderColor: 'var(--color-outline)',
                         color: 'var(--color-link)',
                       }}
                     >

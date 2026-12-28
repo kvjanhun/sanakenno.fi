@@ -140,8 +140,8 @@ export function ArchiveDayPanel({
             key={i}
             className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold"
             style={{
-              backgroundColor: 'var(--color-bg-primary)',
-              border: 'var(--border-width) solid var(--color-border)',
+              backgroundColor: 'var(--color-raised)',
+              border: 'var(--border-width) solid var(--color-outline)',
               color: 'var(--color-text-primary)',
             }}
           >
@@ -170,8 +170,8 @@ export function ArchiveDayPanel({
             onClick={() => onReveal(entry)}
             className="flex-1 h-8 rounded-lg font-medium text-xs flex items-center justify-center cursor-pointer border transition-colors"
             style={{
-              backgroundColor: 'var(--color-bg-primary)',
-              borderColor: 'var(--color-border)',
+              backgroundColor: 'var(--color-raised)',
+              borderColor: 'var(--color-outline)',
               color: 'var(--color-text-primary)',
             }}
           >

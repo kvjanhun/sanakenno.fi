@@ -144,12 +144,11 @@ export function SettingsModal({
                         : '@[17rem]:flex-[1_0_auto] px-1.5'
                     } flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]`}
                     style={{
-                      backgroundColor: selected
-                        ? 'var(--color-selected)'
-                        : 'var(--color-bg-primary)',
+                      backgroundColor: selected ? 'var(--color-selected)' : 'var(--color-raised)',
                       borderColor: selected
                         ? 'var(--color-selected-border)'
-                        : 'var(--color-border)',
+                        : 'var(--color-outline)',
+                      boxShadow: selected ? 'var(--shadow-selected)' : undefined,
                       color: selected ? 'var(--color-on-selected)' : 'var(--color-text-primary)',
                     }}
                   >
@@ -334,8 +333,8 @@ export function SettingsModal({
               rel="noopener noreferrer"
               className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
               style={{
-                backgroundColor: 'var(--color-bg-primary)',
-                borderColor: 'var(--color-border)',
+                backgroundColor: 'var(--color-raised)',
+                borderColor: 'var(--color-outline)',
                 color: 'var(--color-text-primary)',
               }}
             >
@@ -362,8 +361,8 @@ export function SettingsModal({
               rel="noopener noreferrer"
               className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
               style={{
-                backgroundColor: 'var(--color-bg-primary)',
-                borderColor: 'var(--color-border)',
+                backgroundColor: 'var(--color-raised)',
+                borderColor: 'var(--color-outline)',
                 color: 'var(--color-text-primary)',
               }}
             >

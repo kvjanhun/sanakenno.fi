@@ -109,8 +109,22 @@ const TEXT_PAIRS = [
   ['on-badge', 'badge-soft'],
   ['text-secondary', 'bg-secondary'],
   ['text-tertiary', 'bg-secondary'],
+  // Spec 92
+  ['text-primary', 'raised'],
+  ['text-primary', 'float'],
+  ['text-primary', 'chip'],
+  ['link', 'raised'],
+  ['link', 'chip'],
+  ['link', 'action-soft'],
+  ['error', 'bg-primary'],
+  ['error', 'bg-secondary'],
+  ['error', 'danger-soft'],
+  ['on-action-empty', 'action-empty'],
+  ['on-error', 'error'],
 ] as const;
 
+const ACHIEVEMENT_TIERS = ['bronze', 'silver', 'gold', 'diamond', 'master'] as const;
+const TIER_TOKENS = ['tier-bronze', 'tier-silver', 'tier-gold'] as const;
 const RANK_TOKENS = RANKS.map((rank) => rankColor(rank.name).replace(/^var\(--color-|\)$/g, ''));
 
 /** Bars, borders, icons and the large center letter. */
@@ -121,17 +135,21 @@ const MARK_PAIRS = [
   ['progress', 'bg-secondary'],
   ['meter', 'bg-primary'],
   ['meter', 'bg-secondary'],
+  ['meter', 'track'],
   ['action', 'bg-primary'],
   ['selected-border', 'bg-primary'],
   ['milestone', 'bg-primary'],
   ['icon', 'bg-primary'],
   ['game', 'day-selected'],
   ['text-tertiary', 'day-selected'],
-  // The empty bar in the game, then in the statistics and around the celebration card
-  ...RANK_TOKENS.flatMap((rank) => [
-    [rank, 'bg-secondary'] as const,
-    [rank, 'bg-primary'] as const,
-  ]),
+  // The celebration card, the empty bar in the game and in the statistics, the rank list and
+  // the current rank in it, and the archive
+  ...RANK_TOKENS.flatMap((rank) =>
+    (['bg-primary', 'bg-secondary', 'rank-track', 'track', 'chip', 'raised'] as const).map(
+      (surface) => [rank, surface] as const,
+    ),
+  ),
+  ...TIER_TOKENS.flatMap((tier) => [[tier, 'track'] as const, [tier, 'bg-secondary'] as const]),
 ] as const;
 
 describe('Multi-color palette contrast (Spec 87)', () => {
@@ -150,6 +168,23 @@ describe('Multi-color palette contrast (Spec 87)', () => {
       .filter(({ ratio, min }) => ratio < min);
 
     expect(tooLow).toEqual([]);
+  });
+
+  it('keeps the name of a tier at 4.5:1 on its tinted pill (Spec 92)', () => {
+    const share =
+      Number(
+        /\.tier-pill \{\s*background: color-mix\(in srgb, var\(--tone\) (\d+)%/.exec(CSS)![1],
+      ) / 100;
+    const tooLow = (['light', 'dark'] as const).flatMap((theme) => {
+      const token = tokensFor('moni', theme, false);
+      return ACHIEVEMENT_TIERS.map((tier) => {
+        const pill = token(`tier-${tier}`).map(
+          (channel, i) => channel * share + token('tier-pill')[i]! * (1 - share),
+        ) as Rgb;
+        return { theme, tier, ratio: contrast(token(`tier-${tier}-text`), pill) };
+      });
+    });
+    expect(tooLow.filter(({ ratio }) => ratio < 4.5)).toEqual([]);
   });
 
   it('gives the same dark colors for "Tumma" and for a dark system', () => {

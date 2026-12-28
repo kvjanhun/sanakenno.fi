@@ -50,7 +50,7 @@ export function PaletteSwatches({
               backgroundColor: paletteAccent(id, scheme),
               border: selected
                 ? 'var(--border-width-strong) solid var(--color-text-primary)'
-                : 'var(--border-width) solid var(--color-border)',
+                : 'var(--border-width) solid var(--color-outline)',
               boxShadow: selected ? 'inset 0 0 0 1.5px var(--color-bg-primary)' : undefined,
               boxSizing: 'border-box',
             }}
@@ -68,10 +68,10 @@ export function PaletteSwatches({
         onClick={() => onSelect(MULTI_COLOR_THEME_ID)}
         className="col-span-full h-9 flex items-center justify-center gap-2 rounded-lg cursor-pointer text-xs font-semibold transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
         style={{
-          backgroundColor: 'var(--color-bg-primary)',
+          backgroundColor: multiSelected ? 'var(--color-selected)' : 'var(--color-raised)',
           border: multiSelected
-            ? 'var(--border-width-strong) solid var(--color-text-primary)'
-            : 'var(--border-width) solid var(--color-border)',
+            ? '1.5px solid var(--color-selected-border)'
+            : 'var(--border-width) solid var(--color-outline)',
           color: 'var(--color-text-primary)',
           boxSizing: 'border-box',
         }}

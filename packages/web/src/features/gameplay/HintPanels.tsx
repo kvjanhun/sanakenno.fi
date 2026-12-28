@@ -73,27 +73,11 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
             role="status"
             aria-live="polite"
             data-testid="hint-nudge-bubble"
-            className="animate-announcement-in relative w-full max-w-[316px] rounded-xl px-3 py-2.5 flex flex-col gap-2"
-            style={{
-              backgroundColor: 'var(--color-bg-surface)',
-              border:
-                'var(--border-width-strong) solid color-mix(in srgb, var(--color-action) 48%, var(--color-border))',
-              boxShadow: '0 6px 18px var(--color-button-shadow)',
-            }}
+            className="hint-bubble animate-announcement-in relative w-full max-w-[316px] rounded-xl px-3 py-2.5 flex flex-col gap-2"
           >
             <span
               aria-hidden="true"
-              className="w-2.5 h-2.5 rotate-45 pointer-events-none"
-              style={{
-                position: 'absolute',
-                top: '-6px',
-                right: '36px',
-                backgroundColor: 'var(--color-bg-surface)',
-                borderTop:
-                  'var(--border-width-strong) solid color-mix(in srgb, var(--color-action) 48%, var(--color-border))',
-                borderLeft:
-                  'var(--border-width-strong) solid color-mix(in srgb, var(--color-action) 48%, var(--color-border))',
-              }}
+              className="hint-bubble-arrow absolute -top-1.5 right-9 w-2.5 h-2.5 rotate-45 pointer-events-none"
             />
 
             <div className="flex items-start gap-2.5 pr-5">
@@ -248,7 +232,7 @@ export function HintPanels({
         onClick={() => setActiveTab(tab)}
         className="cursor-pointer border-none rounded-md px-2.5 max-[375px]:px-1.5 py-1 text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 shrink-0"
         style={{
-          backgroundColor: active ? 'var(--color-bg-primary)' : 'transparent',
+          backgroundColor: active ? 'var(--color-raised)' : 'transparent',
           color: active ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
           boxShadow: active ? '0 1px 2px var(--color-button-shadow)' : 'none',
         }}

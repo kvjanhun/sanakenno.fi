@@ -5,6 +5,7 @@ import {
 } from '@sanakenno/shared';
 import { CheckIcon } from '../gameplay/icons.js';
 import { IconTile } from '../theme/ColorIcon.js';
+import { toneStyle } from '../theme/tone.js';
 import {
   getTierTextToken,
   getTierToken,
@@ -79,8 +80,8 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
           <div
             className="flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-sans font-bold tabular-nums"
             style={{
-              background: 'var(--color-bg-primary)',
-              border: 'var(--border-width) solid var(--color-border)',
+              background: 'var(--color-raised)',
+              border: 'var(--border-width) solid var(--color-outline)',
               color: 'var(--color-text-primary)',
             }}
           >
@@ -94,9 +95,9 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
           style={{
             height: '10px',
             boxSizing: 'border-box',
-            backgroundColor: 'var(--color-bg-primary)',
-            borderColor: 'var(--color-border)',
-            boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.12)',
+            backgroundColor: 'var(--color-track)',
+            borderColor: 'var(--color-outline)',
+            boxShadow: 'var(--shadow-track)',
           }}
         >
           <div
@@ -127,20 +128,9 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
           <div
             key={item.id}
             data-testid={`achievement-card-${item.id}`}
-            className="flex flex-col p-3 rounded-xl transition-all duration-200"
-            style={{
-              background: 'var(--color-bg-secondary)',
-              border: isMaxCompleted
-                ? 'var(--border-width) solid var(--color-tier-master)'
-                : currentTierToken
-                  ? `var(--border-width) solid color-mix(in srgb, ${currentTierToken} 35%, var(--color-border))`
-                  : 'var(--border-width) solid var(--color-border)',
-              boxShadow: isMaxCompleted
-                ? '0 0 16px color-mix(in srgb, var(--color-tier-master) 20%, transparent)'
-                : currentTierToken
-                  ? `0 0 10px color-mix(in srgb, ${currentTierToken} 8%, transparent)`
-                  : 'none',
-            }}
+            data-frame={isMaxCompleted ? 'complete' : currentTierToken ? 'tier' : undefined}
+            className="achievement-card flex flex-col p-3 rounded-xl transition-all duration-200"
+            style={{ background: 'var(--color-bg-secondary)', ...toneStyle(currentTierToken) }}
           >
             {/* Header: Hexagon Medallion + Titles + Progress Number */}
             <div className="flex items-center gap-3 mb-2.5">
@@ -160,12 +150,8 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                   </h4>
                   {item.currentTier && (
                     <span
-                      className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider leading-none"
-                      style={{
-                        background: `color-mix(in srgb, ${currentTierToken} 18%, transparent)`,
-                        color: currentTierText,
-                        border: `var(--border-width) solid color-mix(in srgb, ${currentTierToken} 40%, transparent)`,
-                      }}
+                      className="tier-pill text-[9.5px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider leading-none"
+                      style={{ color: currentTierText }}
                     >
                       {item.currentTier.name}
                     </span>
@@ -209,7 +195,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
               {/* Connected Track Line behind nodes */}
               <div
                 className="absolute left-[10%] right-[10%] top-[12px] h-[2px] rounded-full z-0 overflow-hidden"
-                style={{ background: 'var(--color-bg-primary)' }}
+                style={{ background: 'var(--color-track)' }}
               >
                 <div
                   className="h-full rounded-full transition-all duration-500"
@@ -237,15 +223,13 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                     >
                       {/* Node Pip: ONLY colored when actually unlocked/achieved */}
                       <div
-                        className="w-[18px] h-[18px] rounded-full flex items-center justify-center transition-all duration-200"
+                        className={`w-[18px] h-[18px] rounded-full flex items-center justify-center transition-all duration-200 ${isUnlocked ? 'tier-glow' : ''}`}
                         style={{
-                          background: isUnlocked ? tokenColor : 'var(--color-bg-primary)',
+                          background: isUnlocked ? tokenColor : 'var(--color-track)',
                           border: isUnlocked
                             ? `var(--border-width-strong) solid ${tokenColor}`
-                            : 'var(--border-width) solid var(--color-border)',
-                          boxShadow: isUnlocked
-                            ? `0 0 8px color-mix(in srgb, ${tokenColor} 45%, transparent)`
-                            : 'none',
+                            : 'var(--border-width) solid var(--color-outline)',
+                          ...toneStyle(tokenColor),
                         }}
                       >
                         {isUnlocked ? (
@@ -257,7 +241,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                         ) : (
                           <div
                             className="w-1.5 h-1.5 rounded-full"
-                            style={{ background: 'var(--color-border)' }}
+                            style={{ background: 'var(--color-mark-open)' }}
                           />
                         )}
                       </div>

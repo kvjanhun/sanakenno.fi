@@ -52,7 +52,7 @@ export function ModalShell({
       className={`m-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-sm rounded-2xl overflow-hidden open:flex flex-col max-h-[88dvh] shadow-xl outline-none backdrop:bg-black/60 p-0 ${className}`}
       style={{
         backgroundColor: 'var(--color-bg-primary)',
-        border: 'var(--border-width) solid var(--color-border)',
+        border: 'var(--border-width) solid var(--color-outline)',
         color: 'var(--color-text-primary)',
         ...style,
       }}
@@ -66,7 +66,7 @@ export function ModalShell({
         data-modal-header
         className="px-4 py-2.5 border-b flex items-center justify-between gap-1.5 sm:gap-2 shrink-0"
         style={{
-          backgroundColor: 'var(--color-bg-secondary)',
+          backgroundColor: 'var(--color-modal-header)',
           borderColor: 'var(--color-border)',
         }}
       >
@@ -76,7 +76,7 @@ export function ModalShell({
               type="button"
               aria-label={backLabel}
               onClick={onBack}
-              className="-ml-2 -my-1 h-9 w-9 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors hover:bg-[var(--color-bg-primary)] active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
+              className="-ml-2 -my-1 h-9 w-9 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors hover:bg-[var(--color-modal-header-hover)] active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
               style={{ color: 'var(--color-link)' }}
             >
               <ArrowLeftIcon size={18} />
@@ -97,7 +97,7 @@ export function ModalShell({
             type="button"
             aria-label="Sulje"
             onClick={onClose}
-            className="-mr-2 -my-1 h-9 w-9 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors hover:bg-[var(--color-bg-primary)] active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
+            className="-mr-2 -my-1 h-9 w-9 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors hover:bg-[var(--color-modal-header-hover)] active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
             style={{ color: 'var(--color-text-primary)' }}
           >
             <CloseIcon size={18} strokeWidth={2.25} />

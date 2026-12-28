@@ -187,8 +187,8 @@ function Key({ label, icon: Icon }: { label: string; icon?: Icon }): React.JSX.E
   return (
     // `relative` keeps the sr-only text inside the scrolling modal body.
     <kbd
-      className="relative inline-flex items-center justify-center min-w-9 h-8 px-2 rounded-md border font-sans text-sm font-bold leading-none bg-[var(--color-bg-primary)]"
-      style={{ borderColor: 'var(--color-border)' }}
+      className="relative inline-flex items-center justify-center min-w-9 h-8 px-2 rounded-md border font-sans text-sm font-bold leading-none bg-[var(--color-raised)]"
+      style={{ borderColor: 'var(--color-outline)' }}
     >
       {Icon ? (
         <>

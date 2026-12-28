@@ -141,7 +141,7 @@ export function FoundWords({
                       word === lastResubmittedWord
                         ? 'var(--color-on-action)'
                         : 'var(--color-text-primary)',
-                    border: 'var(--border-width) solid var(--color-border)',
+                    border: 'var(--border-width) solid var(--color-outline)',
                     fontWeight: isPangram(word, allLetters) ? 700 : 400,
                   }}
                 >

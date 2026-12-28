@@ -14,7 +14,7 @@ export function LevelPips({ level, max = 2 }: { level: number; max?: number }): 
           style={{
             width: '5.5px',
             height: '5.5px',
-            backgroundColor: n <= level ? 'var(--color-hint)' : 'var(--color-border)',
+            backgroundColor: n <= level ? 'var(--color-hint)' : 'var(--color-mark-open)',
           }}
         />
       ))}

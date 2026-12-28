@@ -36,8 +36,8 @@ export function NextPuzzleCountdown({ active }: NextPuzzleCountdownProps): React
     <div
       className="text-[10.5px] sm:text-[11px] leading-none px-1.5 sm:px-2 py-1 rounded-md border whitespace-nowrap"
       style={{
-        backgroundColor: 'var(--color-bg-primary)',
-        borderColor: 'var(--color-border)',
+        backgroundColor: 'var(--color-chip)',
+        borderColor: 'var(--color-outline)',
         color: 'var(--color-text-primary)',
       }}
     >
