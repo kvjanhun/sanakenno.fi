@@ -271,6 +271,9 @@ describe('Celebration native <dialog> overlay', () => {
     expect(useUiStore.getState().celebration).toBe('nohint-allistyttava');
     expect(usePaletteStore.getState().themeId).toBe('meri');
     expect(useGameStore.getState().score).toBe(140);
+    // Hehku without a mark would show the default palette
+    act(() => window.sanakennoCelebrate?.('taysikenno', 'hehku'));
+    expect(usePaletteStore.getState().themeId).toBe('hehku');
 
     unmount();
     expect(window.sanakennoCelebrate).toBeUndefined();

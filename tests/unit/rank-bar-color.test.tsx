@@ -5,6 +5,7 @@ import type { PuzzleResponse } from '@sanakenno/shared';
 import { hashWord } from '../../packages/web/src/features/gameplay/hash.js';
 import { puzzleStateKey } from '../../packages/web/src/features/gameplay/storage.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
+import { RankBarFill } from '../../packages/web/src/features/gameplay/RankBarFill.js';
 import { GameplayView } from '../../packages/web/src/features/gameplay/GameplayView.js';
 
 let mockPuzzleData: PuzzleResponse | null = null;
@@ -27,6 +28,14 @@ vi.mock('../../packages/web/src/api/client.js', () => ({
 }));
 
 describe('Rank color of the progress bar (Spec 89)', () => {
+  it('does not fade when the rank falls on the same board', () => {
+    const { rerender } = render(<RankBarFill rank="Onnistuja" progress={25} />);
+    rerender(<RankBarFill rank="Hyvä alku" progress={5} />);
+    expect(screen.queryByTestId('rank-color-fade')).not.toBeInTheDocument();
+    rerender(<RankBarFill rank="Onnistuja" progress={25} />);
+    expect(screen.getByTestId('rank-color-fade')).toBeInTheDocument();
+  });
+
   let queryClient: QueryClient;
 
   beforeEach(async () => {

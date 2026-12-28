@@ -23,7 +23,10 @@ import {
   puzzleStateKey,
   STATS_STORAGE_KEY,
 } from '../../packages/web/src/features/gameplay/storage.js';
-import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
+import {
+  THEME_ID_STORAGE_KEY,
+  usePaletteStore,
+} from '../../packages/web/src/features/theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../../packages/web/src/features/theme/useThemePreferenceStore.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
 
@@ -198,6 +201,17 @@ describe('Player Sync & Reconcile (Web Store)', () => {
     expect(usePaletteStore.getState().themeId).toBe('meri');
     expect(document.documentElement.getAttribute('data-palette')).toBe('meri');
     expect(useThemePreferenceStore.getState().preference).toBe('light');
+
+    usePaletteStore.getState().setThemeId('from-a-newer-version' as ThemeId);
+    expect(usePaletteStore.getState().themeId).toBe('meri');
+  });
+
+  it('offers no palette to other devices while the player is on the default', () => {
+    saveToStorage(THEME_ID_STORAGE_KEY, 'hehku'); // as an app version without the mark stored it
+    expect(buildLocalPreferences()).not.toHaveProperty('themeId');
+
+    usePaletteStore.getState().setThemeId('hehku');
+    expect(buildLocalPreferences()).toMatchObject({ themeId: 'hehku', themeChosen: true });
   });
 
   it('pushes local records absent or ahead of server on pull via syncProgress', async () => {

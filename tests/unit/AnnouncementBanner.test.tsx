@@ -65,6 +65,7 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     const banner = screen.getByTestId('announcement-banner');
     expect(banner).toHaveAttribute('data-announcement-kind', 'achievement');
     expect(banner.querySelector('polygon')).toBeInTheDocument();
+    expect(banner.style.getPropertyValue('--tone')).toBe('var(--color-tier-bronze)');
 
     expect(screen.getByTestId('announcement-title')).toHaveTextContent('Päivittäinen tapa');
     expect(screen.getByTestId('announcement-subtitle')).toHaveTextContent(

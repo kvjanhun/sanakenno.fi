@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STATS_STORAGE_KEY, type PlayerStats, type StatsRecord } from '@sanakenno/shared';
 import { saveToStorage } from '../../packages/web/src/features/gameplay/storage.js';
+import { AchievementsList } from '../../packages/web/src/features/modals/AchievementsList.js';
 import { StatsModal } from '../../packages/web/src/features/modals/StatsModal.js';
 import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
@@ -107,6 +108,48 @@ describe('StatsModal Achievements & Streak UI', () => {
     expect(screen.getAllByText('Kulta').length).toBeGreaterThanOrEqual(6);
     expect(screen.getAllByText('Timantti').length).toBeGreaterThanOrEqual(6);
     expect(screen.getAllByText('Mestari').length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('shows only the count of an achievement with every tier, and frames its card', () => {
+    render(
+      <AchievementsList stats={{ version: 1, records: [] }} streak={{ current: 0, best: 1200 }} />,
+    );
+    const complete = screen.getByTestId('achievement-card-streak');
+    expect(complete).toHaveAttribute('data-frame', 'complete');
+    expect(within(complete).getByText('1 200')).toBeInTheDocument();
+
+    const untouched = screen.getByTestId('achievement-card-total_words');
+    expect(untouched).not.toHaveAttribute('data-frame');
+    expect(within(untouched).getByText('0 / 100')).toBeInTheDocument();
+  });
+
+  it('colors the overall bar as a master tier once every tier is unlocked', () => {
+    const overallBar = () =>
+      (
+        screen
+          .getByTestId('achievements-list')
+          .querySelector('[style*="width"].h-full')! as HTMLElement
+      ).style.background;
+    const { rerender } = render(
+      <AchievementsList stats={{ version: 1, records: [] }} streak={{ current: 0, best: 1200 }} />,
+    );
+    expect(overallBar()).toContain('var(--color-meter)');
+
+    const perfect = createMockRecord({
+      best_rank: 'Täysi kenno',
+      best_score: 100,
+      words_found: 1000,
+      pangrams_found: 100,
+      long_words_count: 100,
+    });
+    rerender(
+      <AchievementsList
+        stats={{ version: 1, records: Array(1000).fill(perfect) }}
+        streak={{ current: 0, best: 1200 }}
+      />,
+    );
+    expect(screen.getByText('Kaikki saavutukset suoritettu!')).toBeInTheDocument();
+    expect(overallBar()).toContain('var(--color-tier-master)');
   });
 
   it('displays correct streak values in Yhteenveto derived from streak logic without archive inflation', () => {
@@ -220,6 +263,9 @@ describe('StatsModal Achievements & Streak UI', () => {
         expect(tile(label)[0]).toBe(value);
         expect(tile(label)[1]).toHaveAttribute('data-flat', icon);
       }
+
+      const rankBar = screen.getByTitle('Onnistuja').nextElementSibling!.firstElementChild;
+      expect((rankBar as HTMLElement).style.background).toContain('var(--color-rank-20)');
 
       act(() => usePaletteStore.getState().setLocal('meri'));
       expect(screen.getByText('Pelattuja pelejä').nextElementSibling?.textContent).toBe('1');

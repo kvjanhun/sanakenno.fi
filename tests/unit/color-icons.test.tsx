@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameplayView } from '../../packages/web/src/features/gameplay/GameplayView.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
@@ -109,5 +109,22 @@ describe('Color icons (Spec 88)', () => {
     for (const guide of rules.querySelectorAll('details')) {
       expect(guide.querySelector('img')).not.toBeInTheDocument();
     }
+  });
+
+  it('has bare heading icons and honeycomb cells as bullets in the rules, only in "Monivärinen"', () => {
+    render(<RulesModal show onClose={vi.fn()} />);
+    const headingTile = () => screen.getByText('Pelin säännöt').previousElementSibling;
+    const bullets = () =>
+      [...screen.getByText('Pelin säännöt').closest('section')!.querySelectorAll('svg')]
+        .slice(-5)
+        .map((icon) => [icon.classList.contains('fill-current'), icon.style.color]);
+    const center = [true, 'var(--color-center)'];
+
+    expect(headingTile()).toHaveStyle({ background: 'var(--color-action)' });
+    expect(bullets()).toEqual([center, ...Array(4).fill([false, ''])]);
+
+    act(() => usePaletteStore.getState().setLocal('moni'));
+    expect((headingTile() as HTMLElement).style.background).toBe('');
+    expect(bullets()).toEqual([center, ...Array(4).fill([true, 'var(--color-mark-open)'])]);
   });
 });

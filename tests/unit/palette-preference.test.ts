@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PlayerPreferencesSchema } from '../../packages/shared/src/schemas/domain.js';
 import {
   mergePalette,
   resolveThemeId,
@@ -92,5 +93,18 @@ describe('mergePalette', () => {
     const at = { updated_at: T1 };
     expect(mergePalette({ ...moni, ...at }, { ...meri, ...at }).themeId).toBe('meri');
     expect(mergePalette(undefined, at)).toEqual({});
+  });
+});
+
+describe('PlayerPreferencesSchema', () => {
+  it('drops a mark or a time it cannot read, and keeps the palette', () => {
+    const saved = { themeId: 'meri', updated_at: T1 };
+    expect(
+      PlayerPreferencesSchema.parse({ ...saved, themeChosen: 'yes', themeChosenAt: 'eilen' }),
+    ).toEqual(saved);
+    expect(PlayerPreferencesSchema.parse({ ...saved, themeChosenAt: T2 })).toEqual({
+      ...saved,
+      themeChosenAt: T2,
+    });
   });
 });

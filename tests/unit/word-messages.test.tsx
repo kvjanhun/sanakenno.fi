@@ -78,14 +78,31 @@ describe('Messages about a submitted word (Spec 97)', () => {
     expect(useUiStore.getState()).toMatchObject({ message, messageType });
   });
 
-  it('marks a pangram beside its points', async () => {
-    await useGameStore.getState().loadPuzzle(puzzle);
-    await submit('kansallinen');
-    expect(useUiStore.getState()).toMatchObject({
-      messageType: 'ok',
-      secondaryMessage: 'Pangrammi!',
-      secondaryType: 'special',
+  it('marks a pangram beside its points, in the row and in the open list', async () => {
+    save(['kana']);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <GameplayView />
+      </QueryClientProvider>,
+    );
+    const found = within(await screen.findByTestId('found-words'));
+    await act(() => submit('kansallinen'));
+
+    expect(screen.getByText('+18')).toHaveStyle({ background: 'var(--color-message-ok)' });
+    expect(screen.getByText('Pangrammi!')).toHaveStyle({
+      background: 'var(--color-message-special)',
+      color: 'var(--color-on-message-special)',
     });
+    expect(found.getByText('kansallinen')).toHaveStyle({
+      backgroundColor: 'var(--color-found-pangram)',
+      color: 'var(--color-on-found-pangram)',
+    });
+    expect(found.getByText('kana')).toHaveStyle({ backgroundColor: 'var(--color-bg-secondary)' });
+
+    act(() => useUiStore.getState().setShowAllFoundWords(true));
+    const inList = (word: string) => found.getByText(word).closest('li');
+    expect(inList('kansallinen')).toHaveStyle({ color: 'var(--color-on-found-pangram)' });
+    expect(inList('kana')).toHaveStyle({ color: 'var(--color-text-primary)' });
   });
 
   it('gives a notice for a word that another tab finds while this one checks it', async () => {

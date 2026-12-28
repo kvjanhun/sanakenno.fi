@@ -274,7 +274,7 @@ describe('Player Sync UI Components', () => {
       const stopSyncBtn = screen.getByRole('button', {
         name: 'Irrota tämä laite',
       });
-      expect(stopSyncBtn).toBeInTheDocument();
+      expect(stopSyncBtn).toHaveStyle({ color: 'var(--color-sign-out)' });
       fireEvent.click(stopSyncBtn);
 
       expect(screen.getByText('Haluatko irrottaa tämän laitteen?')).toBeInTheDocument();

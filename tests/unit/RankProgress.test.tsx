@@ -327,6 +327,31 @@ describe('RankProgress Component', () => {
     });
   });
 
+  it('gives each limit without hints its own medal (Spec 93)', () => {
+    const initialThemeId = usePaletteStore.getState().themeId;
+    act(() => usePaletteStore.getState().setLocal('moni'));
+    render(
+      <RankProgress
+        score={70}
+        maxScore={100}
+        rank="Ällistyttävä"
+        showRanks={false}
+        onToggleRanks={vi.fn()}
+        scoreBeforeHints={70}
+        hasUnlockedHints={false}
+      />,
+    );
+    const medals = screen
+      .getByRole('img', { name: 'Ilman apuja: 3 / 3 saavutusta' })
+      .querySelectorAll('img');
+    expect([...medals].map((medal) => medal.dataset.flat)).toEqual([
+      'medal-bronze',
+      'medal-silver',
+      'medal-gold',
+    ]);
+    act(() => usePaletteStore.getState().setLocal(initialThemeId));
+  });
+
   describe('rank dots (Spec 89)', () => {
     const initialThemeId = usePaletteStore.getState().themeId;
     afterEach(() => act(() => usePaletteStore.getState().setLocal(initialThemeId)));

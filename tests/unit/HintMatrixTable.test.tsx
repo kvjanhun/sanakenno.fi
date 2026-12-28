@@ -140,6 +140,33 @@ describe('HintMatrixTable (Behavior & Omitted Empty Columns)', () => {
     ]);
   });
 
+  it('shades a cell by the words left, at most as for six words', () => {
+    const data = deriveHintData(
+      {
+        word_count: 16,
+        pangram_count: 0,
+        by_letter: { k: 16 },
+        by_length: { '4': 1, '5': 6, '6': 9 },
+        matrix: { k: { '4': 1, '5': 6, '6': 9 } },
+        pangram_details: [],
+        suffixes: {},
+      },
+      new Set(),
+      new Set(['a', 'e', 'i', 'k', 'l', 'n', 's']),
+    );
+    render(
+      <HintMatrixTable data={data} activeLengths={[4, 5, 6]} activeLetters={['k']} isRevealed />,
+    );
+    const shades = within(screen.getAllByRole('row')[1]!)
+      .getAllByText(/^[169]$/)
+      .map((cell) => [cell.textContent, cell.style.getPropertyValue('--words')]);
+    expect(shades).toEqual([
+      ['1', '1'],
+      ['6', '6'],
+      ['9', '6'],
+    ]);
+  });
+
   it('masks matrix counts and invokes onUpgrade when unrevealed button is clicked', () => {
     const onUpgrade = vi.fn();
     const hintData = deriveHintData(
