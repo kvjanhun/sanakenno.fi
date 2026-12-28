@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { RANKS } from '@sanakenno/shared';
+import { RANKS, THEME_IDS } from '@sanakenno/shared';
 import { STRONGEST_SHADE_WORDS } from '../../packages/web/src/features/gameplay/hints.js';
 import { rankColor } from '../../packages/web/src/features/theme/rank-colors.js';
 
@@ -227,16 +227,23 @@ describe('Multi-color palette contrast (Spec 87)', () => {
     expect(tooLow.filter(({ ratio }) => ratio < 4.5)).toEqual([]);
   });
 
-  it('keeps the strongest shade of the hint matrix readable (Spec 94)', () => {
-    const perWord = /var\(--matrix-shade\) \+ var\(--words\) \* (\d+)%/.exec(CSS)!;
-    for (const theme of ['light', 'dark'] as const) {
-      const token = tokensFor('moni', theme, false);
-      const strongest =
-        token.share('--matrix-shade') + (STRONGEST_SHADE_WORDS * Number(perWord[1])) / 100;
-      const cell = blend(token('clue'), strongest, token('bg-primary'));
-      expect(contrast(token('text-primary'), cell)).toBeGreaterThanOrEqual(4.5);
-    }
-  });
+  it.each(THEME_IDS)(
+    'keeps the strongest shade of the hint matrix readable in %s (Specs 94, 96)',
+    (palette) => {
+      const perWord = /var\(--matrix-shade\) \+ var\(--words\) \* (\d+)%/.exec(CSS)!;
+      for (const [theme, systemDark] of [
+        ['light', false],
+        ['dark', false],
+        [null, true],
+      ] as const) {
+        const token = tokensFor(palette, theme, systemDark);
+        const strongest =
+          token.share('--matrix-shade') + (STRONGEST_SHADE_WORDS * Number(perWord[1])) / 100;
+        const cell = blend(token('clue'), strongest, token('bg-primary'));
+        expect(contrast(token('text-primary'), cell)).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
 
   it('gives the same dark colors for "Tumma" and for a dark system', () => {
     const explicit = tokensFor('moni', 'dark', false);

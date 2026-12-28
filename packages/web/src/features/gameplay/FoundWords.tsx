@@ -59,7 +59,7 @@ export function FoundWords({
           <span
             data-testid="found-words-count"
             className="font-bold"
-            style={{ color: 'var(--color-success)' }}
+            style={{ color: 'var(--color-link)' }}
           >
             {foundWords.length}
           </span>

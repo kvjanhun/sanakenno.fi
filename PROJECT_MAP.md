@@ -107,12 +107,13 @@ Daily puzzle rotation strictly follows `Europe/Helsinki` midnight.
 - Readable content in the game uses `--color-text-primary` (or an accent, tier or status colour). Hierarchy comes from font weight: titles and values are bold or semibold, explanations and labels are regular.
 - Grey text means inactive: unselected tabs, words the player missed, completed hint rows (green in `moni`), locked tiers and matrix columns, ranks never reached, days without a puzzle, `"Ei pelattu"`. In `moni` the puzzle number and the word lengths in the hint matrix are also grey (`--color-text-secondary`), because they only label. `--color-text-tertiary` keeps at least 4.5:1 contrast on the primary and secondary backgrounds in both themes.
 - Each rank has a `--color-rank-<limit>` token for bars and dots (progress bar, rank button, rank list, `"Saavutetut tasot"`, the average in `StatsModal`, which takes the rank it would reach, and in `moni` also the days in the archive) and for the glow of the celebration card (Ällistyttävä and Täysi kenno), which has a border in the same color only in the one-accent palettes, never for text. The rank's name is shown next to it, with two exceptions: a day in the archive calendar has it in its accessible name and its panel, and the average shows only its percentage. In `moni` every rank has its own color, and the one-accent palettes use the progress color for all of them. The bar fades to the new color only when the player rises to a rank during play, not when a board is loaded.
+- In every palette a cell of the hint matrix has the hint color behind its number, stronger the more words are left (`.matrix-cell`). `--matrix-shade` sets the lightest shade, and the strongest keeps the number at 4.5:1 contrast in every palette.
 - Hint section labels are a bold title followed by a regular-weight explanation, with no separator character.
 - In `moni` every color has one job, and grey steps (`--color-bg-secondary`, `--color-raised`, `--color-chip`, `--color-track`) separate cards, pills and buttons instead of outlines, so `--color-outline` is transparent there. Fluent icons keep their own colors.
 
 | Color in `moni` | Only for |
 | --------------- | -------- |
-| Blue | What the player can press, what is selected, and small labels and numbers (`"tänään"`, version numbers, license names, install steps) |
+| Blue | What the player can press, what is selected, and small labels and numbers (found words in the game, `"tänään"`, version numbers, license names, install steps) |
 | Orange | The center letter, also in the typed word with its cursor, the dot in the logo and the last 30 minutes of the countdown |
 | Green | Found and done |
 | Gold | Pangrams |

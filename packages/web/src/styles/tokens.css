@@ -37,6 +37,7 @@
   --color-text-tertiary: #6b6b6b;
   --color-bg-primary: #ffffff;
   --color-bg-secondary: #f5f5f5;
+  --matrix-shade: 10%; /* hint matrix: the shade before the 6% that each word adds */
   --color-bg-surface: #ffffff;
   --color-border: #e0e0e0;
   --color-hex-hi: #fbfbfb;
@@ -95,6 +96,7 @@
     --color-text-tertiary: #959595;
     --color-bg-primary: #1a1a1a;
     --color-bg-secondary: #252525;
+    --matrix-shade: 15%;
     --color-bg-surface: #252525;
     --color-border: #3a3a3a;
     --color-hex-hi: #343434;
@@ -131,6 +133,7 @@
   --color-text-tertiary: #959595;
   --color-bg-primary: #1a1a1a;
   --color-bg-secondary: #252525;
+  --matrix-shade: 15%;
   --color-bg-surface: #252525;
   --color-border: #3a3a3a;
   --color-hex-hi: #343434;
@@ -269,12 +272,14 @@
     --color-accent: #f3f4f6;
     --color-accent-faded: #4b5563;
     --color-on-accent: #000000;
+    --matrix-shade: 2%; /* near white shades faster than the other accents */
   }
 }
 [data-theme='dark'][data-palette='mono'] {
   --color-accent: #f3f4f6;
   --color-accent-faded: #4b5563;
   --color-on-accent: #000000;
+  --matrix-shade: 2%;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -433,7 +438,6 @@
   --color-clue: #6a45c9;
   --color-matrix-label: var(--color-text-primary);
   --color-matrix-length: var(--color-text-secondary);
-  --matrix-shade: 10%;
   --color-puzzle-number: var(--color-text-secondary);
   --color-found-pangram: #ffedb8;
   --color-on-found-pangram: #7a5300;
@@ -490,9 +494,9 @@
   --color-rank-2: #1f7ae0;
   --color-rank-10: #0d9488;
   --color-rank-20: #2e8b3d;
-  --color-rank-40: #b07200;
-  --color-rank-55: #dc4a31;
-  --color-rank-70: #c9308f;
+  --color-rank-40: #d63a9b;
+  --color-rank-55: #cf2233;
+  --color-rank-70: #dd5b00;
   --color-rank-100: #8b3fd9;
 
   --color-selected: color-mix(in srgb, var(--color-action) 12%, var(--color-bg-primary));
@@ -523,7 +527,6 @@
 
     --color-success: #63d488;
     --color-clue: #b39bff;
-    --matrix-shade: 16%;
     --color-found-pangram: #453815;
     --color-on-found-pangram: #ffd766;
     --color-message-ok: #1d3a28;
@@ -543,9 +546,9 @@
     --color-rank-2: #3d95f5;
     --color-rank-10: #1fb5a5;
     --color-rank-20: #3fae52;
-    --color-rank-40: #e0a020;
-    --color-rank-55: #f4694f;
-    --color-rank-70: #e566b9;
+    --color-rank-40: #ee6fc0;
+    --color-rank-55: #f0525f;
+    --color-rank-70: #ff8c3a;
     --color-rank-100: #a968f0;
   }
 }
@@ -562,7 +565,6 @@
 
   --color-success: #63d488;
   --color-clue: #b39bff;
-  --matrix-shade: 16%;
   --color-found-pangram: #453815;
   --color-on-found-pangram: #ffd766;
   --color-message-ok: #1d3a28;
@@ -582,9 +584,9 @@
   --color-rank-2: #3d95f5;
   --color-rank-10: #1fb5a5;
   --color-rank-20: #3fae52;
-  --color-rank-40: #e0a020;
-  --color-rank-55: #f4694f;
-  --color-rank-70: #e566b9;
+  --color-rank-40: #ee6fc0;
+  --color-rank-55: #f0525f;
+  --color-rank-70: #ff8c3a;
   --color-rank-100: #a968f0;
 }
 
@@ -744,12 +746,9 @@ html {
   padding: 0;
 }
 
+/* More words left (--words, up to six) give a stronger shade of the hint color */
 .matrix-cell {
   display: block;
-}
-
-/* More words left (--words, up to six) give a stronger shade of the hint color */
-[data-palette='moni'] .matrix-cell {
   margin-inline: 1.5px;
   border-radius: 4px;
   background: color-mix(

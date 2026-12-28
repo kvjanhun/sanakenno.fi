@@ -12,7 +12,7 @@ export interface HintMatrixTableProps {
 
 const FAINT = 'color-mix(in srgb, var(--color-text-tertiary) 30%, transparent)';
 
-/** Words left in the cell, for the shade that moni gives it. */
+/** Words left in the cell, for the shade behind the number. */
 const matrixCellStyle = (remaining: number): CSSProperties =>
   ({ '--words': Math.min(remaining, STRONGEST_SHADE_WORDS) }) as CSSProperties;
 
