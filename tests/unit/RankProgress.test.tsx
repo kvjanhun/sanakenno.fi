@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { RANKS, rankForScore } from '@sanakenno/shared';
 import { RankProgress } from '../../packages/web/src/features/gameplay/RankProgress.js';
+import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 describe('RankProgress Component', () => {
   it('renders RankProgress score, rank pill, and expandable rank thresholds with no-hint points', () => {
@@ -242,5 +244,172 @@ describe('RankProgress Component', () => {
     // Verify the pips are now inside the modal's top header
     const panelNoHints = screen.getByTestId('rank-panel-no-hints');
     expect(panelNoHints).toContainElement(screen.getByTestId('milestone-pip-25'));
+  });
+
+  it.each([
+    [0, 'Hyvä alku', 3],
+    [2, 'Hyvä alku', 1],
+    [3, 'Nyt mennään!', 10],
+    [89, 'Ällistyttävä', 1],
+    [90, 'Täysi kenno', 38],
+    [127, 'Täysi kenno', 1],
+    [128, null, 0],
+  ])(
+    'says at %i / 128 points how many are missing from the next rank only (Spec 96)',
+    (score, next, missing) => {
+      render(
+        <RankProgress
+          score={score}
+          maxScore={128}
+          rank={rankForScore(score, 128)}
+          showRanks={true}
+          onToggleRanks={vi.fn()}
+          scoreBeforeHints={score}
+          hasUnlockedHints={false}
+        />,
+      );
+
+      const rows = within(screen.getByTestId('rank-thresholds-panel')).getAllByRole('listitem');
+      const withMissing = rows.filter((row) => row.textContent!.includes('vielä'));
+      expect(withMissing.map((row) => row.textContent)).toEqual(
+        next === null ? [] : [`${next}vielä ${missing} p.${score + missing}`],
+      );
+    },
+  );
+
+  describe('medals for points without hints (Spec 93)', () => {
+    const initialThemeId = usePaletteStore.getState().themeId;
+    afterEach(() => act(() => usePaletteStore.getState().setLocal(initialThemeId)));
+
+    it.each([
+      ['moni', 'beside the bar', false],
+      ['moni', 'in the open rank list', true],
+      ['meri', 'beside the bar', false],
+      ['meri', 'in the open rank list', true],
+    ] as const)('says the same in %s %s and shows medals only in moni', (palette, _where, open) => {
+      act(() => usePaletteStore.getState().setLocal(palette));
+      const progress = (hasUnlockedHints: boolean) => (
+        <RankProgress
+          score={30}
+          maxScore={100}
+          rank="Onnistuja"
+          showRanks={open}
+          onToggleRanks={vi.fn()}
+          scoreBeforeHints={30}
+          hasUnlockedHints={hasUnlockedHints}
+        />
+      );
+      const marks = () => {
+        const group = screen.getByRole('img', { name: 'Ilman apuja: 1 / 3 saavutusta' });
+        return [...group.children].map((mark) => [
+          mark.getAttribute('title'),
+          mark.querySelector('img')?.dataset.flat ?? null,
+        ]);
+      };
+      const reached = [
+        'Omin avuin (25% pisteistä): Saavutettu',
+        palette === 'moni' ? 'medal-bronze' : null,
+      ];
+
+      const { rerender } = render(progress(false));
+      expect(marks()).toEqual([
+        reached,
+        ['Avuitta taitava (50% pisteistä): Tavoite ilman apuja', null],
+        ['Ällistyttävä ilman apuja (70% pisteistä): Tavoite ilman apuja', null],
+      ]);
+
+      rerender(progress(true));
+      expect(marks()).toEqual([
+        reached,
+        ['Avuitta taitava (50% pisteistä): Ei enää saavutettavissa (avut käytössä)', null],
+        ['Ällistyttävä ilman apuja (70% pisteistä): Ei enää saavutettavissa (avut käytössä)', null],
+      ]);
+    });
+  });
+
+  it('gives each limit without hints its own medal (Spec 93)', () => {
+    const initialThemeId = usePaletteStore.getState().themeId;
+    act(() => usePaletteStore.getState().setLocal('moni'));
+    render(
+      <RankProgress
+        score={70}
+        maxScore={100}
+        rank="Ällistyttävä"
+        showRanks={false}
+        onToggleRanks={vi.fn()}
+        scoreBeforeHints={70}
+        hasUnlockedHints={false}
+      />,
+    );
+    const medals = screen
+      .getByRole('img', { name: 'Ilman apuja: 3 / 3 saavutusta' })
+      .querySelectorAll('img');
+    expect([...medals].map((medal) => medal.dataset.flat)).toEqual([
+      'medal-bronze',
+      'medal-silver',
+      'medal-gold',
+    ]);
+    act(() => usePaletteStore.getState().setLocal(initialThemeId));
+  });
+
+  describe('rank dots (Spec 89)', () => {
+    const initialThemeId = usePaletteStore.getState().themeId;
+    afterEach(() => act(() => usePaletteStore.getState().setLocal(initialThemeId)));
+
+    it('marks every rank in the list with its own color, only in the multi-color palette', () => {
+      act(() => usePaletteStore.getState().setLocal('moni'));
+      render(
+        <RankProgress
+          score={45}
+          maxScore={100}
+          rank="Sanavalmis"
+          showRanks={true}
+          onToggleRanks={vi.fn()}
+          scoreBeforeHints={45}
+          hasUnlockedHints={false}
+        />,
+      );
+
+      const dots = screen.getAllByTestId('rank-dot');
+      expect(dots.map((dot) => dot.parentElement!.textContent)).toEqual(
+        [...RANKS].reverse().map((rank) => rank.name),
+      );
+      expect(new Set(dots.map((dot) => dot.style.backgroundColor)).size).toBe(RANKS.length);
+
+      act(() => usePaletteStore.getState().setLocal('meri'));
+      expect(screen.queryAllByTestId('rank-dot')).toHaveLength(0);
+    });
+
+    it('changes the dot in the rank button together with the bar at a new rank (Spec 94)', () => {
+      act(() => usePaletteStore.getState().setLocal('moni'));
+      const progress = (score: number) => (
+        <RankProgress
+          score={score}
+          maxScore={100}
+          rank={rankForScore(score, 100)}
+          showRanks={false}
+          onToggleRanks={vi.fn()}
+          scoreBeforeHints={score}
+          hasUnlockedHints={false}
+        />
+      );
+      const colors = () => {
+        const button = screen.getByTestId('rank-button');
+        return [
+          button.textContent,
+          within(button).getByTestId('rank-button-dot').style.backgroundColor,
+          screen.getByTestId('rank-progress-fill').style.backgroundColor,
+        ];
+      };
+
+      const { rerender } = render(progress(39));
+      expect(colors()).toEqual(['Onnistuja', 'var(--color-rank-20)', 'var(--color-rank-20)']);
+
+      rerender(progress(40));
+      expect(colors()).toEqual(['Sanavalmis', 'var(--color-rank-40)', 'var(--color-rank-40)']);
+
+      act(() => usePaletteStore.getState().setLocal('meri'));
+      expect(screen.queryByTestId('rank-button-dot')).not.toBeInTheDocument();
+    });
   });
 });

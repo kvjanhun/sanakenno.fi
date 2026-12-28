@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IconTile } from '../theme/ColorIcon.js';
 import { HintMatrixTable } from './HintMatrixTable.js';
 import { ClueScroller, LevelPips, LockedHintCard, WordClues } from './HintParts.js';
 import { useHintData, type DerivedHintData } from './hints.js';
@@ -73,39 +74,23 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
             role="status"
             aria-live="polite"
             data-testid="hint-nudge-bubble"
-            className="animate-announcement-in relative w-full max-w-[316px] rounded-xl px-3 py-2.5 flex flex-col gap-2"
-            style={{
-              backgroundColor: 'var(--color-bg-surface)',
-              border:
-                'var(--border-width-strong) solid color-mix(in srgb, var(--color-accent) 48%, var(--color-border))',
-              boxShadow: '0 6px 18px var(--color-button-shadow)',
-            }}
+            className="hint-bubble animate-announcement-in relative w-full max-w-[316px] rounded-xl px-3 py-2.5 flex flex-col gap-2"
           >
             <span
               aria-hidden="true"
-              className="w-2.5 h-2.5 rotate-45 pointer-events-none"
-              style={{
-                position: 'absolute',
-                top: '-6px',
-                right: '36px',
-                backgroundColor: 'var(--color-bg-surface)',
-                borderTop:
-                  'var(--border-width-strong) solid color-mix(in srgb, var(--color-accent) 48%, var(--color-border))',
-                borderLeft:
-                  'var(--border-width-strong) solid color-mix(in srgb, var(--color-accent) 48%, var(--color-border))',
-              }}
+              className="hint-bubble-arrow absolute -top-1.5 right-9 w-2.5 h-2.5 rotate-45 pointer-events-none"
             />
 
             <div className="flex items-start gap-2.5 pr-5">
-              <div
-                className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                style={{
-                  backgroundColor:
-                    'color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-primary))',
-                  color: 'var(--color-accent)',
-                }}
-              >
-                <BulbIcon size={15} style={{ marginLeft: 0 }} />
+              <div className="mt-0.5">
+                <IconTile
+                  line={BulbIcon}
+                  flat="idea"
+                  background="var(--color-badge-soft)"
+                  size={15}
+                  colorSize={30}
+                  strokeWidth={2.5}
+                />
               </div>
 
               <div className="min-w-0 flex-1">
@@ -130,8 +115,8 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
                 onClick={() => setHidden(false)}
                 className="h-7 px-2.5 rounded-lg border-none text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 active:scale-95 shrink-0"
                 style={{
-                  backgroundColor: 'var(--color-accent)',
-                  color: 'var(--color-on-accent)',
+                  backgroundColor: 'var(--color-action)',
+                  color: 'var(--color-on-action)',
                 }}
               >
                 Avaa avut
@@ -151,7 +136,7 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
                     dismissHintNudgeForever();
                   }}
                   className="w-3.5 h-3.5 rounded shrink-0 cursor-pointer"
-                  style={{ accentColor: 'var(--color-accent)' }}
+                  style={{ accentColor: 'var(--color-action)' }}
                 />
                 <span>Selvä, älä näytä uudelleen.</span>
               </label>
@@ -249,7 +234,7 @@ export function HintPanels({
         onClick={() => setActiveTab(tab)}
         className="cursor-pointer border-none rounded-md px-2.5 max-[375px]:px-1.5 py-1 text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 shrink-0"
         style={{
-          backgroundColor: active ? 'var(--color-bg-primary)' : 'transparent',
+          backgroundColor: active ? 'var(--color-raised)' : 'transparent',
           color: active ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
           boxShadow: active ? '0 1px 2px var(--color-button-shadow)' : 'none',
         }}

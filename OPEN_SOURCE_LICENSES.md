@@ -31,6 +31,7 @@ Sanakenno incorporates open-source software libraries, build tooling, and open l
 | **Zod** | MIT | Colin McDonnell | [zod.dev](https://zod.dev) |
 | **Argon2** (`node-argon2`) | MIT | Ranisalt | [github.com/ranisalt/node-argon2](https://github.com/ranisalt/node-argon2) |
 | **Lucide** (`lucide-react`) | ISC | Lucide Contributors | [lucide.dev](https://lucide.dev) |
+| **Flat Color Icons** (`packages/web/src/assets/flat-color/`, as packaged by [Iconify](https://github.com/iconify/icon-sets); the medals are made for this app from the disc and star of `rating`, `full-comb` is drawn for it, and `flash-on` is recolored) | MIT | Icons8 | [github.com/icons8/flat-color-icons](https://github.com/icons8/flat-color-icons) |
 | **Android robot** (`packages/web/src/assets/android-head.svg`, modified to a single colour) | CC BY 3.0 | Google LLC | [Android brand guidelines](https://developer.android.com/distribute/tools/promote/brand) |
 
 The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons](https://creativecommons.org/licenses/by/3.0/) 3.0 Attribution License.
@@ -41,7 +42,7 @@ The Android robot is reproduced or modified from work created and shared by Goog
 
 | Component | License | Copyright Holder / Author | Link |
 | :--- | :--- | :--- | :--- |
-| **Vite** | MIT | Evan You | [vite.dev](https://vite.dev) |
+| **Vite** | MIT | VoidZero Inc. and Vite contributors | [vite.dev](https://vite.dev) |
 | **Tailwind CSS** | MIT | Tailwind Labs, Inc. | [tailwindcss.com](https://tailwindcss.com) |
 | **Workbox** / `vite-plugin-pwa` | MIT | Google LLC / Antfu | [developer.chrome.com/docs/workbox](https://developer.chrome.com/docs/workbox) |
 

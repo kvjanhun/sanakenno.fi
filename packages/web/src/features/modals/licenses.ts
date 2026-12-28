@@ -35,7 +35,7 @@ export const OPEN_LICENSES: readonly OpenLicenseEntry[] = [
   {
     name: 'Vite',
     license: 'MIT',
-    copyright: 'Evan You',
+    copyright: 'VoidZero Inc. and Vite contributors',
     url: 'https://vite.dev',
     type: 'tool',
   },
@@ -108,6 +108,14 @@ export const OPEN_LICENSES: readonly OpenLicenseEntry[] = [
     copyright: 'Lucide Contributors',
     url: 'https://lucide.dev',
     type: 'library',
+  },
+  {
+    // The medals are made for this app from the disc and star of the set's "rating"
+    name: 'Flat Color Icons ja mitalien muoto',
+    license: 'MIT',
+    copyright: 'Icons8',
+    url: 'https://github.com/icons8/flat-color-icons',
+    type: 'data',
   },
   {
     name: 'Android-robotti (muokattu)',

@@ -187,8 +187,8 @@ export function ArchiveModal({
               onClick={handleJumpToToday}
               className="h-7 px-2.5 rounded-lg border text-xs font-medium cursor-pointer transition-opacity hover:opacity-85 active:scale-95"
               style={{
-                backgroundColor: 'var(--color-bg-primary)',
-                borderColor: 'var(--color-border)',
+                backgroundColor: 'var(--color-chip)',
+                borderColor: 'var(--color-outline)',
                 color: 'var(--color-text-primary)',
               }}
             >
@@ -231,9 +231,9 @@ export function ArchiveModal({
                     onClick={() => handleSelectEntry(archiveProgress.nextUnplayed!)}
                     className="h-7 px-2.5 rounded-lg border text-xs font-medium shrink-0 cursor-pointer transition-opacity hover:opacity-85 active:scale-95"
                     style={{
-                      backgroundColor: 'var(--color-bg-secondary)',
-                      borderColor: 'var(--color-border)',
-                      color: 'var(--color-accent)',
+                      backgroundColor: 'var(--color-action-soft)',
+                      borderColor: 'var(--color-outline)',
+                      color: 'var(--color-link)',
                     }}
                   >
                     Seuraava pelaamaton
@@ -281,7 +281,7 @@ export function ArchiveModal({
           className="m-auto w-[calc(100%-2rem)] max-w-xs rounded-xl p-4 open:flex flex-col gap-3 shadow-xl outline-none backdrop:bg-black/50"
           style={{
             backgroundColor: 'var(--color-bg-primary)',
-            border: 'var(--border-width) solid var(--color-border)',
+            border: 'var(--border-width) solid var(--color-outline)',
             color: 'var(--color-text-primary)',
           }}
           onCancel={(e) => {
@@ -314,8 +314,8 @@ export function ArchiveModal({
               onClick={() => setConfirmEntry(null)}
               className="flex-1 h-8 rounded-lg font-medium text-xs cursor-pointer border flex items-center justify-center transition-colors"
               style={{
-                backgroundColor: 'transparent',
-                borderColor: 'var(--color-border)',
+                backgroundColor: 'var(--color-button-plain)',
+                borderColor: 'var(--color-outline)',
                 color: 'var(--color-text-primary)',
               }}
             >
@@ -326,8 +326,8 @@ export function ArchiveModal({
               onClick={handleConfirmReveal}
               className="flex-1 h-8 rounded-lg font-semibold text-xs cursor-pointer border-none flex items-center justify-center transition-opacity hover:opacity-90"
               style={{
-                backgroundColor: 'var(--color-accent)',
-                color: 'var(--color-on-accent)',
+                backgroundColor: 'var(--color-action)',
+                color: 'var(--color-on-action)',
               }}
             >
               Paljasta vastaukset

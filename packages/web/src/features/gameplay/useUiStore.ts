@@ -12,13 +12,16 @@ import {
   removeFromStorage,
   saveToStorage,
 } from './storage.js';
-import { notifyPreferenceChanged, PREFERENCES_UPDATED_AT_KEY } from '../theme/preference-sync.js';
+import { notifyPreferenceChanged, stampPreferencesChanged } from '../theme/preference-sync.js';
 
 /** Auto-dismiss timeout for the hint discovery nudge bubble (ms). */
 export const HINT_NUDGE_AUTO_DISMISS_MS = 8000;
 
-/** Message severity used for immediate word-submission feedback. */
-export type MessageType = 'ok' | 'error' | 'special';
+/**
+ * What a message below the typed word tells: something went well, a pangram, a notice about a word
+ * (unknown or already found), or a word that breaks the rules.
+ */
+export type MessageType = 'ok' | 'special' | 'notice' | 'error';
 
 /** Celebration overlay type. */
 export type CelebrationType = 'allistyttava' | 'nohint-allistyttava' | 'taysikenno' | null;
@@ -33,6 +36,7 @@ export interface UiState {
   celebration: CelebrationType;
   wordShake: boolean;
   wordRejected: boolean;
+  /** An already found word that was submitted again. Highlighted as long as its message shows. */
   lastResubmittedWord: string | null;
   shareCopied: boolean;
   pressedHexIndex: number | null;
@@ -216,7 +220,7 @@ export const useUiStore = create<UiState>()((set, get) => ({
   dismissHintNudgeForever: () => {
     clearHintNudgeTimer();
     saveToStorage(HINT_NUDGE_DISMISSED_KEY, true);
-    saveToStorage(PREFERENCES_UPDATED_AT_KEY, new Date().toISOString());
+    stampPreferencesChanged();
     set({ hintNudgeDismissed: true, hintNudgeVisible: false });
     notifyPreferenceChanged();
   },
@@ -266,6 +270,7 @@ export const useUiStore = create<UiState>()((set, get) => ({
       messageType: type,
       secondaryMessage,
       secondaryType,
+      lastResubmittedWord: null,
     });
     messageTimer = setTimeout(() => {
       set({
@@ -273,6 +278,7 @@ export const useUiStore = create<UiState>()((set, get) => ({
         messageType: 'ok',
         secondaryMessage: '',
         secondaryType: 'ok',
+        lastResubmittedWord: null,
       });
       messageTimer = null;
       onExpire?.();
@@ -318,22 +324,15 @@ export const useUiStore = create<UiState>()((set, get) => ({
 
   triggerWordShake: (resubmittedWord = null) => {
     if (shakeTimer !== null) clearTimeout(shakeTimer);
-    const isResubmit = resubmittedWord !== null;
     set({
       wordRejected: true,
       wordShake: true,
       lastResubmittedWord: resubmittedWord,
     });
-    shakeTimer = setTimeout(
-      () => {
-        set({
-          wordShake: false,
-          ...(isResubmit ? { lastResubmittedWord: null } : {}),
-        });
-        shakeTimer = null;
-      },
-      isResubmit ? 1200 : 400,
-    );
+    shakeTimer = setTimeout(() => {
+      set({ wordShake: false });
+      shakeTimer = null;
+    }, 400);
   },
 
   triggerPangramRipple: () => {

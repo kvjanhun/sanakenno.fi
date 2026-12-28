@@ -1,8 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STATS_STORAGE_KEY, type PlayerStats, type StatsRecord } from '@sanakenno/shared';
 import { saveToStorage } from '../../packages/web/src/features/gameplay/storage.js';
+import { AchievementsList } from '../../packages/web/src/features/modals/AchievementsList.js';
 import { StatsModal } from '../../packages/web/src/features/modals/StatsModal.js';
+import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 function createMockRecord(overrides: Partial<StatsRecord> = {}): StatsRecord {
   return {
@@ -108,6 +110,48 @@ describe('StatsModal Achievements & Streak UI', () => {
     expect(screen.getAllByText('Mestari').length).toBeGreaterThanOrEqual(6);
   });
 
+  it('shows only the count of an achievement with every tier, and frames its card', () => {
+    render(
+      <AchievementsList stats={{ version: 1, records: [] }} streak={{ current: 0, best: 1200 }} />,
+    );
+    const complete = screen.getByTestId('achievement-card-streak');
+    expect(complete).toHaveAttribute('data-frame', 'complete');
+    expect(within(complete).getByText('1 200')).toBeInTheDocument();
+
+    const untouched = screen.getByTestId('achievement-card-total_words');
+    expect(untouched).not.toHaveAttribute('data-frame');
+    expect(within(untouched).getByText('0 / 100')).toBeInTheDocument();
+  });
+
+  it('colors the overall bar as a master tier once every tier is unlocked', () => {
+    const overallBar = () =>
+      (
+        screen
+          .getByTestId('achievements-list')
+          .querySelector('[style*="width"].h-full')! as HTMLElement
+      ).style.background;
+    const { rerender } = render(
+      <AchievementsList stats={{ version: 1, records: [] }} streak={{ current: 0, best: 1200 }} />,
+    );
+    expect(overallBar()).toContain('var(--color-meter)');
+
+    const perfect = createMockRecord({
+      best_rank: 'Täysi kenno',
+      best_score: 100,
+      words_found: 1000,
+      pangrams_found: 100,
+      long_words_count: 100,
+    });
+    rerender(
+      <AchievementsList
+        stats={{ version: 1, records: Array(1000).fill(perfect) }}
+        streak={{ current: 0, best: 1200 }}
+      />,
+    );
+    expect(screen.getByText('Kaikki saavutukset suoritettu!')).toBeInTheDocument();
+    expect(overallBar()).toContain('var(--color-tier-master)');
+  });
+
   it('displays correct streak values in Yhteenveto derived from streak logic without archive inflation', () => {
     vi.useFakeTimers({ now: new Date('2026-11-05T12:00:00Z') });
 
@@ -170,5 +214,62 @@ describe('StatsModal Achievements & Streak UI', () => {
 
     render(<StatsModal show={true} onClose={() => {}} />);
     expect(screen.getByText('aamu-uninen')).toBeInTheDocument();
+  });
+
+  describe('in "Monivärinen" (Spec 95)', () => {
+    const initialThemeId = usePaletteStore.getState().themeId;
+    afterEach(() => act(() => usePaletteStore.getState().setLocal(initialThemeId)));
+
+    it.each([
+      [100, 'var(--color-rank-100)'],
+      [70, 'var(--color-rank-70)'],
+      [69, 'var(--color-rank-55)'],
+      [2, 'var(--color-rank-2)'],
+      [1, 'var(--color-rank-0)'],
+    ])('gives an average of %i %% the color of the rank it reaches', (average, color) => {
+      act(() => usePaletteStore.getState().setLocal('moni'));
+      saveToStorage(STATS_STORAGE_KEY, {
+        version: 1,
+        records: [
+          createMockRecord({ puzzle_number: 1, best_score: average * 2, max_score: 200 }),
+          createMockRecord({ puzzle_number: 2, best_score: average, max_score: 100 }),
+        ],
+      });
+      render(<StatsModal show={true} onClose={() => {}} />);
+
+      expect(document.querySelector('[data-stats-all-average]')).toHaveTextContent(`${average} %`);
+      expect(screen.getByTestId('average-bar').style.background).toContain(color);
+    });
+
+    it('shows each number in a tile with its own icon, and a shorter label for games', () => {
+      act(() => usePaletteStore.getState().setLocal('moni'));
+      saveToStorage(STATS_STORAGE_KEY, {
+        version: 1,
+        records: [createMockRecord({ words_found: 1234, pangrams_found: 5 })],
+      });
+      render(<StatsModal show={true} onClose={() => {}} />);
+      const tile = (label: string) => {
+        const text = screen.getByText(label);
+        return [text.nextElementSibling?.textContent, text.previousElementSibling];
+      };
+
+      for (const [label, value, icon] of [
+        ['Pelejä', '1', 'puzzle'],
+        ['Sanoja löydetty', '1\u00a0234', 'alphabetical-sorting-az'],
+        ['Pangrammeja', '5', 'flash-on'],
+        ['Paras tulos', '50 %', 'rating'],
+        ['Ällistyttäviä pelejä', '0', 'diploma-2'],
+      ] as const) {
+        expect(tile(label)[0]).toBe(value);
+        expect(tile(label)[1]).toHaveAttribute('data-flat', icon);
+      }
+
+      const rankBar = screen.getByTitle('Onnistuja').nextElementSibling!.firstElementChild;
+      expect((rankBar as HTMLElement).style.background).toContain('var(--color-rank-20)');
+
+      act(() => usePaletteStore.getState().setLocal('meri'));
+      expect(screen.getByText('Pelattuja pelejä').nextElementSibling?.textContent).toBe('1');
+      expect(document.querySelector('[data-stats-all-summary] img')).toBeNull();
+    });
   });
 });

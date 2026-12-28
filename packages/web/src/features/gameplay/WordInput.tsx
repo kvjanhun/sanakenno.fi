@@ -11,7 +11,7 @@ export interface WordInputProps {
 }
 
 const COLOR_MAP: Record<string, string> = {
-  accent: 'var(--color-accent)',
+  accent: 'var(--color-game)',
   primary: 'var(--color-text-primary)',
   tertiary: 'var(--color-text-tertiary)',
 };
@@ -53,7 +53,7 @@ export function WordInput({
     return (
       <div
         className="text-center text-lg font-semibold"
-        style={{ color: 'var(--color-accent)' }}
+        style={{ color: 'var(--color-success)' }}
         aria-live="polite"
         aria-atomic="true"
         data-testid="word-input"

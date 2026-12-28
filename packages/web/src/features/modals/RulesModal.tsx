@@ -28,6 +28,8 @@ import {
   WifiOffIcon,
   type IconProps,
 } from '../gameplay/icons.js';
+import { ColorIcon, IconTile, type FlatIconName } from '../theme/ColorIcon.js';
+import { useMultiColor } from '../theme/usePaletteStore.js';
 import { Collapsible } from './Collapsible.js';
 import { ModalShell } from './ModalShell.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
@@ -44,17 +46,25 @@ export interface RulesModalProps {
 
 /** The filled centre cell of the honeycomb. */
 function CenterHexagonIcon(props: IconProps): React.JSX.Element {
-  return <HexagonIcon {...props} className="fill-current" />;
+  return (
+    <HexagonIcon
+      {...props}
+      className="fill-current"
+      style={{ ...props.style, color: 'var(--color-center)' }}
+    />
+  );
 }
 
 function RulesCard({
   id,
-  icon: Icon,
+  icon,
+  flat,
   title,
   children,
 }: {
   id: string;
   icon: Icon;
+  flat: FlatIconName;
   title: string;
   children: ReactNode;
 }): React.JSX.Element {
@@ -65,12 +75,13 @@ function RulesCard({
       style={{ backgroundColor: 'var(--color-bg-secondary)' }}
     >
       <div className="flex items-center gap-2.5 mb-2.5">
-        <span
-          className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-          style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
-        >
-          <Icon size={16} strokeWidth={2.5} style={{ marginLeft: 0 }} />
-        </span>
+        <IconTile
+          line={icon}
+          flat={flat}
+          background="var(--color-action)"
+          color="var(--color-on-action)"
+          strokeWidth={2.5}
+        />
         <h3 id={id} className="m-0 text-[15px] font-bold leading-tight">
           {title}
         </h3>
@@ -80,18 +91,48 @@ function RulesCard({
   );
 }
 
-/** Accent icon beside a short text whose key term is bold. */
-function IconRow({ icon: Icon, children }: { icon: Icon; children: ReactNode }): React.JSX.Element {
+/** The other cells of the honeycomb, which the multi-color palette uses as bullets. */
+function OuterHexagonIcon(props: IconProps): React.JSX.Element {
+  return (
+    <HexagonIcon
+      {...props}
+      className="fill-current"
+      style={{ ...props.style, color: 'var(--color-mark-open)' }}
+    />
+  );
+}
+
+/** Icon beside a short text whose key term is bold. */
+function IconRow({
+  icon: Icon,
+  size = 16,
+  children,
+}: {
+  icon: Icon;
+  size?: number;
+  children: ReactNode;
+}): React.JSX.Element {
   return (
     <li className="flex items-start gap-2.5">
       <span
         className="w-7 h-[1.375em] flex items-center justify-center shrink-0"
-        style={{ color: 'var(--color-accent)' }}
+        style={{ color: 'var(--color-icon)' }}
       >
-        <Icon size={16} style={{ marginLeft: 0 }} />
+        <Icon size={size} style={{ marginLeft: 0 }} />
       </span>
       <span className="min-w-0">{children}</span>
     </li>
+  );
+}
+
+/** A rule of the game: a line icon, or a cell of the honeycomb in the multi-color palette. */
+function RuleRow({ icon, children }: { icon: Icon; children: ReactNode }): React.JSX.Element {
+  const inColor = useMultiColor();
+  const hexagon = icon === CenterHexagonIcon ? icon : OuterHexagonIcon;
+  return (
+    <IconRow icon={inColor ? hexagon : icon} size={inColor ? 13 : 16}>
+      {children}
+    </IconRow>
   );
 }
 
@@ -112,12 +153,19 @@ function SplitRow({ label, value }: { label: ReactNode; value: ReactNode }): Rea
   );
 }
 
-function PointsBadge({ children }: { children: ReactNode }): React.JSX.Element {
+function PointsBadge({
+  pangram = false,
+  children,
+}: {
+  pangram?: boolean;
+  children: ReactNode;
+}): React.JSX.Element {
   return (
     <span
       className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold tabular-nums"
       style={{
-        backgroundColor: 'color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary))',
+        backgroundColor: pangram ? 'var(--color-points-pangram)' : 'var(--color-points)',
+        color: pangram ? 'var(--color-on-word-pangram)' : undefined,
       }}
     >
       {children}
@@ -134,8 +182,7 @@ function Steps({ steps }: { steps: readonly ReactNode[] }): React.JSX.Element {
           <span
             className="w-[1.375em] h-[1.375em] rounded-full flex items-center justify-center shrink-0 text-[13px] leading-none"
             style={{
-              backgroundColor:
-                'color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary))',
+              backgroundColor: 'var(--color-badge)',
             }}
           >
             <span className="text-[11px] font-bold">{i + 1}</span>
@@ -166,7 +213,7 @@ function BrowserItem({
         <Icon
           size={15}
           className={`inline-block align-[-0.2em] ${children ? 'ml-1' : ''}`}
-          style={{ color: 'var(--color-accent)' }}
+          style={{ color: 'var(--color-icon)' }}
         />
       )}
     </strong>
@@ -178,8 +225,8 @@ function Key({ label, icon: Icon }: { label: string; icon?: Icon }): React.JSX.E
   return (
     // `relative` keeps the sr-only text inside the scrolling modal body.
     <kbd
-      className="relative inline-flex items-center justify-center min-w-9 h-8 px-2 rounded-md border font-sans text-sm font-bold leading-none bg-[var(--color-bg-primary)]"
-      style={{ borderColor: 'var(--color-border)' }}
+      className="relative inline-flex items-center justify-center min-w-9 h-8 px-2 rounded-md border font-sans text-sm font-bold leading-none bg-[var(--color-raised)]"
+      style={{ borderColor: 'var(--color-outline)' }}
     >
       {Icon ? (
         <>
@@ -209,18 +256,18 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
         className="text-[13px] leading-snug space-y-2.5"
         style={{ color: 'var(--color-text-primary)' }}
       >
-        <RulesCard id="rules-words" icon={ListChecksIcon} title="Pelin säännöt">
+        <RulesCard id="rules-words" icon={ListChecksIcon} flat="rules" title="Pelin säännöt">
           <IconRows>
-            <IconRow icon={CenterHexagonIcon}>
+            <RuleRow icon={CenterHexagonIcon}>
               <Strong>Keskimmäinen kirjain</Strong> on pakollinen.
-            </IconRow>
-            <IconRow icon={RulerIcon}>
+            </RuleRow>
+            <RuleRow icon={RulerIcon}>
               Sanassa on oltava <Strong>vähintään 4 kirjainta</Strong>.
-            </IconRow>
-            <IconRow icon={RepeatIcon}>
+            </RuleRow>
+            <RuleRow icon={RepeatIcon}>
               <Strong>Samaa kirjainta</Strong> voi käyttää monta kertaa.
-            </IconRow>
-            <IconRow icon={BookOpenIcon}>
+            </RuleRow>
+            <RuleRow icon={BookOpenIcon}>
               Sanan on oltava <Strong>perusmuodossa</Strong> ja löytyä{' '}
               <a
                 href={KOTUS_WORDLIST_URL}
@@ -229,22 +276,22 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
                 className="font-semibold underline underline-offset-2"
                 style={{
                   color: 'var(--color-text-primary)',
-                  textDecorationColor: 'var(--color-accent)',
+                  textDecorationColor: 'var(--color-link)',
                 }}
               >
                 Kotuksen sanalistasta
               </a>
               .
-            </IconRow>
-            <IconRow icon={LinkIcon}>
+            </RuleRow>
+            <RuleRow icon={LinkIcon}>
               <Strong>Yhdyssanatkin</Strong> kelpaavat. Yhdysviivan voi jättää pois:{' '}
               <span className="font-semibold whitespace-nowrap">palo-ovi</span> ja{' '}
               <span className="font-semibold">paloovi</span> ovat molemmat hyväksyttäviä.
-            </IconRow>
+            </RuleRow>
           </IconRows>
         </RulesCard>
 
-        <RulesCard id="rules-scoring" icon={TrophyIcon} title="Pisteytys">
+        <RulesCard id="rules-scoring" icon={TrophyIcon} flat="rating" title="Pisteytys">
           <dl className="m-0">
             <SplitRow label="4 kirjaimen sana" value={<PointsBadge>1 p</PointsBadge>} />
             <SplitRow label="Pidempi sana" value={<PointsBadge>1 p / kirjain</PointsBadge>} />
@@ -255,8 +302,14 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
                 </>
               }
               value={
-                <PointsBadge>
-                  <SparklesIcon size={13} style={{ color: 'var(--color-accent)' }} />
+                <PointsBadge pangram>
+                  <ColorIcon
+                    line={SparklesIcon}
+                    flat="flash-on"
+                    size={13}
+                    colorSize={16}
+                    style={{ color: 'var(--color-on-badge)' }}
+                  />
                   +7 p
                 </PointsBadge>
               }
@@ -264,20 +317,25 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
           </dl>
         </RulesCard>
 
-        <RulesCard id="rules-hints" icon={BulbIcon} title="Avut">
+        <RulesCard id="rules-hints" icon={BulbIcon} flat="idea" title="Avut">
           <IconRows>
-            <IconRow icon={Grid3x3Icon}>
+            <RuleRow icon={Grid3x3Icon}>
               <span className="block font-bold">Matriisi</span>
               Jäljellä olevien sanojen määrä alkukirjaimen ja pituuden mukaan.
-            </IconRow>
-            <IconRow icon={EyeIcon}>
+            </RuleRow>
+            <RuleRow icon={EyeIcon}>
               <span className="block font-bold">Vihjeet</span>
               Pangrammien alkukirjaimet ja pituudet sekä yleisimmät alkuparit ja päätteet.
-            </IconRow>
+            </RuleRow>
           </IconRows>
         </RulesCard>
 
-        <RulesCard id="rules-app" icon={DownloadIcon} title="Asenna sovelluksena">
+        <RulesCard
+          id="rules-app"
+          icon={DownloadIcon}
+          flat="multiple-devices"
+          title="Asenna sovelluksena"
+        >
           <p className="m-0 mb-2">Asenna Sanakenno laitteellesi.</p>
           <div className="space-y-1.5">
             <Collapsible icon={TabletSmartphoneIcon} title="iPhone ja iPad" group="install-device">
@@ -353,7 +411,12 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
           </div>
         </RulesCard>
 
-        <RulesCard id="rules-keyboard" icon={KeyboardIcon} title="Pelaa näppäimistöllä">
+        <RulesCard
+          id="rules-keyboard"
+          icon={KeyboardIcon}
+          flat="command-line"
+          title="Pelaa näppäimistöllä"
+        >
           <dl className="m-0">
             <SplitRow label="Lähetä sana" value={<Key label="Enter" icon={CornerDownLeftIcon} />} />
             <SplitRow

@@ -90,6 +90,18 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 83  | [Claude Code Harness & Goals](archive/83-claude-code-harness-and-goals.md) | `shipped` | Let Claude Code run the same workflow as Antigravity: shared skills by symlink, critic and loop subagents, a per-tool loop harness, a push-to-`main` guard, a `write-goal` skill for unattended `/goal` runs, a spec-free path for small changes, and tests that keep `PROJECT_MAP.md` in step with the code. |
 | 84  | [Two Open Tabs Keep Each Other's Progress](archive/84-multi-tab-progress-merge.md) | `shipped` | Merge with stored state on every save, absorb words and hints found in another tab, and never let a stale tab bring back cleared progress. |
 | 85  | [Paired and Merged Devices Keep Their Player](archive/85-paired-device-keys.md) | `shipped` | Give every paired device its own stored key so an expired session never creates a duplicate player, add "Poista muut laitteet", and make the dedup script keep deleted players' keys and concurrently saved words. |
+| 86  | [Semantic Color Roles](archive/86-semantic-color-roles.md) | `shipped` | Replace the single accent in the web app with named color roles, with no visible change, as the base for the multi-color theme (86–91, one branch and one draft PR). |
+| 87  | [Multi-Color Palette](archive/87-multi-color-palette.md) | `shipped` | Add `moni` ("Monivärinen") as a seventh palette with neutral surfaces, an orange center letter and blue actions. |
+| 88  | [Fluent Emoji Icons](archive/88-fluent-emoji-icons.md) | `shipped` | Show Microsoft's flat Fluent Emoji icons in `moni` on the header, settings, statistics and achievements. Icons8's Flat Color Icons replaced the set on 2026-12-28. |
+| 89  | [Rank Colors](archive/89-rank-colors.md) | `shipped` | Give each rank a color in `moni`, so the progress bar changes color when a rank is reached. |
+| 90  | [Multi-Color Theme on the Remaining Screens](archive/90-multi-color-remaining-screens.md) | `shipped` | Bring rules, archive, sync, announcements and celebrations to the same look. |
+| 91  | [Multi-Color as the Default Theme](archive/91-multi-color-default.md) | `shipped` | Make `moni` the default for new players and for players on the old default, keeping every other chosen palette. |
+| 92  | [Color Jobs & Quiet Surfaces](archive/92-color-jobs-and-quiet-surfaces.md) | `shipped` | Give every color in `moni` one job and separate surfaces with shades of grey instead of outlines, as the first of four polish specs (92–95, on the branch and draft PR of 86–91). |
+| 93  | [Medals for Points "Ilman apuja"](archive/93-no-hint-medals.md) | `shipped` | Show bronze, silver and gold medals for 25%, 50% and 70% of the points without hints in `moni`. |
+| 94  | [Colors in the Game View](archive/94-game-view-colors.md) | `shipped` | Use green for found words, gold for pangrams (orange since Spec 97), violet for hints and the rank color in the rank button in `moni`. |
+| 95  | [Archive, Statistics & Peliohjeet](archive/95-archive-statistics-and-rules-colors.md) | `shipped` | Color archive days by the rank reached, show statistics in tiles with icons and drop the grey line icons of Peliohjeet in `moni`. |
+| 96  | [Flat Surfaces & Scouted Polish](archive/96-flat-surfaces-and-scouted-polish.md) | `shipped` | Add missing points to the rank list, found marks to the hint matrix and Finnish number style in every palette. The flat surfaces in `moni` were taken back. |
+| 97  | [Message Colors](archive/97-message-colors.md) | `shipped` | Color messages by what happened in every palette: pangrams orange, words that are unknown or already found yellow, and words that break the rules red. Pangrams are orange everywhere in `moni`. |
 
 ## Future Ideas
 

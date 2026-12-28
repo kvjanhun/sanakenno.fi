@@ -26,7 +26,7 @@ describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
     const collapsedLink = screen.getByRole('link', { name: /aamu-uninen/i });
     expect(collapsedLink).toHaveTextContent('aamu-uninen');
     expect(collapsedLink).toHaveAttribute('href', expect.stringContaining('aamu-uninen'));
-    expect(collapsedLink).toHaveStyle({ backgroundColor: 'var(--color-accent)' });
+    expect(collapsedLink).toHaveStyle({ backgroundColor: 'var(--color-refound)' });
 
     rerender(
       <FoundWords
@@ -41,7 +41,7 @@ describe('Gameplay Input, Lemmas & Honeycomb A11y', () => {
 
     const expandedLink = screen.getByRole('link', { name: /aamu-uninen/i });
     expect(expandedLink).toHaveTextContent('aamu-uninen');
-    expect(expandedLink.closest('li')).toHaveStyle({ color: 'var(--color-accent)' });
+    expect(expandedLink).toHaveStyle({ backgroundColor: 'var(--color-refound)' });
   });
 
   it('WordInput keeps constant 30px / 38px sizing and marks data-overflow only when track exceeds viewport', () => {

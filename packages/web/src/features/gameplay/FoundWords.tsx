@@ -4,6 +4,9 @@ import { DictionaryWord } from './DictionaryWord.js';
 import { ChevronDownIcon } from './icons.js';
 import { useCustomWords } from './useCustomWords.js';
 
+/** Where the row of recent words fades out, `--fade-width` in tokens.css. */
+const FADE_WIDTH_PX = 28;
+
 export interface FoundWordsProps {
   foundWords: string[];
   recentWords: string[];
@@ -43,6 +46,18 @@ export function FoundWords({
     }
   }, [count, latestWord]);
 
+  // Bring the highlighted word into the visible part of the row. scrollIntoView could also move the page.
+  useEffect(() => {
+    const row = scrollContainerRef.current;
+    const word = lastResubmittedWord === null ? null : row?.querySelector('[data-refound]');
+    if (!row || !word) return;
+    const visible = row.getBoundingClientRect();
+    const { left, right } = word.getBoundingClientRect();
+    const visibleRight = visible.right - FADE_WIDTH_PX;
+    if (left < visible.left) row.scrollLeft -= visible.left - left;
+    else if (right > visibleRight) row.scrollLeft += right - visibleRight;
+  }, [lastResubmittedWord, showAll]);
+
   if (foundWords.length === 0) return null;
 
   const countText = foundWords.length === 1 ? 'löydetty sana' : 'löydettyä sanaa';
@@ -59,7 +74,7 @@ export function FoundWords({
           <span
             data-testid="found-words-count"
             className="font-bold"
-            style={{ color: 'var(--color-accent)' }}
+            style={{ color: 'var(--color-link)' }}
           >
             {foundWords.length}
           </span>
@@ -71,7 +86,7 @@ export function FoundWords({
             onClick={onToggleShowAll}
             aria-expanded={showAll}
             className="flex items-center gap-1 text-sm font-medium cursor-pointer bg-transparent border-none px-2 py-2 -mx-2 -my-2 rounded-lg transition-colors"
-            style={{ color: 'var(--color-accent)' }}
+            style={{ color: 'var(--color-link)' }}
           >
             <span>{showAll ? 'Vähemmän' : 'Kaikki'}</span>
             <span
@@ -93,23 +108,31 @@ export function FoundWords({
             <ul key={ci} className="list-none p-0 m-0">
               {col.map((word) => {
                 const displayWord = getCanonicalLemma(word);
+                const refound = word === lastResubmittedWord;
+                const pangram = isPangram(word, allLetters);
                 return (
                   <li
                     key={word}
                     className="font-[var(--font-mono)] text-sm transition-colors duration-300"
                     style={{
-                      color:
-                        word === lastResubmittedWord
-                          ? 'var(--color-accent)'
+                      color: refound
+                        ? 'var(--color-on-refound)'
+                        : pangram
+                          ? 'var(--color-on-found-pangram)'
                           : 'var(--color-text-primary)',
-                      fontWeight: isPangram(word, allLetters) ? 700 : 400,
+                      fontWeight: pangram ? 700 : 400,
                     }}
                   >
                     <DictionaryWord
                       word={word}
                       hasEntry={!customWords.has(word)}
                       showTitle
-                      style={{ color: 'inherit' }}
+                      refound={refound}
+                      className={refound ? '-mx-[5px] rounded-md px-[5px]' : ''}
+                      style={{
+                        color: 'inherit',
+                        backgroundColor: refound ? 'var(--color-refound)' : undefined,
+                      }}
                     >
                       {displayWord}
                     </DictionaryWord>
@@ -120,29 +143,34 @@ export function FoundWords({
           ))}
         </div>
       ) : (
-        <div ref={scrollContainerRef} className="w-full overflow-x-auto scrollbar-none">
-          <div className="flex gap-1.5" style={{ flexWrap: 'nowrap', width: 'max-content' }}>
+        <div ref={scrollContainerRef} className="fade-end w-full overflow-x-auto scrollbar-none">
+          <div
+            className="fade-end-space flex gap-1.5"
+            style={{ flexWrap: 'nowrap', width: 'max-content' }}
+          >
             {collapsed.map((word) => {
               const displayWord = getCanonicalLemma(word);
+              const refound = word === lastResubmittedWord;
+              const pangram = isPangram(word, allLetters);
+              const [background, color] = refound
+                ? ['var(--color-refound)', 'var(--color-on-refound)']
+                : pangram
+                  ? ['var(--color-found-pangram)', 'var(--color-on-found-pangram)']
+                  : ['var(--color-bg-secondary)', 'var(--color-text-primary)'];
               return (
                 <DictionaryWord
                   key={word}
                   word={word}
                   hasEntry={!customWords.has(word)}
                   showTitle
+                  refound={refound}
                   className="font-[var(--font-mono)] text-sm px-2 py-0.5 rounded-full transition-colors duration-300 animate-pill-slide-in"
                   style={{
                     flexShrink: 0,
-                    backgroundColor:
-                      word === lastResubmittedWord
-                        ? 'var(--color-accent)'
-                        : 'var(--color-bg-secondary)',
-                    color:
-                      word === lastResubmittedWord
-                        ? 'var(--color-on-accent)'
-                        : 'var(--color-text-primary)',
-                    border: 'var(--border-width) solid var(--color-border)',
-                    fontWeight: isPangram(word, allLetters) ? 700 : 400,
+                    backgroundColor: background,
+                    color,
+                    border: 'var(--border-width) solid var(--color-outline)',
+                    fontWeight: pangram ? 700 : 400,
                   }}
                 >
                   {displayWord}

@@ -155,6 +155,7 @@ export {
   FINNISH_LETTERS,
   MIN_WORD_LENGTH,
   MAX_WORD_LENGTH,
+  formatFinnishNumber,
   normalizeWord,
   isFinnishAlphabetOnly,
   normalizeLettersKey,
@@ -176,6 +177,13 @@ export {
   type ThemeId,
   type ThemePreference,
 } from './auth-types.js';
+
+export {
+  isSamePalette,
+  mergePalette,
+  resolveThemeId,
+  type PalettePreference,
+} from './palette-preference.js';
 
 export {
   getHoneycombCenterOverlayStops,

@@ -179,6 +179,32 @@ describe('Celebration native <dialog> overlay', () => {
     expect(taysiOnClose).toHaveBeenCalledTimes(1);
   });
 
+  it('shows an icon for each celebration in "Monivärinen" only (Spec 93)', () => {
+    const iconFor = (type: 'allistyttava' | 'nohint-allistyttava' | 'taysikenno') => {
+      const { unmount } = render(
+        <Celebration
+          show
+          type={type}
+          score={100}
+          maxScore={100}
+          onClose={vi.fn()}
+          onShare={vi.fn()}
+        />,
+      );
+      const icon = screen.getByRole('dialog').querySelector('img')?.dataset.flat;
+      unmount();
+      return icon;
+    };
+
+    usePaletteStore.getState().setLocal('moni');
+    expect(iconFor('allistyttava')).toBe('rating');
+    expect(iconFor('nohint-allistyttava')).toBe('medal-gold');
+    expect(iconFor('taysikenno')).toBe('full-comb');
+
+    usePaletteStore.getState().setLocal('meri');
+    expect(iconFor('taysikenno')).toBeUndefined();
+  });
+
   it('invokes onShare then onClose on "Jaa tulos" and only onClose on "Jatka pelaamista"', () => {
     const onShare = vi.fn();
     const onClose = vi.fn();
@@ -245,6 +271,9 @@ describe('Celebration native <dialog> overlay', () => {
     expect(useUiStore.getState().celebration).toBe('nohint-allistyttava');
     expect(usePaletteStore.getState().themeId).toBe('meri');
     expect(useGameStore.getState().score).toBe(140);
+    // Hehku without a mark would show the default palette
+    act(() => window.sanakennoCelebrate?.('taysikenno', 'hehku'));
+    expect(usePaletteStore.getState().themeId).toBe('hehku');
 
     unmount();
     expect(window.sanakennoCelebrate).toBeUndefined();

@@ -15,6 +15,7 @@ import {
 } from '../../packages/web/src/features/gameplay/storage.js';
 import { ArchiveModal } from '../../packages/web/src/features/modals/ArchiveModal.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
+import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 const mockEntries: ArchiveResponse = [
   {
@@ -92,6 +93,7 @@ function createWrapper() {
 
 describe('Archive & Achievements Täysi kenno Parity (Spec 63)', () => {
   beforeEach(() => {
+    usePaletteStore.getState().setLocal('meri');
     window.localStorage.clear();
   });
 
@@ -198,19 +200,19 @@ describe('Archive & Achievements Täysi kenno Parity (Spec 63)', () => {
     // Today (slot 25) initially unplayed in ArchiveDayPanel
     expect(screen.getByText('Ei pelattu')).toBeInTheDocument();
 
-    // Verify calendar indicator dots match full-board (accent) vs non-full-board (tertiary)
+    // In a one-accent palette the dots tell a full board (accent) from the others (tertiary)
     const dotFor = (displayNumber: number) =>
       screen
         .getByTestId(`archive-entry-${displayNumber}`)
         .querySelector('span[title]') as HTMLElement | null;
     expect(dotFor(4)).toHaveAttribute('title', 'Täysi kenno');
-    expect(dotFor(4)?.style.backgroundColor).toBe('var(--color-accent)');
+    expect(dotFor(4)?.style.backgroundColor).toBe('var(--color-game)');
     expect(dotFor(3)).toHaveAttribute('title', 'Täysi kenno');
-    expect(dotFor(3)?.style.backgroundColor).toBe('var(--color-accent)');
+    expect(dotFor(3)?.style.backgroundColor).toBe('var(--color-game)');
     expect(dotFor(2)).toHaveAttribute('title', 'Ällistyttävä');
     expect(dotFor(2)?.style.backgroundColor).toBe('var(--color-text-tertiary)');
     expect(dotFor(1)).toHaveAttribute('title', 'Täysi kenno');
-    expect(dotFor(1)?.style.backgroundColor).toBe('var(--color-accent)');
+    expect(dotFor(1)?.style.backgroundColor).toBe('var(--color-game)');
 
     // Slot 24 (stale state.score 70, stats record Täysi kenno 100/100) displays Täysi kenno & 20/20
     fireEvent.click(screen.getByTestId('archive-entry-4'));
@@ -262,7 +264,15 @@ describe('Archive & Achievements Täysi kenno Parity (Spec 63)', () => {
       expect(screen.getByText('Täysi kenno')).toBeInTheDocument();
       expect(screen.getByText('20/20 sanaa')).toBeInTheDocument();
       expect(dotFor(5)).toHaveAttribute('title', 'Täysi kenno');
-      expect(dotFor(5)?.style.backgroundColor).toBe('var(--color-accent)');
+      expect(dotFor(5)?.style.backgroundColor).toBe('var(--color-game)');
     });
+
+    // "Monivärinen" also has a dot in the rank's color beside the rank of the selected day
+    const besideRank = (rank: string) => screen.getByText(rank).previousElementSibling;
+    expect(besideRank('Täysi kenno')).toBeNull();
+    act(() => usePaletteStore.getState().setLocal('moni'));
+    expect(besideRank('Täysi kenno')).toHaveStyle({ backgroundColor: 'var(--color-rank-100)' });
+    fireEvent.click(screen.getByTestId('archive-entry-2'));
+    expect(besideRank('Ällistyttävä')).toHaveStyle({ backgroundColor: 'var(--color-rank-70)' });
   });
 });

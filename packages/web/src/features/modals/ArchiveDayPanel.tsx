@@ -1,5 +1,6 @@
 import { wordCountDifficultyLabel, type ArchiveEntry, type PlayerStats } from '@sanakenno/shared';
 import { ChevronLeftIcon, ChevronRightIcon, EyeIcon } from '../gameplay/icons.js';
+import { RankDot } from '../theme/RankDot.js';
 import { formatFinnishDate, getArchivePlayStatus } from './archiveStatus.js';
 
 export interface ArchiveDayPanelProps {
@@ -59,9 +60,8 @@ export function ArchiveDayPanel({
                 <span
                   className="text-[10px] font-semibold leading-none px-1.5 py-0.5 rounded"
                   style={{
-                    backgroundColor:
-                      'color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-primary))',
-                    color: 'var(--color-accent)',
+                    backgroundColor: 'var(--color-badge-soft)',
+                    color: 'var(--color-on-badge)',
                   }}
                 >
                   tänään
@@ -69,11 +69,14 @@ export function ArchiveDayPanel({
               )}
             </div>
             <div
-              className="h-4 text-xs leading-none flex items-center gap-1"
+              className="h-4 overflow-hidden text-xs leading-4 flex flex-wrap gap-x-1"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <span className="font-medium">Kenno #{entry.display_number}</span>
-              <span>· {wordCountDifficultyLabel(entry.word_count)}</span>
+              {/* The difficulty drops out of the row when it does not fit beside the number */}
+              <span className="font-medium whitespace-nowrap">Kenno #{entry.display_number}</span>
+              <span className="whitespace-nowrap">
+                · {wordCountDifficultyLabel(entry.word_count)}
+              </span>
             </div>
           </div>
 
@@ -82,7 +85,7 @@ export function ArchiveDayPanel({
               <span
                 aria-label="Vastaukset paljastettu"
                 title="Vastaukset paljastettu"
-                style={{ color: 'var(--color-accent)' }}
+                style={{ color: 'var(--color-revealed)' }}
               >
                 <EyeIcon />
               </span>
@@ -94,10 +97,14 @@ export function ArchiveDayPanel({
                 aria-label={`${status.rank}, ${status.wordsFound}/${entry.word_count} sanaa`}
               >
                 <span
-                  className="block truncate font-semibold"
-                  style={{ color: 'var(--color-accent)' }}
+                  className="flex items-center justify-end gap-1.5 font-semibold"
+                  style={{ color: 'var(--color-value)' }}
                 >
-                  {status.rank}
+                  <RankDot
+                    rank={status.rank ?? ''}
+                    className={status.isRevealed ? 'max-[408px]:hidden' : 'max-[385px]:hidden'}
+                  />
+                  <span className="truncate">{status.rank}</span>
                 </span>
                 <span className="block" style={{ color: 'var(--color-text-primary)' }}>
                   {status.wordsFound}/{entry.word_count} sanaa
@@ -124,13 +131,13 @@ export function ArchiveDayPanel({
         </button>
       </div>
 
-      {/* Separate 7-Letter Tiles */}
-      <div className="flex items-center justify-center gap-1.5 font-[var(--font-mono)]">
+      {/* The seven letters: tiles, and in the multi-color palette small honeycomb cells */}
+      <div className="letter-tiles flex items-center justify-center font-[var(--font-mono)]">
         <span
-          className="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold shadow-xs"
+          className="letter-tile flex items-center justify-center text-sm font-bold shadow-xs"
           style={{
-            backgroundColor: 'var(--color-accent)',
-            color: 'var(--color-on-accent)',
+            backgroundColor: 'var(--color-center-tile)',
+            color: 'var(--color-on-center-tile)',
           }}
           title={`Keskikirjain: ${entry.center.toUpperCase()}`}
         >
@@ -139,10 +146,10 @@ export function ArchiveDayPanel({
         {outerLetters.map((l, i) => (
           <span
             key={i}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold"
+            className="letter-tile flex items-center justify-center text-xs font-semibold"
             style={{
-              backgroundColor: 'var(--color-bg-primary)',
-              border: 'var(--border-width) solid var(--color-border)',
+              backgroundColor: 'var(--color-raised)',
+              border: 'var(--border-width) solid var(--color-outline)',
               color: 'var(--color-text-primary)',
             }}
           >
@@ -158,8 +165,8 @@ export function ArchiveDayPanel({
           onClick={() => onPlay(entry)}
           className="flex-1 h-8 rounded-lg font-semibold text-xs flex items-center justify-center cursor-pointer border-none transition-opacity hover:opacity-90"
           style={{
-            backgroundColor: 'var(--color-accent)',
-            color: 'var(--color-on-accent)',
+            backgroundColor: 'var(--color-action)',
+            color: 'var(--color-on-action)',
           }}
         >
           {isCurrent ? 'Jatka peliä' : 'Pelaa'}
@@ -171,8 +178,8 @@ export function ArchiveDayPanel({
             onClick={() => onReveal(entry)}
             className="flex-1 h-8 rounded-lg font-medium text-xs flex items-center justify-center cursor-pointer border transition-colors"
             style={{
-              backgroundColor: 'var(--color-bg-primary)',
-              borderColor: 'var(--color-border)',
+              backgroundColor: 'var(--color-raised)',
+              borderColor: 'var(--color-outline)',
               color: 'var(--color-text-primary)',
             }}
           >

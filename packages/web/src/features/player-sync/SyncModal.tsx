@@ -1,11 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { TabletSmartphoneIcon, TrashIcon, UnlinkIcon } from '../gameplay/icons.js';
+import { TabletSmartphoneIcon, TrashIcon, UnlinkIcon, type IconProps } from '../gameplay/icons.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { MenuRow } from '../modals/MenuRow.js';
 import { ModalShell } from '../modals/ModalShell.js';
+import { pairIcons } from '../theme/ColorIcon.js';
+import { useMultiColor } from '../theme/usePaletteStore.js';
 import { playerErrorMessage } from './player-error-message.js';
-import { SyncModalSubViews, type SyncSubViewMode } from './SyncModalSubViews.js';
+import {
+  EMPTY_FIELD_ACTION_STYLE,
+  SyncModalSubViews,
+  type SyncSubViewMode,
+} from './SyncModalSubViews.js';
 import { useAuthStore } from './useAuthStore.js';
+
+const UnlinkDeviceIcon = pairIcons(UnlinkIcon, 'broken-link', 24);
+const OtherDevicesIcon = pairIcons(TabletSmartphoneIcon, 'smartphone-tablet', 24);
+
+/** A line icon in every palette, because red means deleting. As wide as the color icons above it. */
+function ResetIcon({ style, ...props }: IconProps): React.JSX.Element {
+  return <TrashIcon {...props} style={{ ...style, marginInline: useMultiColor() ? 2 : 0 }} />;
+}
 
 export interface SyncModalProps {
   show: boolean;
@@ -178,7 +192,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
             <span
-              className="text-xs font-bold uppercase tracking-wider block"
+              className="text-sm font-bold block"
               style={{ color: 'var(--color-text-primary)' }}
             >
               Tämän laitteen yhdistämiskoodi
@@ -195,8 +209,8 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                     onClick={fetchTransferTicket}
                     className="flex-1 min-h-9 px-3 py-2 rounded-lg border-none text-xs font-semibold whitespace-nowrap cursor-pointer transition-opacity hover:opacity-90"
                     style={{
-                      backgroundColor: 'var(--color-accent)',
-                      color: 'var(--color-on-accent)',
+                      backgroundColor: 'var(--color-action)',
+                      color: 'var(--color-on-action)',
                     }}
                   >
                     Luo yhdistämiskoodi
@@ -206,8 +220,8 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                     onClick={() => openSubView('email')}
                     className="flex-1 min-h-9 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap cursor-pointer transition-opacity hover:opacity-85"
                     style={{
-                      backgroundColor: 'var(--color-bg-primary)',
-                      borderColor: 'var(--color-border)',
+                      backgroundColor: 'var(--color-raised)',
+                      borderColor: 'var(--color-outline)',
                       color: 'var(--color-text-primary)',
                     }}
                   >
@@ -222,11 +236,11 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                     tabIndex={0}
                     role="region"
                     aria-label="Tämän laitteen yhdistämiskoodi"
-                    className="flex-1 min-w-0 h-10 px-3 rounded-lg text-sm font-mono font-bold tracking-widest border overflow-x-auto whitespace-nowrap flex items-center justify-center select-all cursor-text focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
+                    className="flex-1 min-w-0 h-10 px-3 rounded-lg text-sm font-mono font-bold tracking-widest border overflow-x-auto whitespace-nowrap flex items-center justify-center select-all cursor-text focus:outline-none focus:ring-1 focus:ring-[var(--color-link)]"
                     style={{
-                      backgroundColor: 'var(--color-bg-primary)',
-                      borderColor: 'var(--color-border)',
-                      color: 'var(--color-accent)',
+                      backgroundColor: 'var(--color-raised)',
+                      borderColor: 'var(--color-outline)',
+                      color: 'var(--color-link)',
                       scrollbarWidth: 'thin',
                       scrollbarColor: 'var(--color-border) transparent',
                       WebkitOverflowScrolling: 'touch',
@@ -247,8 +261,8 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                     aria-label={copiedTarget === 'code' ? 'Kopioitu!' : 'Kopioi koodi'}
                     className="h-10 px-3 rounded-lg border-none text-xs font-semibold cursor-pointer shrink-0 transition-opacity hover:opacity-90 disabled:opacity-50"
                     style={{
-                      backgroundColor: 'var(--color-accent)',
-                      color: 'var(--color-on-accent)',
+                      backgroundColor: 'var(--color-action)',
+                      color: 'var(--color-on-action)',
                     }}
                   >
                     <span className="inline-grid [grid-template-areas:'stack'] items-center justify-center">
@@ -275,8 +289,8 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                       disabled={isTicketLoading}
                       className="flex-1 min-h-9 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap cursor-pointer transition-opacity hover:opacity-85 disabled:opacity-50"
                       style={{
-                        backgroundColor: 'var(--color-bg-primary)',
-                        borderColor: 'var(--color-border)',
+                        backgroundColor: 'var(--color-raised)',
+                        borderColor: 'var(--color-outline)',
                         color: 'var(--color-text-primary)',
                       }}
                     >
@@ -298,8 +312,8 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                     onClick={() => openSubView('email')}
                     className="flex-1 min-h-9 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap cursor-pointer transition-opacity hover:opacity-85"
                     style={{
-                      backgroundColor: 'var(--color-bg-primary)',
-                      borderColor: 'var(--color-border)',
+                      backgroundColor: 'var(--color-raised)',
+                      borderColor: 'var(--color-outline)',
                       color: 'var(--color-text-primary)',
                     }}
                   >
@@ -315,7 +329,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
             <span
-              className="text-xs font-bold uppercase tracking-wider block"
+              className="text-sm font-bold block"
               style={{ color: 'var(--color-text-primary)' }}
             >
               Yhdistä toinen laite
@@ -345,10 +359,10 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                 placeholder="Esim. 123-456"
                 value={codeInput}
                 onChange={(e) => setCodeInput(e.target.value)}
-                className="flex-1 min-w-0 min-h-9 px-3 py-1.5 rounded-lg text-base sm:text-xs font-mono border focus:border-[var(--color-accent)]"
+                className="flex-1 min-w-0 min-h-9 px-3 py-1.5 rounded-lg text-base sm:text-xs font-mono border focus:border-[var(--color-link)]"
                 style={{
-                  backgroundColor: 'var(--color-bg-primary)',
-                  borderColor: 'var(--color-border)',
+                  backgroundColor: 'var(--color-raised)',
+                  borderColor: 'var(--color-outline)',
                   color: 'var(--color-text-primary)',
                 }}
               />
@@ -356,7 +370,11 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
                 type="submit"
                 disabled={isLoading || !codeInput.trim()}
                 className="min-h-9 px-3 py-1.5 rounded-lg border-none text-xs font-semibold cursor-pointer shrink-0 transition-opacity hover:opacity-90 disabled:opacity-50"
-                style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
+                style={
+                  codeInput.trim()
+                    ? { backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }
+                    : EMPTY_FIELD_ACTION_STYLE
+                }
               >
                 {isLoading ? 'Yhdistetään...' : 'Yhdistä'}
               </button>
@@ -369,20 +387,22 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
           >
             {sessionCount > 1 && (
               <MenuRow
-                icon={UnlinkIcon}
+                icon={UnlinkDeviceIcon}
                 label="Irrota tämä laite"
                 onClick={() => openSubView('confirmUnlink')}
+                signsOut
               />
             )}
             {isLoggedIn && (
               <MenuRow
-                icon={TabletSmartphoneIcon}
+                icon={OtherDevicesIcon}
                 label="Poista muut laitteet"
                 onClick={() => openSubView('confirmRemoveOthers')}
+                signsOut
               />
             )}
             <MenuRow
-              icon={TrashIcon}
+              icon={ResetIcon}
               label="Nollaa tämän laitteen pelitiedot"
               onClick={() => openSubView('confirmReset')}
               destructive

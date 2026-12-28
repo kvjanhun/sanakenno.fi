@@ -1,3 +1,5 @@
+import { THEME_IDS, type ThemeId } from '../packages/shared/src/auth-types.js';
+
 export interface ScreenshotTarget {
   name: string;
   width: number;
@@ -101,8 +103,23 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   mob('mobile-puzzle-words-light', 'view-puzzle-words-light'),
 ];
 
+const PALETTE_ARG = /^--palette=/i;
+
+/** The palette given as `--palette=<id>`, or undefined for the app's default. */
+export function selectScreenshotPalette(rawArgs: readonly string[] = []): ThemeId | undefined {
+  const value = rawArgs
+    .find((arg) => PALETTE_ARG.test(arg))
+    ?.replace(PALETTE_ARG, '')
+    .toLowerCase();
+  if (value === undefined) return undefined;
+  const id = THEME_IDS.find((known) => known === value);
+  if (!id) throw new Error(`Unknown palette "${value}". Use one of: ${THEME_IDS.join(', ')}`);
+  return id;
+}
+
 export function selectScreenshotTargets(rawArgs: readonly string[] = []): ScreenshotTarget[] {
   const tokens = rawArgs
+    .filter((arg) => !PALETTE_ARG.test(arg))
     .flatMap((arg) => arg.replace(/^--(?:only|targets)=/i, '').split(','))
     .map((s) => s.trim().toLowerCase())
     .filter((s) => s.length > 0 && s !== '--');
@@ -161,7 +178,7 @@ function openDialogScript(ariaLabel: string, extraAfterOpen = ''): string {
   })()`;
 }
 
-export function buildTargetActionSteps(action?: string): TargetEvalStep[] {
+export function buildTargetActionSteps(action?: string, palette?: ThemeId): TargetEvalStep[] {
   if (!action) return [];
   const steps: TargetEvalStep[] = [];
 
@@ -377,7 +394,7 @@ export function buildTargetActionSteps(action?: string): TargetEvalStep[] {
     steps.push({ expression: cmds[key] ?? cmds.letter!, awaitPromise: false, delayAfterMs: 350 });
   } else if (action.startsWith('view-celebration')) {
     const type = action.includes('taysikenno') ? 'taysikenno' : 'nohint-allistyttava';
-    const paletteArg = action.includes('meri') ? `, 'meri'` : '';
+    const paletteArg = !palette && action.includes('meri') ? `, 'meri'` : '';
     steps.push({
       expression: `(async () => {
         window.sanakennoCelebrate?.('${type}'${paletteArg});

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { deriveHintData } from '../../packages/shared/src/hint-data.js';
 import { HintMatrixTable } from '../../packages/web/src/features/gameplay/HintMatrixTable.js';
@@ -85,6 +85,86 @@ describe('HintMatrixTable (Behavior & Omitted Empty Columns)', () => {
     const rows = container.querySelectorAll('tbody tr');
     expect(rows[1]!.querySelectorAll('td')[0]).toHaveTextContent('L');
     expect(rows[1]!.querySelectorAll('td')[1]).toHaveTextContent('✓');
+  });
+
+  it('marks a cell only when its last word is found and the lengths are open (Spec 96)', () => {
+    const table = (foundWords: string[], isRevealed: boolean) => (
+      <HintMatrixTable
+        data={deriveHintData(
+          {
+            word_count: 3,
+            pangram_count: 0,
+            by_letter: { k: 2, l: 1 },
+            by_length: { '4': 2, '6': 1 },
+            matrix: { k: { '4': 2 }, l: { '6': 1 } },
+            pangram_details: [],
+            suffixes: {},
+          },
+          new Set(foundWords),
+          new Set(['a', 'e', 'i', 'k', 'l', 'n', 's']),
+        )}
+        activeLengths={[4, 6]}
+        activeLetters={['k', 'l']}
+        isRevealed={isRevealed}
+      />
+    );
+    /** The cells for four and six letters on each row: the words left, a found mark or a faint dot. */
+    const cells = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) =>
+          [...row.querySelectorAll('td')]
+            .slice(2)
+            .map((td) =>
+              within(td).queryByRole('img', { name: 'Kaikki löydetty' }) ? 'done' : td.textContent,
+            ),
+        );
+
+    const { rerender } = render(table(['kala'], true));
+    expect(cells()).toEqual([
+      ['1', '·'],
+      ['·', '1'],
+    ]);
+
+    rerender(table(['kala', 'kana'], true));
+    expect(cells()).toEqual([
+      ['done', '·'],
+      ['·', '1'],
+    ]);
+
+    rerender(table(['kala', 'kana', 'laakso'], false));
+    expect(cells()).toEqual([
+      ['·', '·'],
+      ['·', '·'],
+    ]);
+  });
+
+  it('shades a cell by the words left, at most as for six words', () => {
+    const data = deriveHintData(
+      {
+        word_count: 16,
+        pangram_count: 0,
+        by_letter: { k: 16 },
+        by_length: { '4': 1, '5': 6, '6': 9 },
+        matrix: { k: { '4': 1, '5': 6, '6': 9 } },
+        pangram_details: [],
+        suffixes: {},
+      },
+      new Set(),
+      new Set(['a', 'e', 'i', 'k', 'l', 'n', 's']),
+    );
+    render(
+      <HintMatrixTable data={data} activeLengths={[4, 5, 6]} activeLetters={['k']} isRevealed />,
+    );
+    const shades = within(screen.getAllByRole('row')[1]!)
+      .getAllByText(/^[169]$/)
+      .map((cell) => [cell.textContent, cell.style.getPropertyValue('--words')]);
+    expect(shades).toEqual([
+      ['1', '1'],
+      ['6', '6'],
+      ['9', '6'],
+    ]);
   });
 
   it('masks matrix counts and invokes onUpgrade when unrevealed button is clicked', () => {

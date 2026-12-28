@@ -1,5 +1,14 @@
+import type { CSSProperties } from 'react';
+
 export type SyncSubViewMode =
   'email' | 'sent' | 'confirmUnlink' | 'confirmRemoveOthers' | 'confirmReset';
+
+/** The button that sends a field, while the field is empty. */
+export const EMPTY_FIELD_ACTION_STYLE: CSSProperties = {
+  backgroundColor: 'var(--color-action-empty)',
+  color: 'var(--color-on-action-empty)',
+  opacity: 'var(--opacity-action-empty)',
+};
 
 export interface SyncModalSubViewsProps {
   mode: SyncSubViewMode;
@@ -54,7 +63,7 @@ export function SyncModalSubViews({
         <div className="space-y-1.5">
           <label
             htmlFor="sync-email-input"
-            className="text-xs font-bold uppercase tracking-wider block"
+            className="text-sm font-bold block"
             style={{ color: 'var(--color-text-primary)' }}
           >
             Sähköpostiosoite
@@ -71,10 +80,10 @@ export function SyncModalSubViews({
             placeholder="nimi@esimerkki.fi"
             value={emailInput}
             onChange={(e) => onEmailInputChange(e.target.value)}
-            className="w-full min-h-10 px-3 py-2 rounded-lg text-base sm:text-sm border focus:border-[var(--color-accent)]"
+            className="w-full min-h-10 px-3 py-2 rounded-lg text-base sm:text-sm border focus:border-[var(--color-link)]"
             style={{
               backgroundColor: 'var(--color-bg-secondary)',
-              borderColor: 'var(--color-border)',
+              borderColor: 'var(--color-outline)',
               color: 'var(--color-text-primary)',
             }}
           />
@@ -86,7 +95,7 @@ export function SyncModalSubViews({
             className="min-h-9 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer inline-flex items-center justify-center"
             style={{
               backgroundColor: 'var(--color-bg-secondary)',
-              borderColor: 'var(--color-border)',
+              borderColor: 'var(--color-outline)',
               color: 'var(--color-text-primary)',
             }}
           >
@@ -96,7 +105,11 @@ export function SyncModalSubViews({
             type="submit"
             disabled={isLoading || !emailInput.trim()}
             className="min-h-9 px-3 py-1.5 rounded-lg border-none text-xs font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center"
-            style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
+            style={
+              emailInput.trim()
+                ? { backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }
+                : EMPTY_FIELD_ACTION_STYLE
+            }
           >
             {isLoading ? 'Lähetetään...' : 'Lähetä linkki'}
           </button>
@@ -116,7 +129,7 @@ export function SyncModalSubViews({
           type="button"
           onClick={onReturnToOptions}
           className="min-h-9 px-4 py-2 rounded-lg border-none text-xs font-semibold cursor-pointer inline-flex items-center justify-center"
-          style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
+          style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
         >
           Valmis
         </button>
@@ -147,7 +160,7 @@ export function SyncModalSubViews({
             className="min-h-9 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer inline-flex items-center justify-center"
             style={{
               backgroundColor: 'var(--color-bg-secondary)',
-              borderColor: 'var(--color-border)',
+              borderColor: 'var(--color-outline)',
               color: 'var(--color-text-primary)',
             }}
           >
@@ -159,8 +172,8 @@ export function SyncModalSubViews({
             disabled={isLoading}
             className="min-h-9 px-3 py-1.5 rounded-lg border-none text-xs font-semibold cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
             style={{
-              backgroundColor: 'var(--color-accent)',
-              color: 'var(--color-on-accent)',
+              backgroundColor: 'var(--color-sign-out-action)',
+              color: 'var(--color-on-sign-out-action)',
             }}
           >
             {isLoading ? 'Irrotetaan...' : 'Irrota tämä laite'}
@@ -205,7 +218,7 @@ export function SyncModalSubViews({
             className="min-h-9 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer inline-flex items-center justify-center"
             style={{
               backgroundColor: 'var(--color-bg-secondary)',
-              borderColor: 'var(--color-border)',
+              borderColor: 'var(--color-outline)',
               color: 'var(--color-text-primary)',
             }}
           >
@@ -217,8 +230,8 @@ export function SyncModalSubViews({
             disabled={isLoading}
             className="min-h-9 px-3 py-1.5 rounded-lg border-none text-xs font-semibold cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
             style={{
-              backgroundColor: 'var(--color-accent)',
-              color: 'var(--color-on-accent)',
+              backgroundColor: 'var(--color-sign-out-action)',
+              color: 'var(--color-on-sign-out-action)',
             }}
           >
             {isLoading ? 'Poistetaan...' : 'Poista muut laitteet'}
@@ -250,7 +263,7 @@ export function SyncModalSubViews({
           className="min-h-9 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer inline-flex items-center justify-center"
           style={{
             backgroundColor: 'var(--color-bg-secondary)',
-            borderColor: 'var(--color-border)',
+            borderColor: 'var(--color-outline)',
             color: 'var(--color-text-primary)',
           }}
         >

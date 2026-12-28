@@ -1,5 +1,15 @@
 [
   {
+    "version": "2026.12.9",
+    "date": "2026-12-28",
+    "changes": [
+      "Uusi monivärinen oletusteema",
+      "Matriisi-vihjeen uusi taustaväri kertoo sanojen määrän",
+      "Tasolistalla näkyy matka seuraavalle tasolle",
+      "Pieniä päivityksiä ulkoasuun"
+    ]
+  },
+  {
     "version": "2026.12.8",
     "date": "2026-12-27",
     "changes": [

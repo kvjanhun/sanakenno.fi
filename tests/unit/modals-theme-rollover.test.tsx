@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_THEME_ID,
@@ -49,7 +49,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
   });
 
   it('updates data-palette and data-theme DOM attributes and persists to localStorage keys', () => {
-    expect(document.documentElement.getAttribute('data-palette')).toBe('hehku');
+    expect(document.documentElement.getAttribute('data-palette')).toBe('moni');
     expect(document.documentElement.getAttribute('data-theme')).toBeNull();
 
     act(() => {
@@ -117,6 +117,28 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     expect(document.documentElement.getAttribute('data-theme')).toBeNull();
   });
 
+  it('offers "Monivärinen" next to the one-accent palettes in the same radio group', () => {
+    render(<SettingsModal show={true} onClose={() => {}} />);
+    const group = screen.getByRole('radiogroup', { name: 'Väriteema' });
+    const multi = within(group).getByRole('radio', { name: 'Monivärinen' });
+    expect(within(group).getAllByRole('radio')).toHaveLength(7);
+    expect(multi).toBeChecked();
+
+    fireEvent.click(within(group).getByRole('radio', { name: 'Hehku' }));
+    expect(multi).not.toBeChecked();
+    expect(document.documentElement.getAttribute('data-palette')).toBe('hehku');
+
+    fireEvent.click(multi);
+    expect(multi).toBeChecked();
+    expect(document.documentElement.getAttribute('data-palette')).toBe('moni');
+    expect(JSON.parse(getRawStorage(THEME_ID_STORAGE_KEY) ?? '""')).toBe('moni');
+
+    fireEvent.click(within(group).getByRole('radio', { name: 'Meri' }));
+    expect(multi).not.toBeChecked();
+    expect(document.documentElement.getAttribute('data-palette')).toBe('meri');
+    expect(JSON.parse(getRawStorage(THEME_ID_STORAGE_KEY) ?? '""')).toBe('meri');
+  });
+
   it('renders SettingsModal with single sync management button and dual cloud/device indicator', () => {
     useAuthStore.setState({ isLoggedIn: true });
     const onOpenSync = vi.fn();
@@ -179,7 +201,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     act(() => {
       vi.advanceTimersByTime(2_000);
     });
-    expect(screen.getByText('00:29:59')).toHaveStyle({ color: 'var(--color-accent)' });
+    expect(screen.getByText('00:29:59')).toHaveStyle({ color: 'var(--color-game)' });
 
     // Pause ticking when inactive
     rerender(<NextPuzzleCountdown active={false} />);
@@ -237,7 +259,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
       </div>,
     );
 
-    expect(screen.getByText('Pelattuja pelejä')).toBeInTheDocument();
+    expect(screen.getByText('Pelejä')).toBeInTheDocument(); // the default palette is "Monivärinen"
     expect(
       screen
         .getByRole('tablist', { name: 'Tilastojen välilehdet' })

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { APP_VERSION, type ThemePreference } from '@sanakenno/shared';
 import {
   ExternalLinkIcon,
@@ -13,6 +13,8 @@ import {
   UserRoundPenIcon,
   type IconProps,
 } from '../gameplay/icons.js';
+import { ColorIcon, pairIcons } from '../theme/ColorIcon.js';
+import { ModeIcon } from '../theme/ModeIcon.js';
 import { PaletteSwatches } from '../theme/ThemeSelector.js';
 import { usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
@@ -36,12 +38,15 @@ export interface SettingsModalProps {
 const THEME_CHOICES: readonly {
   id: ThemePreference;
   label: string;
-  icon: (props: IconProps) => React.JSX.Element;
+  icon: ComponentType<IconProps>;
 }[] = [
   { id: 'system', label: 'Automaattinen', icon: MonitorIcon },
   { id: 'light', label: 'Vaalea', icon: SunIcon },
   { id: 'dark', label: 'Tumma', icon: MoonIcon },
 ];
+
+const LicensesIcon = pairIcons(ScaleIcon, 'copyright', 24);
+const VersionHistoryIcon = pairIcons(HistoryIcon, 'clock', 24);
 
 /**
  * Render a settings menu modal containing appearance, countdown, sync, and privacy/license options.
@@ -96,10 +101,7 @@ export function SettingsModal({
     >
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <h3
-            className="text-xs font-bold tracking-wide uppercase"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
+          <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
             Ulkoasu
           </h3>
 
@@ -124,7 +126,6 @@ export function SettingsModal({
             >
               {THEME_CHOICES.map((choice) => {
                 const selected = choice.id === preference;
-                const Icon = choice.icon;
                 const isAuto = choice.id === 'system';
                 return (
                   <button
@@ -138,14 +139,17 @@ export function SettingsModal({
                       isAuto
                         ? 'col-span-2 @[17rem]:flex-[1.5_0_auto] px-2'
                         : '@[17rem]:flex-[1_0_auto] px-1.5'
-                    } flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]`}
+                    } flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]`}
                     style={{
-                      backgroundColor: selected ? 'var(--color-accent)' : 'var(--color-bg-primary)',
-                      borderColor: selected ? 'var(--color-accent-faded)' : 'var(--color-border)',
-                      color: selected ? 'var(--color-on-accent)' : 'var(--color-text-primary)',
+                      backgroundColor: selected ? 'var(--color-selected)' : 'var(--color-raised)',
+                      borderColor: selected
+                        ? 'var(--color-selected-border)'
+                        : 'var(--color-outline)',
+                      boxShadow: selected ? 'var(--shadow-selected)' : undefined,
+                      color: selected ? 'var(--color-on-selected)' : 'var(--color-text-primary)',
                     }}
                   >
-                    <Icon size={13} strokeWidth={2.5} className="shrink-0" />
+                    <ModeIcon mode={choice.id} line={choice.icon} />
                     <span>{choice.label}</span>
                   </button>
                 );
@@ -155,10 +159,7 @@ export function SettingsModal({
         </div>
 
         <div className="space-y-1.5">
-          <h3
-            className="text-xs font-bold tracking-wide uppercase"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
+          <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
             Synkronointi
           </h3>
           {syncSlot ?? (
@@ -207,11 +208,14 @@ export function SettingsModal({
                   style={{ color: 'var(--color-text-primary)' }}
                 >
                   <div className="w-4 h-4 flex items-center justify-center shrink-0">
-                    <SmartphoneIcon
+                    <ColorIcon
+                      line={SmartphoneIcon}
+                      flat="phone-android"
                       size={14}
+                      colorSize={19}
                       style={{
                         color:
-                          sessionCount > 1 ? 'var(--color-accent)' : 'var(--color-text-tertiary)',
+                          sessionCount > 1 ? 'var(--color-link)' : 'var(--color-text-tertiary)',
                       }}
                     />
                   </div>
@@ -240,8 +244,8 @@ export function SettingsModal({
                 onClick={onOpenSync}
                 className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg font-semibold text-xs cursor-pointer border-none"
                 style={{
-                  backgroundColor: 'var(--color-accent)',
-                  color: 'var(--color-on-accent)',
+                  backgroundColor: 'var(--color-action)',
+                  color: 'var(--color-on-action)',
                 }}
               >
                 <LinkIcon size={13} />
@@ -258,7 +262,7 @@ export function SettingsModal({
         >
           <PrivacySection />
 
-          <Collapsible icon={ScaleIcon} title="Lisenssit">
+          <Collapsible icon={LicensesIcon} title="Lisenssit">
             <div id="settings-licenses-panel" className="space-y-2">
               <p className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
                 Sanakenno käyttää seuraavia avoimen lähdekoodin kirjastoja ja aineistoja:
@@ -291,7 +295,7 @@ export function SettingsModal({
                     </div>
                     <span
                       className="font-mono text-[7.5px] font-bold tracking-wide shrink-0"
-                      style={{ color: 'var(--color-accent)' }}
+                      style={{ color: 'var(--color-link)' }}
                     >
                       {entry.license}
                     </span>
@@ -302,7 +306,7 @@ export function SettingsModal({
           </Collapsible>
 
           <MenuRow
-            icon={HistoryIcon}
+            icon={VersionHistoryIcon}
             label="Versiohistoria"
             testId="open-version-history-button"
             onClick={onOpenVersionHistory}
@@ -321,18 +325,21 @@ export function SettingsModal({
               href="https://erez.ac"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
               style={{
-                backgroundColor: 'var(--color-bg-primary)',
-                borderColor: 'var(--color-border)',
+                backgroundColor: 'var(--color-raised)',
+                borderColor: 'var(--color-outline)',
                 color: 'var(--color-text-primary)',
               }}
             >
               <span className="flex items-center gap-2 min-w-0">
-                <UserRoundPenIcon
+                <ColorIcon
+                  line={UserRoundPenIcon}
+                  flat="globe"
                   size={16}
+                  colorSize={24}
                   className="shrink-0"
-                  style={{ color: 'var(--color-accent)' }}
+                  style={{ color: 'var(--color-icon)' }}
                 />
                 <span className="truncate">erez.ac</span>
               </span>
@@ -346,19 +353,15 @@ export function SettingsModal({
               href="https://github.com/kvjanhun/sanakenno.fi"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
               style={{
-                backgroundColor: 'var(--color-bg-primary)',
-                borderColor: 'var(--color-border)',
+                backgroundColor: 'var(--color-raised)',
+                borderColor: 'var(--color-outline)',
                 color: 'var(--color-text-primary)',
               }}
             >
               <span className="flex items-center gap-2 min-w-0">
-                <GitHubIcon
-                  size={16}
-                  className="shrink-0"
-                  style={{ color: 'var(--color-accent)' }}
-                />
+                <GitHubIcon size={16} className="shrink-0" style={{ color: 'var(--color-icon)' }} />
                 <span className="truncate">GitHub</span>
               </span>
               <ExternalLinkIcon

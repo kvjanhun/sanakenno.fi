@@ -1,5 +1,6 @@
+import type { CSSProperties } from 'react';
 import { UpgradeButton } from './HintParts.js';
-import type { DerivedHintData } from './hints.js';
+import { STRONGEST_SHADE_WORDS, type DerivedHintData } from './hints.js';
 
 export interface HintMatrixTableProps {
   data: DerivedHintData;
@@ -11,10 +12,15 @@ export interface HintMatrixTableProps {
 
 const FAINT = 'color-mix(in srgb, var(--color-text-tertiary) 30%, transparent)';
 
+/** Words left in the cell, for the shade behind the number. */
+const matrixCellStyle = (remaining: number): CSSProperties =>
+  ({ '--words': Math.min(remaining, STRONGEST_SHADE_WORDS) }) as CSSProperties;
+
 /**
  * 2D Matrix Table rendering starting letters, totals column, and word lengths.
  * When isRevealed is false (level 1), length columns render faint dots.
- * When isRevealed is true (level 2), all counts count down dynamically.
+ * When isRevealed is true (level 2), all counts count down dynamically, and a cell whose words are
+ * all found gets a dot. A cell that never had words keeps the faint dot.
  */
 export function HintMatrixTable({
   data,
@@ -67,7 +73,9 @@ export function HintMatrixTable({
                   style={{
                     ...colStyle,
                     color:
-                      isRevealed && !lenDone ? 'var(--color-accent)' : 'var(--color-text-tertiary)',
+                      isRevealed && !lenDone
+                        ? 'var(--color-matrix-length)'
+                        : 'var(--color-text-tertiary)',
                   }}
                 >
                   {len}
@@ -85,7 +93,7 @@ export function HintMatrixTable({
                 <td
                   className="text-left font-bold pl-1 py-[1px] w-[28px]"
                   style={{
-                    color: done ? 'var(--color-text-tertiary)' : 'var(--color-accent)',
+                    color: done ? 'var(--color-done)' : 'var(--color-matrix-label)',
                   }}
                 >
                   {letter.toUpperCase()}
@@ -94,14 +102,16 @@ export function HintMatrixTable({
                   className="text-right font-bold pr-2 py-[1px] w-[32px]"
                   style={{
                     borderRight: 'var(--border-width) solid var(--color-border)',
-                    color: done ? 'var(--color-text-tertiary)' : 'var(--color-text-primary)',
+                    color: done ? 'var(--color-done)' : 'var(--color-text-primary)',
                   }}
                 >
                   {done ? '✓' : totalLeft}
                 </td>
                 {activeLengths.map((len) => {
-                  const rem = data.matrix.cells[letter]?.[len]?.remaining ?? 0;
+                  const cell = data.matrix.cells[letter]?.[len];
+                  const rem = cell?.remaining ?? 0;
                   const show = isRevealed && rem > 0;
+                  const allFound = isRevealed && rem === 0 && (cell?.total ?? 0) > 0;
                   return (
                     <td
                       key={len}
@@ -112,7 +122,20 @@ export function HintMatrixTable({
                         fontWeight: show ? 600 : 400,
                       }}
                     >
-                      {show ? rem : '·'}
+                      {show ? (
+                        <span className="matrix-cell" style={matrixCellStyle(rem)}>
+                          {rem}
+                        </span>
+                      ) : allFound ? (
+                        <span
+                          role="img"
+                          aria-label="Kaikki löydetty"
+                          className="mx-auto block h-[5px] w-[5px] rounded-full"
+                          style={{ backgroundColor: 'var(--color-success)' }}
+                        />
+                      ) : (
+                        '·'
+                      )}
                     </td>
                   );
                 })}

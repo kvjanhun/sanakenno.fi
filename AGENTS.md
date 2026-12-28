@@ -66,7 +66,7 @@ pnpm run check:agent     # Full mechanical gate: typecheck + lint + test:arch + 
 pnpm run check:round     # Fast per-round gate: format + typecheck + lint + test:arch (pair with targeted vitest run)
 pnpm run test:arch       # Run architectural fitness tests only
 pnpm run test:unit       # Run Vitest unit + in-memory SQLite integration tests
-pnpm run screenshot      # Capture baseline desktop (1280px) & mobile (390px) screenshots (pass area/modal filters e.g. `settings sync` or `all`)
+pnpm run screenshot      # Capture baseline desktop (1280px) & mobile (390px) screenshots (pass area/modal filters e.g. `settings sync` or `all`, and `--palette=moni` for another palette)
 pnpm run db:seed         # Seed local development SQLite database
 pnpm run dev             # Start local Hono API (:3001) + Vite web (:5173)
 ```

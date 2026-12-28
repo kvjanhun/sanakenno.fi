@@ -3,11 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnnouncementBanner } from '../../packages/web/src/features/gameplay/AnnouncementBanner.js';
 import { MessageBar } from '../../packages/web/src/features/gameplay/MessageBar.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
+import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     act(() => {
+      usePaletteStore.getState().setLocal('meri');
       useUiStore.getState().resetUi();
     });
   });
@@ -63,12 +65,58 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     const banner = screen.getByTestId('announcement-banner');
     expect(banner).toHaveAttribute('data-announcement-kind', 'achievement');
     expect(banner.querySelector('polygon')).toBeInTheDocument();
+    expect(banner.style.getPropertyValue('--tone')).toBe('var(--color-tier-bronze)');
 
     expect(screen.getByTestId('announcement-title')).toHaveTextContent('Päivittäinen tapa');
     expect(screen.getByTestId('announcement-subtitle')).toHaveTextContent(
       'Uusi saavutus · 7 päivää',
     );
     expect(screen.getByTestId('announcement-tier-pill')).toHaveTextContent('Pronssi');
+  });
+
+  it('shows a bronze medal at 25% and a silver one at 50% in "Monivärinen" (Spec 93)', () => {
+    act(() => usePaletteStore.getState().setLocal('moni'));
+    render(<AnnouncementBanner />);
+    const medalAt = (pct: 25 | 50) => {
+      act(() => void window.sanakennoAnnounce!('milestone', pct));
+      const banner = screen.getByTestId('announcement-banner');
+      const medal = banner.querySelector('img')?.dataset.flat;
+      const title = screen.getByTestId('announcement-title').textContent;
+      fireEvent.click(banner);
+      return [title, medal];
+    };
+
+    expect(medalAt(25)).toEqual(['Omin avuin', 'medal-bronze']);
+    expect(medalAt(50)).toEqual(['Avuitta taitava', 'medal-silver']);
+  });
+
+  it('shows color icons instead of the medallion and the line star in "Monivärinen"', () => {
+    act(() => {
+      usePaletteStore.getState().setLocal('moni');
+      useUiStore.getState().enqueueAnnouncement({
+        kind: 'gameplay',
+        category: 'no_hint_milestone',
+        milestonePct: 50,
+        badgeText: '50 %',
+        title: 'Avuitta taitava',
+      });
+      useUiStore.getState().enqueueAnnouncement({
+        kind: 'achievement',
+        category: 'achievement_unlocked',
+        achievementId: 'streak',
+        title: 'Päivittäinen tapa',
+        subtitle: 'Uusi saavutus · 7 päivää',
+        tierKey: 'bronze',
+        tierName: 'Pronssi',
+      });
+    });
+    render(<AnnouncementBanner />);
+    const icon = () => screen.getByTestId('announcement-banner').querySelector('img');
+
+    expect(icon()).toHaveAttribute('data-flat', 'medal-silver');
+    fireEvent.click(screen.getByTestId('announcement-banner'));
+    expect(icon()).toHaveAttribute('data-flat', 'planner');
+    expect(screen.getByTestId('announcement-banner').querySelector('polygon')).toBeNull();
   });
 
   it('queues simultaneous announcements FIFO and promotes sequentially on click or timer expiry', () => {
@@ -117,6 +165,7 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
       useUiStore.getState().enqueueAnnouncement({
         kind: 'gameplay',
         category: 'no_hint_milestone',
+        milestonePct: 50,
         badgeText: '50 %',
         title: 'Avuitta taitava',
         subtitle: '50 % pisteistä ilman apuja!',

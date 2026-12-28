@@ -1,16 +1,40 @@
 import { useEffect } from 'react';
 import { getTierTextToken, getTierToken, HexagonMedallion } from '../modals/achievementIcons.js';
 import { triggerConsoleAnnouncement, type Announcement } from './announcements.js';
+import { IconTile } from '../theme/ColorIcon.js';
+import { NO_HINT_MEDALS } from '../theme/NoHintMark.js';
+import { toneStyle } from '../theme/tone.js';
 import { CircleStarIcon } from './icons.js';
 import { useUiStore } from './useUiStore.js';
 
-function renderGameplayIcon(
-  announcement: Extract<Announcement, { kind: 'gameplay' }>,
-): React.JSX.Element {
+function GameplayTile({
+  announcement,
+  tone,
+}: {
+  announcement: Extract<Announcement, { kind: 'gameplay' }>;
+  tone: string;
+}): React.JSX.Element {
   if (announcement.category === 'no_hint_milestone') {
-    return <CircleStarIcon size={17} strokeWidth={2.3} />;
+    return (
+      <IconTile
+        line={CircleStarIcon}
+        flat={NO_HINT_MEDALS[announcement.milestonePct]}
+        colorSize={30}
+        background="var(--color-announcement-tile)"
+        color={tone}
+        size={17}
+        strokeWidth={2.3}
+      />
+    );
   }
-  return <span className="text-sm font-bold leading-none">{announcement.badgeText ?? '★'}</span>;
+  return (
+    <div
+      className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+      style={{ background: 'var(--color-announcement-tile)', color: tone }}
+    >
+      <span className="text-sm font-bold leading-none">{announcement.badgeText ?? '★'}</span>
+    </div>
+  );
 }
 
 /**
@@ -37,21 +61,7 @@ export function AnnouncementBanner(): React.JSX.Element | null {
   if (!activeAnnouncement || showRanks) return null;
 
   const isAchievement = activeAnnouncement.kind === 'achievement';
-  const tone = isAchievement ? getTierToken(activeAnnouncement.tierKey) : 'var(--color-accent)';
-
-  const cardStyle: React.CSSProperties = isAchievement
-    ? {
-        background: `linear-gradient(90deg, color-mix(in srgb, ${tone} 14%, var(--color-bg-primary)) 0%, var(--color-bg-primary) 72%)`,
-        border: `var(--border-width) solid color-mix(in srgb, ${tone} 68%, var(--color-border))`,
-        borderLeft: `2.5px solid ${tone}`,
-        boxShadow: `0 4px 12px var(--color-button-shadow), 0 0 10px color-mix(in srgb, ${tone} 15%, transparent)`,
-      }
-    : {
-        background: `color-mix(in srgb, ${tone} 6%, var(--color-bg-primary))`,
-        border: `var(--border-width) solid color-mix(in srgb, ${tone} 42%, var(--color-border))`,
-        borderLeft: `2.5px solid ${tone}`,
-        boxShadow: '0 4px 12px var(--color-button-shadow)',
-      };
+  const tone = isAchievement ? getTierToken(activeAnnouncement.tierKey) : 'var(--color-success)';
 
   return (
     <div
@@ -77,8 +87,8 @@ export function AnnouncementBanner(): React.JSX.Element | null {
         data-announcement-category={activeAnnouncement.category}
         onClick={dismissAnnouncement}
         title="Sulje ilmoitus"
-        className="pointer-events-auto animate-announcement-in w-full rounded-xl px-3 py-2 flex items-center gap-2.5 text-left cursor-pointer"
-        style={cardStyle}
+        className="announcement-card pointer-events-auto animate-announcement-in w-full rounded-xl px-3 py-2 flex items-center gap-2.5 text-left cursor-pointer"
+        style={toneStyle(tone)}
       >
         {isAchievement ? (
           <HexagonMedallion
@@ -88,15 +98,7 @@ export function AnnouncementBanner(): React.JSX.Element | null {
             size={28}
           />
         ) : (
-          <div
-            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-            style={{
-              background: `color-mix(in srgb, ${tone} 16%, var(--color-bg-primary))`,
-              color: tone,
-            }}
-          >
-            {renderGameplayIcon(activeAnnouncement)}
-          </div>
+          <GameplayTile announcement={activeAnnouncement} tone={tone} />
         )}
 
         <div className="min-w-0 flex-1 leading-snug">
@@ -121,12 +123,8 @@ export function AnnouncementBanner(): React.JSX.Element | null {
         {isAchievement ? (
           <span
             data-testid="announcement-tier-pill"
-            className="shrink-0 text-xs font-bold px-2 py-0.5 rounded-md"
-            style={{
-              background: `color-mix(in srgb, ${tone} 18%, transparent)`,
-              color: getTierTextToken(activeAnnouncement.tierKey),
-              border: `var(--border-width) solid color-mix(in srgb, ${tone} 40%, transparent)`,
-            }}
+            className="tier-pill shrink-0 text-xs font-bold px-2 py-0.5 rounded-md"
+            style={{ color: getTierTextToken(activeAnnouncement.tierKey) }}
           >
             {activeAnnouncement.tierName}
           </span>

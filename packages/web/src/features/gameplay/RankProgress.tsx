@@ -1,6 +1,15 @@
 import { useEffect, useRef } from 'react';
-import { RANKS, noHintMilestoneStates, rankThresholds } from '@sanakenno/shared';
-import { ChevronDownIcon, CircleIcon, CircleOffIcon, CircleStarIcon } from './icons.js';
+import {
+  RANKS,
+  noHintMilestoneStates,
+  rankThresholds,
+  type NoHintMilestoneState,
+} from '@sanakenno/shared';
+import { NoHintMark, type NoHintMarkProps } from '../theme/NoHintMark.js';
+import { RankDot } from '../theme/RankDot.js';
+import { useMultiColor } from '../theme/usePaletteStore.js';
+import { ChevronDownIcon } from './icons.js';
+import { RankBarFill } from './RankBarFill.js';
 
 export interface RankProgressProps {
   score: number;
@@ -14,6 +23,12 @@ export interface RankProgressProps {
 
 const INTERMEDIATE_RANKS = [...RANKS].filter((r) => r.pct > 0 && r.pct < 100).reverse();
 
+const NO_HINT_STATE_TEXTS: Record<NoHintMarkProps['state'], string> = {
+  reached: 'Saavutettu',
+  lost: 'Ei enää saavutettavissa (avut käytössä)',
+  open: 'Tavoite ilman apuja',
+};
+
 export function RankProgress({
   score,
   maxScore,
@@ -24,8 +39,10 @@ export function RankProgress({
   hasUnlockedHints,
 }: RankProgressProps): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
+  const inColor = useMultiColor();
   const totalProgress = maxScore > 0 ? Math.min(100, Math.max(0, (score / maxScore) * 100)) : 0;
   const thresholds = rankThresholds(rank, maxScore);
+  const nextRank = thresholds.find((t) => t.points > score);
   const noHintMilestones = noHintMilestoneStates(scoreBeforeHints, maxScore);
   const currentNoHintMilestone = [...noHintMilestones].reverse().find((item) => item.unlocked);
   const currentNoHintText =
@@ -41,6 +58,11 @@ export function RankProgress({
   const noHintSummary = `Ilman apuja: ${
     noHintMilestones.filter((item) => item.unlocked).length
   } / ${noHintMilestones.length} saavutusta`;
+
+  const noHintState = ({ unlocked }: NoHintMilestoneState): NoHintMarkProps['state'] =>
+    unlocked ? 'reached' : hasUnlockedHints ? 'lost' : 'open';
+  const noHintTitle = (milestone: NoHintMilestoneState): string =>
+    `${milestone.name} (${milestone.pct}% pisteistä): ${NO_HINT_STATE_TEXTS[noHintState(milestone)]}`;
 
   useEffect(() => {
     if (!showRanks) return;
@@ -71,15 +93,17 @@ export function RankProgress({
           type="button"
           onClick={onToggleRanks}
           data-testid="rank-button"
-          className="flex items-center gap-1 pl-4.5 pr-3 py-1 text-sm rounded-full cursor-pointer border-none rank-pulse"
+          className={`flex items-center gap-1 ${inColor ? 'pl-3' : 'pl-4.5'} pr-3 py-1 text-sm rounded-full cursor-pointer border-none rank-pulse`}
           style={{
-            backgroundColor: 'var(--color-accent)',
-            color: 'var(--color-on-accent)',
+            backgroundColor: 'var(--color-rank-button)',
+            color: 'var(--color-on-rank-button)',
+            boxShadow: 'inset 0 0 0 var(--border-width) var(--color-rank-button-border)',
             fontWeight: 600,
             flexShrink: 0,
           }}
           aria-expanded={showRanks}
         >
+          <RankDot rank={rank} testId="rank-button-dot" className="mr-1" />
           <span>{rank}</span>
           <span
             aria-hidden="true"
@@ -99,9 +123,9 @@ export function RankProgress({
           style={{
             height: '15px',
             boxSizing: 'border-box',
-            backgroundColor: 'var(--color-bg-secondary)',
-            borderColor: 'var(--color-border)',
-            boxShadow: 'inset 0 1.5px 3px rgba(0, 0, 0, 0.12)',
+            backgroundColor: 'var(--color-rank-track)',
+            borderColor: 'var(--color-outline)',
+            boxShadow: 'var(--shadow-rank-track)',
           }}
           role="progressbar"
           aria-label="Pistetilanne"
@@ -109,16 +133,7 @@ export function RankProgress({
           aria-valuemin={0}
           aria-valuemax={maxScore}
         >
-          <div
-            className="h-full rounded-full transition-[width] duration-200 ease-out"
-            data-testid="rank-progress-fill"
-            style={{
-              width: `${totalProgress}%`,
-              background:
-                'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.08) 100%), var(--color-accent)',
-              boxShadow: '0 1px 2px rgba(0, 0, 0, 0.15)',
-            }}
-          />
+          <RankBarFill rank={rank} progress={totalProgress} />
 
           {INTERMEDIATE_RANKS.map((r) => {
             const isFilled = totalProgress > r.pct;
@@ -151,39 +166,25 @@ export function RankProgress({
             role="img"
             aria-label={noHintSummary}
           >
-            {noHintMilestones.map((ach) => {
-              const isReached = ach.unlocked;
-              const isLost = hasUnlockedHints && !isReached;
+            {noHintMilestones.map((milestone) => {
+              const state = noHintState(milestone);
               return (
                 <span
-                  key={ach.name}
-                  data-testid={`milestone-pip-${ach.pct}`}
-                  data-state={isReached ? 'reached' : isLost ? 'lost' : 'open'}
-                  title={`${ach.name} (${ach.pct}% pisteistä): ${
-                    isReached
-                      ? 'Saavutettu'
-                      : isLost
-                        ? 'Ei enää saavutettavissa (avut käytössä)'
-                        : 'Tavoite ilman apuja'
-                  }`}
+                  key={milestone.name}
+                  data-testid={`milestone-pip-${milestone.pct}`}
+                  data-state={state}
+                  title={noHintTitle(milestone)}
                   className="flex items-center justify-center transition-colors duration-200"
                   style={{
-                    width: '21px',
-                    height: '21px',
-                    color: isReached
-                      ? 'var(--color-accent)'
-                      : isLost
-                        ? 'color-mix(in srgb, var(--color-text-tertiary) 45%, transparent)'
-                        : 'var(--color-text-tertiary)',
+                    color:
+                      state === 'reached'
+                        ? 'var(--color-milestone)'
+                        : state === 'lost'
+                          ? 'color-mix(in srgb, var(--color-text-tertiary) 45%, transparent)'
+                          : 'var(--color-text-tertiary)',
                   }}
                 >
-                  {isReached ? (
-                    <CircleStarIcon size={21} strokeWidth={2.3} />
-                  ) : isLost ? (
-                    <CircleOffIcon size={20} strokeWidth={2.2} />
-                  ) : (
-                    <CircleIcon size={18} strokeWidth={2.2} />
-                  )}
+                  <NoHintMark pct={milestone.pct} state={state} size={22} />
                 </span>
               );
             })}
@@ -194,6 +195,7 @@ export function RankProgress({
       {showRanks && (
         <div
           data-testid="rank-thresholds-panel"
+          className="rank-panel"
           style={{
             position: 'absolute',
             top: '100%',
@@ -201,17 +203,14 @@ export function RankProgress({
             right: 0,
             zIndex: 20,
             background: 'var(--color-bg-primary)',
-            border: 'var(--border-width) solid var(--color-border)',
-            borderRadius: '0 0 10px 10px',
             marginTop: '0.35rem',
-            boxShadow: '0 4px 16px var(--color-button-shadow)',
             overflow: 'hidden',
           }}
         >
           <div
             data-testid="rank-panel-no-hints"
             style={{
-              borderBottom: 'var(--border-width) solid var(--color-border)',
+              borderBottom: 'var(--border-width) solid var(--color-outline)',
               padding: '0.65rem 0.85rem',
               background: 'var(--color-bg-secondary)',
             }}
@@ -233,58 +232,62 @@ export function RankProgress({
                 aria-label={noHintSummary}
               >
                 {noHintMilestones.map((milestone, index) => {
-                  const isReached = milestone.unlocked;
-                  const isLost = hasUnlockedHints && !isReached;
-                  const iconName = isReached ? 'circle-star' : isLost ? 'circle-off' : 'circle';
-                  const color = isReached
-                    ? 'var(--color-accent)'
-                    : isLost
-                      ? 'color-mix(in srgb, var(--color-text-tertiary) 40%, var(--color-bg-secondary))'
-                      : 'var(--color-text-tertiary)';
-
+                  const state = noHintState(milestone);
                   return (
                     <span
                       key={milestone.name}
                       data-testid={`milestone-pip-${milestone.pct}`}
-                      data-state={isReached ? 'reached' : isLost ? 'lost' : 'open'}
+                      data-state={state}
                       data-no-hint-indicator={index + 1}
-                      data-no-hint-state={isReached ? 'unlocked' : 'locked'}
-                      data-no-hint-icon={iconName}
-                      title={`${milestone.name} (${milestone.pct}% pisteistä): ${
-                        isReached
-                          ? 'Saavutettu'
-                          : isLost
-                            ? 'Ei enää saavutettavissa (avut käytössä)'
-                            : 'Tavoite ilman apuja'
-                      }`}
-                      className="flex h-7 w-7 items-center justify-center transition-colors duration-200"
-                      style={{ color }}
+                      data-no-hint-state={state === 'reached' ? 'unlocked' : 'locked'}
+                      title={noHintTitle(milestone)}
+                      className="flex items-center justify-center transition-colors duration-200"
+                      style={{
+                        color:
+                          state === 'reached'
+                            ? 'var(--color-milestone)'
+                            : state === 'lost'
+                              ? 'color-mix(in srgb, var(--color-text-tertiary) 40%, var(--color-bg-secondary))'
+                              : 'var(--color-text-tertiary)',
+                      }}
                     >
-                      {isReached ? (
-                        <CircleStarIcon size={26} strokeWidth={2.3} />
-                      ) : isLost ? (
-                        <CircleOffIcon size={26} strokeWidth={2.3} />
-                      ) : (
-                        <CircleIcon size={24} strokeWidth={2.3} />
-                      )}
+                      <NoHintMark pct={milestone.pct} state={state} size={28} />
                     </span>
                   );
                 })}
               </div>
             </div>
           </div>
-          <ul className="list-none p-0 m-0 text-sm space-y-1" style={{ padding: '0.5rem 0.75rem' }}>
+          <ul
+            className={`list-none p-0 m-0 text-sm ${inColor ? '' : 'space-y-1'}`}
+            style={{ padding: '0.5rem 0.75rem' }}
+          >
             {thresholds.map((t) => (
               <li
                 key={t.name}
-                className="flex justify-between"
+                className={`flex justify-between ${inColor ? '-mx-2 rounded-md px-2 py-0.5' : ''}`}
                 style={{
-                  color: t.isCurrent ? 'var(--color-accent)' : 'var(--color-text-primary)',
+                  backgroundColor: inColor && t.isCurrent ? 'var(--color-chip)' : undefined,
+                  color: t.isCurrent ? 'var(--color-rank-current)' : 'var(--color-text-primary)',
                   fontWeight: t.isCurrent ? 700 : 400,
                 }}
               >
-                <span>{t.name}</span>
-                <span>{t.points}</span>
+                <span className="flex items-center gap-2">
+                  <RankDot rank={t.name} testId="rank-dot" />
+                  {t.name}
+                </span>
+                <span className="tabular-nums">
+                  {t === nextRank && (
+                    <span
+                      data-testid="points-to-next-rank"
+                      className="mr-2.5 text-xs"
+                      style={{ color: 'var(--color-text-secondary)' }}
+                    >
+                      vielä {t.points - score} p.
+                    </span>
+                  )}
+                  {t.points}
+                </span>
               </li>
             ))}
           </ul>

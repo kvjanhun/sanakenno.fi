@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import type { ArchiveEntry, PlayerStats } from '@sanakenno/shared';
 import { ChevronLeftIcon, ChevronRightIcon } from '../gameplay/icons.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
+import { rankColor } from '../theme/rank-colors.js';
+import { useMultiColor } from '../theme/usePaletteStore.js';
 import {
   formatFinnishMonth,
   getArchivePlayStatus,
@@ -42,6 +44,7 @@ export function ArchiveCalendar({
   availableYearMonths,
   playerStats: propPlayerStats,
 }: ArchiveCalendarProps): React.JSX.Element {
+  const inColor = useMultiColor();
   const currentKey = `${yearMonth.year}-${String(yearMonth.monthIndex + 1).padStart(2, '0')}`;
   const currentIndex = availableYearMonths.indexOf(currentKey);
   const canGoPrev = currentIndex > 0;
@@ -174,12 +177,12 @@ export function ArchiveCalendar({
               className="h-9 rounded-lg flex flex-col items-center justify-center relative cursor-pointer border-none transition-colors"
               style={{
                 backgroundColor: isSelected
-                  ? 'color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-secondary))'
+                  ? 'var(--color-day-selected)'
                   : 'var(--color-bg-secondary)',
                 boxShadow: isSelected
-                  ? 'inset 0 0 0 var(--border-width-strong) var(--color-accent)'
+                  ? 'inset 0 0 0 var(--selected-ring-width) var(--color-action)'
                   : entry.is_today
-                    ? 'inset 0 0 0 var(--border-width) color-mix(in srgb, var(--color-accent) 60%, transparent)'
+                    ? 'inset 0 0 0 var(--border-width) var(--color-today-ring)'
                     : isCurrent
                       ? 'inset 0 0 0 var(--border-width) var(--color-border)'
                       : undefined,
@@ -189,7 +192,7 @@ export function ArchiveCalendar({
                 className="text-xs leading-none tabular-nums"
                 style={{
                   fontWeight: isSelected || entry.is_today ? 700 : 500,
-                  color: entry.is_today ? 'var(--color-accent)' : 'var(--color-text-primary)',
+                  color: entry.is_today ? 'var(--color-link)' : 'var(--color-text-primary)',
                 }}
               >
                 {d}
@@ -198,11 +201,13 @@ export function ArchiveCalendar({
               <span className="h-2 flex items-center justify-center mt-0.5">
                 {status.played && (
                   <span
-                    className="w-1.5 h-1.5 rounded-full"
+                    className={`rounded-full ${inColor ? 'w-4 h-1' : 'w-1.5 h-1.5'}`}
                     style={{
-                      backgroundColor: status.isFullBoard
-                        ? 'var(--color-accent)'
-                        : 'var(--color-text-tertiary)',
+                      backgroundColor: inColor
+                        ? rankColor(status.rank ?? '')
+                        : status.isFullBoard
+                          ? 'var(--color-game)'
+                          : 'var(--color-text-tertiary)',
                     }}
                     title={status.rank ?? undefined}
                   />

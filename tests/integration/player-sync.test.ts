@@ -460,14 +460,14 @@ describe('Player Auth & Cross-Device Sync (Kysely + Hono integration)', () => {
       expect(record?.played_at_date).toBe('2026-04-10');
     });
 
-    it('stores and syncs player preferences with last-write-wins updated_at timestamp', async () => {
+    it('brings preferences saved on one device to another device of the same player', async () => {
       const player = await createPlayer();
       const headers = { Authorization: `Bearer ${player.token}` };
 
       const prefRes = await harness.client.api.player.sync.preferences.$post(
         {
           json: {
-            themeId: 'metsa',
+            themeId: 'moni',
             themePreference: 'dark',
             updated_at: '2026-04-10T12:00:00.000Z',
           },
@@ -476,11 +476,18 @@ describe('Player Auth & Cross-Device Sync (Kysely + Hono integration)', () => {
       );
       expect(prefRes.status).toBe(200);
 
-      const pullRes = await harness.client.api.player.sync.$get({}, { headers });
+      const pairRes = await harness.client.api.player.auth.transfer.use.$post({
+        json: { token: player.player_key },
+      });
+      const secondDevice = (await pairRes.json()) as { token: string };
+      const pullRes = await harness.client.api.player.sync.$get(
+        {},
+        { headers: { Authorization: `Bearer ${secondDevice.token}` } },
+      );
       const data = (await pullRes.json()) as {
         preferences: { themeId: string; themePreference: string };
       };
-      expect(data.preferences.themeId).toBe('metsa');
+      expect(data.preferences.themeId).toBe('moni');
       expect(data.preferences.themePreference).toBe('dark');
     });
   });

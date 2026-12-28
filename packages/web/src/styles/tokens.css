@@ -21,11 +21,12 @@
 /*                                                                          */
 /* Two dimensions of variation:                                             */
 /*   - data-theme:   light | dark   (explicit) or system (media query)      */
-/*   - data-palette: hehku | meri | metsa | yo | aamu | mono                */
+/*   - data-palette: hehku | meri | metsa | yo | aamu | mono | moni         */
 /*                                                                          */
 /* Neutral tokens (text, bg, border, hex cells) vary only by theme.         */
 /* Accent tokens (accent / accent-faded / on-accent) vary by both. Bright   */
 /* dark-mode accents take dark on-accent text to stay above 4.5:1.          */
+/* Components use the color roles below the palettes, never the accent.     */
 /* ------------------------------------------------------------------------ */
 
 /* Light neutrals (default) */
@@ -36,18 +37,29 @@
   --color-text-tertiary: #6b6b6b;
   --color-bg-primary: #ffffff;
   --color-bg-secondary: #f5f5f5;
+  --matrix-shade: 10%; /* hint matrix: the shade before the 6% that each word adds */
   --color-bg-surface: #ffffff;
   --color-border: #e0e0e0;
   --color-hex-hi: #fbfbfb;
   --color-hex-lo: #ececec;
   --color-hex-stroke: #e0e0e0;
   --color-button-shadow: #1a1a1a26;
+  --color-message-ok: #dcf3e2;
+  --color-on-message-ok: #1b7a3a;
+  --color-message-special: #ffd6b0;
+  --color-on-message-special: #8a3800;
+  --color-message-notice: #ffedb8;
+  --color-on-message-notice: #7a5300;
+  --color-message-error: #fde2e2;
+  --color-on-message-error: #b91c1c;
+  --color-refound: #ffd54a; /* a found word that is submitted again, the same in dark */
+  --color-on-refound: #1a1a1a;
   --color-on-accent: #ffffff;
   --color-error: #dc2626;
   --color-on-error: #ffffff;
   --color-on-tier: #ffffff;
   --color-rank-notch: color-mix(in srgb, var(--color-text-primary) 28%, transparent);
-  --color-rank-notch-filled: color-mix(in srgb, var(--color-on-accent) 60%, transparent);
+  --color-rank-notch-filled: color-mix(in srgb, var(--color-on-progress) 60%, transparent);
 
   /* Achievement tier tokens */
   --color-tier-bronze: #b45309;
@@ -94,17 +106,26 @@
     --color-text-tertiary: #959595;
     --color-bg-primary: #1a1a1a;
     --color-bg-secondary: #252525;
+    --matrix-shade: 15%;
     --color-bg-surface: #252525;
     --color-border: #3a3a3a;
     --color-hex-hi: #343434;
     --color-hex-lo: #252525;
     --color-hex-stroke: #3e3e3e;
     --color-button-shadow: #0000005c;
+    --color-message-ok: #1d3a28;
+    --color-on-message-ok: #63d488;
+    --color-message-special: #5a3512;
+    --color-on-message-special: #ffb575;
+    --color-message-notice: #453815;
+    --color-on-message-notice: #ffd766;
+    --color-message-error: #4a2327;
+    --color-on-message-error: #ff9d9d;
     --color-error: #f87171;
     --color-on-error: #1a1a1a;
     --color-on-tier: #1a1a1a;
     --color-rank-notch: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
-    --color-rank-notch-filled: color-mix(in srgb, var(--color-on-accent) 55%, transparent);
+    --color-rank-notch-filled: color-mix(in srgb, var(--color-on-progress) 55%, transparent);
     /* Achievement tier tokens */
     --color-tier-bronze: #e08a3c;
     --color-tier-silver: #7c93b2;
@@ -130,17 +151,26 @@
   --color-text-tertiary: #959595;
   --color-bg-primary: #1a1a1a;
   --color-bg-secondary: #252525;
+  --matrix-shade: 15%;
   --color-bg-surface: #252525;
   --color-border: #3a3a3a;
   --color-hex-hi: #343434;
   --color-hex-lo: #252525;
   --color-hex-stroke: #3e3e3e;
   --color-button-shadow: #0000005c;
+  --color-message-ok: #1d3a28;
+  --color-on-message-ok: #63d488;
+  --color-message-special: #5a3512;
+  --color-on-message-special: #ffb575;
+  --color-message-notice: #453815;
+  --color-on-message-notice: #ffd766;
+  --color-message-error: #4a2327;
+  --color-on-message-error: #ff9d9d;
   --color-error: #f87171;
   --color-on-error: #1a1a1a;
   --color-on-tier: #1a1a1a;
   --color-rank-notch: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
-  --color-rank-notch-filled: color-mix(in srgb, var(--color-on-accent) 55%, transparent);
+  --color-rank-notch-filled: color-mix(in srgb, var(--color-on-progress) 55%, transparent);
   /* Achievement tier tokens */
   --color-tier-bronze: #e08a3c;
   --color-tier-silver: #7c93b2;
@@ -162,7 +192,7 @@
 /* they win when both apply.                                                */
 /* ------------------------------------------------------------------------ */
 
-/* hehku — warm ember (default) */
+/* hehku — warm ember */
 [data-palette='hehku'] {
   --color-accent: #ff643e;
   --color-accent-faded: #ffb2a0;
@@ -268,12 +298,321 @@
     --color-accent: #f3f4f6;
     --color-accent-faded: #4b5563;
     --color-on-accent: #000000;
+    --matrix-shade: 2%; /* near white shades faster than the other accents */
   }
 }
 [data-theme='dark'][data-palette='mono'] {
   --color-accent: #f3f4f6;
   --color-accent-faded: #4b5563;
   --color-on-accent: #000000;
+  --matrix-shade: 2%;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Color roles — what components use. In a one-accent palette every role is */
+/* the accent or a tint of it, so a palette only has to set the accent.     */
+/* A palette with several colors sets the roles themselves.                 */
+/* `--color-accent` and `--color-on-accent` are for @sanakenno/admin only.  */
+/* ------------------------------------------------------------------------ */
+:root {
+  /* What the player presses, and text that is a link or a highlighted value */
+  --color-action: var(--color-accent);
+  --color-on-action: var(--color-on-accent);
+  --color-action-border: var(--color-accent-faded);
+  --color-link: var(--color-accent);
+  --color-selected: var(--color-accent);
+  --color-on-selected: var(--color-on-accent);
+  --color-selected-border: var(--color-accent-faded);
+  --color-day-selected: color-mix(in srgb, var(--color-action) 16%, var(--color-bg-secondary));
+
+  /* The game: center cell and its letter elsewhere */
+  --color-center: var(--color-accent);
+  --color-on-center: var(--color-on-accent);
+  --color-center-tile: var(--color-accent);
+  --color-on-center-tile: var(--color-on-accent);
+  --color-game: var(--color-accent);
+  --color-hint: var(--color-accent);
+
+  /* Progress */
+  --color-progress: var(--color-accent);
+  --color-on-progress: var(--color-on-accent);
+  --color-milestone: var(--color-accent);
+  --color-rank-button: var(--color-accent);
+  --color-on-rank-button: var(--color-on-accent);
+  --color-rank-button-border: transparent;
+  --color-rank-current: var(--color-accent);
+  --color-meter: var(--color-accent);
+
+  /* The bar, the dot and the celebration glow of each rank, by the rank's limit in percent.
+     Never for text. */
+  --color-rank-0: var(--color-progress);
+  --color-rank-2: var(--color-progress);
+  --color-rank-10: var(--color-progress);
+  --color-rank-20: var(--color-progress);
+  --color-rank-40: var(--color-progress);
+  --color-rank-55: var(--color-progress);
+  --color-rank-70: var(--color-progress);
+  --color-rank-100: var(--color-progress);
+
+  /* Cards, pills, headings and single-color icons */
+  --color-heading: var(--color-accent);
+  --color-icon: var(--color-accent);
+  --color-panel: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-primary));
+  --color-panel-header: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-secondary));
+  --color-panel-border: color-mix(in srgb, var(--color-accent) 22%, var(--color-border));
+  --color-badge: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-primary));
+  --color-badge-soft: color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-primary));
+  --color-on-badge: var(--color-accent);
+
+  /* Surfaces: the grey steps and outlines of cards, pills, buttons, tabs, rows and bars */
+  --color-outline: var(--color-border);
+  --color-outline-open: color-mix(in srgb, var(--color-link) 55%, var(--color-border));
+  --color-raised: var(--color-bg-primary); /* on a grey card */
+  --color-float: var(--color-bg-surface); /* hint bubble, and announcements in moni */
+  --color-chip: var(--color-bg-primary); /* a small pill on the page background */
+  --color-modal-header: var(--color-bg-secondary);
+  --color-modal-header-hover: var(--color-bg-primary);
+  --color-track: var(--color-bg-primary);
+  --color-rank-track: var(--color-bg-secondary);
+  --color-mark-open: var(--color-border);
+  --color-button-plain: transparent; /* "Takaisin" beside a filled button */
+  --color-action-soft: var(--color-bg-secondary);
+  --color-danger-soft: var(--color-bg-primary);
+  --color-sign-out: var(--color-text-primary);
+  --color-sign-out-icon: var(--color-icon);
+  --color-sign-out-action: var(--color-action);
+  --color-on-sign-out-action: var(--color-on-action);
+  --color-tier-pill: transparent; /* under the tint of a tier's pill */
+  --color-action-empty: var(--color-action); /* sends a field that is still empty */
+  --color-on-action-empty: var(--color-on-action);
+  --opacity-action-empty: 0.5;
+  --shadow-track: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+  --shadow-rank-track: inset 0 1.5px 3px rgba(0, 0, 0, 0.12);
+
+  /* Shadow of the keys, and shading of the filled part of bars, the same in every palette */
+  --shadow-key:
+    0 2px 5px -4px var(--color-button-shadow), 0 10px 20px -16px var(--color-button-shadow);
+  --shading-bar: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+  --shadow-bar: 0 1px 2px rgba(0, 0, 0, 0.15);
+
+  /* The circles for "Vaalea", "Tumma" and "Automaattinen", the same in both schemes */
+  --color-mode-light: #ffffff;
+  --color-mode-dark: #1a1a1a;
+  --color-mode-edge: #7f8692;
+
+  --shadow-selected: none;
+  --selected-ring-width: var(--border-width-strong);
+
+  /* Game view: found words and hints. Messages have the same colors in every palette, above. */
+  --color-success: var(--color-link);
+  --color-announcement-tile: color-mix(in srgb, var(--color-success) 16%, var(--color-bg-primary));
+  --color-done: var(--color-text-tertiary); /* nothing left to find in a hint */
+  --color-clue: var(--color-hint);
+  --color-matrix-label: var(--color-hint);
+  --color-matrix-length: var(--color-hint);
+  --color-puzzle-number: var(--color-game);
+  --color-found-pangram: var(--color-bg-secondary);
+  --color-on-found-pangram: var(--color-text-primary);
+  --color-upgrade: var(--color-bg-primary); /* opens the word lengths in the matrix */
+  --color-on-upgrade: var(--color-link);
+  --color-upgrade-border: var(--color-link);
+
+  /* Archive, statistics, achievements and Peliohjeet */
+  --color-value: var(--color-link); /* a highlighted number, or the rank of a day */
+  --color-today-ring: color-mix(in srgb, var(--color-action) 60%, transparent);
+  --color-revealed: var(--color-link); /* the eye beside a day whose answers were shown */
+  --color-word-pangram: color-mix(in srgb, var(--color-game) 10%, var(--color-bg-secondary));
+  --color-word-pangram-missed: var(--color-word-pangram);
+  --color-word-pangram-border: color-mix(in srgb, var(--color-game) 40%, var(--color-border));
+  --color-on-word-pangram: var(--color-text-primary);
+  --color-points: var(--color-badge);
+  --color-points-pangram: var(--color-badge);
+}
+
+/* ------------------------------------------------------------------------ */
+/* moni — several colors, each with one job (PROJECT_MAP.md lists them), on  */
+/* grey steps without outlines. Must come AFTER the roles it overrides.     */
+/* tests/unit/multi-color-contrast.test.ts guards the pairs.                */
+/* ------------------------------------------------------------------------ */
+[data-palette='moni'] {
+  --color-bg-secondary: #f3f4f7;
+  --color-raised: #ffffff;
+  --color-float: #ffffff;
+  --color-chip: #f3f4f7;
+  --color-track: #e9ebf0;
+  --color-mark-open: #c6cbd5;
+  --color-action-soft: #e6edfd;
+  --color-danger-soft: #fdeaea;
+  --color-error: #c81e1e;
+
+  --color-outline: transparent;
+  --color-outline-open: transparent;
+  --color-modal-header: var(--color-bg-primary);
+  --color-modal-header-hover: var(--color-bg-secondary);
+  --color-rank-track: var(--color-track);
+  --color-button-plain: var(--color-bg-secondary);
+  --color-sign-out: var(--color-error);
+  --color-sign-out-icon: var(--color-error);
+  --color-sign-out-action: var(--color-error);
+  --color-on-sign-out-action: var(--color-on-error);
+  --color-tier-pill: var(--color-bg-primary);
+  --color-action-empty: var(--color-track);
+  --color-on-action-empty: var(--color-text-secondary);
+  --opacity-action-empty: 1;
+  --shadow-track: none;
+  --shadow-rank-track: none;
+  --shadow-float: 0 0 0 0.5px var(--color-border), 0 10px 30px var(--color-button-shadow);
+  --shadow-selected: inset 0 0 0 calc(1.5px - var(--border-width)) var(--color-selected-border);
+  --selected-ring-width: 1.5px;
+
+  --color-success: #1b7a3a;
+  --color-done: var(--color-success);
+  --color-clue: #6a45c9;
+  --color-matrix-label: var(--color-text-primary);
+  --color-matrix-length: var(--color-text-secondary);
+  --color-puzzle-number: var(--color-text-secondary);
+  --color-found-pangram: var(--color-message-special);
+  --color-on-found-pangram: var(--color-on-message-special);
+  --color-announcement-tile: var(--color-message-ok);
+  --color-upgrade: var(--color-action);
+  --color-on-upgrade: var(--color-on-action);
+  --color-upgrade-border: var(--color-action);
+
+  --color-value: var(--color-text-primary);
+  --color-today-ring: transparent;
+  --color-revealed: var(--color-text-secondary);
+  --color-word-pangram: var(--color-found-pangram);
+  --color-word-pangram-missed: var(--color-bg-secondary);
+  --color-word-pangram-border: transparent;
+  --color-on-word-pangram: var(--color-on-found-pangram);
+  --color-points: var(--color-raised);
+  --color-points-pangram: var(--color-found-pangram);
+
+  --color-tier-bronze: #bd6a2a;
+  --color-tier-silver: #75849b;
+  --color-tier-gold: #b67800;
+
+  --color-accent: #1f5ae0;
+  --color-accent-faded: var(--color-accent);
+  --color-on-accent: #ffffff;
+  --color-action: #1f5ae0;
+  --color-on-action: #ffffff;
+  --color-action-border: var(--color-action);
+  --color-meter: var(--color-tier-gold);
+  --color-link: #1f5ae0;
+  --color-hint: #4a5975;
+  --color-game: #b84a00;
+
+  /* White on this orange is 3.3:1: only for the large center letter */
+  --color-center: #e8650c;
+  --color-on-center: #ffffff;
+  --color-center-tile: #c65000;
+  --color-on-center-tile: #ffffff;
+  --color-progress: #e8650c;
+  --color-on-progress: #ffffff;
+  --color-milestone: var(--color-game);
+
+  --color-rank-button: var(--color-chip);
+  --color-on-rank-button: var(--color-text-primary);
+  --color-rank-current: var(--color-text-primary);
+
+  --color-rank-0: #7b8494;
+  --color-rank-2: #1f7ae0;
+  --color-rank-10: #0d9488;
+  --color-rank-20: #2e8b3d;
+  --color-rank-40: #d63a9b;
+  --color-rank-55: #cf2233;
+  --color-rank-70: #dd5b00;
+  --color-rank-100: #8b3fd9;
+
+  --color-selected: color-mix(in srgb, var(--color-action) 12%, var(--color-bg-primary));
+  --color-on-selected: var(--color-text-primary);
+  --color-selected-border: var(--color-action);
+  --color-day-selected: var(--color-selected);
+
+  --color-heading: var(--color-text-primary);
+  --color-icon: var(--color-hint);
+  --color-panel: var(--color-raised);
+  --color-panel-header: var(--color-bg-secondary);
+  --color-panel-border: var(--color-outline);
+  --color-badge: color-mix(in srgb, var(--color-action) 12%, var(--color-bg-primary));
+  --color-badge-soft: var(--color-badge);
+  --color-on-badge: var(--color-link);
+}
+@media (prefers-color-scheme: dark) {
+  [data-palette='moni']:not([data-theme='light']) {
+    --color-bg-secondary: #262729;
+    --color-raised: #37393d;
+    --color-float: #2e3034;
+    --color-chip: #37393d;
+    --color-track: #3a3c40;
+    --color-mark-open: #55585f;
+    --color-action-soft: #22324f;
+    --color-danger-soft: #42262a;
+    --color-error: #f98080;
+
+    --color-success: #63d488;
+    --color-clue: #b39bff;
+
+    --color-tier-bronze: #e08a3c;
+    --color-tier-silver: #93a5bf;
+    --color-tier-gold: #facc15;
+
+    --color-accent: #5fb0ff;
+    --color-on-accent: #1a1a1a;
+    --color-action: #2b69ea;
+    --color-link: #5fb0ff;
+    --color-hint: #b9bec7;
+    --color-game: #ff9147;
+
+    --color-rank-0: #8f97a6;
+    --color-rank-2: #3d95f5;
+    --color-rank-10: #1fb5a5;
+    --color-rank-20: #3fae52;
+    --color-rank-40: #ee6fc0;
+    --color-rank-55: #f0525f;
+    --color-rank-70: #ff8c3a;
+    --color-rank-100: #a968f0;
+  }
+}
+[data-theme='dark'][data-palette='moni'] {
+  --color-bg-secondary: #262729;
+  --color-raised: #37393d;
+  --color-float: #2e3034;
+  --color-chip: #37393d;
+  --color-track: #3a3c40;
+  --color-mark-open: #55585f;
+  --color-action-soft: #22324f;
+  --color-danger-soft: #42262a;
+  --color-error: #f98080;
+
+  --color-success: #63d488;
+  --color-clue: #b39bff;
+
+  --color-tier-bronze: #e08a3c;
+  --color-tier-silver: #93a5bf;
+  --color-tier-gold: #facc15;
+
+  --color-accent: #5fb0ff;
+  --color-on-accent: #1a1a1a;
+  --color-action: #2b69ea;
+  --color-link: #5fb0ff;
+  --color-hint: #b9bec7;
+  --color-game: #ff9147;
+
+  --color-rank-0: #8f97a6;
+  --color-rank-2: #3d95f5;
+  --color-rank-10: #1fb5a5;
+  --color-rank-20: #3fae52;
+  --color-rank-40: #ee6fc0;
+  --color-rank-55: #f0525f;
+  --color-rank-70: #ff8c3a;
+  --color-rank-100: #a968f0;
 }
 
 body {
@@ -328,19 +667,169 @@ html {
   animation: word-shake 0.4s ease-in-out;
 }
 
+/* ------------------------------------------------------------------------ */
+/* Surfaces in the color of a tier or of the game, which the component sets */
+/* as --tone (theme/tone.ts), and things that float over the game.          */
+/* ------------------------------------------------------------------------ */
+.tier-pill {
+  background: color-mix(in srgb, var(--tone) 18%, var(--color-tier-pill));
+  border: var(--border-width) solid color-mix(in srgb, var(--tone) 40%, transparent);
+}
+
+.tier-glow {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--tone) 45%, transparent);
+}
+
+.achievement-card {
+  border: var(--border-width) solid var(--color-outline);
+}
+
+.achievement-card[data-frame='tier'] {
+  border-color: color-mix(in srgb, var(--tone) 35%, var(--color-border));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tone) 8%, transparent);
+}
+
+.achievement-card[data-frame='complete'] {
+  border-color: var(--color-tier-master);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--color-tier-master) 20%, transparent);
+}
+
+.announcement-card {
+  background: color-mix(in srgb, var(--tone) 6%, var(--color-bg-primary));
+  border: var(--border-width) solid color-mix(in srgb, var(--tone) 42%, var(--color-border));
+  border-left: 2.5px solid var(--tone);
+  box-shadow: 0 4px 12px var(--color-button-shadow);
+}
+
+.announcement-card[data-announcement-kind='achievement'] {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--tone) 14%, var(--color-bg-primary)) 0%,
+    var(--color-bg-primary) 72%
+  );
+  border-color: color-mix(in srgb, var(--tone) 68%, var(--color-border));
+  border-left-color: var(--tone);
+  box-shadow:
+    0 4px 12px var(--color-button-shadow),
+    0 0 10px color-mix(in srgb, var(--tone) 15%, transparent);
+}
+
+.hint-bubble {
+  --hint-bubble-edge: color-mix(in srgb, var(--color-action) 48%, var(--color-border));
+  background-color: var(--color-float);
+  border: var(--border-width-strong) solid var(--hint-bubble-edge);
+  box-shadow: 0 6px 18px var(--color-button-shadow);
+}
+
+.hint-bubble-arrow {
+  background-color: var(--color-float);
+  border-top: var(--border-width-strong) solid var(--hint-bubble-edge);
+  border-left: var(--border-width-strong) solid var(--hint-bubble-edge);
+}
+
+.rank-panel {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 4px 16px var(--color-button-shadow);
+}
+
+[data-palette='moni'] :is(.tier-pill, .achievement-card) {
+  border-color: transparent;
+}
+
+[data-palette='moni'] :is(.tier-glow, .achievement-card) {
+  box-shadow: none;
+}
+
+[data-palette='moni'] :is(.announcement-card, .hint-bubble, .rank-panel) {
+  border-color: transparent;
+  box-shadow: var(--shadow-float);
+}
+
+[data-palette='moni'] .announcement-card {
+  background: var(--color-float);
+}
+
+[data-palette='moni'] .hint-bubble-arrow {
+  border-color: transparent;
+  box-shadow: -0.5px -0.5px 0 var(--color-border);
+}
+
+[data-palette='moni'] .rank-panel {
+  border-radius: 14px;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Game view: message pill and the cells of the hint matrix                 */
+/* ------------------------------------------------------------------------ */
+.message-chip {
+  padding: 0.1rem 0.6rem;
+  border-radius: 9999px;
+}
+
+/* More words left (--words, up to six) give a stronger shade of the hint color */
+.matrix-cell {
+  display: block;
+  margin-inline: 1.5px;
+  border-radius: 4px;
+  background: color-mix(
+    in srgb,
+    var(--color-clue) calc(var(--matrix-shade) + var(--words) * 6%),
+    var(--color-bg-primary)
+  );
+}
+
+/* A row that scrolls sideways fades out where it is cut. The space after the last item is as wide
+   as the fade, so the end of the row is never faded. */
+.fade-end {
+  --fade-width: 28px;
+  mask-image: linear-gradient(to left, transparent, black var(--fade-width));
+}
+
+.fade-end-space {
+  padding-right: var(--fade-width);
+}
+
+/* The letters of the selected day in the archive */
+.letter-tiles {
+  gap: 6px;
+}
+
+.letter-tile {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+[data-palette='moni'] .letter-tiles {
+  gap: 4px;
+}
+
+[data-palette='moni'] .letter-tile {
+  width: 30px;
+  height: 34px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+[data-palette='moni'] .letter-tile:not(:first-child) {
+  font-size: 13px;
+}
+
 @keyframes celebration-glow {
   0%,
   100% {
-    box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent) 30%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-celebration) 30%, transparent);
   }
   50% {
-    box-shadow: 0 0 20px color-mix(in srgb, var(--color-accent) 60%, transparent);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--color-celebration) 60%, transparent);
   }
 }
 
 .celebration-card {
-  border: var(--border-width-strong) solid var(--color-accent);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  --color-celebration: var(--color-rank-70);
+  border: var(--border-width-strong) solid var(--color-celebration);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-celebration) 35%, transparent);
   animation: celebration-glow 2s ease-in-out infinite;
 }
 
@@ -348,20 +837,21 @@ html {
   0%,
   100% {
     box-shadow:
-      0 0 12px color-mix(in srgb, var(--color-accent) 40%, transparent),
+      0 0 12px color-mix(in srgb, var(--color-celebration) 40%, transparent),
       0 0 24px color-mix(in srgb, var(--color-tier-gold) 22%, transparent);
   }
   50% {
     box-shadow:
-      0 0 28px color-mix(in srgb, var(--color-accent) 70%, transparent),
+      0 0 28px color-mix(in srgb, var(--color-celebration) 70%, transparent),
       0 0 48px color-mix(in srgb, var(--color-tier-gold) 40%, transparent);
   }
 }
 
 .celebration-card-intense {
-  border: 1.5px solid var(--color-accent);
+  --color-celebration: var(--color-rank-100);
+  border: 1.5px solid var(--color-celebration);
   box-shadow:
-    0 0 16px color-mix(in srgb, var(--color-accent) 45%, transparent),
+    0 0 16px color-mix(in srgb, var(--color-celebration) 45%, transparent),
     0 0 28px color-mix(in srgb, var(--color-tier-gold) 25%, transparent);
   animation: celebration-glow-intense 2s ease-in-out infinite;
 }
@@ -378,15 +868,24 @@ html {
   padding: 1.5px;
   background: linear-gradient(
     135deg,
-    var(--color-accent),
+    var(--color-celebration),
     var(--color-tier-gold),
-    var(--color-accent)
+    var(--color-celebration)
   );
   mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   mask-composite: exclude;
   pointer-events: none;
+}
+
+/* The icon and the glow are enough in moni */
+[data-palette='moni'] :is(.celebration-card, .celebration-card-intense) {
+  border-color: transparent;
+}
+
+[data-palette='moni'] .celebration-card-intense::before {
+  display: none;
 }
 
 @keyframes word-cursor-blink {
@@ -406,7 +905,7 @@ html {
   width: var(--word-cursor-width);
   height: 0.92em;
   border-radius: 9999px;
-  background-color: var(--color-accent);
+  background-color: var(--color-game);
   animation: word-cursor-blink 1.15s ease-in-out infinite;
 }
 
@@ -431,7 +930,7 @@ html {
 }
 
 .clue-scroller:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-link);
   outline-offset: -2px;
 }
 
@@ -526,6 +1025,17 @@ details[open] > .collapsible-content {
   animation: rank-pulse 0.4s ease-out;
 }
 
+@keyframes rank-color-fade {
+  from {
+    opacity: 1;
+  }
+}
+
+.rank-color-fade {
+  opacity: 0;
+  animation: rank-color-fade 0.3s ease-out;
+}
+
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
@@ -567,7 +1077,7 @@ details[open] > .collapsible-content {
 
 .hex-cell:focus-visible,
 :is(button, a, summary, input):focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-link);
   outline-offset: 2px;
 }
 
@@ -589,6 +1099,7 @@ dialog::backdrop {
   .word-shake,
   .letter-pop,
   .rank-pulse,
+  .rank-color-fade,
   .animate-pill-slide-in,
   .animate-announcement-in {
     animation: none;

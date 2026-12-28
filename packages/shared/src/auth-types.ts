@@ -31,9 +31,9 @@ export interface SyncProgressPayload extends SyncPuzzleState {
 }
 
 /** Valid identifiers for the color palette ("Väriteema") selection. */
-export const THEME_IDS = ['hehku', 'meri', 'metsa', 'yo', 'aamu', 'mono'] as const;
+export const THEME_IDS = ['hehku', 'meri', 'metsa', 'yo', 'aamu', 'mono', 'moni'] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
-export const DEFAULT_THEME_ID: ThemeId = 'hehku';
+export const DEFAULT_THEME_ID: ThemeId = 'moni';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
@@ -42,6 +42,10 @@ export type ThemePreference = 'light' | 'dark' | 'system';
  */
 export interface PlayerPreferences {
   themeId?: ThemeId;
+  /** Set when the player picked `themeId`. An unmarked `hehku` counts as not chosen. */
+  themeChosen?: true;
+  /** When `themeId` was picked, which `updated_at` does not tell: every other save moves it. */
+  themeChosenAt?: string;
   themePreference?: ThemePreference;
   hintNudgeDismissed?: boolean;
   updated_at: string;

@@ -1,42 +1,19 @@
+import type { MessageType } from './useUiStore.js';
+
 export interface MessageBarProps {
   message: string;
-  type: 'ok' | 'error' | 'special';
+  type: MessageType;
   secondaryMessage?: string;
-  secondaryType?: 'ok' | 'error' | 'special';
+  secondaryType?: MessageType;
 }
 
-type ChipStyle = { background: string; color: string; border?: string };
-
-const CHIP: Record<'ok' | 'error' | 'special', ChipStyle> = {
-  ok: {
-    background: 'transparent',
-    color: 'var(--color-text-primary)',
-  },
-  special: {
-    background: 'var(--color-accent)',
-    color: 'var(--color-on-accent)',
-  },
-  error: {
-    background: 'var(--color-text-primary)',
-    color: 'var(--color-bg-primary)',
-  },
-};
-
-function Chip({
-  text,
-  type,
-}: {
-  text: string;
-  type: 'ok' | 'error' | 'special';
-}): React.JSX.Element {
-  const s = CHIP[type];
-  const hasBg = type !== 'ok';
+function Chip({ text, type }: { text: string; type: MessageType }): React.JSX.Element {
   return (
     <span
+      className="message-chip"
       style={{
-        background: s.background,
-        color: s.color,
-        ...(hasBg ? { padding: '0.1rem 0.6rem', borderRadius: '999px' } : {}),
+        background: `var(--color-message-${type})`,
+        color: `var(--color-on-message-${type})`,
       }}
     >
       {text}

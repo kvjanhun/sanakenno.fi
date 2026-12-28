@@ -269,8 +269,8 @@ export function Honeycomb({
               aria-hidden="true"
               points={hexPoints(hex.x, hex.y, 46)}
               style={{
-                fill: 'var(--color-accent)',
-                stroke: 'var(--color-accent)',
+                fill: 'var(--color-center)',
+                stroke: 'var(--color-center)',
                 strokeWidth: 'var(--border-width)',
                 transform: pressedHexIndex === i ? 'scale(0.92)' : 'scale(1)',
                 transformOrigin: `${hex.x}px ${hex.y}px`,
@@ -294,7 +294,7 @@ export function Honeycomb({
               textAnchor="middle"
               dominantBaseline="central"
               style={{
-                fill: 'var(--color-on-accent)',
+                fill: 'var(--color-on-center)',
                 fontSize: '24px',
                 fontWeight: 600,
                 fontFamily: 'var(--font-sans)',

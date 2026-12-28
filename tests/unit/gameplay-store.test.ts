@@ -184,6 +184,7 @@ describe('Gameplay hybrid stores (useGameStore + useUiStore + storage)', () => {
     expect(useUiStore.getState().activeAnnouncement).toMatchObject({
       kind: 'gameplay',
       category: 'no_hint_milestone',
+      milestonePct: 25,
       badgeText: '25 %',
       title: 'Omin avuin',
       subtitle: '25 % pisteistä ilman apuja!',

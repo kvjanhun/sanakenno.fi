@@ -127,6 +127,13 @@ describe('PuzzleWordsModal 7-letter pangram detection, canonical lemmas, and pin
     const pangramsTab = within(tablist).getByRole('tab', { name: 'Pangrammit' });
     expect(allTab).toHaveAttribute('aria-selected', 'true');
 
+    // A found and a missed pangram have their own backgrounds, other words have none
+    const background = (word: string) =>
+      within(dialog).getByText(word).parentElement!.style.backgroundColor;
+    expect(background('kansalainen')).toBe('var(--color-word-pangram)');
+    expect(background('aksiaalinen')).toBe('var(--color-word-pangram-missed)');
+    expect(background('leikkisieni')).toBe('');
+
     // Canonical hyphenated lemma 'palo-ovi' matched normalized 'paloovi' in foundWords
     const hyphenatedLink = screen.getByRole('link', {
       name: 'Avaa sanan "palo-ovi" määritelmä Kotuksessa',
