@@ -15,8 +15,9 @@ import {
 } from '../gameplay/icons.js';
 import { ColorIcon, pairIcons } from '../theme/ColorIcon.js';
 import { ModeIcon } from '../theme/ModeIcon.js';
-import { PaletteSwatches } from '../theme/ThemeSelector.js';
-import { usePaletteStore } from '../theme/usePaletteStore.js';
+import { ColorChoices } from '../theme/ThemeSelector.js';
+import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
+import { RANK_THEME_ID, usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { Collapsible } from './Collapsible.js';
@@ -25,6 +26,7 @@ import { MenuRow } from './MenuRow.js';
 import { ModalShell } from './ModalShell.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
 import { PrivacySection } from './PrivacySection.js';
+import { SettingSwitch } from './SettingSwitch.js';
 
 export interface SettingsModalProps {
   show: boolean;
@@ -64,6 +66,9 @@ export function SettingsModal({
   const preference = useThemePreferenceStore((s) => s.preference);
   const setPreference = useThemePreferenceStore((s) => s.setPreference);
   const scheme = useThemePreferenceStore((s) => s.resolvedScheme);
+
+  const rankBar = useDisplaySettingsStore((s) => s.rankBar);
+  const setRankBar = useDisplaySettingsStore((s) => s.setRankBar);
 
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const [isOnline, setIsOnline] = useState<boolean>(() => navigator.onLine);
@@ -109,15 +114,7 @@ export function SettingsModal({
             className="@container space-y-2 p-2.5 rounded-xl"
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
-            <div role="radiogroup" aria-label="Väriteema" className="grid grid-cols-6 gap-1.5">
-              <PaletteSwatches
-                themeId={themeId}
-                scheme={scheme}
-                onSelect={setThemeId}
-                itemRole="radio"
-                compact
-              />
-            </div>
+            <ColorChoices themeId={themeId} scheme={scheme} onSelect={setThemeId} />
 
             <div
               role="radiogroup"
@@ -155,6 +152,15 @@ export function SettingsModal({
                 );
               })}
             </div>
+
+            {themeId !== RANK_THEME_ID && (
+              <SettingSwitch
+                label="Etenemispalkki arvon värissä"
+                description="Palkki vaihtaa väriä pelin edetessä."
+                checked={rankBar}
+                onChange={setRankBar}
+              />
+            )}
           </div>
         </div>
 

@@ -59,7 +59,7 @@ describe('Color icons (Spec 88)', () => {
 
     expectLineIcons();
 
-    fireEvent.click(settings.getByRole('radio', { name: 'Monivärinen' }));
+    fireEvent.click(settings.getByRole('radio', { name: 'Arvon mukaan' }));
     for (const [name, file] of HEADER_ICONS) {
       expect(headerButton(name).querySelector('img')).toHaveAttribute('data-flat', file);
       expect(headerButton(name).querySelector('svg')).not.toBeInTheDocument();
@@ -74,7 +74,7 @@ describe('Color icons (Spec 88)', () => {
       expect(within(button).getByTestId(`mode-circle-${mode}`)).toBeInTheDocument();
     }
 
-    fireEvent.click(settings.getByRole('radio', { name: 'Meri' }));
+    fireEvent.click(settings.getByRole('radio', { name: 'Oma väri' }));
     expectLineIcons();
   });
 
@@ -111,7 +111,7 @@ describe('Color icons (Spec 88)', () => {
     }
   });
 
-  it('has bare heading icons and honeycomb cells as bullets in the rules, only in "Monivärinen"', () => {
+  it('has bare heading icons and honeycomb cells as bullets in the rules, only in "Arvon mukaan"', () => {
     render(<RulesModal show onClose={vi.fn()} />);
     const headingTile = () => screen.getByText('Pelin säännöt').previousElementSibling;
     const bullets = () =>

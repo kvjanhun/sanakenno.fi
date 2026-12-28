@@ -1,6 +1,6 @@
 # Spec 101: Collapsible Sections in Peliohjeet
 
-Status: draft
+Status: approved
 Branch: spec/98-101-queue
 Execution: sequential
 Depends on: Spec 100

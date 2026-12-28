@@ -1,6 +1,6 @@
 # Spec 100: Optional Compact Game Controls
 
-Status: draft
+Status: approved
 Branch: spec/98-101-queue
 Execution: sequential
 Depends on: Spec 99

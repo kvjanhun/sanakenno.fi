@@ -1,5 +1,5 @@
 import { rankColor } from './rank-colors.js';
-import { useMultiColor } from './usePaletteStore.js';
+import { useRankColors } from './useDisplaySettingsStore.js';
 
 export interface RankDotProps {
   rank: string;
@@ -7,9 +7,9 @@ export interface RankDotProps {
   className?: string;
 }
 
-/** Dot in the color of a rank, beside the rank's name. Only the multi-color palette shows it. */
+/** Dot in the color of a rank, beside the rank's name. Shown only when the bar has rank colors. */
 export function RankDot({ rank, testId, className = '' }: RankDotProps): React.JSX.Element | null {
-  if (!useMultiColor()) return null;
+  if (!useRankColors()) return null;
   return (
     <span
       aria-hidden="true"

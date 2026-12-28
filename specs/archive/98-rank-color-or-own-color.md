@@ -1,9 +1,10 @@
 # Spec 98: Rank Color or Own Color
 
-Status: draft
+Status: shipped
 Branch: spec/98-101-queue
 Execution: sequential
 Depends on: Spec 97
+
 ## 1. Objective
 
 The player chooses between "Arvon mukaan", where one color follows the rank, and "Oma väri", one of the six existing colors. This replaces the multi-color look, which the curator finds too colorful.
@@ -32,8 +33,8 @@ The player chooses between "Arvon mukaan", where one color follows the rank, and
 
 ## 4. Acceptance Criteria & Verification
 
-- [ ] **Unit:** the contrast test covers fill, text on fill and text for all eight ranks in both themes.
-- [ ] **UI Interaction:** swatches are hidden under "Arvon mukaan" and shown under "Oma väri". The last own color comes back. The bar switch survives a reload and is not in the synced preferences.
-- [ ] **UI Interaction:** a rank rise during play changes the center color, and loading another board shows that board's rank.
-- [ ] **Visual Inspection:** game, settings, archive, statistics, hints and rules at 390px & 1280px, both themes, at rank 0 and at two other ranks.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Unit:** the contrast test covers fill, text on fill and text for all eight ranks in both themes.
+- [x] **UI Interaction:** swatches are hidden under "Arvon mukaan" and shown under "Oma väri". The last own color comes back. The bar switch survives a reload and is not in the synced preferences.
+- [x] **UI Interaction:** a rank rise during play changes the center color, and loading another board shows that board's rank.
+- [x] **Visual Inspection:** game, settings, archive, statistics, hints and rules at 390px & 1280px, both themes, at rank 0 and at two other ranks.
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

@@ -74,7 +74,7 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     expect(screen.getByTestId('announcement-tier-pill')).toHaveTextContent('Pronssi');
   });
 
-  it('shows a bronze medal at 25% and a silver one at 50% in "Monivärinen" (Spec 93)', () => {
+  it('shows a bronze medal at 25% and a silver one at 50% in "Arvon mukaan" (Spec 93)', () => {
     act(() => usePaletteStore.getState().setLocal('moni'));
     render(<AnnouncementBanner />);
     const medalAt = (pct: 25 | 50) => {
@@ -90,7 +90,7 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     expect(medalAt(50)).toEqual(['Avuitta taitava', 'medal-silver']);
   });
 
-  it('shows color icons instead of the medallion and the line star in "Monivärinen"', () => {
+  it('shows color icons instead of the medallion and the line star in "Arvon mukaan"', () => {
     act(() => {
       usePaletteStore.getState().setLocal('moni');
       useUiStore.getState().enqueueAnnouncement({

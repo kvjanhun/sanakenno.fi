@@ -216,7 +216,7 @@ describe('StatsModal Achievements & Streak UI', () => {
     expect(screen.getByText('aamu-uninen')).toBeInTheDocument();
   });
 
-  describe('in "Monivärinen" (Spec 95)', () => {
+  describe('in "Arvon mukaan" (Spec 95)', () => {
     const initialThemeId = usePaletteStore.getState().themeId;
     afterEach(() => act(() => usePaletteStore.getState().setLocal(initialThemeId)));
 

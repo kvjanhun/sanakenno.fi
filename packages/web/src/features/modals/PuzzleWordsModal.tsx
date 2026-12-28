@@ -307,7 +307,7 @@ export function PuzzleWordsModal({
                         size={11}
                         colorSize={14}
                         className="shrink-0 ml-auto"
-                        style={{ color: 'var(--color-game)' }}
+                        style={{ color: 'var(--color-pangram)' }}
                       />
                     )}
                   </DictionaryWord>

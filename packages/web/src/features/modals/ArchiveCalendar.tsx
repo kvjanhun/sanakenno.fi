@@ -180,7 +180,7 @@ export function ArchiveCalendar({
                   ? 'var(--color-day-selected)'
                   : 'var(--color-bg-secondary)',
                 boxShadow: isSelected
-                  ? 'inset 0 0 0 var(--selected-ring-width) var(--color-action)'
+                  ? 'inset 0 0 0 var(--selected-ring-width) var(--color-day-ring)'
                   : entry.is_today
                     ? 'inset 0 0 0 var(--border-width) var(--color-today-ring)'
                     : isCurrent

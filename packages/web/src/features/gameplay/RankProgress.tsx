@@ -103,7 +103,7 @@ export function RankProgress({
           }}
           aria-expanded={showRanks}
         >
-          <RankDot rank={rank} testId="rank-button-dot" className="mr-1" />
+          <RankDot rank={rank} testId="rank-button-dot" className="rank-button-dot mr-1" />
           <span>{rank}</span>
           <span
             aria-hidden="true"

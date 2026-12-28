@@ -79,7 +79,7 @@ export interface FlatIconProps {
   style?: CSSProperties;
 }
 
-/** Decorative color icon. Use it only in the multi-color palette. */
+/** Decorative color icon. Use it only in "Arvon mukaan". */
 export function FlatIcon({ name, size, className = '', style }: FlatIconProps): React.JSX.Element {
   return (
     <img
@@ -107,7 +107,7 @@ export interface ColorIconProps extends IconProps {
   muted?: boolean;
 }
 
-/** Decorative icon that is in color in the multi-color palette and a line icon in the others. */
+/** Decorative icon that is in color in "Arvon mukaan" and a line icon in the others. */
 export function ColorIcon({
   line: Line,
   flat,

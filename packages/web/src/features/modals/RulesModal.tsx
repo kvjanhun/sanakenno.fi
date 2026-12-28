@@ -91,7 +91,7 @@ function RulesCard({
   );
 }
 
-/** The other cells of the honeycomb, which the multi-color palette uses as bullets. */
+/** The other cells of the honeycomb, which "Arvon mukaan" uses as bullets. */
 function OuterHexagonIcon(props: IconProps): React.JSX.Element {
   return (
     <HexagonIcon
@@ -125,7 +125,7 @@ function IconRow({
   );
 }
 
-/** A rule of the game: a line icon, or a cell of the honeycomb in the multi-color palette. */
+/** A rule of the game: a line icon, or a cell of the honeycomb in "Arvon mukaan". */
 function RuleRow({ icon, children }: { icon: Icon; children: ReactNode }): React.JSX.Element {
   const inColor = useMultiColor();
   const hexagon = icon === CenterHexagonIcon ? icon : OuterHexagonIcon;

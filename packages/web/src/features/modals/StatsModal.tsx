@@ -31,7 +31,7 @@ export interface StatsModalProps {
 }
 
 /**
- * One number with its label. In the multi-color palette it is a tile of its own with an icon,
+ * One number with its label. In "Arvon mukaan" it is a tile of its own with an icon,
  * otherwise a centred column in a shared panel, where `divider` draws the line towards the next one.
  */
 function Stat({
@@ -126,7 +126,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
 
   const ranksLowestFirst = [...RANKS].reverse();
 
-  // The numbers share a panel, except in the multi-color palette, where each has its own tile
+  // The numbers share a panel, except in "Arvon mukaan", where each has its own tile
   const inColor = useMultiColor();
   const panel = inColor
     ? { className: 'gap-1.5', style: undefined }

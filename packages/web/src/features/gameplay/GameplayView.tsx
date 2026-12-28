@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
+import { applyRankToRoot } from '../theme/rank-colors.js';
 import { usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
 import { AnnouncementBanner } from './AnnouncementBanner.js';
@@ -164,6 +165,12 @@ export function GameplayView(): React.JSX.Element {
   const center = board?.center ?? '';
   const allLetters = storeState.allLetters();
   const rank = storeState.rank();
+  const hasBoard = board !== null;
+  // While another board loads, the previous rank keeps its color.
+  useLayoutEffect(() => {
+    if (hasBoard) applyRankToRoot(rank);
+  }, [hasBoard, rank]);
+
   const recentFoundWords = storeState.recentFoundWords();
   const sortedFoundWords = storeState.sortedFoundWords();
   const allFound = board !== null && foundWords.size === board.hint_data.word_count;

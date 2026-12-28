@@ -110,7 +110,7 @@ function ControlButton({
       } ${className}`}
       style={{
         backgroundColor: 'transparent',
-        color: isAccent ? 'var(--color-on-action)' : 'var(--color-text-primary)',
+        color: isAccent ? 'var(--color-on-key)' : 'var(--color-text-primary)',
         border: `var(--border-width) solid ${isAccent ? 'var(--color-action-border)' : 'var(--color-hex-stroke)'}`,
         boxShadow: 'var(--shadow-key)',
         outlineColor: 'var(--color-link)',
@@ -121,7 +121,7 @@ function ControlButton({
         className="pointer-events-none absolute inset-0"
         style={{
           background: isAccent
-            ? 'var(--color-action)'
+            ? 'var(--color-key)'
             : 'linear-gradient(180deg, var(--color-hex-hi) 0%, var(--color-hex-lo) 100%)',
         }}
       />

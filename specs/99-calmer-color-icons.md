@@ -1,6 +1,6 @@
 # Spec 99: Calmer Color Icons
 
-Status: draft
+Status: approved
 Branch: spec/98-101-queue
 Execution: sequential
 Depends on: Spec 98
