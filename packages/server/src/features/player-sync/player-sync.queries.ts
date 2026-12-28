@@ -3,6 +3,8 @@ import {
   isSamePalette,
   mergePalette,
   type CanonicalPuzzleState,
+  isSameDisplaySettings,
+  mergeDisplaySettings,
   type PalettePreference,
   type PlayerPreferences,
   type PuzzleMetaForStats,
@@ -63,7 +65,8 @@ function replacePalette(prefs: PlayerPreferences, palette: PalettePreference): P
  * Upsert player preferences using last-write-wins by `updated_at`,
  * while merging `hintNudgeDismissed` monotonically so a theme update
  * from a stale or older client never clears a saved opt-out, and the
- * palette with `mergePalette`, by the time it was picked.
+ * palette with `mergePalette` and the display settings with
+ * `mergeDisplaySettings`, by the time each was picked.
  */
 export async function upsertPlayerPreferences(
   db: Kysely<Database>,
@@ -73,13 +76,20 @@ export async function upsertPlayerPreferences(
   const existing = await readPlayerPreferences(db, playerId);
   const mergedDismissed =
     Boolean(existing?.hintNudgeDismissed) || Boolean(incoming.hintNudgeDismissed);
+  const display = mergeDisplaySettings(existing?.display, incoming.display);
+  const hasDisplay = Object.keys(display).length > 0;
 
   if (existing && Date.parse(existing.updated_at) > Date.parse(incoming.updated_at)) {
     const palette = mergePalette(existing, incoming);
-    if ((mergedDismissed && !existing.hintNudgeDismissed) || !isSamePalette(palette, existing)) {
+    if (
+      (mergedDismissed && !existing.hintNudgeDismissed) ||
+      !isSamePalette(palette, existing) ||
+      !isSameDisplaySettings(display, existing.display)
+    ) {
       const merged: PlayerPreferences = {
         ...replacePalette(existing, palette),
         ...(mergedDismissed ? { hintNudgeDismissed: true } : {}),
+        ...(hasDisplay ? { display } : {}),
       };
       await db
         .updateTable('players')
@@ -99,6 +109,11 @@ export async function upsertPlayerPreferences(
     merged.hintNudgeDismissed = true;
   } else {
     delete merged.hintNudgeDismissed;
+  }
+  if (hasDisplay) {
+    merged.display = display;
+  } else {
+    delete merged.display;
   }
 
   await db

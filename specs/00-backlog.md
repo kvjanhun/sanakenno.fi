@@ -106,7 +106,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 99  | [Calmer Color Icons](archive/99-calmer-color-icons.md) | `shipped` | Recolor the color icons, replace five of them, and add a switch for color icons. |
 | 100 | [Optional Compact Game Controls](archive/100-optional-compact-game-controls.md) | `shipped` | Add two optional control layouts, keys beside the comb and a word bar, saved only on the device. |
 | 101 | [Collapsible Sections in Peliohjeet](archive/101-collapsible-peliohjeet-sections.md) | `shipped` | Make "Avut", "Asenna sovelluksena" and "Pelaa näppäimistöllä" collapsible. |
-| 102 | [Sync the Display Settings](102-sync-display-settings.md) | `draft` | Sync the key layout, color icons and rank colors in the bar with the player, each by its latest choice, and turn color icons on by default. |
+| 102 | [Sync the Display Settings](archive/102-sync-display-settings.md) | `shipped` | Sync the key layout, color icons and rank colors in the bar with the player, each by its latest choice, and turn color icons on by default. |
 
 ## Future Ideas
 

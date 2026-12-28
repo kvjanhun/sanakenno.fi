@@ -1,9 +1,6 @@
+import { CONTROL_LAYOUTS, type ControlLayout } from '@sanakenno/shared';
 import { computeHexes, hexPath, SIDE_KEY_SHAPES } from '../gameplay/key-geometry.js';
-import {
-  CONTROL_LAYOUTS,
-  useDisplaySettingsStore,
-  type ControlLayout,
-} from '../theme/useDisplaySettingsStore.js';
+import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 
 const LABELS: Record<ControlLayout, string> = {
   below: 'Kennon alla',

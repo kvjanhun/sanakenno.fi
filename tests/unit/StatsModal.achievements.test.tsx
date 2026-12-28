@@ -4,6 +4,7 @@ import { STATS_STORAGE_KEY, type PlayerStats, type StatsRecord } from '@sanakenn
 import { saveToStorage } from '../../packages/web/src/features/gameplay/storage.js';
 import { AchievementsList } from '../../packages/web/src/features/modals/AchievementsList.js';
 import { StatsModal } from '../../packages/web/src/features/modals/StatsModal.js';
+import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 function createMockRecord(overrides: Partial<StatsRecord> = {}): StatsRecord {
@@ -218,7 +219,12 @@ describe('StatsModal Achievements & Streak UI', () => {
 
   describe('in "Tason mukaan" (Spec 95)', () => {
     const initialThemeId = usePaletteStore.getState().themeId;
-    afterEach(() => act(() => usePaletteStore.getState().setLocal(initialThemeId)));
+    afterEach(() =>
+      act(() => {
+        usePaletteStore.getState().setLocal(initialThemeId);
+        useDisplaySettingsStore.setState({ colorIcons: true });
+      }),
+    );
 
     it.each([
       [100, 'var(--color-rank-100)'],
@@ -267,7 +273,7 @@ describe('StatsModal Achievements & Streak UI', () => {
       const rankBar = screen.getByTitle('Onnistuja').nextElementSibling!.firstElementChild;
       expect((rankBar as HTMLElement).style.background).toContain('var(--color-rank-20)');
 
-      act(() => usePaletteStore.getState().setLocal('meri'));
+      act(() => useDisplaySettingsStore.setState({ colorIcons: false }));
       expect(screen.getByText('Pelattuja pelejä').nextElementSibling?.textContent).toBe('1');
       expect(document.querySelector('[data-stats-all-summary] img')).toBeNull();
     });

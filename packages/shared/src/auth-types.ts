@@ -37,6 +37,23 @@ export const DEFAULT_THEME_ID: ThemeId = 'moni';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
+/** Where the keys of the game are: below the honeycomb, beside it, or beside the typed word. */
+export const CONTROL_LAYOUTS = ['below', 'side', 'word'] as const;
+export type ControlLayout = (typeof CONTROL_LAYOUTS)[number];
+
+/** A setting the player has touched, with the time, because `updated_at` covers other saves too. */
+export interface DisplayChoice<T> {
+  value: T;
+  chosenAt: string;
+}
+
+/** Display settings the player has touched. A missing one is on its default. */
+export interface DisplaySettings {
+  controlLayout?: DisplayChoice<ControlLayout>;
+  colorIcons?: DisplayChoice<boolean>;
+  rankBar?: DisplayChoice<boolean>;
+}
+
 /**
  * Player-scoped display preferences, synced across devices via the account.
  */
@@ -48,6 +65,7 @@ export interface PlayerPreferences {
   themeChosenAt?: string;
   themePreference?: ThemePreference;
   hintNudgeDismissed?: boolean;
+  display?: DisplaySettings;
   updated_at: string;
 }
 

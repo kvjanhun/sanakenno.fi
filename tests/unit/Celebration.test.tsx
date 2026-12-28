@@ -5,12 +5,14 @@ import { Celebration } from '../../packages/web/src/features/gameplay/Celebratio
 import { GameplayModals } from '../../packages/web/src/features/gameplay/GameplayModals.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
+import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 describe('Celebration native <dialog> overlay', () => {
   beforeEach(() => {
     useUiStore.getState().resetUi();
     usePaletteStore.getState().setLocal(DEFAULT_THEME_ID);
+    useDisplaySettingsStore.setState({ colorIcons: true });
   });
 
   afterEach(() => {
@@ -179,7 +181,7 @@ describe('Celebration native <dialog> overlay', () => {
     expect(taysiOnClose).toHaveBeenCalledTimes(1);
   });
 
-  it('shows an icon for each celebration in "Tason mukaan" only (Spec 93)', () => {
+  it('shows an icon for each celebration only with color icons (Spec 93)', () => {
     const iconFor = (type: 'allistyttava' | 'nohint-allistyttava' | 'taysikenno') => {
       const { unmount } = render(
         <Celebration
@@ -201,7 +203,7 @@ describe('Celebration native <dialog> overlay', () => {
     expect(iconFor('nohint-allistyttava')).toBe('medal-gold');
     expect(iconFor('taysikenno')).toBe('full-comb');
 
-    usePaletteStore.getState().setLocal('meri');
+    useDisplaySettingsStore.setState({ colorIcons: false });
     expect(iconFor('taysikenno')).toBeUndefined();
   });
 

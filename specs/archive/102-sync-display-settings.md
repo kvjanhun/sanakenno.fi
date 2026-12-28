@@ -1,6 +1,6 @@
 # Spec 102: Sync the Display Settings
 
-Status: draft
+Status: shipped
 Branch: spec/98-101-queue
 Execution: sequential
 Depends on: Spec 101
@@ -34,10 +34,10 @@ The key layout, color icons and rank colors in the bar follow the player to ever
 
 ## 4. Acceptance Criteria & Verification
 
-- [ ] **Unit:** `mergeDisplaySettings` picks the latest choice for each setting on its own, and an unknown value is dropped.
-- [ ] **Integration (in-memory SQLite):** a save without `display` keeps the stored one, and a save with an older `updated_at` but a newer choice is stored.
-- [ ] **UI Interaction:** a layout from the server is shown without a push back, a local choice the server lacks is pushed, and nothing is pushed for defaults.
-- [ ] **UI Interaction:** a layout change does not alter the mode or color saved from another device.
-- [ ] **UI Interaction:** color icons are on for a player with one color who has not touched the switch, and stay off once switched off.
-- [ ] **Visual Inspection:** the game and settings with one color and color icons at 390px & 1280px, both themes.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Unit:** `mergeDisplaySettings` picks the latest choice for each setting on its own, and an unknown value is dropped.
+- [x] **Integration (in-memory SQLite):** a save without `display` keeps the stored one, and a save with an older `updated_at` but a newer choice is stored.
+- [x] **UI Interaction:** a layout from the server is shown without a push back, a local choice the server lacks is pushed, and nothing is pushed for defaults.
+- [x] **UI Interaction:** a layout change does not alter the mode or color saved from another device.
+- [x] **UI Interaction:** color icons are on for a player with one color who has not touched the switch, and stay off once switched off.
+- [x] **Visual Inspection:** the game and settings with one color and color icons at 390px & 1280px, both themes.
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

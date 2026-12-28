@@ -165,7 +165,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     expect(usePaletteStore.getState().themeId).toBe('meri');
   });
 
-  it('keeps the rank bar switch on this device and out of the synced preferences (Spec 98)', () => {
+  it('keeps the rank bar switch and leaves the time of the other preferences alone (Spec 102)', () => {
     const hasRankColors = () => document.documentElement.hasAttribute('data-rank-colors');
     render(<SettingsModal show={true} onClose={() => {}} />);
     const name = /^Etenemispalkki tason värissä/;
@@ -177,7 +177,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     expect(rankBar).not.toBeChecked();
     expect(hasRankColors()).toBe(false);
 
-    // Any change of a synced preference moves this stamp
+    // With a new time here, an old light or dark mode would replace a newer one
     const synced = window.localStorage.getItem(PREFERENCES_UPDATED_AT_KEY);
     fireEvent.click(rankBar);
     expect(rankBar).toBeChecked();

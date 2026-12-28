@@ -1,6 +1,12 @@
 import { create } from 'zustand';
-import type { ThemeId } from '@sanakenno/shared';
+import {
+  CONTROL_LAYOUTS,
+  type ControlLayout,
+  type DisplaySettings,
+  type ThemeId,
+} from '@sanakenno/shared';
 import { loadFromStorage, saveToStorage } from '../gameplay/storage.js';
+import { notifyPreferenceChanged } from './preference-sync.js';
 import {
   ACCENT_THEME_IDS,
   RANK_THEME_ID,
@@ -8,68 +14,129 @@ import {
   type AccentThemeId,
 } from './usePaletteStore.js';
 
-/** Display settings of this device. They are never sent to the server. */
+/** Settings the player has touched. They are synced, each with the time it was chosen. */
 export const RANK_BAR_STORAGE_KEY = 'sanakenno_rank_bar';
 export const CONTROL_LAYOUT_STORAGE_KEY = 'sanakenno_control_layout';
 export const COLOR_ICONS_STORAGE_KEY = 'sanakenno_color_icons';
+export const DISPLAY_CHOSEN_AT_STORAGE_KEY = 'sanakenno_display_chosen_at';
+/** The last own color stays on the device. */
 export const OWN_COLOR_STORAGE_KEY = 'sanakenno_own_color';
-
-/** Where the keys of the game are: below the honeycomb, beside it, or beside the typed word. */
-export const CONTROL_LAYOUTS = ['below', 'side', 'word'] as const;
-export type ControlLayout = (typeof CONTROL_LAYOUTS)[number];
 
 const DEFAULT_OWN_COLOR: AccentThemeId = 'yo';
 
 export interface DisplaySettingsState {
   /** Rank colors in the bar and the dots while the player uses a color of their own. */
   rankBar: boolean;
-  /** Color icons on or off, or null until the player has chosen. */
-  colorIcons: boolean | null;
+  colorIcons: boolean;
   controlLayout: ControlLayout;
   /** The color that "Oma väri" brings back. */
   ownColor: AccentThemeId;
   setRankBar: (on: boolean) => void;
   setColorIcons: (on: boolean) => void;
   setControlLayout: (layout: ControlLayout) => void;
+  /**
+   * Set without pushing to the server, for choices that came from it.
+   * A layout this version does not know (saved by a newer one) changes nothing.
+   */
+  setLocal: (choices: DisplaySettings) => void;
   /** Re-read from localStorage. */
   hydrate: () => void;
+}
+
+type ChosenTimes = Partial<Record<keyof DisplaySettings, string>>;
+
+function isKnownLayout(layout: unknown): layout is ControlLayout {
+  return (CONTROL_LAYOUTS as readonly unknown[]).includes(layout);
 }
 
 function isAccent(id: ThemeId | null): id is AccentThemeId {
   return (ACCENT_THEME_IDS as readonly (ThemeId | null)[]).includes(id);
 }
 
-function readStored(): Pick<
-  DisplaySettingsState,
-  'rankBar' | 'colorIcons' | 'controlLayout' | 'ownColor'
-> {
-  const current = usePaletteStore.getState().themeId;
-  const stored = loadFromStorage<ThemeId>(OWN_COLOR_STORAGE_KEY);
-  const layout = loadFromStorage<ControlLayout>(CONTROL_LAYOUT_STORAGE_KEY);
+/**
+ * The settings touched on this device or on a linked one, or undefined while all are on their
+ * defaults. One stored without a time counts as older than any with a time.
+ */
+export function readDisplayChoices(): DisplaySettings | undefined {
+  const times = loadFromStorage<ChosenTimes>(DISPLAY_CHOSEN_AT_STORAGE_KEY) ?? {};
+  const chosenAt = (key: keyof DisplaySettings) => times[key] ?? new Date(0).toISOString();
+  const choices: DisplaySettings = {};
+
+  const controlLayout = loadFromStorage<string>(CONTROL_LAYOUT_STORAGE_KEY);
+  if (isKnownLayout(controlLayout)) {
+    choices.controlLayout = { value: controlLayout, chosenAt: chosenAt('controlLayout') };
+  }
+  const colorIcons = loadFromStorage<boolean>(COLOR_ICONS_STORAGE_KEY);
+  if (typeof colorIcons === 'boolean') {
+    choices.colorIcons = { value: colorIcons, chosenAt: chosenAt('colorIcons') };
+  }
+  const rankBar = loadFromStorage<boolean>(RANK_BAR_STORAGE_KEY);
+  if (typeof rankBar === 'boolean') {
+    choices.rankBar = { value: rankBar, chosenAt: chosenAt('rankBar') };
+  }
+  return Object.keys(choices).length > 0 ? choices : undefined;
+}
+
+function storeChoices({ controlLayout, colorIcons, rankBar }: DisplaySettings): void {
+  const times = loadFromStorage<ChosenTimes>(DISPLAY_CHOSEN_AT_STORAGE_KEY) ?? {};
+  if (controlLayout) {
+    saveToStorage(CONTROL_LAYOUT_STORAGE_KEY, controlLayout.value);
+    times.controlLayout = controlLayout.chosenAt;
+  }
+  if (colorIcons) {
+    saveToStorage(COLOR_ICONS_STORAGE_KEY, colorIcons.value);
+    times.colorIcons = colorIcons.chosenAt;
+  }
+  if (rankBar) {
+    saveToStorage(RANK_BAR_STORAGE_KEY, rankBar.value);
+    times.rankBar = rankBar.chosenAt;
+  }
+  saveToStorage(DISPLAY_CHOSEN_AT_STORAGE_KEY, times);
+}
+
+function shownSettings(): Pick<DisplaySettingsState, 'rankBar' | 'colorIcons' | 'controlLayout'> {
+  const choices = readDisplayChoices();
   return {
-    rankBar: loadFromStorage<boolean>(RANK_BAR_STORAGE_KEY) === true,
-    colorIcons: loadFromStorage<boolean>(COLOR_ICONS_STORAGE_KEY),
-    controlLayout: CONTROL_LAYOUTS.find((known) => known === layout) ?? 'below',
-    ownColor: isAccent(current) ? current : isAccent(stored) ? stored : DEFAULT_OWN_COLOR,
+    rankBar: choices?.rankBar?.value ?? false,
+    colorIcons: choices?.colorIcons?.value ?? true,
+    controlLayout: choices?.controlLayout?.value ?? 'below',
   };
 }
 
-export const useDisplaySettingsStore = create<DisplaySettingsState>()((set) => ({
-  ...readStored(),
-  setRankBar: (on) => {
-    saveToStorage(RANK_BAR_STORAGE_KEY, on);
-    set({ rankBar: on });
-  },
-  setColorIcons: (on) => {
-    saveToStorage(COLOR_ICONS_STORAGE_KEY, on);
-    set({ colorIcons: on });
-  },
-  setControlLayout: (layout) => {
-    saveToStorage(CONTROL_LAYOUT_STORAGE_KEY, layout);
-    set({ controlLayout: layout });
-  },
-  hydrate: () => set(readStored()),
-}));
+function readOwnColor(): AccentThemeId {
+  const current = usePaletteStore.getState().themeId;
+  const stored = loadFromStorage<ThemeId>(OWN_COLOR_STORAGE_KEY);
+  return isAccent(current) ? current : isAccent(stored) ? stored : DEFAULT_OWN_COLOR;
+}
+
+export const useDisplaySettingsStore = create<DisplaySettingsState>()((set, get) => {
+  /** The time goes with the choice and not into the time of all preferences. */
+  const choose = (choices: DisplaySettings) => {
+    get().setLocal(choices);
+    notifyPreferenceChanged();
+  };
+  const now = () => new Date().toISOString();
+  return {
+    ...shownSettings(),
+    ownColor: readOwnColor(),
+    setRankBar: (value) => choose({ rankBar: { value, chosenAt: now() } }),
+    setColorIcons: (value) => choose({ colorIcons: { value, chosenAt: now() } }),
+    setControlLayout: (value) => choose({ controlLayout: { value, chosenAt: now() } }),
+    setLocal: ({ controlLayout, ...others }) => {
+      const choices = isKnownLayout(controlLayout?.value) ? { controlLayout, ...others } : others;
+      storeChoices(choices);
+      // Shown also when the browser refuses to store them
+      set((shown) => ({
+        controlLayout: isKnownLayout(controlLayout?.value)
+          ? controlLayout.value
+          : shown.controlLayout,
+        colorIcons: choices.colorIcons?.value ?? shown.colorIcons,
+        rankBar: choices.rankBar?.value ?? shown.rankBar,
+      }));
+    },
+    hydrate: () => set({ ...shownSettings(), ownColor: readOwnColor() }),
+  };
+});
 
 const hasRankColors = (themeId: ThemeId, rankBar: boolean) => themeId === RANK_THEME_ID || rankBar;
 
@@ -99,8 +166,7 @@ export function useRankColors(): boolean {
   return usePaletteStore((s) => hasRankColors(s.themeId, rankBar));
 }
 
-/** Whether icons are in color. Until the player chooses, they are in "Tason mukaan" only. */
+/** Whether icons are in color. */
 export function useColorIcons(): boolean {
-  const colorIcons = useDisplaySettingsStore((s) => s.colorIcons);
-  return usePaletteStore((s) => colorIcons ?? s.themeId === RANK_THEME_ID);
+  return useDisplaySettingsStore((s) => s.colorIcons);
 }

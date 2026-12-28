@@ -1,17 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PuzzleResponse } from '@sanakenno/shared';
+import type { ControlLayout, PuzzleResponse } from '@sanakenno/shared';
 import { GameplayView } from '../../packages/web/src/features/gameplay/GameplayView.js';
 import { hashWord } from '../../packages/web/src/features/gameplay/hash.js';
 import { shareText } from '../../packages/web/src/features/gameplay/storage.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
 import { SettingsModal } from '../../packages/web/src/features/modals/SettingsModal.js';
-import { PREFERENCES_UPDATED_AT_KEY } from '../../packages/web/src/features/theme/preference-sync.js';
-import {
-  useDisplaySettingsStore,
-  type ControlLayout,
-} from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
+import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 
 let puzzle: PuzzleResponse;
 
@@ -174,18 +170,16 @@ describe('Layouts of the game keys (Spec 100)', () => {
     ).toBeNull();
   });
 
-  it('is chosen in the settings, survives a reload and is not synced', () => {
+  it('is chosen in the settings, survives a reload', () => {
     render(<SettingsModal show onClose={vi.fn()} />);
     const choices = within(screen.getByRole('radiogroup', { name: 'Pelipainikkeet' }));
     const choice = (name: string) => choices.getByRole('radio', { name });
     expect(choice('Kennon alla')).toBeChecked();
 
-    const synced = window.localStorage.getItem(PREFERENCES_UPDATED_AT_KEY);
     fireEvent.click(choice('Sanan vieressä'));
     act(() => useDisplaySettingsStore.setState({ controlLayout: 'below' }));
     act(() => useDisplaySettingsStore.getState().hydrate());
     expect(choice('Sanan vieressä')).toBeChecked();
-    expect(window.localStorage.getItem(PREFERENCES_UPDATED_AT_KEY)).toBe(synced);
 
     window.localStorage.setItem('sanakenno_control_layout', '"unknown"');
     act(() => useDisplaySettingsStore.getState().hydrate());

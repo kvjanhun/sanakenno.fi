@@ -6,7 +6,6 @@ import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.
 import { AchievementsList } from '../../packages/web/src/features/modals/AchievementsList.js';
 import { SettingsModal } from '../../packages/web/src/features/modals/SettingsModal.js';
 import { RulesModal } from '../../packages/web/src/features/modals/RulesModal.js';
-import { PREFERENCES_UPDATED_AT_KEY } from '../../packages/web/src/features/theme/preference-sync.js';
 import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
@@ -32,6 +31,10 @@ const HEADER_ICONS = [
   ['Asetukset', 'settings'],
 ] as const;
 
+const icons = (value: boolean) => ({
+  colorIcons: { value, chosenAt: '2026-01-01T00:00:00.000Z' },
+});
+
 describe('Color icons (Spec 88)', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -40,28 +43,25 @@ describe('Color icons (Spec 88)', () => {
     useDisplaySettingsStore.getState().hydrate();
   });
 
-  it('turns color icons on and off with any color, on this device only (Spec 99)', () => {
+  it('has color icons with any color until they are switched off (Spec 102)', () => {
     const reload = () => act(() => useDisplaySettingsStore.getState().hydrate());
     render(<SettingsModal show onClose={vi.fn()} />);
     const icons = screen.getByRole('switch', { name: 'Värilliset kuvakkeet' });
     const licenses = () => screen.getByText('Lisenssit').closest('summary')!.querySelector('img');
-    expect(icons).not.toBeChecked();
-
-    fireEvent.click(icons);
-    reload();
     expect(icons).toBeChecked();
     expect(licenses()).toHaveAttribute('data-flat', 'license');
 
     fireEvent.click(screen.getByRole('radio', { name: 'Tason mukaan' }));
-    const synced = window.localStorage.getItem(PREFERENCES_UPDATED_AT_KEY);
     fireEvent.click(icons);
     reload();
     expect(icons).not.toBeChecked();
     expect(licenses()).toBeNull();
-    expect(window.localStorage.getItem(PREFERENCES_UPDATED_AT_KEY)).toBe(synced);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Oma väri' }));
+    expect(icons).not.toBeChecked();
   });
 
-  it('switches the icons with the palette in settings and keeps the button names', () => {
+  it('switches the icons in settings and keeps the button names', () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <GameplayView />
@@ -82,9 +82,6 @@ describe('Color icons (Spec 88)', () => {
       expect(privacyRow.querySelector('img')).not.toBeInTheDocument();
     };
 
-    expectLineIcons();
-
-    fireEvent.click(settings.getByRole('radio', { name: 'Tason mukaan' }));
     for (const [name, file] of HEADER_ICONS) {
       expect(headerButton(name).querySelector('img')).toHaveAttribute('data-flat', file);
       expect(headerButton(name).querySelector('svg')).not.toBeInTheDocument();
@@ -99,7 +96,7 @@ describe('Color icons (Spec 88)', () => {
       expect(within(button).getByTestId(`mode-circle-${mode}`)).toBeInTheDocument();
     }
 
-    fireEvent.click(settings.getByRole('radio', { name: 'Oma väri' }));
+    fireEvent.click(settings.getByRole('switch', { name: 'Värilliset kuvakkeet' }));
     expectLineIcons();
   });
 
@@ -130,6 +127,7 @@ describe('Color icons (Spec 88)', () => {
   });
 
   it('has bare heading icons and honeycomb cells as bullets in the rules, only with color icons', () => {
+    useDisplaySettingsStore.getState().setLocal(icons(false));
     render(<RulesModal show onClose={vi.fn()} />);
     const headingTile = () => screen.getByText('Pelin säännöt').previousElementSibling;
     const bullets = () =>
@@ -141,7 +139,7 @@ describe('Color icons (Spec 88)', () => {
     expect(headingTile()).toHaveStyle({ background: 'var(--color-action)' });
     expect(bullets()).toEqual([center, ...Array(4).fill([false, ''])]);
 
-    act(() => usePaletteStore.getState().setLocal('moni'));
+    act(() => useDisplaySettingsStore.getState().setLocal(icons(true)));
     expect((headingTile() as HTMLElement).style.background).toBe('');
     expect(bullets()).toEqual([center, ...Array(4).fill([true, 'var(--color-mark-open)'])]);
   });
