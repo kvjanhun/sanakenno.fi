@@ -2,7 +2,7 @@ import { ShieldIcon } from '../gameplay/icons.js';
 import { pairIcons } from '../theme/ColorIcon.js';
 import { Collapsible } from './Collapsible.js';
 
-const PrivacyIcon = pairIcons(ShieldIcon, 'shield', 23);
+const PrivacyIcon = pairIcons(ShieldIcon, 'data-protection', 24);
 
 /**
  * Collapsible privacy and data management disclosure tile for SettingsModal.

@@ -203,7 +203,7 @@ export function GameplayView(): React.JSX.Element {
               className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <ColorIcon line={CalendarIcon} fluent="tear-off-calendar" size={20} colorSize={24} />
+              <ColorIcon line={CalendarIcon} flat="calendar" size={20} colorSize={26} />
             </button>
             <button
               type="button"
@@ -212,7 +212,7 @@ export function GameplayView(): React.JSX.Element {
               className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <ColorIcon line={StatsIcon} fluent="bar-chart" size={20} colorSize={24} />
+              <ColorIcon line={StatsIcon} flat="bar-chart" size={20} colorSize={26} />
             </button>
           </div>
 
@@ -258,7 +258,7 @@ export function GameplayView(): React.JSX.Element {
               className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <ColorIcon line={CircleHelpIcon} fluent="open-book" size={20} colorSize={24} />
+              <ColorIcon line={CircleHelpIcon} flat="info" size={20} colorSize={26} />
             </button>
             <button
               type="button"
@@ -267,7 +267,7 @@ export function GameplayView(): React.JSX.Element {
               className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <ColorIcon line={SettingsIcon} fluent="gear" size={20} colorSize={24} />
+              <ColorIcon line={SettingsIcon} flat="settings" size={20} colorSize={26} />
             </button>
           </div>
         </div>

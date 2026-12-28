@@ -303,7 +303,7 @@ export function PuzzleWordsModal({
                     {pangram && (
                       <ColorIcon
                         line={SparklesIcon}
-                        fluent="sparkles"
+                        flat="flash-on"
                         size={11}
                         colorSize={14}
                         className="shrink-0 ml-auto"

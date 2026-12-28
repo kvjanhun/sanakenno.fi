@@ -28,7 +28,7 @@ import {
   WifiOffIcon,
   type IconProps,
 } from '../gameplay/icons.js';
-import { ColorIcon, IconTile, type FluentIconName } from '../theme/ColorIcon.js';
+import { ColorIcon, IconTile, type FlatIconName } from '../theme/ColorIcon.js';
 import { useMultiColor } from '../theme/usePaletteStore.js';
 import { Collapsible } from './Collapsible.js';
 import { ModalShell } from './ModalShell.js';
@@ -58,13 +58,13 @@ function CenterHexagonIcon(props: IconProps): React.JSX.Element {
 function RulesCard({
   id,
   icon,
-  fluent,
+  flat,
   title,
   children,
 }: {
   id: string;
   icon: Icon;
-  fluent: FluentIconName;
+  flat: FlatIconName;
   title: string;
   children: ReactNode;
 }): React.JSX.Element {
@@ -77,7 +77,7 @@ function RulesCard({
       <div className="flex items-center gap-2.5 mb-2.5">
         <IconTile
           line={icon}
-          fluent={fluent}
+          flat={flat}
           background="var(--color-action)"
           color="var(--color-on-action)"
           strokeWidth={2.5}
@@ -256,7 +256,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
         className="text-[13px] leading-snug space-y-2.5"
         style={{ color: 'var(--color-text-primary)' }}
       >
-        <RulesCard id="rules-words" icon={ListChecksIcon} fluent="scroll" title="Pelin säännöt">
+        <RulesCard id="rules-words" icon={ListChecksIcon} flat="rules" title="Pelin säännöt">
           <IconRows>
             <RuleRow icon={CenterHexagonIcon}>
               <Strong>Keskimmäinen kirjain</Strong> on pakollinen.
@@ -291,7 +291,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
           </IconRows>
         </RulesCard>
 
-        <RulesCard id="rules-scoring" icon={TrophyIcon} fluent="trophy" title="Pisteytys">
+        <RulesCard id="rules-scoring" icon={TrophyIcon} flat="rating" title="Pisteytys">
           <dl className="m-0">
             <SplitRow label="4 kirjaimen sana" value={<PointsBadge>1 p</PointsBadge>} />
             <SplitRow label="Pidempi sana" value={<PointsBadge>1 p / kirjain</PointsBadge>} />
@@ -305,7 +305,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
                 <PointsBadge pangram>
                   <ColorIcon
                     line={SparklesIcon}
-                    fluent="sparkles"
+                    flat="flash-on"
                     size={13}
                     colorSize={16}
                     style={{ color: 'var(--color-on-badge)' }}
@@ -317,7 +317,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
           </dl>
         </RulesCard>
 
-        <RulesCard id="rules-hints" icon={BulbIcon} fluent="light-bulb" title="Avut">
+        <RulesCard id="rules-hints" icon={BulbIcon} flat="idea" title="Avut">
           <IconRows>
             <RuleRow icon={Grid3x3Icon}>
               <span className="block font-bold">Matriisi</span>
@@ -333,7 +333,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
         <RulesCard
           id="rules-app"
           icon={DownloadIcon}
-          fluent="mobile-phone"
+          flat="multiple-devices"
           title="Asenna sovelluksena"
         >
           <p className="m-0 mb-2">Asenna Sanakenno laitteellesi.</p>
@@ -414,7 +414,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
         <RulesCard
           id="rules-keyboard"
           icon={KeyboardIcon}
-          fluent="keyboard"
+          flat="command-line"
           title="Pelaa näppäimistöllä"
         >
           <dl className="m-0">

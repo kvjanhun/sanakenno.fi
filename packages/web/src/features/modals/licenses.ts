@@ -110,11 +110,11 @@ export const OPEN_LICENSES: readonly OpenLicenseEntry[] = [
     type: 'library',
   },
   {
-    // The medals are made for this app with the star shape of the set
-    name: 'Fluent Emoji ja mitalien tähti',
+    // The medals are made for this app from the disc and star of the set's "rating"
+    name: 'Flat Color Icons ja mitalien muoto',
     license: 'MIT',
-    copyright: 'Microsoft Corporation',
-    url: 'https://github.com/microsoft/fluentui-emoji',
+    copyright: 'Icons8',
+    url: 'https://github.com/icons8/flat-color-icons',
     type: 'data',
   },
   {

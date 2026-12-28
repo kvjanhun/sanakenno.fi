@@ -60,7 +60,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <IconTile line={TrophyIcon} fluent="trophy" />
+            <IconTile line={TrophyIcon} flat="rating" />
             <div>
               <h3
                 className="text-xs font-bold uppercase tracking-wider m-0 leading-none"

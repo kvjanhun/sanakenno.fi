@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useModalDialog } from '../modals/useModalDialog.js';
-import { FluentIcon, type FluentIconName } from '../theme/ColorIcon.js';
+import { FlatIcon, type FlatIconName } from '../theme/ColorIcon.js';
 import { NO_HINT_MEDALS } from '../theme/NoHintMark.js';
 import { useMultiColor } from '../theme/usePaletteStore.js';
 import { ShareIcon } from './icons.js';
@@ -23,7 +23,7 @@ interface CelebrationConfig {
   closeLabel: string;
   cardClass: string;
   /** Shown above the heading in the multi-color palette. */
-  icon: FluentIconName;
+  icon: FlatIconName;
 }
 
 export function Celebration({
@@ -60,7 +60,7 @@ export function Celebration({
           target: maxScore,
           closeLabel: 'OK',
           cardClass: 'celebration-card-intense',
-          icon: 'crown',
+          icon: 'approval',
         }
       : type === 'nohint-allistyttava'
         ? {
@@ -77,7 +77,7 @@ export function Celebration({
             target: maxScore,
             closeLabel: 'Jatka pelaamista',
             cardClass: 'celebration-card',
-            icon: 'trophy',
+            icon: 'rating',
           };
 
   const handleShare = (): void => {
@@ -103,7 +103,7 @@ export function Celebration({
       {...backdropProps}
     >
       <div className="p-6 text-center">
-        {inColor && <FluentIcon name={config.icon} size={64} className="block mx-auto mb-2" />}
+        {inColor && <FlatIcon name={config.icon} size={64} className="block mx-auto mb-2" />}
         <h2
           id="celebration-dialog-title"
           className="text-xl sm:text-2xl font-bold leading-snug break-words m-0 mb-2"

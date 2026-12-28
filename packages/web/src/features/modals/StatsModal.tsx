@@ -17,7 +17,7 @@ import { loadFromStorage } from '../gameplay/storage.js';
 import { useGameStore } from '../gameplay/useGameStore.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
-import { FluentIcon, IconTile, type FluentIconName } from '../theme/ColorIcon.js';
+import { FlatIcon, IconTile, type FlatIconName } from '../theme/ColorIcon.js';
 import { rankColor } from '../theme/rank-colors.js';
 import { useMultiColor } from '../theme/usePaletteStore.js';
 import { AchievementsList } from './AchievementsList.js';
@@ -42,7 +42,7 @@ function Stat({
 }: {
   label: string;
   value: ReactNode;
-  icon: FluentIconName;
+  icon: FlatIconName;
   tone?: string;
   divider?: boolean;
 }): React.JSX.Element {
@@ -56,7 +56,7 @@ function Stat({
         className="grid grid-cols-[22px_minmax(0,1fr)] items-center gap-x-2 rounded-lg px-2 py-1.5 text-left max-[359px]:gap-x-1 max-[359px]:px-1.5"
         style={{ background: 'var(--color-raised)' }}
       >
-        <FluentIcon name={icon} size={22} className="row-span-2 max-[385px]:row-span-1" />
+        <FlatIcon name={icon} size={22} className="row-span-2 max-[385px]:row-span-1" />
         <span
           className="order-2 text-[10px] leading-tight whitespace-nowrap max-[385px]:col-span-2"
           style={{ color: 'var(--color-text-primary)' }}
@@ -214,7 +214,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
           >
             {/* Header: Trophy icon + KAIKKI PELIT + played games */}
             <div className="flex items-center gap-2">
-              <IconTile line={TrophyIcon} fluent="trophy" />
+              <IconTile line={TrophyIcon} flat="rating" />
               <div>
                 <h3
                   className="text-xs font-bold uppercase tracking-wider m-0 leading-none"
@@ -239,19 +239,19 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
               style={panel.style}
             >
               <Stat
-                icon="tear-off-calendar"
+                icon="puzzle"
                 label={inColor ? 'Pelejä' : 'Pelattuja pelejä'}
                 value={records.length}
                 divider
               />
               <Stat
-                icon="fire"
+                icon="planner"
                 label="Putki"
                 value={currentStreak}
                 tone="var(--color-game)"
                 divider
               />
-              <Stat icon="crown" label="Pisin putki" value={bestStreak} />
+              <Stat icon="positive-dynamic" label="Pisin putki" value={bestStreak} />
             </div>
 
             {/* Average completion track */}
@@ -291,8 +291,13 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
               style={panel.style}
             >
               <div className={`grid grid-cols-2 ${inColor ? 'gap-1.5' : 'gap-1 text-center'}`}>
-                <Stat icon="books" label="Sanoja löydetty" value={lifetime.totalWords} divider />
-                <Stat icon="sparkles" label="Pangrammeja" value={lifetime.totalPangrams} />
+                <Stat
+                  icon="alphabetical-sorting-az"
+                  label="Sanoja löydetty"
+                  value={lifetime.totalWords}
+                  divider
+                />
+                <Stat icon="flash-on" label="Pangrammeja" value={lifetime.totalPangrams} />
               </div>
 
               <div
@@ -410,13 +415,13 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
               style={panel.style}
             >
               <Stat
-                icon="trophy"
+                icon="rating"
                 label="Paras tulos"
                 value={<>{noHintLifetime.highestPercentage.toFixed(0)} %</>}
                 divider
               />
               <Stat
-                icon="feather"
+                icon="diploma-2"
                 label="Ällistyttäviä pelejä"
                 value={noHintLifetime.topTierCount}
                 tone="var(--color-link)"

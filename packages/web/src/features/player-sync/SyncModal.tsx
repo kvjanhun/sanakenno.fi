@@ -12,9 +12,9 @@ import {
 } from './SyncModalSubViews.js';
 import { useAuthStore } from './useAuthStore.js';
 
-const UnlinkDeviceIcon = pairIcons(UnlinkIcon, 'broken-chain', 23);
-const OtherDevicesIcon = pairIcons(TabletSmartphoneIcon, 'mobile-phone', 23);
-const ResetIcon = pairIcons(TrashIcon, 'wastebasket', 23);
+const UnlinkDeviceIcon = pairIcons(UnlinkIcon, 'broken-link', 24);
+const OtherDevicesIcon = pairIcons(TabletSmartphoneIcon, 'smartphone-tablet', 24);
+const ResetIcon = pairIcons(TrashIcon, 'full-trash', 24);
 
 export interface SyncModalProps {
   show: boolean;

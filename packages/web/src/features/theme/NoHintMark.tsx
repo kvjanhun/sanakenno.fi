@@ -1,10 +1,10 @@
 import type { NoHintMilestone } from '@sanakenno/shared';
 import { CircleIcon, CircleOffIcon, CircleStarIcon } from '../gameplay/icons.js';
-import { FluentIcon, type FluentIconName } from './ColorIcon.js';
+import { FlatIcon, type FlatIconName } from './ColorIcon.js';
 import { useMultiColor } from './usePaletteStore.js';
 
 /** Medal for each limit of points without hints, in the multi-color palette. */
-export const NO_HINT_MEDALS: Record<NoHintMilestone['pct'], FluentIconName> = {
+export const NO_HINT_MEDALS: Record<NoHintMilestone['pct'], FlatIconName> = {
   25: 'medal-bronze',
   50: 'medal-silver',
   70: 'medal-gold',
@@ -39,7 +39,7 @@ export function NoHintMark({ pct, state, size }: NoHintMarkProps): React.JSX.Ele
     const diameter = state === 'lost' ? LOST_DOT_PX : size * DISC_SHARE;
     mark =
       state === 'reached' ? (
-        <FluentIcon name={NO_HINT_MEDALS[pct]} size={size} />
+        <FlatIcon name={NO_HINT_MEDALS[pct]} size={size} />
       ) : (
         <span
           className="rounded-full"

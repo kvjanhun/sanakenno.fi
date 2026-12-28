@@ -18,7 +18,7 @@ function GameplayTile({
     return (
       <IconTile
         line={CircleStarIcon}
-        fluent={NO_HINT_MEDALS[announcement.milestonePct]}
+        flat={NO_HINT_MEDALS[announcement.milestonePct]}
         colorSize={30}
         background="var(--color-announcement-tile)"
         color={tone}

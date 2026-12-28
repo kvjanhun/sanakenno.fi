@@ -85,7 +85,7 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
               <div className="mt-0.5">
                 <IconTile
                   line={BulbIcon}
-                  fluent="light-bulb"
+                  flat="idea"
                   background="var(--color-badge-soft)"
                   size={15}
                   colorSize={30}

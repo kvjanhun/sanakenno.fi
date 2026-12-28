@@ -191,15 +191,15 @@ describe('Celebration native <dialog> overlay', () => {
           onShare={vi.fn()}
         />,
       );
-      const icon = screen.getByRole('dialog').querySelector('img')?.dataset.fluent;
+      const icon = screen.getByRole('dialog').querySelector('img')?.dataset.flat;
       unmount();
       return icon;
     };
 
     usePaletteStore.getState().setLocal('moni');
-    expect(iconFor('allistyttava')).toBe('trophy');
+    expect(iconFor('allistyttava')).toBe('rating');
     expect(iconFor('nohint-allistyttava')).toBe('medal-gold');
-    expect(iconFor('taysikenno')).toBe('crown');
+    expect(iconFor('taysikenno')).toBe('approval');
 
     usePaletteStore.getState().setLocal('meri');
     expect(iconFor('taysikenno')).toBeUndefined();

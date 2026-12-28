@@ -211,14 +211,14 @@ describe('StatsModal Achievements & Streak UI', () => {
       };
 
       for (const [label, value, icon] of [
-        ['Pelejä', '1', 'tear-off-calendar'],
-        ['Sanoja löydetty', '1234', 'books'],
-        ['Pangrammeja', '5', 'sparkles'],
-        ['Paras tulos', '50 %', 'trophy'],
-        ['Ällistyttäviä pelejä', '0', 'feather'],
+        ['Pelejä', '1', 'puzzle'],
+        ['Sanoja löydetty', '1234', 'alphabetical-sorting-az'],
+        ['Pangrammeja', '5', 'flash-on'],
+        ['Paras tulos', '50 %', 'rating'],
+        ['Ällistyttäviä pelejä', '0', 'diploma-2'],
       ] as const) {
         expect(tile(label)[0]).toBe(value);
-        expect(tile(label)[1]).toHaveAttribute('data-fluent', icon);
+        expect(tile(label)[1]).toHaveAttribute('data-flat', icon);
       }
 
       act(() => usePaletteStore.getState().setLocal('meri'));

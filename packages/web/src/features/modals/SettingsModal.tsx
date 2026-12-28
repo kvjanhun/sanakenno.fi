@@ -39,13 +39,13 @@ const THEME_CHOICES: readonly {
   label: string;
   icon: (props: IconProps) => React.JSX.Element;
 }[] = [
-  { id: 'system', label: 'Automaattinen', icon: pairIcons(MonitorIcon, 'laptop', 16) },
-  { id: 'light', label: 'Vaalea', icon: pairIcons(SunIcon, 'sun', 16) },
-  { id: 'dark', label: 'Tumma', icon: pairIcons(MoonIcon, 'crescent-moon', 16) },
+  { id: 'system', label: 'Automaattinen', icon: pairIcons(MonitorIcon, 'automatic', 16) },
+  { id: 'light', label: 'Vaalea', icon: pairIcons(SunIcon, 'landscape', 16) },
+  { id: 'dark', label: 'Tumma', icon: pairIcons(MoonIcon, 'night-landscape', 16) },
 ];
 
-const LicensesIcon = pairIcons(ScaleIcon, 'balance-scale', 23);
-const VersionHistoryIcon = pairIcons(HistoryIcon, 'alarm-clock', 23);
+const LicensesIcon = pairIcons(ScaleIcon, 'copyright', 24);
+const VersionHistoryIcon = pairIcons(HistoryIcon, 'clock', 24);
 
 /**
  * Render a settings menu modal containing appearance, countdown, sync, and privacy/license options.
@@ -216,9 +216,9 @@ export function SettingsModal({
                   <div className="w-4 h-4 flex items-center justify-center shrink-0">
                     <ColorIcon
                       line={SmartphoneIcon}
-                      fluent="mobile-phone"
+                      flat="phone-android"
                       size={14}
-                      colorSize={18}
+                      colorSize={19}
                       style={{
                         color:
                           sessionCount > 1 ? 'var(--color-link)' : 'var(--color-text-tertiary)',
@@ -341,9 +341,9 @@ export function SettingsModal({
               <span className="flex items-center gap-2 min-w-0">
                 <ColorIcon
                   line={UserRoundPenIcon}
-                  fluent="technologist"
+                  flat="globe"
                   size={16}
-                  colorSize={23}
+                  colorSize={24}
                   className="shrink-0"
                   style={{ color: 'var(--color-icon)' }}
                 />

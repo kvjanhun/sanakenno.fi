@@ -1,75 +1,83 @@
 import type { ComponentType, CSSProperties } from 'react';
-import alarmClock from '../../assets/fluent/alarm-clock.svg';
-import balanceScale from '../../assets/fluent/balance-scale.svg';
-import barChart from '../../assets/fluent/bar-chart.svg';
-import books from '../../assets/fluent/books.svg';
-import brokenChain from '../../assets/fluent/broken-chain.svg';
-import crescentMoon from '../../assets/fluent/crescent-moon.svg';
-import crown from '../../assets/fluent/crown.svg';
-import feather from '../../assets/fluent/feather.svg';
-import fire from '../../assets/fluent/fire.svg';
-import gear from '../../assets/fluent/gear.svg';
-import keyboard from '../../assets/fluent/keyboard.svg';
-import laptop from '../../assets/fluent/laptop.svg';
-import lightBulb from '../../assets/fluent/light-bulb.svg';
-import medalBronze from '../../assets/fluent/medal-bronze.svg';
-import medalGold from '../../assets/fluent/medal-gold.svg';
-import medalSilver from '../../assets/fluent/medal-silver.svg';
-import mobilePhone from '../../assets/fluent/mobile-phone.svg';
-import openBook from '../../assets/fluent/open-book.svg';
-import scroll from '../../assets/fluent/scroll.svg';
-import shield from '../../assets/fluent/shield.svg';
-import sparkles from '../../assets/fluent/sparkles.svg';
-import straightRuler from '../../assets/fluent/straight-ruler.svg';
-import sun from '../../assets/fluent/sun.svg';
-import tearOffCalendar from '../../assets/fluent/tear-off-calendar.svg';
-import technologist from '../../assets/fluent/technologist.svg';
-import trophy from '../../assets/fluent/trophy.svg';
-import wastebasket from '../../assets/fluent/wastebasket.svg';
+import alphabeticalSortingAz from '../../assets/flat-color/alphabetical-sorting-az.svg';
+import approval from '../../assets/flat-color/approval.svg';
+import automatic from '../../assets/flat-color/automatic.svg';
+import barChart from '../../assets/flat-color/bar-chart.svg';
+import brokenLink from '../../assets/flat-color/broken-link.svg';
+import calendar from '../../assets/flat-color/calendar.svg';
+import clock from '../../assets/flat-color/clock.svg';
+import commandLine from '../../assets/flat-color/command-line.svg';
+import copyright from '../../assets/flat-color/copyright.svg';
+import dataProtection from '../../assets/flat-color/data-protection.svg';
+import diploma2 from '../../assets/flat-color/diploma-2.svg';
+import flashOn from '../../assets/flat-color/flash-on.svg';
+import fullTrash from '../../assets/flat-color/full-trash.svg';
+import globe from '../../assets/flat-color/globe.svg';
+import idea from '../../assets/flat-color/idea.svg';
+import info from '../../assets/flat-color/info.svg';
+import landscape from '../../assets/flat-color/landscape.svg';
+import medalBronze from '../../assets/flat-color/medal-bronze.svg';
+import medalGold from '../../assets/flat-color/medal-gold.svg';
+import medalSilver from '../../assets/flat-color/medal-silver.svg';
+import multipleDevices from '../../assets/flat-color/multiple-devices.svg';
+import nightLandscape from '../../assets/flat-color/night-landscape.svg';
+import phoneAndroid from '../../assets/flat-color/phone-android.svg';
+import planner from '../../assets/flat-color/planner.svg';
+import positiveDynamic from '../../assets/flat-color/positive-dynamic.svg';
+import puzzle from '../../assets/flat-color/puzzle.svg';
+import rating from '../../assets/flat-color/rating.svg';
+import ruler from '../../assets/flat-color/ruler.svg';
+import rules from '../../assets/flat-color/rules.svg';
+import settings from '../../assets/flat-color/settings.svg';
+import smartphoneTablet from '../../assets/flat-color/smartphone-tablet.svg';
 import type { IconProps } from '../gameplay/icons.js';
 import { useMultiColor } from './usePaletteStore.js';
 
 /**
- * Fluent Emoji (flat) by Microsoft, MIT, see OPEN_SOURCE_LICENSES.md. The medals are drawn for this
- * app around the Fluent star.
+ * Flat Color Icons by Icons8, MIT, see OPEN_SOURCE_LICENSES.md. The medals are made for this app
+ * from the disc and the star of `rating`.
  */
-const FLUENT = {
-  'alarm-clock': alarmClock,
-  'balance-scale': balanceScale,
+const FLAT = {
+  'alphabetical-sorting-az': alphabeticalSortingAz,
+  approval,
+  automatic,
   'bar-chart': barChart,
-  books,
-  'broken-chain': brokenChain,
-  'crescent-moon': crescentMoon,
-  crown,
-  feather,
-  fire,
-  gear,
-  keyboard,
-  laptop,
-  'light-bulb': lightBulb,
+  'broken-link': brokenLink,
+  calendar,
+  clock,
+  'command-line': commandLine,
+  copyright,
+  'data-protection': dataProtection,
+  'diploma-2': diploma2,
+  'flash-on': flashOn,
+  'full-trash': fullTrash,
+  globe,
+  idea,
+  info,
+  landscape,
   'medal-bronze': medalBronze,
   'medal-gold': medalGold,
   'medal-silver': medalSilver,
-  'mobile-phone': mobilePhone,
-  'open-book': openBook,
-  scroll,
-  shield,
-  sparkles,
-  'straight-ruler': straightRuler,
-  sun,
-  'tear-off-calendar': tearOffCalendar,
-  technologist,
-  trophy,
-  wastebasket,
+  'multiple-devices': multipleDevices,
+  'night-landscape': nightLandscape,
+  'phone-android': phoneAndroid,
+  planner,
+  'positive-dynamic': positiveDynamic,
+  puzzle,
+  rating,
+  ruler,
+  rules,
+  settings,
+  'smartphone-tablet': smartphoneTablet,
 } as const;
 
 /** Empty edge on each side of the drawings, as a share of their width. */
-const FLUENT_EDGE = 2 / 32;
+const FLAT_EDGE = 2 / 24;
 
-export type FluentIconName = keyof typeof FLUENT;
+export type FlatIconName = keyof typeof FLAT;
 
-export interface FluentIconProps {
-  name: FluentIconName;
+export interface FlatIconProps {
+  name: FlatIconName;
   /** Drawn size in px. */
   size: number;
   className?: string;
@@ -77,16 +85,11 @@ export interface FluentIconProps {
 }
 
 /** Decorative color icon. Use it only in the multi-color palette. */
-export function FluentIcon({
-  name,
-  size,
-  className = '',
-  style,
-}: FluentIconProps): React.JSX.Element {
+export function FlatIcon({ name, size, className = '', style }: FlatIconProps): React.JSX.Element {
   return (
     <img
-      src={FLUENT[name]}
-      data-fluent={name}
+      src={FLAT[name]}
+      data-flat={name}
       alt=""
       aria-hidden="true"
       draggable={false}
@@ -100,7 +103,7 @@ export function FluentIcon({
 
 export interface ColorIconProps extends IconProps {
   line: ComponentType<IconProps>;
-  fluent: FluentIconName;
+  flat: FlatIconName;
   /** Drawn size of the line icon in px. The color icon takes up the same height in its row. */
   size: number;
   /** Drawn size of the color icon in px. */
@@ -112,7 +115,7 @@ export interface ColorIconProps extends IconProps {
 /** Decorative icon that is in color in the multi-color palette and a line icon in the others. */
 export function ColorIcon({
   line: Line,
-  fluent,
+  flat,
   size,
   colorSize,
   muted = false,
@@ -122,11 +125,11 @@ export function ColorIcon({
   const inColor = useMultiColor();
   if (!inColor) return <Line size={size} className={className} {...lineProps} />;
   return (
-    <FluentIcon
-      name={fluent}
+    <FlatIcon
+      name={flat}
       size={colorSize}
       className={`${muted ? 'grayscale opacity-45' : ''} ${className}`}
-      style={{ marginBlock: (size - colorSize) / 2, marginInline: colorSize * -FLUENT_EDGE }}
+      style={{ marginBlock: (size - colorSize) / 2, marginInline: colorSize * -FLAT_EDGE }}
     />
   );
 }
@@ -134,14 +137,14 @@ export function ColorIcon({
 /** Pair a line icon with a color one for components that take an icon as a prop. */
 export function pairIcons(
   line: ComponentType<IconProps>,
-  fluent: FluentIconName,
+  flat: FlatIconName,
   colorSize: number,
 ): (props: IconProps) => React.JSX.Element {
   return function PairedIcon({ size, ...props }: IconProps) {
     return (
       <ColorIcon
         line={line}
-        fluent={fluent}
+        flat={flat}
         colorSize={colorSize}
         size={Number(size ?? colorSize)}
         {...props}
@@ -152,7 +155,7 @@ export function pairIcons(
 
 export interface IconTileProps {
   line: ComponentType<IconProps>;
-  fluent: FluentIconName;
+  flat: FlatIconName;
   /** Tile and line icon colors in the one-accent palettes. */
   background?: string;
   color?: string;
@@ -164,7 +167,7 @@ export interface IconTileProps {
 /** Heading icon: a line icon on a tinted tile, or a bare color icon of the same outer size. */
 export function IconTile({
   line,
-  fluent,
+  flat,
   background = 'var(--color-badge)',
   color = 'var(--color-on-badge)',
   size = 16,
@@ -179,7 +182,7 @@ export function IconTile({
     >
       <ColorIcon
         line={line}
-        fluent={fluent}
+        flat={flat}
         size={size}
         colorSize={colorSize}
         strokeWidth={strokeWidth}

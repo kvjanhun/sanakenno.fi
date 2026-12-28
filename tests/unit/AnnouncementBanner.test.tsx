@@ -79,7 +79,7 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     const medalAt = (pct: 25 | 50) => {
       act(() => void window.sanakennoAnnounce!('milestone', pct));
       const banner = screen.getByTestId('announcement-banner');
-      const medal = banner.querySelector('img')?.dataset.fluent;
+      const medal = banner.querySelector('img')?.dataset.flat;
       const title = screen.getByTestId('announcement-title').textContent;
       fireEvent.click(banner);
       return [title, medal];
@@ -112,9 +112,9 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     render(<AnnouncementBanner />);
     const icon = () => screen.getByTestId('announcement-banner').querySelector('img');
 
-    expect(icon()).toHaveAttribute('data-fluent', 'medal-silver');
+    expect(icon()).toHaveAttribute('data-flat', 'medal-silver');
     fireEvent.click(screen.getByTestId('announcement-banner'));
-    expect(icon()).toHaveAttribute('data-fluent', 'fire');
+    expect(icon()).toHaveAttribute('data-flat', 'planner');
     expect(screen.getByTestId('announcement-banner').querySelector('polygon')).toBeNull();
   });
 

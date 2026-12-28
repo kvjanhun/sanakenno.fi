@@ -23,10 +23,10 @@ vi.mock('../../packages/web/src/api/client.js', () => {
 });
 
 const HEADER_ICONS = [
-  ['Arkisto', 'tear-off-calendar'],
+  ['Arkisto', 'calendar'],
   ['Tilastot', 'bar-chart'],
-  ['Peliohjeet', 'open-book'],
-  ['Asetukset', 'gear'],
+  ['Peliohjeet', 'info'],
+  ['Asetukset', 'settings'],
 ] as const;
 
 describe('Color icons (Spec 88)', () => {
@@ -61,10 +61,10 @@ describe('Color icons (Spec 88)', () => {
 
     fireEvent.click(settings.getByRole('radio', { name: 'Monivärinen' }));
     for (const [name, file] of HEADER_ICONS) {
-      expect(headerButton(name).querySelector('img')).toHaveAttribute('data-fluent', file);
+      expect(headerButton(name).querySelector('img')).toHaveAttribute('data-flat', file);
       expect(headerButton(name).querySelector('svg')).not.toBeInTheDocument();
     }
-    expect(privacyRow.querySelector('img')).toHaveAttribute('data-fluent', 'shield');
+    expect(privacyRow.querySelector('img')).toHaveAttribute('data-flat', 'data-protection');
     expect(settings.getByRole('radio', { name: 'Tumma' })).toBeInTheDocument();
 
     fireEvent.click(settings.getByRole('radio', { name: 'Meri' }));
@@ -89,15 +89,15 @@ describe('Color icons (Spec 88)', () => {
     usePaletteStore.getState().setLocal('moni');
     render(<RulesModal show onClose={vi.fn()} />);
     const rules = screen.getByRole('dialog', { name: 'Peliohjeet' });
-    const files = [...rules.querySelectorAll('img')].map((img) => img.dataset.fluent);
+    const files = [...rules.querySelectorAll('img')].map((img) => img.dataset.flat);
 
     expect(files).toEqual([
-      'scroll',
-      'trophy',
-      'sparkles',
-      'light-bulb',
-      'mobile-phone',
-      'keyboard',
+      'rules',
+      'rating',
+      'flash-on',
+      'idea',
+      'multiple-devices',
+      'command-line',
     ]);
     for (const guide of rules.querySelectorAll('details')) {
       expect(guide.querySelector('img')).not.toBeInTheDocument();

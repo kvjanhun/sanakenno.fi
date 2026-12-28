@@ -272,7 +272,7 @@ describe('RankProgress Component', () => {
         const group = screen.getByRole('img', { name: 'Ilman apuja: 1 / 3 saavutusta' });
         return [...group.children].map((mark) => [
           mark.getAttribute('title'),
-          mark.querySelector('img')?.dataset.fluent ?? null,
+          mark.querySelector('img')?.dataset.flat ?? null,
         ]);
       };
       const reached = [

@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 import type { AchievementTierKey } from '@sanakenno/shared';
 import { BookOpen, Crown, Feather, Flame, Ruler, Trophy } from 'lucide-react';
 import { SparklesIcon, type IconProps } from '../gameplay/icons.js';
-import { ColorIcon, type FluentIconName } from '../theme/ColorIcon.js';
+import { ColorIcon, type FlatIconName } from '../theme/ColorIcon.js';
 import { useMultiColor } from '../theme/usePaletteStore.js';
 
 export function FlameIcon(props: IconProps): React.JSX.Element {
@@ -31,18 +31,18 @@ export function TrophyIcon(props: IconProps): React.JSX.Element {
 
 interface AchievementIconPair {
   line: ComponentType<IconProps>;
-  fluent: FluentIconName;
+  flat: FlatIconName;
 }
 
 const ACHIEVEMENT_ICONS: Record<string, AchievementIconPair> = {
-  streak: { line: FlameIcon, fluent: 'fire' },
-  total_words: { line: BookOpenIcon, fluent: 'books' },
-  pangrams: { line: SparklesIcon, fluent: 'sparkles' },
-  long_word: { line: RulerIcon, fluent: 'straight-ruler' },
-  full_board: { line: CrownIcon, fluent: 'crown' },
-  unassisted_master: { line: FeatherIcon, fluent: 'feather' },
+  streak: { line: FlameIcon, flat: 'planner' },
+  total_words: { line: BookOpenIcon, flat: 'alphabetical-sorting-az' },
+  pangrams: { line: SparklesIcon, flat: 'flash-on' },
+  long_word: { line: RulerIcon, flat: 'ruler' },
+  full_board: { line: CrownIcon, flat: 'approval' },
+  unassisted_master: { line: FeatherIcon, flat: 'diploma-2' },
 };
-const FALLBACK_ICON: AchievementIconPair = { line: TrophyIcon, fluent: 'trophy' };
+const FALLBACK_ICON: AchievementIconPair = { line: TrophyIcon, flat: 'rating' };
 
 /** Resolve the semantic CSS custom property token for an achievement tier key. */
 export function getTierToken(key: AchievementTierKey): string {
@@ -81,7 +81,7 @@ export function HexagonMedallion({
   size?: number;
 }): React.JSX.Element {
   const inColor = useMultiColor();
-  const { line, fluent } = ACHIEVEMENT_ICONS[id] ?? FALLBACK_ICON;
+  const { line, flat } = ACHIEVEMENT_ICONS[id] ?? FALLBACK_ICON;
   return (
     <div
       className="relative flex items-center justify-center shrink-0"
@@ -117,7 +117,7 @@ export function HexagonMedallion({
       >
         <ColorIcon
           line={line}
-          fluent={fluent}
+          flat={flat}
           size={Math.round(size * 0.5)}
           colorSize={Math.round(size * 0.9)}
           strokeWidth={isActivated ? 2.4 : 2}
