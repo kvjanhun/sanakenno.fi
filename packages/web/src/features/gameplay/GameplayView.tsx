@@ -47,7 +47,7 @@ export function GameplayView(): React.JSX.Element {
   const celebration = useUiStore((s) => s.celebration);
   const lastResubmittedWord = useUiStore((s) => s.lastResubmittedWord);
   const shareCopied = useUiStore((s) => s.shareCopied);
-  const shareAboveWords = useDisplaySettingsStore((s) => s.controlLayout === 'word');
+  const controlLayout = useDisplaySettingsStore((s) => s.controlLayout);
 
   const displayScoreBeforeHints = hintsUnlocked.size === 0 ? score : (scoreBeforeHints ?? 0);
 
@@ -278,6 +278,7 @@ export function GameplayView(): React.JSX.Element {
       <main
         ref={mainScrollRef}
         data-game-scroll
+        data-keys={controlLayout}
         className="absolute left-0 right-0 bottom-0 z-10 overflow-y-auto overscroll-contain game-scroll-surface"
         style={{
           top: 'calc(env(safe-area-inset-top) + 3rem)',
@@ -364,7 +365,7 @@ export function GameplayView(): React.JSX.Element {
                   lastResubmittedWord={lastResubmittedWord}
                   customWordHashes={board.custom_word_hashes}
                   shareButton={
-                    shareAboveWords && (
+                    controlLayout === 'word' && (
                       <InlineShareButton onShare={handleShare} shareCopied={shareCopied} />
                     )
                   }

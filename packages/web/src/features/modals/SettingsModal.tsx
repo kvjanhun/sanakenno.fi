@@ -164,7 +164,7 @@ export function SettingsModal({
 
             {themeId !== RANK_THEME_ID && (
               <SettingSwitch
-                label="Etenemispalkki arvon värissä"
+                label="Etenemispalkki tason värissä"
                 description="Palkki vaihtaa väriä pelin edetessä."
                 checked={rankBar}
                 onChange={setRankBar}

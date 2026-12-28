@@ -445,7 +445,7 @@
 }
 
 /* ------------------------------------------------------------------------ */
-/* moni — "Arvon mukaan": the color of the rank on screen (rank-colors.css), */
+/* moni — "Tason mukaan": the color of the rank on screen (rank-colors.css), */
 /* on grey steps without outlines. Must come AFTER the roles it overrides.  */
 /* tests/unit/multi-color-contrast.test.ts guards the pairs.                */
 /* ------------------------------------------------------------------------ */
@@ -907,14 +907,28 @@ html {
   }
 }
 
-/* Too short for the whole game: the closed hint deck gives its empty space to the honeycomb.
-   !important because the deck sets its full height inline. */
-@media (max-height: 769px) {
-  .hint-deck[data-compact] {
-    height: 44px !important;
-    min-height: 44px !important;
-    max-height: 44px !important;
-  }
+/* Too short for the whole game: the closed hint deck gives the honeycomb as much of its empty space
+   as is missing. --rest-height is everything but the deck, down to the row of found words. svh does
+   not count the space behind the browser's own bars. !important because the deck sets its full
+   height inline. */
+[data-game-scroll] {
+  --rest-height: 600px;
+}
+[data-game-scroll][data-keys='side'] {
+  --rest-height: 544px;
+}
+[data-game-scroll][data-keys='word'] {
+  --rest-height: 552px;
+}
+.hint-deck[data-compact] {
+  --deck-height: clamp(
+    44px,
+    100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--rest-height),
+    172px
+  );
+  height: var(--deck-height) !important;
+  min-height: var(--deck-height) !important;
+  max-height: var(--deck-height) !important;
 }
 
 .clue-scroller[data-more-below='true'] {

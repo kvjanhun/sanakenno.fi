@@ -99,7 +99,7 @@ export function useRankColors(): boolean {
   return usePaletteStore((s) => hasRankColors(s.themeId, rankBar));
 }
 
-/** Whether icons are in color. Until the player chooses, they are in "Arvon mukaan" only. */
+/** Whether icons are in color. Until the player chooses, they are in "Tason mukaan" only. */
 export function useColorIcons(): boolean {
   const colorIcons = useDisplaySettingsStore((s) => s.colorIcons);
   return usePaletteStore((s) => colorIcons ?? s.themeId === RANK_THEME_ID);

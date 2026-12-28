@@ -252,7 +252,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                         )}
                       </div>
 
-                      {/* Tier Name: in the tier's color when unlocked, except in "Arvon mukaan" */}
+                      {/* Tier Name: in the tier's color when unlocked, except in "Tason mukaan" */}
                       <span
                         className="text-[9.5px] font-bold mt-1 leading-tight tracking-tight"
                         style={{

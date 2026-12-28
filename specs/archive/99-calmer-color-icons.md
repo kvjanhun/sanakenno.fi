@@ -28,7 +28,7 @@ Recolor the color icons to one calmer family, replace the ones the curator disli
 | Versiohistoria | Clock in the blue of the set |
 | Arkisto, Asetukset, Pelin säännöt, Pisteytys | Same icon in blue, slate and amber |
 
-  - The switch "Värilliset kuvakkeet" in Asetukset works with every color and is saved only on the device. Until it is touched, color icons are on with "Arvon mukaan" and off with "Oma väri", as today.
+  - The switch "Värilliset kuvakkeet" in Asetukset works with every color and is saved only on the device. Until it is touched, color icons are on with "Tason mukaan" and off with "Oma väri", as today.
   - Achievement icons that still use strong colors are recolored to match.
 - **Docs:** `OPEN_SOURCE_LICENSES.md` says which Icons8 files are recolored and which are drawn for this app.
 - **Version History:** `Player-facing (Finnish bullets):`

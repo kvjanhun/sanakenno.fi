@@ -52,7 +52,7 @@ describe('Color icons (Spec 88)', () => {
     expect(icons).toBeChecked();
     expect(licenses()).toHaveAttribute('data-flat', 'license');
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Arvon mukaan' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Tason mukaan' }));
     const synced = window.localStorage.getItem(PREFERENCES_UPDATED_AT_KEY);
     fireEvent.click(icons);
     reload();
@@ -84,7 +84,7 @@ describe('Color icons (Spec 88)', () => {
 
     expectLineIcons();
 
-    fireEvent.click(settings.getByRole('radio', { name: 'Arvon mukaan' }));
+    fireEvent.click(settings.getByRole('radio', { name: 'Tason mukaan' }));
     for (const [name, file] of HEADER_ICONS) {
       expect(headerButton(name).querySelector('img')).toHaveAttribute('data-flat', file);
       expect(headerButton(name).querySelector('svg')).not.toBeInTheDocument();

@@ -24,7 +24,7 @@ export const PALETTE_LABELS: Record<ThemeId, string> = {
   yo: 'Yö',
   aamu: 'Aamu',
   mono: 'Hiili',
-  moni: 'Arvon mukaan',
+  moni: 'Tason mukaan',
 };
 
 /** The palette whose color follows the rank on screen. All others have one accent. */

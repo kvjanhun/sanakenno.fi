@@ -267,7 +267,7 @@ describe('Archive & Achievements Täysi kenno Parity (Spec 63)', () => {
       expect(dotFor(5)?.style.backgroundColor).toBe('var(--color-game)');
     });
 
-    // "Arvon mukaan" also has a dot in the rank's color beside the rank of the selected day
+    // "Tason mukaan" also has a dot in the rank's color beside the rank of the selected day
     const besideRank = (rank: string) => screen.getByText(rank).previousElementSibling;
     expect(besideRank('Täysi kenno')).toBeNull();
     act(() => usePaletteStore.getState().setLocal('moni'));

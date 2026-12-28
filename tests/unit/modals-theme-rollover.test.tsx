@@ -131,7 +131,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     const mode = within(screen.getByRole('radiogroup', { name: 'Väri' }));
     const swatches = () => screen.queryByRole('radiogroup', { name: 'Oma väri' });
     const palette = () => document.documentElement.getAttribute('data-palette');
-    const byRank = mode.getByRole('radio', { name: 'Arvon mukaan' });
+    const byRank = mode.getByRole('radio', { name: 'Tason mukaan' });
     const own = mode.getByRole('radio', { name: 'Oma väri' });
     expect(byRank).toBeChecked();
     expect(swatches()).toBeNull();
@@ -159,7 +159,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     act(() => usePaletteStore.getState().setLocal('meri'));
     window.localStorage.removeItem(OWN_COLOR_STORAGE_KEY);
     render(<SettingsModal show={true} onClose={() => {}} />);
-    fireEvent.click(screen.getByRole('radio', { name: 'Arvon mukaan' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Tason mukaan' }));
     act(() => useDisplaySettingsStore.getState().hydrate()); // as after a reload
     fireEvent.click(screen.getByRole('radio', { name: 'Oma väri' }));
     expect(usePaletteStore.getState().themeId).toBe('meri');
@@ -168,7 +168,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
   it('keeps the rank bar switch on this device and out of the synced preferences (Spec 98)', () => {
     const hasRankColors = () => document.documentElement.hasAttribute('data-rank-colors');
     render(<SettingsModal show={true} onClose={() => {}} />);
-    const name = /^Etenemispalkki arvon värissä/;
+    const name = /^Etenemispalkki tason värissä/;
     expect(screen.queryByRole('switch', { name })).toBeNull();
     expect(hasRankColors()).toBe(true);
 
@@ -311,7 +311,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
       </div>,
     );
 
-    expect(screen.getByText('Pelejä')).toBeInTheDocument(); // the default palette is "Arvon mukaan"
+    expect(screen.getByText('Pelejä')).toBeInTheDocument(); // the default palette is "Tason mukaan"
     expect(
       screen
         .getByRole('tablist', { name: 'Tilastojen välilehdet' })

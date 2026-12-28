@@ -179,7 +179,7 @@ describe('Celebration native <dialog> overlay', () => {
     expect(taysiOnClose).toHaveBeenCalledTimes(1);
   });
 
-  it('shows an icon for each celebration in "Arvon mukaan" only (Spec 93)', () => {
+  it('shows an icon for each celebration in "Tason mukaan" only (Spec 93)', () => {
     const iconFor = (type: 'allistyttava' | 'nohint-allistyttava' | 'taysikenno') => {
       const { unmount } = render(
         <Celebration

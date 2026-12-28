@@ -25,7 +25,7 @@ export interface ColorChoicesProps {
 }
 
 /**
- * The color choices of ThemeSelector and SettingsModal: "Arvon mukaan" or "Oma väri", and a swatch
+ * The color choices of ThemeSelector and SettingsModal: "Tason mukaan" or "Oma väri", and a swatch
  * for each own color while "Oma väri" is chosen.
  */
 export function ColorChoices({
