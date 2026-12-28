@@ -318,18 +318,24 @@ export function buildTargetActionSteps(action?: string, palette?: ThemeId): Targ
       delayAfterMs: 400,
     });
   } else if (action.startsWith('view-rules')) {
+    const openSections = (titles: string[]) => `
+      for (const title of ${JSON.stringify(titles)}) {
+        Array.from(document.querySelectorAll('dialog[open] h3')).find((h) => h.textContent === title)?.click();
+      }`;
     const scrollBottom = action.includes('bottom')
-      ? `await new Promise((r) => setTimeout(r, 100));
+      ? `${openSections(['Avut', 'Asenna sovelluksena', 'Pelaa näppäimistöllä'])}
+         await new Promise((r) => setTimeout(r, 300));
          const sc = document.querySelector('dialog[open] .overflow-y-auto, .overflow-y-auto');
          if (sc) sc.scrollTop = sc.scrollHeight;`
       : '';
     // Open Android first so the capture also proves that opening iPhone closes it.
     const openDevice = action.includes('device')
-      ? `for (const title of ['Android', 'iPhone ja iPad']) {
+      ? `${openSections(['Asenna sovelluksena'])}
+         for (const title of ['Android', 'iPhone ja iPad']) {
            const row = Array.from(document.querySelectorAll('dialog[open] summary')).find((s) => s.textContent?.includes(title));
            row?.click();
            await new Promise((r) => setTimeout(r, 200));
-           row?.closest('section')?.scrollIntoView({ block: 'start' });
+           document.getElementById('rules-app')?.scrollIntoView({ block: 'start' });
          }`
       : '';
     steps.push({

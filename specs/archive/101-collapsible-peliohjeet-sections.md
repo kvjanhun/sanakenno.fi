@@ -1,9 +1,10 @@
 # Spec 101: Collapsible Sections in Peliohjeet
 
-Status: approved
+Status: shipped
 Branch: spec/98-101-queue
 Execution: sequential
 Depends on: Spec 100
+
 ## 1. Objective
 
 "Avut", "Asenna sovelluksena" and "Pelaa näppäimistöllä" in `RulesModal` open and close, so the rules fit with less scrolling.
@@ -23,6 +24,6 @@ Depends on: Spec 100
 
 ## 4. Acceptance Criteria & Verification
 
-- [ ] **UI Interaction:** the sections start closed, open by click and by keyboard, and are closed again when the modal is reopened.
-- [ ] **Visual Inspection:** rules closed and open at 390px & 1280px, both themes.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **UI Interaction:** the sections start closed, open by click and by keyboard, and are closed again when the modal is reopened.
+- [x] **Visual Inspection:** rules closed and open at 390px & 1280px, both themes.
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

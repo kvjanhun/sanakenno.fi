@@ -105,7 +105,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 98  | [Rank Color or Own Color](archive/98-rank-color-or-own-color.md) | `shipped` | Replace the multi-color look with one color that follows the rank or is the player's own, and start from honey yellow. |
 | 99  | [Calmer Color Icons](archive/99-calmer-color-icons.md) | `shipped` | Recolor the color icons, replace five of them, and add a switch for color icons. |
 | 100 | [Optional Compact Game Controls](archive/100-optional-compact-game-controls.md) | `shipped` | Add two optional control layouts, keys beside the comb and a word bar, saved only on the device. |
-| 101 | [Collapsible Sections in Peliohjeet](101-collapsible-peliohjeet-sections.md) | `approved` | Make "Avut", "Asenna sovelluksena" and "Pelaa näppäimistöllä" collapsible. |
+| 101 | [Collapsible Sections in Peliohjeet](archive/101-collapsible-peliohjeet-sections.md) | `shipped` | Make "Avut", "Asenna sovelluksena" and "Pelaa näppäimistöllä" collapsible. |
 
 ## Future Ideas
 
