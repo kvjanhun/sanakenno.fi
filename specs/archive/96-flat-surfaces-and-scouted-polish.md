@@ -25,6 +25,8 @@ Remove the last glossy shading from the `moni` palette, and make the small fixes
 
 ### Flat surfaces, only `moni`
 
+**Taken back on 2026-12-28:** the curator saw this section on staging and does not want it. The honeycomb, keys and bars of `moni` have the same gradients and shadows as before this spec. The other sections stay.
+
 - `--color-hex-hi`, `--color-hex-lo` and `--color-hex-stroke` are all `#e9ecf1` in light and `#303236` in dark.
 - The center cell and the submit key have no gradient on top of them, and the keys have no border, gloss or shadow.
 - The bars in the game, statistics and achievements have no gradient or shadow on their fill. Put the shading in a role, so that the components do not check the palette.

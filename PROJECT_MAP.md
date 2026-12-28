@@ -112,7 +112,7 @@ Daily puzzle rotation strictly follows `Europe/Helsinki` midnight.
 - Section headings in settings, version history, sync, statistics and achievements are 14px bold in normal case (`"Saavutetut tasot"` 12px). Counts in `StatsModal` and `AchievementsList` use Finnish grouping (`formatFinnishNumber`), and a percentage has a space before the sign.
 - Messages below the typed word have the same colors in every palette: green when it went well, orange for a pangram, yellow (`notice`) for a word that is not in the dictionary or was already found, and red (`error`) for a word that breaks the rules. An already found word is highlighted in yellow in the row of recent words, which scrolls to it, and in the open list, as long as its message shows.
 - Hint section labels are a bold title followed by a regular-weight explanation, with no separator character.
-- In `moni` every color has one job, and grey steps (`--color-bg-secondary`, `--color-raised`, `--color-chip`, `--color-track`) separate cards, pills and buttons instead of outlines, so `--color-outline` is transparent there. Cells, keys and bars are also flat in `moni`: `--opacity-gloss`, `--shadow-key`, `--shading-bar` and `--shadow-bar` turn off the shading that the other palettes have. The color icons keep their own colors.
+- In `moni` every color has one job, and grey steps (`--color-bg-secondary`, `--color-raised`, `--color-chip`, `--color-track`) separate cards, pills and buttons instead of outlines, so `--color-outline` is transparent there. The honeycomb, keys and bars have the same gradients and shadows as in the other palettes. The curator does not want a flat look. The color icons keep their own colors.
 
 | Color in `moni` | Only for |
 | --------------- | -------- |

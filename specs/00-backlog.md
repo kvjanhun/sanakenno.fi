@@ -100,7 +100,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 93  | [Medals for Points "Ilman apuja"](archive/93-no-hint-medals.md) | `shipped` | Show bronze, silver and gold medals for 25%, 50% and 70% of the points without hints in `moni`. |
 | 94  | [Colors in the Game View](archive/94-game-view-colors.md) | `shipped` | Use green for found words, gold for pangrams, violet for hints and the rank color in the rank button in `moni`. |
 | 95  | [Archive, Statistics & Peliohjeet](archive/95-archive-statistics-and-rules-colors.md) | `shipped` | Color archive days by the rank reached, show statistics in tiles with icons and drop the grey line icons of Peliohjeet in `moni`. |
-| 96  | [Flat Surfaces & Scouted Polish](archive/96-flat-surfaces-and-scouted-polish.md) | `shipped` | Remove the last glossy shading from `moni`, and add missing points to the rank list, found marks to the hint matrix and Finnish number style in every palette. |
+| 96  | [Flat Surfaces & Scouted Polish](archive/96-flat-surfaces-and-scouted-polish.md) | `shipped` | Add missing points to the rank list, found marks to the hint matrix and Finnish number style in every palette. The flat surfaces in `moni` were taken back. |
 | 97  | [Message Colors](archive/97-message-colors.md) | `shipped` | Color messages by what happened in every palette: pangrams orange, words that are unknown or already found yellow, and words that break the rules red. Pangrams are orange everywhere in `moni`. |
 
 ## Future Ideas

@@ -389,8 +389,7 @@
   --shadow-track: inset 0 1px 2px rgba(0, 0, 0, 0.12);
   --shadow-rank-track: inset 0 1.5px 3px rgba(0, 0, 0, 0.12);
 
-  /* Shading of the center cell, the keys and the filled part of bars. `moni` is flat. */
-  --opacity-gloss: 1;
+  /* Shadow of the keys, and shading of the filled part of bars, the same in every palette */
   --shadow-key:
     0 2px 5px -4px var(--color-button-shadow), 0 10px 20px -16px var(--color-button-shadow);
   --shading-bar: linear-gradient(
@@ -441,9 +440,6 @@
 /* tests/unit/multi-color-contrast.test.ts guards the pairs.                */
 /* ------------------------------------------------------------------------ */
 [data-palette='moni'] {
-  --color-hex-hi: #e9ecf1;
-  --color-hex-lo: var(--color-hex-hi);
-  --color-hex-stroke: var(--color-hex-hi);
   --color-bg-secondary: #f3f4f7;
   --color-raised: #ffffff;
   --color-float: #ffffff;
@@ -470,10 +466,6 @@
   --opacity-action-empty: 1;
   --shadow-track: none;
   --shadow-rank-track: none;
-  --opacity-gloss: 0;
-  --shadow-key: none;
-  --shading-bar: none;
-  --shadow-bar: none;
   --shadow-float: 0 0 0 0.5px var(--color-border), 0 10px 30px var(--color-button-shadow);
   --shadow-selected: inset 0 0 0 calc(1.5px - var(--border-width)) var(--color-selected-border);
   --selected-ring-width: 1.5px;
@@ -554,9 +546,6 @@
 }
 @media (prefers-color-scheme: dark) {
   [data-palette='moni']:not([data-theme='light']) {
-    --color-hex-hi: #303236;
-    --color-hex-lo: var(--color-hex-hi);
-    --color-hex-stroke: var(--color-hex-hi);
     --color-bg-secondary: #262729;
     --color-raised: #37393d;
     --color-float: #2e3034;
@@ -592,9 +581,6 @@
   }
 }
 [data-theme='dark'][data-palette='moni'] {
-  --color-hex-hi: #303236;
-  --color-hex-lo: var(--color-hex-hi);
-  --color-hex-stroke: var(--color-hex-hi);
   --color-bg-secondary: #262729;
   --color-raised: #37393d;
   --color-float: #2e3034;
