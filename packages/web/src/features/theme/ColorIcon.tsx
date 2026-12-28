@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, CSSProperties } from 'react';
 import alarmClock from '../../assets/fluent/alarm-clock.svg';
 import balanceScale from '../../assets/fluent/balance-scale.svg';
 import barChart from '../../assets/fluent/bar-chart.svg';
@@ -12,12 +12,14 @@ import gear from '../../assets/fluent/gear.svg';
 import keyboard from '../../assets/fluent/keyboard.svg';
 import laptop from '../../assets/fluent/laptop.svg';
 import lightBulb from '../../assets/fluent/light-bulb.svg';
+import medalBronze from '../../assets/fluent/medal-bronze.svg';
+import medalGold from '../../assets/fluent/medal-gold.svg';
+import medalSilver from '../../assets/fluent/medal-silver.svg';
 import mobilePhone from '../../assets/fluent/mobile-phone.svg';
 import redQuestionMark from '../../assets/fluent/red-question-mark.svg';
 import scroll from '../../assets/fluent/scroll.svg';
 import shield from '../../assets/fluent/shield.svg';
 import sparkles from '../../assets/fluent/sparkles.svg';
-import star from '../../assets/fluent/star.svg';
 import straightRuler from '../../assets/fluent/straight-ruler.svg';
 import sun from '../../assets/fluent/sun.svg';
 import tearOffCalendar from '../../assets/fluent/tear-off-calendar.svg';
@@ -27,7 +29,10 @@ import wastebasket from '../../assets/fluent/wastebasket.svg';
 import type { IconProps } from '../gameplay/icons.js';
 import { MULTI_COLOR_THEME_ID, usePaletteStore } from './usePaletteStore.js';
 
-/** Fluent Emoji (flat) by Microsoft, MIT, see OPEN_SOURCE_LICENSES.md. */
+/**
+ * Fluent Emoji (flat) by Microsoft, MIT, see OPEN_SOURCE_LICENSES.md. The medals are drawn for this
+ * app around the Fluent star.
+ */
 const FLUENT = {
   'alarm-clock': alarmClock,
   'balance-scale': balanceScale,
@@ -42,12 +47,14 @@ const FLUENT = {
   keyboard,
   laptop,
   'light-bulb': lightBulb,
+  'medal-bronze': medalBronze,
+  'medal-gold': medalGold,
+  'medal-silver': medalSilver,
   'mobile-phone': mobilePhone,
   'red-question-mark': redQuestionMark,
   scroll,
   shield,
   sparkles,
-  star,
   'straight-ruler': straightRuler,
   sun,
   'tear-off-calendar': tearOffCalendar,
@@ -64,6 +71,36 @@ export type FluentIconName = keyof typeof FLUENT;
 /** Whether the current palette shows color icons instead of line icons. */
 export function useColorIcons(): boolean {
   return usePaletteStore((s) => s.themeId === MULTI_COLOR_THEME_ID);
+}
+
+export interface FluentIconProps {
+  name: FluentIconName;
+  /** Drawn size in px. */
+  size: number;
+  className?: string;
+  style?: CSSProperties;
+}
+
+/** Decorative color icon. Use it only in the multi-color palette. */
+export function FluentIcon({
+  name,
+  size,
+  className = '',
+  style,
+}: FluentIconProps): React.JSX.Element {
+  return (
+    <img
+      src={FLUENT[name]}
+      data-fluent={name}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      width={size}
+      height={size}
+      className={`shrink-0 max-w-none ${className}`}
+      style={style}
+    />
+  );
 }
 
 export interface ColorIconProps extends IconProps {
@@ -90,15 +127,10 @@ export function ColorIcon({
   const inColor = useColorIcons();
   if (!inColor) return <Line size={size} className={className} {...lineProps} />;
   return (
-    <img
-      src={FLUENT[fluent]}
-      data-fluent={fluent}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      width={colorSize}
-      height={colorSize}
-      className={`shrink-0 max-w-none ${muted ? 'grayscale opacity-45' : ''} ${className}`}
+    <FluentIcon
+      name={fluent}
+      size={colorSize}
+      className={`${muted ? 'grayscale opacity-45' : ''} ${className}`}
       style={{ marginBlock: (size - colorSize) / 2, marginInline: colorSize * -FLUENT_EDGE }}
     />
   );
@@ -130,6 +162,7 @@ export interface IconTileProps {
   background?: string;
   color?: string;
   size?: number;
+  colorSize?: number;
   strokeWidth?: number;
 }
 
@@ -140,6 +173,7 @@ export function IconTile({
   background = 'var(--color-badge)',
   color = 'var(--color-on-badge)',
   size = 16,
+  colorSize = 28,
   strokeWidth = 2.4,
 }: IconTileProps): React.JSX.Element {
   const inColor = useColorIcons();
@@ -152,7 +186,7 @@ export function IconTile({
         line={line}
         fluent={fluent}
         size={size}
-        colorSize={28}
+        colorSize={colorSize}
         strokeWidth={strokeWidth}
         style={{ marginLeft: 0 }}
       />

@@ -1,6 +1,6 @@
 # Spec 93: Medals for Points "Ilman apuja"
 
-Status: approved
+Status: shipped
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 92
@@ -38,7 +38,7 @@ In the `moni` palette the three marks beside the rank bar become bronze, silver 
 - **Frontend Slice:**
   - `features/theme/NoHintMark.tsx` takes the milestone's percentage, its state and a size. In `moni` it draws the table above, otherwise the current line icons. The places that use it do not check the palette.
   - Beside the rank bar 22px, in the open rank list 28px, in the announcement 30px.
-  - `AnnouncementBanner`: "Omin avuin" shows bronze and "Avuitta taitava" silver. The milestone's percentage travels in the announcement as its own field, so that the banner does not read it from the text.
+  - `AnnouncementBanner`: "Omin avuin" shows bronze and "Avuitta taitava" silver. The milestone's percentage travels in the announcement as its own field, so that the banner does not read it from the text. The banner keeps its `IconTile`, because the one-accent palettes show the line star on a tinted tile there.
   - `Celebration` in `moni`: a 64px icon above the heading. The gold medal for Ällistyttävä without hints, `trophy` for Ällistyttävä and `crown` for Täysi kenno. The colored frame goes away and the glow stays.
   - If the `star` icon has no other use after this, delete it.
 - **Licenses:** say in the Fluent Emoji entry of `licenses.ts` and `OPEN_SOURCE_LICENSES.md` that the medals are made for the app with its star shape.
@@ -48,11 +48,11 @@ In the `moni` palette the three marks beside the rank bar become bronze, silver 
 
 ### New / Updated Tests (real boundaries, not mock-only)
 
-- [ ] **UI Interaction (`RankProgress`):** with 30% of the points and no hints, only the first mark is reached. After hints are opened at that point, the other two are lost. The accessible names say the same in `moni` and in another palette.
-- [ ] **UI Interaction (`AnnouncementBanner`):** the 25% and 50% announcements show different medals.
+- [x] **UI Interaction (`RankProgress`):** with 30% of the points and no hints, only the first mark is reached. After hints are opened at that point, the other two are lost. The accessible names say the same in `moni` and in another palette.
+- [x] **UI Interaction (`AnnouncementBanner`):** the 25% and 50% announcements show different medals.
 
 ### Visual & Mechanical Gate
 
-- [ ] **Visual Inspection (`pnpm run screenshot`):** all three states beside the bar and in the open rank list, both announcements and the three celebrations, in light and dark at 390px & 1280px. The rank bar still fits at 320px.
-- [ ] **Identical pixels in the six other palettes**, as in Spec 92.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Visual Inspection (`pnpm run screenshot`):** all three states beside the bar and in the open rank list, both announcements and the three celebrations, in light and dark at 390px & 1280px. The rank bar still fits at 320px.
+- [x] **Identical pixels in the six other palettes**, as in Spec 92.
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

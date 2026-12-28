@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useModalDialog } from '../modals/useModalDialog.js';
+import { FluentIcon, useColorIcons, type FluentIconName } from '../theme/ColorIcon.js';
+import { NO_HINT_MEDALS } from '../theme/NoHintMark.js';
 import { ShareIcon } from './icons.js';
 
 export type CelebrationOverlayType = 'allistyttava' | 'nohint-allistyttava' | 'taysikenno';
@@ -19,6 +21,8 @@ interface CelebrationConfig {
   target: number;
   closeLabel: string;
   cardClass: string;
+  /** Shown above the heading in the multi-color palette. */
+  icon: FluentIconName;
 }
 
 export function Celebration({
@@ -32,6 +36,7 @@ export function Celebration({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
+  const inColor = useColorIcons();
   const autoCloseMs = type === 'taysikenno' ? 8000 : 5000;
 
   useEffect(() => {
@@ -54,6 +59,7 @@ export function Celebration({
           target: maxScore,
           closeLabel: 'OK',
           cardClass: 'celebration-card-intense',
+          icon: 'crown',
         }
       : type === 'nohint-allistyttava'
         ? {
@@ -62,6 +68,7 @@ export function Celebration({
             target: maxScore,
             closeLabel: 'Jatka pelaamista',
             cardClass: 'celebration-card',
+            icon: NO_HINT_MEDALS[70],
           }
         : {
             title: 'Ällistyttävä!',
@@ -69,6 +76,7 @@ export function Celebration({
             target: maxScore,
             closeLabel: 'Jatka pelaamista',
             cardClass: 'celebration-card',
+            icon: 'trophy',
           };
 
   const handleShare = (): void => {
@@ -94,6 +102,7 @@ export function Celebration({
       {...backdropProps}
     >
       <div className="p-6 text-center">
+        {inColor && <FluentIcon name={config.icon} size={64} className="block mx-auto mb-2" />}
         <h2
           id="celebration-dialog-title"
           className="text-xl sm:text-2xl font-bold leading-snug break-words m-0 mb-2"

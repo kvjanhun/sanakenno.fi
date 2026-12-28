@@ -720,6 +720,15 @@ html {
   pointer-events: none;
 }
 
+/* The icon and the glow are enough in moni */
+[data-palette='moni'] :is(.celebration-card, .celebration-card-intense) {
+  border-color: transparent;
+}
+
+[data-palette='moni'] .celebration-card-intense::before {
+  display: none;
+}
+
 @keyframes word-cursor-blink {
   0%,
   38%,

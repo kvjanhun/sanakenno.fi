@@ -19,7 +19,7 @@ export interface RankThreshold {
 }
 
 export interface NoHintMilestone {
-  pct: number;
+  pct: 25 | 50 | 70;
   name: string;
 }
 

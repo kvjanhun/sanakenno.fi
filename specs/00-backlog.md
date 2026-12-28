@@ -97,7 +97,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 90  | [Multi-Color Theme on the Remaining Screens](archive/90-multi-color-remaining-screens.md) | `shipped` | Bring rules, archive, sync, announcements and celebrations to the same look. |
 | 91  | [Multi-Color as the Default Theme](archive/91-multi-color-default.md) | `shipped` | Make `moni` the default for new players and for players on the old default, keeping every other chosen palette. |
 | 92  | [Color Jobs & Quiet Surfaces](archive/92-color-jobs-and-quiet-surfaces.md) | `shipped` | Give every color in `moni` one job and separate surfaces with shades of grey instead of outlines, as the first of four polish specs (92–95, on the branch and draft PR of 86–91). |
-| 93  | [Medals for Points "Ilman apuja"](93-no-hint-medals.md) | `approved` | Show bronze, silver and gold medals for 25%, 50% and 70% of the points without hints in `moni`. |
+| 93  | [Medals for Points "Ilman apuja"](archive/93-no-hint-medals.md) | `shipped` | Show bronze, silver and gold medals for 25%, 50% and 70% of the points without hints in `moni`. |
 | 94  | [Colors in the Game View](94-game-view-colors.md) | `approved` | Use green for found words, gold for pangrams, violet for hints and the rank color in the rank button in `moni`. |
 | 95  | [Archive, Statistics & Peliohjeet](95-archive-statistics-and-rules-colors.md) | `approved` | Color archive days by the rank reached, show statistics in tiles with icons and drop the grey line icons of Peliohjeet in `moni`. |
 

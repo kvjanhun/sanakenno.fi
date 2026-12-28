@@ -1,9 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { RANKS, noHintMilestoneStates, rankThresholds } from '@sanakenno/shared';
-import { ColorIcon } from '../theme/ColorIcon.js';
+import {
+  RANKS,
+  noHintMilestoneStates,
+  rankThresholds,
+  type NoHintMilestoneState,
+} from '@sanakenno/shared';
+import { NoHintMark, type NoHintMarkProps } from '../theme/NoHintMark.js';
 import { rankColor } from '../theme/rank-colors.js';
 import { MULTI_COLOR_THEME_ID, usePaletteStore } from '../theme/usePaletteStore.js';
-import { ChevronDownIcon, CircleIcon, CircleOffIcon, CircleStarIcon } from './icons.js';
+import { ChevronDownIcon } from './icons.js';
 import { RankBarFill } from './RankBarFill.js';
 
 export interface RankProgressProps {
@@ -17,6 +22,12 @@ export interface RankProgressProps {
 }
 
 const INTERMEDIATE_RANKS = [...RANKS].filter((r) => r.pct > 0 && r.pct < 100).reverse();
+
+const NO_HINT_STATE_TEXTS: Record<NoHintMarkProps['state'], string> = {
+  reached: 'Saavutettu',
+  lost: 'Ei enää saavutettavissa (avut käytössä)',
+  open: 'Tavoite ilman apuja',
+};
 
 export function RankProgress({
   score,
@@ -46,6 +57,11 @@ export function RankProgress({
   const noHintSummary = `Ilman apuja: ${
     noHintMilestones.filter((item) => item.unlocked).length
   } / ${noHintMilestones.length} saavutusta`;
+
+  const noHintState = ({ unlocked }: NoHintMilestoneState): NoHintMarkProps['state'] =>
+    unlocked ? 'reached' : hasUnlockedHints ? 'lost' : 'open';
+  const noHintTitle = (milestone: NoHintMilestoneState): string =>
+    `${milestone.name} (${milestone.pct}% pisteistä): ${NO_HINT_STATE_TEXTS[noHintState(milestone)]}`;
 
   useEffect(() => {
     if (!showRanks) return;
@@ -148,45 +164,25 @@ export function RankProgress({
             role="img"
             aria-label={noHintSummary}
           >
-            {noHintMilestones.map((ach) => {
-              const isReached = ach.unlocked;
-              const isLost = hasUnlockedHints && !isReached;
+            {noHintMilestones.map((milestone) => {
+              const state = noHintState(milestone);
               return (
                 <span
-                  key={ach.name}
-                  data-testid={`milestone-pip-${ach.pct}`}
-                  data-state={isReached ? 'reached' : isLost ? 'lost' : 'open'}
-                  title={`${ach.name} (${ach.pct}% pisteistä): ${
-                    isReached
-                      ? 'Saavutettu'
-                      : isLost
-                        ? 'Ei enää saavutettavissa (avut käytössä)'
-                        : 'Tavoite ilman apuja'
-                  }`}
+                  key={milestone.name}
+                  data-testid={`milestone-pip-${milestone.pct}`}
+                  data-state={state}
+                  title={noHintTitle(milestone)}
                   className="flex items-center justify-center transition-colors duration-200"
                   style={{
-                    width: '21px',
-                    height: '21px',
-                    color: isReached
-                      ? 'var(--color-milestone)'
-                      : isLost
-                        ? 'color-mix(in srgb, var(--color-text-tertiary) 45%, transparent)'
-                        : 'var(--color-text-tertiary)',
+                    color:
+                      state === 'reached'
+                        ? 'var(--color-milestone)'
+                        : state === 'lost'
+                          ? 'color-mix(in srgb, var(--color-text-tertiary) 45%, transparent)'
+                          : 'var(--color-text-tertiary)',
                   }}
                 >
-                  {isReached ? (
-                    <ColorIcon
-                      line={CircleStarIcon}
-                      fluent="star"
-                      size={21}
-                      colorSize={21}
-                      strokeWidth={2.3}
-                    />
-                  ) : isLost ? (
-                    <CircleOffIcon size={20} strokeWidth={2.2} />
-                  ) : (
-                    <CircleIcon size={18} strokeWidth={2.2} />
-                  )}
+                  <NoHintMark pct={milestone.pct} state={state} size={22} />
                 </span>
               );
             })}
@@ -234,46 +230,26 @@ export function RankProgress({
                 aria-label={noHintSummary}
               >
                 {noHintMilestones.map((milestone, index) => {
-                  const isReached = milestone.unlocked;
-                  const isLost = hasUnlockedHints && !isReached;
-                  const iconName = isReached ? 'circle-star' : isLost ? 'circle-off' : 'circle';
-                  const color = isReached
-                    ? 'var(--color-milestone)'
-                    : isLost
-                      ? 'color-mix(in srgb, var(--color-text-tertiary) 40%, var(--color-bg-secondary))'
-                      : 'var(--color-text-tertiary)';
-
+                  const state = noHintState(milestone);
                   return (
                     <span
                       key={milestone.name}
                       data-testid={`milestone-pip-${milestone.pct}`}
-                      data-state={isReached ? 'reached' : isLost ? 'lost' : 'open'}
+                      data-state={state}
                       data-no-hint-indicator={index + 1}
-                      data-no-hint-state={isReached ? 'unlocked' : 'locked'}
-                      data-no-hint-icon={iconName}
-                      title={`${milestone.name} (${milestone.pct}% pisteistä): ${
-                        isReached
-                          ? 'Saavutettu'
-                          : isLost
-                            ? 'Ei enää saavutettavissa (avut käytössä)'
-                            : 'Tavoite ilman apuja'
-                      }`}
-                      className="flex h-7 w-7 items-center justify-center transition-colors duration-200"
-                      style={{ color }}
+                      data-no-hint-state={state === 'reached' ? 'unlocked' : 'locked'}
+                      title={noHintTitle(milestone)}
+                      className="flex items-center justify-center transition-colors duration-200"
+                      style={{
+                        color:
+                          state === 'reached'
+                            ? 'var(--color-milestone)'
+                            : state === 'lost'
+                              ? 'color-mix(in srgb, var(--color-text-tertiary) 40%, var(--color-bg-secondary))'
+                              : 'var(--color-text-tertiary)',
+                      }}
                     >
-                      {isReached ? (
-                        <ColorIcon
-                          line={CircleStarIcon}
-                          fluent="star"
-                          size={26}
-                          colorSize={26}
-                          strokeWidth={2.3}
-                        />
-                      ) : isLost ? (
-                        <CircleOffIcon size={26} strokeWidth={2.3} />
-                      ) : (
-                        <CircleIcon size={24} strokeWidth={2.3} />
-                      )}
+                      <NoHintMark pct={milestone.pct} state={state} size={28} />
                     </span>
                   );
                 })}

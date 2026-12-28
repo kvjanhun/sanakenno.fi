@@ -73,12 +73,29 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     expect(screen.getByTestId('announcement-tier-pill')).toHaveTextContent('Pronssi');
   });
 
+  it('shows a bronze medal at 25% and a silver one at 50% in "Monivärinen" (Spec 93)', () => {
+    act(() => usePaletteStore.getState().setLocal('moni'));
+    render(<AnnouncementBanner />);
+    const medalAt = (pct: 25 | 50) => {
+      act(() => void window.sanakennoAnnounce!('milestone', pct));
+      const banner = screen.getByTestId('announcement-banner');
+      const medal = banner.querySelector('img')?.dataset.fluent;
+      const title = screen.getByTestId('announcement-title').textContent;
+      fireEvent.click(banner);
+      return [title, medal];
+    };
+
+    expect(medalAt(25)).toEqual(['Omin avuin', 'medal-bronze']);
+    expect(medalAt(50)).toEqual(['Avuitta taitava', 'medal-silver']);
+  });
+
   it('shows color icons instead of the medallion and the line star in "Monivärinen"', () => {
     act(() => {
       usePaletteStore.getState().setLocal('moni');
       useUiStore.getState().enqueueAnnouncement({
         kind: 'gameplay',
         category: 'no_hint_milestone',
+        milestonePct: 50,
         badgeText: '50 %',
         title: 'Avuitta taitava',
       });
@@ -95,7 +112,7 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     render(<AnnouncementBanner />);
     const icon = () => screen.getByTestId('announcement-banner').querySelector('img');
 
-    expect(icon()).toHaveAttribute('data-fluent', 'star');
+    expect(icon()).toHaveAttribute('data-fluent', 'medal-silver');
     fireEvent.click(screen.getByTestId('announcement-banner'));
     expect(icon()).toHaveAttribute('data-fluent', 'fire');
     expect(screen.getByTestId('announcement-banner').querySelector('polygon')).toBeNull();
@@ -147,6 +164,7 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
       useUiStore.getState().enqueueAnnouncement({
         kind: 'gameplay',
         category: 'no_hint_milestone',
+        milestonePct: 50,
         badgeText: '50 %',
         title: 'Avuitta taitava',
         subtitle: '50 % pisteistä ilman apuja!',

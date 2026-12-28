@@ -179,6 +179,32 @@ describe('Celebration native <dialog> overlay', () => {
     expect(taysiOnClose).toHaveBeenCalledTimes(1);
   });
 
+  it('shows an icon for each celebration in "Monivärinen" only (Spec 93)', () => {
+    const iconFor = (type: 'allistyttava' | 'nohint-allistyttava' | 'taysikenno') => {
+      const { unmount } = render(
+        <Celebration
+          show
+          type={type}
+          score={100}
+          maxScore={100}
+          onClose={vi.fn()}
+          onShare={vi.fn()}
+        />,
+      );
+      const icon = screen.getByRole('dialog').querySelector('img')?.dataset.fluent;
+      unmount();
+      return icon;
+    };
+
+    usePaletteStore.getState().setLocal('moni');
+    expect(iconFor('allistyttava')).toBe('trophy');
+    expect(iconFor('nohint-allistyttava')).toBe('medal-gold');
+    expect(iconFor('taysikenno')).toBe('crown');
+
+    usePaletteStore.getState().setLocal('meri');
+    expect(iconFor('taysikenno')).toBeUndefined();
+  });
+
   it('invokes onShare then onClose on "Jaa tulos" and only onClose on "Jatka pelaamista"', () => {
     const onShare = vi.fn();
     const onClose = vi.fn();

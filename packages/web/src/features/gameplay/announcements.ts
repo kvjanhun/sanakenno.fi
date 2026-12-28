@@ -5,6 +5,7 @@ import {
   type AchievementTier,
   type AchievementTierKey,
   type AchievementTierName,
+  type NoHintMilestone,
   type ThemeId,
 } from '@sanakenno/shared';
 import type { CelebrationOverlayType } from './Celebration.js';
@@ -13,15 +14,25 @@ export type AnnouncementKind = 'gameplay' | 'achievement';
 
 export type AnnouncementCategory = 'letter_cleared' | 'achievement_unlocked' | 'no_hint_milestone';
 
-export interface GameplayAnnouncement {
+interface GameplayAnnouncementBase {
   id: string;
   kind: 'gameplay';
-  category: 'letter_cleared' | 'no_hint_milestone';
   title: string;
   subtitle?: string;
   badgeText?: string;
   metaPill?: string;
 }
+
+export interface LetterClearedAnnouncement extends GameplayAnnouncementBase {
+  category: 'letter_cleared';
+}
+
+export interface NoHintMilestoneAnnouncement extends GameplayAnnouncementBase {
+  category: 'no_hint_milestone';
+  milestonePct: NoHintMilestone['pct'];
+}
+
+export type GameplayAnnouncement = LetterClearedAnnouncement | NoHintMilestoneAnnouncement;
 
 export interface AchievementAnnouncement {
   id: string;
@@ -37,7 +48,9 @@ export interface AchievementAnnouncement {
 export type Announcement = GameplayAnnouncement | AchievementAnnouncement;
 
 export type AnnouncementInput =
-  Omit<GameplayAnnouncement, 'id'> | Omit<AchievementAnnouncement, 'id'>;
+  | Omit<LetterClearedAnnouncement, 'id'>
+  | Omit<NoHintMilestoneAnnouncement, 'id'>
+  | Omit<AchievementAnnouncement, 'id'>;
 
 export const DEFAULT_GAMEPLAY_ANNOUNCEMENT_MS = 3200;
 export const DEFAULT_ACHIEVEMENT_ANNOUNCEMENT_MS = 4500;
@@ -111,6 +124,7 @@ export function triggerConsoleAnnouncement(
     item = {
       kind: 'gameplay',
       category: 'no_hint_milestone',
+      milestonePct: pct,
       badgeText: `${pct} %`,
       title,
       subtitle: `${pct} % pisteistä ilman apuja!`,

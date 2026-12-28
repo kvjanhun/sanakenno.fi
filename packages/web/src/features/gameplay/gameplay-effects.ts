@@ -237,6 +237,7 @@ export function handleAcceptedWordEffects(ctx: AcceptedWordContext): void {
       ui.enqueueAnnouncement({
         kind: 'gameplay',
         category: 'no_hint_milestone',
+        milestonePct: highestCrossed.pct,
         badgeText: `${highestCrossed.pct} %`,
         title: highestCrossed.name,
         subtitle: `${highestCrossed.pct} % pisteistä ilman apuja!`,

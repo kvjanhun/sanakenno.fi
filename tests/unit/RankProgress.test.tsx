@@ -246,6 +246,56 @@ describe('RankProgress Component', () => {
     expect(panelNoHints).toContainElement(screen.getByTestId('milestone-pip-25'));
   });
 
+  describe('medals for points without hints (Spec 93)', () => {
+    const initialThemeId = usePaletteStore.getState().themeId;
+    afterEach(() => act(() => usePaletteStore.getState().setLocal(initialThemeId)));
+
+    it.each([
+      ['moni', 'beside the bar', false],
+      ['moni', 'in the open rank list', true],
+      ['meri', 'beside the bar', false],
+      ['meri', 'in the open rank list', true],
+    ] as const)('says the same in %s %s and shows medals only in moni', (palette, _where, open) => {
+      act(() => usePaletteStore.getState().setLocal(palette));
+      const progress = (hasUnlockedHints: boolean) => (
+        <RankProgress
+          score={30}
+          maxScore={100}
+          rank="Onnistuja"
+          showRanks={open}
+          onToggleRanks={vi.fn()}
+          scoreBeforeHints={30}
+          hasUnlockedHints={hasUnlockedHints}
+        />
+      );
+      const marks = () => {
+        const group = screen.getByRole('img', { name: 'Ilman apuja: 1 / 3 saavutusta' });
+        return [...group.children].map((mark) => [
+          mark.getAttribute('title'),
+          mark.querySelector('img')?.dataset.fluent ?? null,
+        ]);
+      };
+      const reached = [
+        'Omin avuin (25% pisteistä): Saavutettu',
+        palette === 'moni' ? 'medal-bronze' : null,
+      ];
+
+      const { rerender } = render(progress(false));
+      expect(marks()).toEqual([
+        reached,
+        ['Avuitta taitava (50% pisteistä): Tavoite ilman apuja', null],
+        ['Ällistyttävä ilman apuja (70% pisteistä): Tavoite ilman apuja', null],
+      ]);
+
+      rerender(progress(true));
+      expect(marks()).toEqual([
+        reached,
+        ['Avuitta taitava (50% pisteistä): Ei enää saavutettavissa (avut käytössä)', null],
+        ['Ällistyttävä ilman apuja (70% pisteistä): Ei enää saavutettavissa (avut käytössä)', null],
+      ]);
+    });
+  });
+
   describe('rank dots (Spec 89)', () => {
     const initialThemeId = usePaletteStore.getState().themeId;
     afterEach(() => act(() => usePaletteStore.getState().setLocal(initialThemeId)));

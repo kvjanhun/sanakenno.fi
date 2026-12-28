@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { getTierTextToken, getTierToken, HexagonMedallion } from '../modals/achievementIcons.js';
 import { triggerConsoleAnnouncement, type Announcement } from './announcements.js';
 import { IconTile } from '../theme/ColorIcon.js';
+import { NO_HINT_MEDALS } from '../theme/NoHintMark.js';
 import { toneStyle } from '../theme/tone.js';
 import { CircleStarIcon } from './icons.js';
 import { useUiStore } from './useUiStore.js';
@@ -18,7 +19,8 @@ function GameplayTile({
     return (
       <IconTile
         line={CircleStarIcon}
-        fluent="star"
+        fluent={NO_HINT_MEDALS[announcement.milestonePct]}
+        colorSize={30}
         background={background}
         color={tone}
         size={17}
