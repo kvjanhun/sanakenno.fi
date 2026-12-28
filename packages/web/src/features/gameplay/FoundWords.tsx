@@ -59,7 +59,7 @@ export function FoundWords({
           <span
             data-testid="found-words-count"
             className="font-bold"
-            style={{ color: 'var(--color-link)' }}
+            style={{ color: 'var(--color-success)' }}
           >
             {foundWords.length}
           </span>
@@ -124,6 +124,13 @@ export function FoundWords({
           <div className="flex gap-1.5" style={{ flexWrap: 'nowrap', width: 'max-content' }}>
             {collapsed.map((word) => {
               const displayWord = getCanonicalLemma(word);
+              const pangram = isPangram(word, allLetters);
+              const [background, color] =
+                word === lastResubmittedWord
+                  ? ['var(--color-action)', 'var(--color-on-action)']
+                  : pangram
+                    ? ['var(--color-found-pangram)', 'var(--color-on-found-pangram)']
+                    : ['var(--color-bg-secondary)', 'var(--color-text-primary)'];
               return (
                 <DictionaryWord
                   key={word}
@@ -133,16 +140,10 @@ export function FoundWords({
                   className="font-[var(--font-mono)] text-sm px-2 py-0.5 rounded-full transition-colors duration-300 animate-pill-slide-in"
                   style={{
                     flexShrink: 0,
-                    backgroundColor:
-                      word === lastResubmittedWord
-                        ? 'var(--color-action)'
-                        : 'var(--color-bg-secondary)',
-                    color:
-                      word === lastResubmittedWord
-                        ? 'var(--color-on-action)'
-                        : 'var(--color-text-primary)',
+                    backgroundColor: background,
+                    color,
                     border: 'var(--border-width) solid var(--color-outline)',
-                    fontWeight: isPangram(word, allLetters) ? 700 : 400,
+                    fontWeight: pangram ? 700 : 400,
                   }}
                 >
                   {displayWord}

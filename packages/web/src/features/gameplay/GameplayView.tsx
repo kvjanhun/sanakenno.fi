@@ -176,7 +176,7 @@ export function GameplayView(): React.JSX.Element {
   useScrollBoundaryGuard(mainScrollRef);
 
   const puzzleNumberBadge = board && (
-    <span className="ml-3.5" style={{ color: 'var(--color-game)', fontWeight: 300 }}>
+    <span className="ml-3.5" style={{ color: 'var(--color-puzzle-number)', fontWeight: 300 }}>
       {board.display_number}
     </span>
   );
@@ -258,12 +258,7 @@ export function GameplayView(): React.JSX.Element {
               className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <ColorIcon
-                line={CircleHelpIcon}
-                fluent="red-question-mark"
-                size={20}
-                colorSize={24}
-              />
+              <ColorIcon line={CircleHelpIcon} fluent="open-book" size={20} colorSize={24} />
             </button>
             <button
               type="button"

@@ -25,7 +25,7 @@ vi.mock('../../packages/web/src/api/client.js', () => {
 const HEADER_ICONS = [
   ['Arkisto', 'tear-off-calendar'],
   ['Tilastot', 'bar-chart'],
-  ['Peliohjeet', 'red-question-mark'],
+  ['Peliohjeet', 'open-book'],
   ['Asetukset', 'gear'],
 ] as const;
 

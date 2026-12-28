@@ -14,7 +14,7 @@ export function LevelPips({ level, max = 2 }: { level: number; max?: number }): 
           style={{
             width: '5.5px',
             height: '5.5px',
-            backgroundColor: n <= level ? 'var(--color-hint)' : 'var(--color-mark-open)',
+            backgroundColor: n <= level ? 'var(--color-clue)' : 'var(--color-mark-open)',
           }}
         />
       ))}
@@ -22,7 +22,7 @@ export function LevelPips({ level, max = 2 }: { level: number; max?: number }): 
   );
 }
 
-/** Accent outline button that opens the next level of the active tab. */
+/** Opens the next level of the matrix: an outlined button, or a filled one in moni. */
 export function UpgradeButton({ onClick }: { onClick: () => void }): React.JSX.Element {
   return (
     <button
@@ -31,9 +31,9 @@ export function UpgradeButton({ onClick }: { onClick: () => void }): React.JSX.E
       onClick={onClick}
       className="cursor-pointer rounded-lg px-3 py-1 text-[11px] font-semibold transition-colors hover:bg-[var(--color-bg-secondary)] active:scale-95"
       style={{
-        backgroundColor: 'var(--color-bg-primary)',
-        color: 'var(--color-link)',
-        border: 'var(--border-width) solid var(--color-link)',
+        backgroundColor: 'var(--color-upgrade)',
+        color: 'var(--color-on-upgrade)',
+        border: 'var(--border-width) solid var(--color-upgrade-border)',
         boxShadow: '0 1px 2px var(--color-button-shadow)',
       }}
     >
@@ -175,7 +175,7 @@ export function PangramClues({ data }: { data: DerivedHintData }): React.JSX.Ele
               fontVariantNumeric: 'tabular-nums',
             }}
           >
-            <span className="font-bold" style={{ color: 'var(--color-hint)' }}>
+            <span className="font-bold" style={{ color: 'var(--color-clue)' }}>
               {p.first_letter}
             </span>
             <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>
@@ -189,7 +189,7 @@ export function PangramClues({ data }: { data: DerivedHintData }): React.JSX.Ele
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] leading-tight"
             style={{
               backgroundColor: 'var(--color-bg-secondary)',
-              color: 'var(--color-text-tertiary)',
+              color: 'var(--color-done)',
               fontVariantNumeric: 'tabular-nums',
             }}
           >
@@ -217,10 +217,7 @@ function RemainingClues({
       <ClueLabel title={title} description="7 yleisintä jäljellä" />
       <div className="flex flex-wrap items-center gap-1.5 pl-0.5">
         {items.length === 0 ? (
-          <span
-            className="text-[11px] font-medium pl-0.5"
-            style={{ color: 'var(--color-text-tertiary)' }}
-          >
+          <span className="text-[11px] font-medium pl-0.5" style={{ color: 'var(--color-done)' }}>
             Kaikki löydetty ✓
           </span>
         ) : (
@@ -235,7 +232,7 @@ function RemainingClues({
               }}
             >
               <span className="font-bold">{item.label}</span>
-              <span className="font-semibold" style={{ color: 'var(--color-hint)' }}>
+              <span className="font-semibold" style={{ color: 'var(--color-clue)' }}>
                 {item.remaining}
               </span>
             </span>
@@ -295,7 +292,7 @@ export function ClueScroller({ children }: { children: ReactNode }): React.JSX.E
           data-testid="clue-scroller-cue"
           aria-hidden="true"
           className="absolute bottom-0 left-1/2 -translate-x-1/2 pointer-events-none"
-          style={{ color: 'var(--color-hint)' }}
+          style={{ color: 'var(--color-clue)' }}
         >
           <ChevronDownIcon size={14} className="block" />
         </span>

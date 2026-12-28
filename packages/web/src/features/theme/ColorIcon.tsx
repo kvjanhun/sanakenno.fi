@@ -16,7 +16,7 @@ import medalBronze from '../../assets/fluent/medal-bronze.svg';
 import medalGold from '../../assets/fluent/medal-gold.svg';
 import medalSilver from '../../assets/fluent/medal-silver.svg';
 import mobilePhone from '../../assets/fluent/mobile-phone.svg';
-import redQuestionMark from '../../assets/fluent/red-question-mark.svg';
+import openBook from '../../assets/fluent/open-book.svg';
 import scroll from '../../assets/fluent/scroll.svg';
 import shield from '../../assets/fluent/shield.svg';
 import sparkles from '../../assets/fluent/sparkles.svg';
@@ -51,7 +51,7 @@ const FLUENT = {
   'medal-gold': medalGold,
   'medal-silver': medalSilver,
   'mobile-phone': mobilePhone,
-  'red-question-mark': redQuestionMark,
+  'open-book': openBook,
   scroll,
   shield,
   sparkles,

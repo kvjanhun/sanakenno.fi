@@ -53,7 +53,7 @@ export function WordInput({
     return (
       <div
         className="text-center text-lg font-semibold"
-        style={{ color: 'var(--color-game)' }}
+        style={{ color: 'var(--color-success)' }}
         aria-live="polite"
         aria-atomic="true"
         data-testid="word-input"

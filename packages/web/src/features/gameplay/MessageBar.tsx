@@ -5,23 +5,6 @@ export interface MessageBarProps {
   secondaryType?: 'ok' | 'error' | 'special';
 }
 
-type ChipStyle = { background: string; color: string; border?: string };
-
-const CHIP: Record<'ok' | 'error' | 'special', ChipStyle> = {
-  ok: {
-    background: 'transparent',
-    color: 'var(--color-text-primary)',
-  },
-  special: {
-    background: 'var(--color-action)',
-    color: 'var(--color-on-action)',
-  },
-  error: {
-    background: 'var(--color-text-primary)',
-    color: 'var(--color-bg-primary)',
-  },
-};
-
 function Chip({
   text,
   type,
@@ -29,14 +12,13 @@ function Chip({
   text: string;
   type: 'ok' | 'error' | 'special';
 }): React.JSX.Element {
-  const s = CHIP[type];
-  const hasBg = type !== 'ok';
   return (
     <span
+      data-type={type}
+      className="message-chip"
       style={{
-        background: s.background,
-        color: s.color,
-        ...(hasBg ? { padding: '0.1rem 0.6rem', borderRadius: '999px' } : {}),
+        background: `var(--color-message-${type})`,
+        color: `var(--color-on-message-${type})`,
       }}
     >
       {text}

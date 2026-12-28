@@ -321,7 +321,7 @@ describe('Gameplay UI Components', () => {
     expect(onBackspace).toHaveBeenCalledTimes(1);
   });
 
-  it('colors word length numbers with the hint color when words of that length remain, and tertiary when 0 remain or unrevealed', () => {
+  it('colors word length numbers with their own color when words of that length remain, and tertiary when 0 remain or unrevealed', () => {
     const hintData = deriveHintData(
       {
         word_count: 4,
@@ -367,8 +367,8 @@ describe('Gameplay UI Components', () => {
     );
 
     expect(screen.getByText('4')).toHaveStyle({ color: 'var(--color-text-tertiary)' });
-    expect(screen.getByText('6')).toHaveStyle({ color: 'var(--color-hint)' });
-    expect(screen.getByText('11')).toHaveStyle({ color: 'var(--color-hint)' });
+    expect(screen.getByText('6')).toHaveStyle({ color: 'var(--color-matrix-length)' });
+    expect(screen.getByText('11')).toHaveStyle({ color: 'var(--color-matrix-length)' });
   });
 
   it('keeps all 7 letters rendered cleanly across rapid shuffle triggers', () => {

@@ -1,5 +1,6 @@
+import type { CSSProperties } from 'react';
 import { UpgradeButton } from './HintParts.js';
-import type { DerivedHintData } from './hints.js';
+import { STRONGEST_SHADE_WORDS, type DerivedHintData } from './hints.js';
 
 export interface HintMatrixTableProps {
   data: DerivedHintData;
@@ -10,6 +11,10 @@ export interface HintMatrixTableProps {
 }
 
 const FAINT = 'color-mix(in srgb, var(--color-text-tertiary) 30%, transparent)';
+
+/** Words left in the cell, for the shade that moni gives it. */
+const matrixCellStyle = (remaining: number): CSSProperties =>
+  ({ '--words': Math.min(remaining, STRONGEST_SHADE_WORDS) }) as CSSProperties;
 
 /**
  * 2D Matrix Table rendering starting letters, totals column, and word lengths.
@@ -67,7 +72,9 @@ export function HintMatrixTable({
                   style={{
                     ...colStyle,
                     color:
-                      isRevealed && !lenDone ? 'var(--color-hint)' : 'var(--color-text-tertiary)',
+                      isRevealed && !lenDone
+                        ? 'var(--color-matrix-length)'
+                        : 'var(--color-text-tertiary)',
                   }}
                 >
                   {len}
@@ -85,7 +92,7 @@ export function HintMatrixTable({
                 <td
                   className="text-left font-bold pl-1 py-[1px] w-[28px]"
                   style={{
-                    color: done ? 'var(--color-text-tertiary)' : 'var(--color-hint)',
+                    color: done ? 'var(--color-done)' : 'var(--color-matrix-label)',
                   }}
                 >
                   {letter.toUpperCase()}
@@ -94,7 +101,7 @@ export function HintMatrixTable({
                   className="text-right font-bold pr-2 py-[1px] w-[32px]"
                   style={{
                     borderRight: 'var(--border-width) solid var(--color-border)',
-                    color: done ? 'var(--color-text-tertiary)' : 'var(--color-text-primary)',
+                    color: done ? 'var(--color-done)' : 'var(--color-text-primary)',
                   }}
                 >
                   {done ? '✓' : totalLeft}
@@ -112,7 +119,13 @@ export function HintMatrixTable({
                         fontWeight: show ? 600 : 400,
                       }}
                     >
-                      {show ? rem : '·'}
+                      {show ? (
+                        <span className="matrix-cell" style={matrixCellStyle(rem)}>
+                          {rem}
+                        </span>
+                      ) : (
+                        '·'
+                      )}
                     </td>
                   );
                 })}

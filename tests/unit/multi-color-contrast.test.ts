@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { RANKS } from '@sanakenno/shared';
+import { STRONGEST_SHADE_WORDS } from '../../packages/web/src/features/gameplay/hints.js';
 import { rankColor } from '../../packages/web/src/features/theme/rank-colors.js';
 
 const CSS = fs
@@ -16,13 +17,19 @@ interface Rule {
   declarations: Map<string, string>;
 }
 
+const blend = (color: Rgb, share: number, base: Rgb) =>
+  color.map((channel, i) => channel * share + base[i]! * (1 - share)) as Rgb;
+
 /** Every rule that declares color tokens, in source order. */
 function readTokenRules(): Rule[] {
   const rules: Rule[] = [];
   const read = (css: string, media: string) => {
     for (const [, selector, body] of css.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
       const declarations = new Map(
-        [...body!.matchAll(/(--color-[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]),
+        [...body!.matchAll(/(--color-[\w-]+|--matrix-shade)\s*:\s*([^;]+);/g)].map((m) => [
+          m[1]!,
+          m[2]!.trim(),
+        ]),
       );
       if (declarations.size > 0) rules.push({ selector: selector!.trim(), media, declarations });
     }
@@ -67,11 +74,13 @@ function tokensFor(palette: string, theme: 'light' | 'dark' | null, systemDark: 
     if (mix) {
       const [a, b] = [resolve(mix[1]!), resolve(mix[3]!)];
       const share = Number(mix[2]) / 100;
-      return a.map((channel, i) => channel * share + b[i]! * (1 - share)) as Rgb;
+      return blend(a, share, b);
     }
     throw new Error(`Cannot resolve ${value}`);
   };
-  return (name: string) => resolve(`var(--color-${name})`);
+  return Object.assign((name: string) => resolve(`var(--color-${name})`), {
+    share: (name: string) => parseFloat(tokens.get(name)!) / 100,
+  });
 }
 
 function contrast(a: Rgb, b: Rgb): number {
@@ -121,6 +130,20 @@ const TEXT_PAIRS = [
   ['error', 'danger-soft'],
   ['on-action-empty', 'action-empty'],
   ['on-error', 'error'],
+  // Spec 94
+  ['success', 'bg-primary'],
+  ['success', 'announcement-tile'],
+  ['done', 'bg-primary'],
+  ['done', 'bg-secondary'],
+  ['clue', 'bg-secondary'],
+  ['matrix-label', 'bg-primary'],
+  ['matrix-length', 'bg-primary'],
+  ['puzzle-number', 'bg-primary'],
+  ['on-found-pangram', 'found-pangram'],
+  ['on-message-ok', 'message-ok'],
+  ['on-message-special', 'message-special'],
+  ['on-message-error', 'message-error'],
+  ['on-upgrade', 'upgrade'],
 ] as const;
 
 const ACHIEVEMENT_TIERS = ['bronze', 'silver', 'gold', 'diamond', 'master'] as const;
@@ -140,6 +163,9 @@ const MARK_PAIRS = [
   ['selected-border', 'bg-primary'],
   ['milestone', 'bg-primary'],
   ['icon', 'bg-primary'],
+  // Hint level dots on both tabs, and the arrow that shows more hints
+  ['clue', 'bg-primary'],
+  ['clue', 'raised'],
   ['game', 'day-selected'],
   ['text-tertiary', 'day-selected'],
   // The celebration card, the empty bar in the game and in the statistics, the rank list and
@@ -178,13 +204,22 @@ describe('Multi-color palette contrast (Spec 87)', () => {
     const tooLow = (['light', 'dark'] as const).flatMap((theme) => {
       const token = tokensFor('moni', theme, false);
       return ACHIEVEMENT_TIERS.map((tier) => {
-        const pill = token(`tier-${tier}`).map(
-          (channel, i) => channel * share + token('tier-pill')[i]! * (1 - share),
-        ) as Rgb;
+        const pill = blend(token(`tier-${tier}`), share, token('tier-pill'));
         return { theme, tier, ratio: contrast(token(`tier-${tier}-text`), pill) };
       });
     });
     expect(tooLow.filter(({ ratio }) => ratio < 4.5)).toEqual([]);
+  });
+
+  it('keeps the strongest shade of the hint matrix readable (Spec 94)', () => {
+    const perWord = /var\(--matrix-shade\) \+ var\(--words\) \* (\d+)%/.exec(CSS)!;
+    for (const theme of ['light', 'dark'] as const) {
+      const token = tokensFor('moni', theme, false);
+      const strongest =
+        token.share('--matrix-shade') + (STRONGEST_SHADE_WORDS * Number(perWord[1])) / 100;
+      const cell = blend(token('clue'), strongest, token('bg-primary'));
+      expect(contrast(token('text-primary'), cell)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('gives the same dark colors for "Tumma" and for a dark system', () => {

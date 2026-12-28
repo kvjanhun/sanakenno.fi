@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IconTile } from '../theme/ColorIcon.js';
 import { HintMatrixTable } from './HintMatrixTable.js';
 import { ClueScroller, LevelPips, LockedHintCard, WordClues } from './HintParts.js';
 import { useHintData, type DerivedHintData } from './hints.js';
@@ -81,14 +82,15 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
             />
 
             <div className="flex items-start gap-2.5 pr-5">
-              <div
-                className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                style={{
-                  backgroundColor: 'var(--color-badge-soft)',
-                  color: 'var(--color-on-badge)',
-                }}
-              >
-                <BulbIcon size={15} style={{ marginLeft: 0 }} />
+              <div className="mt-0.5">
+                <IconTile
+                  line={BulbIcon}
+                  fluent="light-bulb"
+                  background="var(--color-badge-soft)"
+                  size={15}
+                  colorSize={30}
+                  strokeWidth={2.5}
+                />
               </div>
 
               <div className="min-w-0 flex-1">

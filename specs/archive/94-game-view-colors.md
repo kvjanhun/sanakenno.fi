@@ -1,6 +1,6 @@
 # Spec 94: Colors in the Game View
 
-Status: approved
+Status: shipped
 Branch: spec/86-91-queue
 Execution: sequential
 Depends on: Spec 93
@@ -45,6 +45,7 @@ In the `moni` palette the game view follows the color jobs of Spec 92: green whe
   - `HintMatrixTable`: each cell with words left has a violet background that gets stronger with the number: `--color-clue` mixed into `--color-bg-primary`, 10% (dark 16%) plus 6% per word, up to six words. The cell is 1.5px narrower on both sides so that neighbors do not touch.
   - `HintPanels`: the hint bubble shows the Fluent `light-bulb` at 30px without a colored square.
   - "Näytä pituudet kirjaimittain" is a filled blue button instead of an outlined one.
+  - Added while building, because Spec 92 gives green to found and done and orange only to the center letter: "Kaikki 35 sanaa löydetty!" and the letter tile of the announcement "Kaikki K-alkuiset sanat löydetty!" are green, and so is a found pangram in Vihjeet.
   - The help button in the header shows the Fluent `open-book` (new file) instead of `red-question-mark`, which is deleted. Its name does not change.
 - **Version History:** `Skip (the bullets of Spec 91 cover the whole theme)`
 
@@ -52,11 +53,11 @@ In the `moni` palette the game view follows the color jobs of Spec 92: green whe
 
 ### New / Updated Tests (real boundaries, not mock-only)
 
-- [ ] **Unit (`multi-color-contrast.test.ts`):** every new text and background pair, and primary text on the strongest matrix shade, in light and dark.
-- [ ] **UI Interaction (`RankProgress`):** the dot in the rank button changes with the bar when a word crosses a rank limit.
+- [x] **Unit (`multi-color-contrast.test.ts`):** every new text and background pair, and primary text on the strongest matrix shade, in light and dark.
+- [x] **UI Interaction (`RankProgress`):** the dot in the rank button changes with the bar when a word crosses a rank limit.
 
 ### Visual & Mechanical Gate
 
-- [ ] **Visual Inspection (`pnpm run screenshot matrix clues`):** the three messages, found words with a pangram, the matrix with one to more than six words in a cell, Vihjeet and the hint bubble, in light and dark at 390px & 1280px. The matrix also at 320px.
-- [ ] **Identical pixels in the six other palettes**, as in Spec 92.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Visual Inspection (`pnpm run screenshot matrix clues`):** the three messages, found words with a pangram, the matrix with one to more than six words in a cell, Vihjeet and the hint bubble, in light and dark at 390px & 1280px. The matrix also at 320px.
+- [x] **Identical pixels in the six other palettes**, as in Spec 92.
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

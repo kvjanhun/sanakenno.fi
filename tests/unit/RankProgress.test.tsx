@@ -1,6 +1,6 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RANKS } from '@sanakenno/shared';
+import { RANKS, rankForScore } from '@sanakenno/shared';
 import { RankProgress } from '../../packages/web/src/features/gameplay/RankProgress.js';
 import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
@@ -322,6 +322,38 @@ describe('RankProgress Component', () => {
 
       act(() => usePaletteStore.getState().setLocal('meri'));
       expect(screen.queryAllByTestId('rank-dot')).toHaveLength(0);
+    });
+
+    it('changes the dot in the rank button together with the bar at a new rank (Spec 94)', () => {
+      act(() => usePaletteStore.getState().setLocal('moni'));
+      const progress = (score: number) => (
+        <RankProgress
+          score={score}
+          maxScore={100}
+          rank={rankForScore(score, 100)}
+          showRanks={false}
+          onToggleRanks={vi.fn()}
+          scoreBeforeHints={score}
+          hasUnlockedHints={false}
+        />
+      );
+      const colors = () => {
+        const button = screen.getByTestId('rank-button');
+        return [
+          button.textContent,
+          within(button).getByTestId('rank-button-dot').style.backgroundColor,
+          screen.getByTestId('rank-progress-fill').style.backgroundColor,
+        ];
+      };
+
+      const { rerender } = render(progress(39));
+      expect(colors()).toEqual(['Onnistuja', 'var(--color-rank-20)', 'var(--color-rank-20)']);
+
+      rerender(progress(40));
+      expect(colors()).toEqual(['Sanavalmis', 'var(--color-rank-40)', 'var(--color-rank-40)']);
+
+      act(() => usePaletteStore.getState().setLocal('meri'));
+      expect(screen.queryByTestId('rank-button-dot')).not.toBeInTheDocument();
     });
   });
 });

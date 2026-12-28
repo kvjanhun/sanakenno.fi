@@ -14,14 +14,13 @@ function GameplayTile({
   announcement: Extract<Announcement, { kind: 'gameplay' }>;
   tone: string;
 }): React.JSX.Element {
-  const background = `color-mix(in srgb, ${tone} 16%, var(--color-bg-primary))`;
   if (announcement.category === 'no_hint_milestone') {
     return (
       <IconTile
         line={CircleStarIcon}
         fluent={NO_HINT_MEDALS[announcement.milestonePct]}
         colorSize={30}
-        background={background}
+        background="var(--color-announcement-tile)"
         color={tone}
         size={17}
         strokeWidth={2.3}
@@ -31,7 +30,7 @@ function GameplayTile({
   return (
     <div
       className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-      style={{ background, color: tone }}
+      style={{ background: 'var(--color-announcement-tile)', color: tone }}
     >
       <span className="text-sm font-bold leading-none">{announcement.badgeText ?? '★'}</span>
     </div>
@@ -62,7 +61,7 @@ export function AnnouncementBanner(): React.JSX.Element | null {
   if (!activeAnnouncement || showRanks) return null;
 
   const isAchievement = activeAnnouncement.kind === 'achievement';
-  const tone = isAchievement ? getTierToken(activeAnnouncement.tierKey) : 'var(--color-game)';
+  const tone = isAchievement ? getTierToken(activeAnnouncement.tierKey) : 'var(--color-success)';
 
   return (
     <div

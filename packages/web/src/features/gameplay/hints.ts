@@ -9,6 +9,9 @@ import { useGameStore } from './useGameStore.js';
 
 export { type DerivedHintData, type PairEntry, type SuffixEntry };
 
+/** A matrix cell with this many words left or more has the strongest shade in moni. */
+export const STRONGEST_SHADE_WORDS = 6;
+
 /**
  * Subscribe to the Zustand game store and return memoised derived hint data.
  */
