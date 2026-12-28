@@ -29,7 +29,7 @@ import {
   type IconProps,
 } from '../gameplay/icons.js';
 import { ColorIcon, IconTile, type FlatIconName } from '../theme/ColorIcon.js';
-import { useMultiColor } from '../theme/usePaletteStore.js';
+import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 import { Collapsible } from './Collapsible.js';
 import { ModalShell } from './ModalShell.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
@@ -91,7 +91,7 @@ function RulesCard({
   );
 }
 
-/** The other cells of the honeycomb, which "Arvon mukaan" uses as bullets. */
+/** The other cells of the honeycomb, the bullets that go with color icons. */
 function OuterHexagonIcon(props: IconProps): React.JSX.Element {
   return (
     <HexagonIcon
@@ -125,9 +125,9 @@ function IconRow({
   );
 }
 
-/** A rule of the game: a line icon, or a cell of the honeycomb in "Arvon mukaan". */
+/** A rule of the game: a line icon, or a cell of the honeycomb with color icons. */
 function RuleRow({ icon, children }: { icon: Icon; children: ReactNode }): React.JSX.Element {
-  const inColor = useMultiColor();
+  const inColor = useColorIcons();
   const hexagon = icon === CenterHexagonIcon ? icon : OuterHexagonIcon;
   return (
     <IconRow icon={inColor ? hexagon : icon} size={inColor ? 13 : 16}>
@@ -414,7 +414,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
         <RulesCard
           id="rules-keyboard"
           icon={KeyboardIcon}
-          flat="command-line"
+          flat="keyboard"
           title="Pelaa näppäimistöllä"
         >
           <dl className="m-0">

@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameplayView } from '../../packages/web/src/features/gameplay/GameplayView.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { AchievementsList } from '../../packages/web/src/features/modals/AchievementsList.js';
+import { SettingsModal } from '../../packages/web/src/features/modals/SettingsModal.js';
 import { RulesModal } from '../../packages/web/src/features/modals/RulesModal.js';
+import { PREFERENCES_UPDATED_AT_KEY } from '../../packages/web/src/features/theme/preference-sync.js';
+import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 vi.mock('../../packages/web/src/api/client.js', () => {
@@ -25,7 +28,7 @@ vi.mock('../../packages/web/src/api/client.js', () => {
 const HEADER_ICONS = [
   ['Arkisto', 'calendar'],
   ['Tilastot', 'bar-chart'],
-  ['Peliohjeet', 'info'],
+  ['Peliohjeet', 'open-book'],
   ['Asetukset', 'settings'],
 ] as const;
 
@@ -34,6 +37,28 @@ describe('Color icons (Spec 88)', () => {
     window.localStorage.clear();
     useUiStore.getState().resetUi();
     usePaletteStore.getState().setLocal('meri');
+    useDisplaySettingsStore.getState().hydrate();
+  });
+
+  it('turns color icons on and off with any color, on this device only (Spec 99)', () => {
+    const reload = () => act(() => useDisplaySettingsStore.getState().hydrate());
+    render(<SettingsModal show onClose={vi.fn()} />);
+    const icons = screen.getByRole('switch', { name: 'Värilliset kuvakkeet' });
+    const licenses = () => screen.getByText('Lisenssit').closest('summary')!.querySelector('img');
+    expect(icons).not.toBeChecked();
+
+    fireEvent.click(icons);
+    reload();
+    expect(icons).toBeChecked();
+    expect(licenses()).toHaveAttribute('data-flat', 'license');
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Arvon mukaan' }));
+    const synced = window.localStorage.getItem(PREFERENCES_UPDATED_AT_KEY);
+    fireEvent.click(icons);
+    reload();
+    expect(icons).not.toBeChecked();
+    expect(licenses()).toBeNull();
+    expect(window.localStorage.getItem(PREFERENCES_UPDATED_AT_KEY)).toBe(synced);
   });
 
   it('switches the icons with the palette in settings and keeps the button names', () => {
@@ -98,20 +123,13 @@ describe('Color icons (Spec 88)', () => {
     const rules = screen.getByRole('dialog', { name: 'Peliohjeet' });
     const files = [...rules.querySelectorAll('img')].map((img) => img.dataset.flat);
 
-    expect(files).toEqual([
-      'rules',
-      'rating',
-      'flash-on',
-      'idea',
-      'multiple-devices',
-      'command-line',
-    ]);
+    expect(files).toEqual(['rules', 'rating', 'flash-on', 'idea', 'multiple-devices', 'keyboard']);
     for (const guide of rules.querySelectorAll('details')) {
       expect(guide.querySelector('img')).not.toBeInTheDocument();
     }
   });
 
-  it('has bare heading icons and honeycomb cells as bullets in the rules, only in "Arvon mukaan"', () => {
+  it('has bare heading icons and honeycomb cells as bullets in the rules, only with color icons', () => {
     render(<RulesModal show onClose={vi.fn()} />);
     const headingTile = () => screen.getByText('Pelin säännöt').previousElementSibling;
     const bullets = () =>

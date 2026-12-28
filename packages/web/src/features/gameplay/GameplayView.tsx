@@ -12,7 +12,7 @@ import { GameControls } from './GameControls.js';
 import { GameplayModals, type RevealPuzzleTarget } from './GameplayModals.js';
 import { HintPanels } from './HintPanels.js';
 import { Honeycomb } from './Honeycomb.js';
-import { ArrowLeftIcon, CalendarIcon, CircleHelpIcon, SettingsIcon, StatsIcon } from './icons.js';
+import { ArrowLeftIcon, CalendarIcon, BookOpenIcon, SettingsIcon, StatsIcon } from './icons.js';
 import { ColorIcon } from '../theme/ColorIcon.js';
 import { MessageBar } from './MessageBar.js';
 import { RankProgress } from './RankProgress.js';
@@ -265,7 +265,7 @@ export function GameplayView(): React.JSX.Element {
               className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              <ColorIcon line={CircleHelpIcon} flat="info" size={20} colorSize={26} />
+              <ColorIcon line={BookOpenIcon} flat="open-book" size={20} colorSize={26} />
             </button>
             <button
               type="button"

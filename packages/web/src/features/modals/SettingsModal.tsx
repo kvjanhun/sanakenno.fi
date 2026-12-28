@@ -16,7 +16,7 @@ import {
 import { ColorIcon, pairIcons } from '../theme/ColorIcon.js';
 import { ModeIcon } from '../theme/ModeIcon.js';
 import { ColorChoices } from '../theme/ThemeSelector.js';
-import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
+import { useColorIcons, useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { RANK_THEME_ID, usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
@@ -47,7 +47,7 @@ const THEME_CHOICES: readonly {
   { id: 'dark', label: 'Tumma', icon: MoonIcon },
 ];
 
-const LicensesIcon = pairIcons(ScaleIcon, 'copyright', 24);
+const LicensesIcon = pairIcons(ScaleIcon, 'license', 24);
 const VersionHistoryIcon = pairIcons(HistoryIcon, 'clock', 24);
 
 /**
@@ -68,6 +68,8 @@ export function SettingsModal({
   const scheme = useThemePreferenceStore((s) => s.resolvedScheme);
 
   const rankBar = useDisplaySettingsStore((s) => s.rankBar);
+  const colorIcons = useColorIcons();
+  const setColorIcons = useDisplaySettingsStore((s) => s.setColorIcons);
   const setRankBar = useDisplaySettingsStore((s) => s.setRankBar);
 
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
@@ -152,6 +154,12 @@ export function SettingsModal({
                 );
               })}
             </div>
+
+            <SettingSwitch
+              label="Värilliset kuvakkeet"
+              checked={colorIcons}
+              onChange={setColorIcons}
+            />
 
             {themeId !== RANK_THEME_ID && (
               <SettingSwitch
@@ -341,7 +349,7 @@ export function SettingsModal({
               <span className="flex items-center gap-2 min-w-0">
                 <ColorIcon
                   line={UserRoundPenIcon}
-                  flat="globe"
+                  flat="web-page"
                   size={16}
                   colorSize={24}
                   className="shrink-0"

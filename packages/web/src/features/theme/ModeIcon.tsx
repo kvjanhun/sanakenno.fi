@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import type { ThemePreference } from '@sanakenno/shared';
 import type { IconProps } from '../gameplay/icons.js';
-import { useMultiColor } from './usePaletteStore.js';
+import { useColorIcons } from './useDisplaySettingsStore.js';
 
 const HALVES: Record<ThemePreference, [left: string, right: string]> = {
   system: ['var(--color-mode-light)', 'var(--color-mode-dark)'],
@@ -14,9 +14,9 @@ export interface ModeIconProps {
   line: ComponentType<IconProps>;
 }
 
-/** Light, dark or automatic: a white, black or halved circle in `moni`, a line icon in the others. */
+/** Light, dark or automatic: a white, black or halved circle with color icons, else a line icon. */
 export function ModeIcon({ mode, line: Line }: ModeIconProps): React.JSX.Element {
-  const inColor = useMultiColor();
+  const inColor = useColorIcons();
   if (!inColor) return <Line size={13} strokeWidth={2.5} className="shrink-0" />;
   const [left, right] = HALVES[mode];
   return (

@@ -21,7 +21,10 @@ import { useAuthStore } from '../../packages/web/src/features/player-sync/useAut
 import { PREFERENCES_UPDATED_AT_KEY } from '../../packages/web/src/features/theme/preference-sync.js';
 import { ThemeSelector } from '../../packages/web/src/features/theme/ThemeSelector.js';
 import { ThemeToggle } from '../../packages/web/src/features/theme/ThemeToggle.js';
-import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
+import {
+  OWN_COLOR_STORAGE_KEY,
+  useDisplaySettingsStore,
+} from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 import {
   PALETTE_STORAGE_KEY,
   THEME_ID_STORAGE_KEY,
@@ -150,6 +153,16 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     act(() => useDisplaySettingsStore.getState().hydrate()); // as after a reload
     fireEvent.click(own);
     expect(palette()).toBe('meri');
+  });
+
+  it('brings back a color that was picked before the app saved it separately (Spec 98)', () => {
+    act(() => usePaletteStore.getState().setLocal('meri'));
+    window.localStorage.removeItem(OWN_COLOR_STORAGE_KEY);
+    render(<SettingsModal show={true} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Arvon mukaan' }));
+    act(() => useDisplaySettingsStore.getState().hydrate()); // as after a reload
+    fireEvent.click(screen.getByRole('radio', { name: 'Oma väri' }));
+    expect(usePaletteStore.getState().themeId).toBe('meri');
   });
 
   it('keeps the rank bar switch on this device and out of the synced preferences (Spec 98)', () => {

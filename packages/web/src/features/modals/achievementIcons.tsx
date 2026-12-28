@@ -3,7 +3,7 @@ import type { AchievementTierKey } from '@sanakenno/shared';
 import { BookOpen, Crown, Feather, Flame, Ruler, Trophy } from 'lucide-react';
 import { SparklesIcon, type IconProps } from '../gameplay/icons.js';
 import { ColorIcon, type FlatIconName } from '../theme/ColorIcon.js';
-import { useMultiColor } from '../theme/usePaletteStore.js';
+import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 
 export function FlameIcon(props: IconProps): React.JSX.Element {
   return <Flame size={20} strokeWidth={2.2} aria-hidden="true" {...props} />;
@@ -80,7 +80,7 @@ export function HexagonMedallion({
   isActivated?: boolean;
   size?: number;
 }): React.JSX.Element {
-  const inColor = useMultiColor();
+  const inColor = useColorIcons();
   const { line, flat } = ACHIEVEMENT_ICONS[id] ?? FALLBACK_ICON;
   return (
     <div

@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
-  CircleHelp,
   CircleOff,
   Command,
   CornerDownLeft,
@@ -145,10 +144,6 @@ export function CalendarIcon(props: IconProps): React.JSX.Element {
 
 export function StatsIcon(props: IconProps): React.JSX.Element {
   return <BarChart2 size={20} strokeWidth={3} aria-hidden="true" {...props} />;
-}
-
-export function CircleHelpIcon(props: IconProps): React.JSX.Element {
-  return <CircleHelp size={20} strokeWidth={2.5} aria-hidden="true" {...props} />;
 }
 
 export function SettingsIcon(props: IconProps): React.JSX.Element {

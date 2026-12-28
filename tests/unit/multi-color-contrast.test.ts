@@ -249,7 +249,9 @@ describe('Multi-color palette contrast (Spec 87)', () => {
           ratio: contrast(token(fg), token(bg)),
         }))
         .filter(({ ratio, min }) => ratio < min)
-        .filter(({ fg }) => !(theme === 'light' && isHoney(token(fg), token('rank-0'))));
+        .filter(
+          ({ min, fg }) => !(min === 3 && theme === 'light' && isHoney(token(fg), token('rank-0'))),
+        );
     });
 
     expect(tooLow).toEqual([]);

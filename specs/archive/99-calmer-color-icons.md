@@ -1,9 +1,10 @@
 # Spec 99: Calmer Color Icons
 
-Status: approved
+Status: shipped
 Branch: spec/98-101-queue
 Execution: sequential
 Depends on: Spec 98
+
 ## 1. Objective
 
 Recolor the color icons to one calmer family, replace the ones the curator dislikes, and let the player turn color icons on or off with any color.
@@ -35,6 +36,6 @@ Recolor the color icons to one calmer family, replace the ones the curator disli
 
 ## 4. Acceptance Criteria & Verification
 
-- [ ] **UI Interaction:** the switch turns color icons on and off with both kinds of color, survives a reload, and is not in the synced preferences.
-- [ ] **Visual Inspection:** header, settings, rules, statistics, achievements and sync at 390px & 1280px, both themes.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **UI Interaction:** the switch turns color icons on and off with both kinds of color, survives a reload, and is not in the synced preferences.
+- [x] **Visual Inspection:** header, settings, rules, statistics, achievements and sync at 390px & 1280px, both themes.
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

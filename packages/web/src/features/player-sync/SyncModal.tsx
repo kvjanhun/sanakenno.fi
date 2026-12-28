@@ -4,7 +4,7 @@ import { useUiStore } from '../gameplay/useUiStore.js';
 import { MenuRow } from '../modals/MenuRow.js';
 import { ModalShell } from '../modals/ModalShell.js';
 import { pairIcons } from '../theme/ColorIcon.js';
-import { useMultiColor } from '../theme/usePaletteStore.js';
+import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 import { playerErrorMessage } from './player-error-message.js';
 import {
   EMPTY_FIELD_ACTION_STYLE,
@@ -18,7 +18,7 @@ const OtherDevicesIcon = pairIcons(TabletSmartphoneIcon, 'smartphone-tablet', 24
 
 /** A line icon in every palette, because red means deleting. As wide as the color icons above it. */
 function ResetIcon({ style, ...props }: IconProps): React.JSX.Element {
-  return <TrashIcon {...props} style={{ ...style, marginInline: useMultiColor() ? 2 : 0 }} />;
+  return <TrashIcon {...props} style={{ ...style, marginInline: useColorIcons() ? 2 : 0 }} />;
 }
 
 export interface SyncModalProps {
