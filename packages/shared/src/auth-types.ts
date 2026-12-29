@@ -31,7 +31,18 @@ export interface SyncProgressPayload extends SyncPuzzleState {
 }
 
 /** Valid identifiers for the color palette ("Väriteema") selection. */
-export const THEME_IDS = ['hehku', 'meri', 'metsa', 'yo', 'aamu', 'mono', 'moni'] as const;
+export const THEME_IDS = [
+  'aamu',
+  'yo',
+  'meri',
+  'metsa',
+  'ruusu',
+  'puolukka',
+  'hehku',
+  'kanerva',
+  'mono',
+  'moni',
+] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 export const DEFAULT_THEME_ID: ThemeId = 'moni';
 

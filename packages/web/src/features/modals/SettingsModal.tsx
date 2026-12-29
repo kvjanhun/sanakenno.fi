@@ -66,7 +66,6 @@ export function SettingsModal({
   const setThemeId = usePaletteStore((s) => s.setThemeId);
   const preference = useThemePreferenceStore((s) => s.preference);
   const setPreference = useThemePreferenceStore((s) => s.setPreference);
-  const scheme = useThemePreferenceStore((s) => s.resolvedScheme);
 
   const rankBar = useDisplaySettingsStore((s) => s.rankBar);
   const colorIcons = useColorIcons();
@@ -117,7 +116,7 @@ export function SettingsModal({
             className="@container space-y-2 p-2.5 rounded-xl"
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
-            <ColorChoices themeId={themeId} scheme={scheme} onSelect={setThemeId} />
+            <ColorChoices themeId={themeId} onSelect={setThemeId} />
 
             <div
               role="radiogroup"

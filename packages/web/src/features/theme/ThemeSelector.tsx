@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { RANKS, type ThemeId, type ThemePreference } from '@sanakenno/shared';
+import { RANKS, type ThemeId } from '@sanakenno/shared';
 import { CheckIcon, PaletteIcon } from '../gameplay/icons.js';
 import { rankColor } from './rank-colors.js';
 import { useDisplaySettingsStore } from './useDisplaySettingsStore.js';
 import {
-  ACCENT_THEME_IDS,
+  ownColorChoices,
   PALETTE_LABELS,
-  paletteAccent,
   RANK_THEME_ID,
+  swatchColor,
   usePaletteStore,
 } from './usePaletteStore.js';
-import { resolveScheme, useThemePreferenceStore } from './useThemePreferenceStore.js';
 
 /** Every other rank, so that the dots fit beside the label. */
 const RANK_DOTS = RANKS.filter((_, i) => i % 2 === 1)
@@ -19,7 +18,6 @@ const RANK_DOTS = RANKS.filter((_, i) => i % 2 === 1)
 
 export interface ColorChoicesProps {
   themeId: ThemeId;
-  scheme: 'light' | 'dark';
   onSelect: (id: ThemeId) => void;
   itemRole?: 'radio' | 'menuitemradio';
 }
@@ -30,7 +28,6 @@ export interface ColorChoicesProps {
  */
 export function ColorChoices({
   themeId,
-  scheme,
   onSelect,
   itemRole = 'radio',
 }: ColorChoicesProps): React.JSX.Element {
@@ -77,8 +74,8 @@ export function ColorChoices({
       </div>
 
       {!byRank && (
-        <div role={groupRole} aria-label="Oma väri" className="grid grid-cols-6 gap-1.5">
-          {ACCENT_THEME_IDS.map((id) => {
+        <div role={groupRole} aria-label="Oma väri" className="grid grid-cols-4 gap-1.5">
+          {ownColorChoices(themeId).map((id) => {
             const selected = id === themeId;
             return (
               <button
@@ -90,7 +87,7 @@ export function ColorChoices({
                 onClick={() => onSelect(id)}
                 className="w-full min-w-9 h-9 flex items-center justify-center rounded-lg cursor-pointer p-0 transition-transform active:scale-95"
                 style={{
-                  backgroundColor: paletteAccent(id, scheme),
+                  backgroundColor: swatchColor(id),
                   border: selected
                     ? 'var(--border-width-strong) solid var(--color-text-primary)'
                     : 'var(--border-width) solid var(--color-outline)',
@@ -102,7 +99,7 @@ export function ColorChoices({
                   <CheckIcon
                     size={16}
                     strokeWidth={3}
-                    style={{ color: 'var(--color-on-action)' }}
+                    style={{ color: 'var(--color-on-center)' }}
                   />
                 )}
               </button>
@@ -117,7 +114,6 @@ export function ColorChoices({
 export interface ThemeSelectorProps {
   themeId?: ThemeId;
   setThemeId?: (id: ThemeId) => void;
-  preference?: ThemePreference;
 }
 
 /**
@@ -126,18 +122,15 @@ export interface ThemeSelectorProps {
 export function ThemeSelector({
   themeId: propThemeId,
   setThemeId: propSetThemeId,
-  preference: propPreference,
 }: ThemeSelectorProps = {}): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
   const storeThemeId = usePaletteStore((s) => s.themeId);
   const storeSetThemeId = usePaletteStore((s) => s.setThemeId);
-  const storeResolvedScheme = useThemePreferenceStore((s) => s.resolvedScheme);
 
   const themeId = propThemeId !== undefined ? propThemeId : storeThemeId;
   const setThemeId = propSetThemeId !== undefined ? propSetThemeId : storeSetThemeId;
-  const scheme = propPreference !== undefined ? resolveScheme(propPreference) : storeResolvedScheme;
 
   useEffect(() => {
     if (!open) return;
@@ -186,12 +179,7 @@ export function ThemeSelector({
           }}
         >
           <div className="w-64">
-            <ColorChoices
-              themeId={themeId}
-              scheme={scheme}
-              itemRole="menuitemradio"
-              onSelect={setThemeId}
-            />
+            <ColorChoices themeId={themeId} itemRole="menuitemradio" onSelect={setThemeId} />
           </div>
         </div>
       )}

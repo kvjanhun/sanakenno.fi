@@ -8,7 +8,7 @@ import {
 import { loadFromStorage, saveToStorage } from '../gameplay/storage.js';
 import { notifyPreferenceChanged } from './preference-sync.js';
 import {
-  ACCENT_THEME_IDS,
+  isAccentTheme,
   RANK_THEME_ID,
   usePaletteStore,
   type AccentThemeId,
@@ -47,10 +47,6 @@ type ChosenTimes = Partial<Record<keyof DisplaySettings, string>>;
 
 function isKnownLayout(layout: unknown): layout is ControlLayout {
   return (CONTROL_LAYOUTS as readonly unknown[]).includes(layout);
-}
-
-function isAccent(id: ThemeId | null): id is AccentThemeId {
-  return (ACCENT_THEME_IDS as readonly (ThemeId | null)[]).includes(id);
 }
 
 /**
@@ -106,7 +102,7 @@ function shownSettings(): Pick<DisplaySettingsState, 'rankBar' | 'colorIcons' | 
 function readOwnColor(): AccentThemeId {
   const current = usePaletteStore.getState().themeId;
   const stored = loadFromStorage<ThemeId>(OWN_COLOR_STORAGE_KEY);
-  return isAccent(current) ? current : isAccent(stored) ? stored : DEFAULT_OWN_COLOR;
+  return isAccentTheme(current) ? current : isAccentTheme(stored) ? stored : DEFAULT_OWN_COLOR;
 }
 
 export const useDisplaySettingsStore = create<DisplaySettingsState>()((set, get) => {
@@ -152,7 +148,7 @@ useDisplaySettingsStore.subscribe(applyRankColorsToRoot);
 usePaletteStore.subscribe(({ themeId }, previous) => {
   // The palette can also come from another device, so remember it here and not in the picker.
   // A color picked before this setting existed is saved when the player leaves it.
-  const ownColor = [themeId, previous.themeId].find(isAccent);
+  const ownColor = [themeId, previous.themeId].find(isAccentTheme);
   if (ownColor && themeId !== previous.themeId) {
     saveToStorage(OWN_COLOR_STORAGE_KEY, ownColor);
     useDisplaySettingsStore.setState({ ownColor });
