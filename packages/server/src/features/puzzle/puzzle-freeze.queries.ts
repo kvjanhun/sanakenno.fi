@@ -113,9 +113,42 @@ export async function listUnfrozenActivePuzzles(
   return unfrozen;
 }
 
+async function listRecomputeCandidates(
+  db: Kysely<Database>,
+  skipFrozen: boolean,
+  todayHelsinki?: string,
+): Promise<Array<{ slot: number; letters: string; center: string }>> {
+  if (skipFrozen) return listUnfrozenActivePuzzles(db, todayHelsinki);
+  const rows = await db
+    .selectFrom('puzzles')
+    .select(['slot', 'letters', 'center'])
+    .where('is_active', '=', 1)
+    .orderBy('slot', 'asc')
+    .execute();
+  return rows.map((row) => ({ slot: Number(row.slot), letters: row.letters, center: row.center }));
+}
+
+async function readRecomputeWordLists(
+  db: Kysely<Database>,
+  hasBlockedWords: boolean,
+): Promise<{ blockedWords: string[]; extraWords: string[] }> {
+  const [blockedRows, extraWords] = await Promise.all([
+    hasBlockedWords
+      ? db.selectFrom('blocked_words').select('word').orderBy('word', 'asc').execute()
+      : Promise.resolve([]),
+    getAcceptedCustomWords(db),
+  ]);
+  return { blockedWords: blockedRows.map((r) => r.word), extraWords };
+}
+
+const MAX_RECOMPUTE_PASSES = 5;
+
 /**
  * Recompute only active (and by default unfrozen future) puzzles whose `(letters, center)` can
  * form at least one word in `words`. Writes lock-free in bounded chunks of 5 via single-write retry.
+ * Each write applies only if the slot still has the letters and center it was computed from, and
+ * the pass is repeated (at most 5 times) if a write missed or the word lists changed meanwhile.
+ * Returns the number of distinct slots written.
  */
 export async function recomputeActivePuzzlesAffectedByWordsAsync(
   db: Kysely<Database>,
@@ -135,68 +168,64 @@ export async function recomputeActivePuzzlesAffectedByWordsAsync(
   if (normalizedTargets.length === 0) return 0;
 
   const skipFrozen = options.skipFrozen ?? true;
-  const candidateRows: Array<{ slot: number; letters: string; center: string }> = skipFrozen
-    ? await listUnfrozenActivePuzzles(db, options.todayHelsinki)
-    : (
-        await db
-          .selectFrom('puzzles')
-          .select(['slot', 'letters', 'center'])
-          .where('is_active', '=', 1)
-          .orderBy('slot', 'asc')
-          .execute()
-      ).map((row) => ({ slot: Number(row.slot), letters: row.letters, center: row.center }));
-
-  const affectedMap = new Map<number, { slot: number; letters: string; center: string }>();
-  for (const row of candidateRows) {
-    if (affectedMap.has(row.slot)) continue;
-    const isAffected = normalizedTargets.some((word) =>
-      isWordFormableByPuzzle(word, row.letters, row.center),
-    );
-    if (isAffected) {
-      affectedMap.set(row.slot, row);
-    }
-  }
-
-  const affectedRows = Array.from(affectedMap.values());
-  if (affectedRows.length === 0) return 0;
-
-  const [blockedRows, extraWords] = await Promise.all([
-    (await hasTable(db, 'blocked_words'))
-      ? db.selectFrom('blocked_words').select('word').orderBy('word', 'asc').execute()
-      : Promise.resolve([]),
-    getAcceptedCustomWords(db),
-  ]);
-  const blockedWords = blockedRows.map((r) => r.word);
-
+  const hasBlockedWords = await hasTable(db, 'blocked_words');
+  const writtenSlots = new Set<number>();
   const CHUNK_SIZE = 5;
-  for (let i = 0; i < affectedRows.length; i += CHUNK_SIZE) {
-    const chunk = affectedRows.slice(i, i + CHUNK_SIZE);
-    await Promise.all(
-      chunk.map(async (row) => {
-        const computed = computePuzzle(row.letters, row.center, blockedWords, extraWords);
-        const computedJson = JSON.stringify(computed);
-        await runSingleWriteWithRetry(() => {
-          let query = db
-            .updateTable('puzzles')
-            .set({
-              max_score: computed.max_score,
-              word_count: computed.hint_data.word_count,
-              pangram_count: computed.hint_data.pangram_count,
-              computed_data: computedJson,
-              updated_at: sql`datetime('now')`,
-            })
-            .where('slot', '=', row.slot)
-            .where('is_active', '=', 1);
-          if (skipFrozen) {
-            query = query.where('frozen_at', 'is', null);
-          }
-          return query.execute();
-        });
-      }),
+
+  for (let pass = 0; pass < MAX_RECOMPUTE_PASSES; pass++) {
+    const candidateRows = await listRecomputeCandidates(db, skipFrozen, options.todayHelsinki);
+    const affectedRows = candidateRows.filter((row) =>
+      normalizedTargets.some((word) => isWordFormableByPuzzle(word, row.letters, row.center)),
     );
+    if (affectedRows.length === 0) break;
+
+    const lists = await readRecomputeWordLists(db, hasBlockedWords);
+    let missed = false;
+
+    for (let i = 0; i < affectedRows.length; i += CHUNK_SIZE) {
+      const chunk = affectedRows.slice(i, i + CHUNK_SIZE);
+      await Promise.all(
+        chunk.map(async (row) => {
+          const computed = computePuzzle(
+            row.letters,
+            row.center,
+            lists.blockedWords,
+            lists.extraWords,
+          );
+          const computedJson = JSON.stringify(computed);
+          const result = await runSingleWriteWithRetry(() => {
+            let query = db
+              .updateTable('puzzles')
+              .set({
+                max_score: computed.max_score,
+                word_count: computed.hint_data.word_count,
+                pangram_count: computed.hint_data.pangram_count,
+                computed_data: computedJson,
+                updated_at: sql`datetime('now')`,
+              })
+              .where('slot', '=', row.slot)
+              .where('letters', '=', row.letters)
+              .where('center', '=', row.center)
+              .where('is_active', '=', 1);
+            if (skipFrozen) {
+              query = query.where('frozen_at', 'is', null);
+            }
+            return query.executeTakeFirst();
+          });
+          if (result.numUpdatedRows === 0n) {
+            missed = true;
+          } else {
+            writtenSlots.add(row.slot);
+          }
+        }),
+      );
+    }
+
+    const listsAfter = await readRecomputeWordLists(db, hasBlockedWords);
+    if (!missed && JSON.stringify(listsAfter) === JSON.stringify(lists)) break;
   }
 
-  return affectedRows.length;
+  return writtenSlots.size;
 }
 
 /**
