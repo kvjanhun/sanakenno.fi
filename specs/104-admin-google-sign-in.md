@@ -1,6 +1,6 @@
 # Spec 104: Google Sign-In for the Admin
 
-Status: draft
+Status: approved
 Branch: spec/104-admin-google-sign-in
 Execution: isolated
 
