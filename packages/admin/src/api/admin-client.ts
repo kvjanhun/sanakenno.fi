@@ -47,17 +47,6 @@ export async function adminGetHealth() {
   return unwrapRpcJson(await adminApiClient.api.health.$get(), 'Tilan haku epäonnistui');
 }
 
-export async function adminLogin(payload: { username: string; password: string }) {
-  const res = await adminApiClient.api.auth.login.$post({ json: payload });
-  // A rejected password is not a lost session, so it is not reported as an auth failure.
-  if (!res.ok) {
-    throw new Error(
-      await readErrorMessage(res as unknown as Response, 'Kirjautuminen epäonnistui'),
-    );
-  }
-  return (await res.json()) as OkJson<typeof res>;
-}
-
 /** Resolves to the response status, or 0 when the request never got one. */
 export async function adminLogout(csrfToken?: string | null): Promise<number> {
   try {

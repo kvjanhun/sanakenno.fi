@@ -9,14 +9,11 @@ function optionalQueryInt(schema: z.ZodNumber = z.number().int()) {
   }, schema.optional());
 }
 
-export const AdminLoginPayloadSchema = z.object({
-  username: z.string().trim().min(1),
-  password: z.string().min(1),
-});
-
-export const AdminChangePasswordPayloadSchema = z.object({
-  currentPassword: z.string().min(1),
-  newPassword: z.string().min(1).min(12),
+/** What Google adds to the callback address: a code after a sign-in, or an error. */
+export const AdminGoogleCallbackQuerySchema = z.object({
+  state: z.string().min(1),
+  code: z.string().min(1).optional(),
+  error: z.string().optional(),
 });
 
 export const AdminPuzzleSavePayloadSchema = z.object({

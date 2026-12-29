@@ -10,43 +10,22 @@ export interface AdminSessionData {
   csrfToken: string;
 }
 
-export async function getAdminByUsername(db: Kysely<Database>, username: string) {
-  return db.selectFrom('admins').selectAll().where('username', '=', username).executeTakeFirst();
-}
+/** Return the oldest admin's ID, creating one in a database that has none. */
+export async function ensureAdmin(db: Kysely<Database>): Promise<number> {
+  const existing = await db
+    .selectFrom('admins')
+    .select('id')
+    .orderBy('id', 'asc')
+    .limit(1)
+    .executeTakeFirst();
+  if (existing) return Number(existing.id);
 
-export async function getAdminById(db: Kysely<Database>, id: number) {
-  return db.selectFrom('admins').selectAll().where('id', '=', id).executeTakeFirst();
-}
-
-export async function createAdminUser(
-  db: Kysely<Database>,
-  username: string,
-  passwordHash: string,
-): Promise<number> {
-  const result = await db
+  const created = await db
     .insertInto('admins')
-    .values({
-      username,
-      password_hash: passwordHash,
-    })
+    .values({ username: 'admin' })
     .returning('id')
     .executeTakeFirstOrThrow();
-  return Number(result.id);
-}
-
-export async function updateAdminPassword(
-  db: Kysely<Database>,
-  adminId: number,
-  passwordHash: string,
-): Promise<void> {
-  await db
-    .updateTable('admins')
-    .set({
-      password_hash: passwordHash,
-      updated_at: sql<string>`datetime('now')`,
-    })
-    .where('id', '=', adminId)
-    .execute();
+  return Number(created.id);
 }
 
 export async function createAdminSession(
@@ -100,18 +79,6 @@ export async function validateAdminSession(
 
 export async function deleteAdminSession(db: Kysely<Database>, sessionId: string): Promise<void> {
   await db.deleteFrom('sessions').where('id', '=', sessionId).execute();
-}
-
-export async function deleteSessionsForAdmin(
-  db: Kysely<Database>,
-  adminId: number,
-  exceptSessionId?: string,
-): Promise<void> {
-  let query = db.deleteFrom('sessions').where('admin_id', '=', adminId);
-  if (exceptSessionId) {
-    query = query.where('id', '!=', exceptSessionId);
-  }
-  await query.execute();
 }
 
 export async function cleanupExpiredAdminSessions(db: Kysely<Database>): Promise<void> {

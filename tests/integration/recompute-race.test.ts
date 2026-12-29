@@ -1,13 +1,11 @@
-import argon2 from 'argon2';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createAdminUser } from '../../packages/server/src/features/admin-auth/admin-auth.queries.js';
-import { resetLoginRateLimit } from '../../packages/server/src/features/admin-auth/admin-auth.routes.js';
 import {
   computePuzzle,
   DEFAULT_SEED_WORDS,
   setWordlist,
 } from '../../packages/server/src/features/puzzle/wordlist.js';
 import { createTestHarness } from '../../packages/server/src/testing.js';
+import { signInAdmin } from './admin-session-helper.js';
 
 const race = vi.hoisted(() => ({
   afterWordListRead: null as null | (() => Promise<void>),
@@ -46,11 +44,9 @@ describe('Recompute races after blocking a word', () => {
   let headers: Record<string, string>;
 
   beforeEach(async () => {
-    resetLoginRateLimit();
     race.afterWordListRead = null;
     harness = await createTestHarness();
     setWordlist(DEFAULT_SEED_WORDS);
-    await createAdminUser(harness.db, 'admin', await argon2.hash('race-secret'));
 
     // Epoch far in the future keeps both slots unfrozen.
     await harness.db
@@ -68,19 +64,12 @@ describe('Recompute races after blocking a word', () => {
       )
       .execute();
 
-    const login = await harness.client.api.auth.login.$post({
-      json: { username: 'admin', password: 'race-secret' },
-    });
-    expect(login.status).toBe(200);
-    headers = {
-      Cookie: login.headers.get('set-cookie')?.split(';')[0] ?? '',
-      'X-CSRF-Token': ((await login.json()) as { csrfToken: string }).csrfToken,
-    };
+    const { sessionCookie, csrfToken } = await signInAdmin(harness.db);
+    headers = { Cookie: sessionCookie, 'X-CSRF-Token': csrfToken };
   });
 
   afterEach(async () => {
     race.afterWordListRead = null;
-    resetLoginRateLimit();
     await harness.destroy();
   });
 

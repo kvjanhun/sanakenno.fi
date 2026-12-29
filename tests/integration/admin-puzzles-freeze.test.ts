@@ -1,8 +1,5 @@
 import { getHelsinkiDateString } from '@sanakenno/shared';
-import argon2 from 'argon2';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createAdminUser } from '../../packages/server/src/features/admin-auth/admin-auth.queries.js';
-import { resetLoginRateLimit } from '../../packages/server/src/features/admin-auth/admin-auth.routes.js';
 import { addDaysToIsoDate } from '../../packages/server/src/features/puzzle/puzzle-rotation.js';
 import {
   computePuzzle,
@@ -10,6 +7,7 @@ import {
   setWordlist,
 } from '../../packages/server/src/features/puzzle/wordlist.js';
 import { createTestHarness } from '../../packages/server/src/testing.js';
+import { signInAdmin } from './admin-session-helper.js';
 
 describe('Admin Puzzle Freeze Guards, Block Normalization & Saved Variations (Spec 70)', () => {
   let harness: Awaited<ReturnType<typeof createTestHarness>>;
@@ -17,12 +15,8 @@ describe('Admin Puzzle Freeze Guards, Block Normalization & Saved Variations (Sp
   let csrfToken: string;
 
   beforeEach(async () => {
-    resetLoginRateLimit();
     harness = await createTestHarness();
     setWordlist(DEFAULT_SEED_WORDS);
-
-    const hash = await argon2.hash('freeze-guard-secret');
-    await createAdminUser(harness.db, 'admin', hash);
 
     const today = getHelsinkiDateString();
     const yesterday = addDaysToIsoDate(today, -1);
@@ -86,16 +80,10 @@ describe('Admin Puzzle Freeze Guards, Block Normalization & Saved Variations (Sp
 
     await harness.db.insertInto('config').values({ key: 'epoch_date', value: yesterday }).execute();
 
-    const loginRes = await harness.client.api.auth.login.$post({
-      json: { username: 'admin', password: 'freeze-guard-secret' },
-    });
-    expect(loginRes.status).toBe(200);
-    sessionCookie = loginRes.headers.get('set-cookie')?.split(';')[0] ?? '';
-    csrfToken = ((await loginRes.json()) as { csrfToken: string }).csrfToken;
+    ({ sessionCookie, csrfToken } = await signInAdmin(harness.db));
   });
 
   afterEach(async () => {
-    resetLoginRateLimit();
     await harness.destroy();
   });
 

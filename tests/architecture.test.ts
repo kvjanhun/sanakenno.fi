@@ -133,7 +133,7 @@ describe('Architectural Fitness Guardrails', () => {
       'packages/server/src/features/player-auth/player-auth.routes.ts',
       'packages/server/src/features/player-sync/player-sync.routes.ts',
       'packages/server/src/features/telemetry/telemetry.routes.ts',
-      'packages/server/src/features/admin-auth/admin-auth.routes.ts',
+      'packages/server/src/features/admin-auth/admin-google.routes.ts',
       'packages/server/src/features/admin-puzzles/admin-puzzles.routes.ts',
       'packages/server/src/features/admin-suggestions/admin-suggestions.routes.ts',
       'packages/server/src/features/admin-analytics/admin-analytics.routes.ts',

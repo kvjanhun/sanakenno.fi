@@ -1,14 +1,12 @@
-import argon2 from 'argon2';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../packages/server/src/app.js';
-import { createAdminUser } from '../../packages/server/src/features/admin-auth/admin-auth.queries.js';
-import { resetLoginRateLimit } from '../../packages/server/src/features/admin-auth/admin-auth.routes.js';
 import { setSuggestionQualityForTesting } from '../../packages/server/src/features/admin-suggestions/suggestion-scorer.js';
 import {
   DEFAULT_SEED_WORDS,
   setWordlist,
 } from '../../packages/server/src/features/puzzle/wordlist.js';
 import { createTestHarness } from '../../packages/server/src/testing.js';
+import { signInAdmin } from './admin-session-helper.js';
 
 const SUGGESTION_TEST_WORDS = [
   ...DEFAULT_SEED_WORDS,
@@ -35,12 +33,8 @@ describe('Admin Suggestions & Combinations (Kysely + Hono integration)', () => {
   let csrfToken: string;
 
   beforeEach(async () => {
-    resetLoginRateLimit();
     harness = await createTestHarness();
     setWordlist(SUGGESTION_TEST_WORDS);
-
-    const hash = await argon2.hash('admin-suggestions-secret');
-    await createAdminUser(harness.db, 'admin', hash);
 
     // Seed puzzles so letters 'aeiklns' are marked as used
     await harness.db
@@ -97,21 +91,10 @@ describe('Admin Suggestions & Combinations (Kysely + Hono integration)', () => {
       ])
       .execute();
 
-    // Login as admin
-    const loginRes = await harness.client.api.auth.login.$post({
-      json: { username: 'admin', password: 'admin-suggestions-secret' },
-    });
-    expect(loginRes.status).toBe(200);
-
-    const rawCookies = loginRes.headers.get('set-cookie');
-    sessionCookie = rawCookies?.split(';')[0] ?? '';
-
-    const data = (await loginRes.json()) as { csrfToken: string };
-    csrfToken = data.csrfToken;
+    ({ sessionCookie, csrfToken } = await signInAdmin(harness.db));
   });
 
   afterEach(async () => {
-    resetLoginRateLimit();
     setSuggestionQualityForTesting(null);
     await harness.destroy();
   });

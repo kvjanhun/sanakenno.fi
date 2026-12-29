@@ -71,7 +71,8 @@ jobs:
             --min-instances 0 \
             --max-instances 1 \
             --tag "pr-${PR_NUM}" \
-            --set-env-vars "APP_ENV=staging,SEED_ON_BOOT=true,DB_PATH=/tmp/sanakenno.staging.db,GIT_COMMIT=${PR_SHA}"
+            --set-env-vars "APP_ENV=staging,SEED_ON_BOOT=true,DB_PATH=/tmp/sanakenno.staging.db,BASE_URL=https://staging.sanakenno.fi,GIT_COMMIT=${PR_SHA}" \
+            --set-secrets "GOOGLE_OAUTH_CLIENT_ID=google-oauth-staging-client-id:latest,GOOGLE_OAUTH_CLIENT_SECRET=google-oauth-staging-client-secret:latest,ADMIN_GOOGLE_EMAIL=admin-google-email:latest"
 
       - name: Verify Preview & Post Sticky PR Comment
         env:
@@ -107,7 +108,7 @@ jobs:
 
           SHORT_SHA="${PR_SHA:0:7}"
           MARKER="<!-- sanakenno-staging-preview -->"
-          BODY=$(printf '%s\n### Staging Preview Ready\n\n- **PR Preview:** %s\n- **Staging Domain:** https://staging.sanakenno.fi *(tracks latest deployed revision once DNS is mapped)*\n- **Commit:** `%s`\n- **Database:** Isolated ephemeral SQLite (`SEED_ON_BOOT=true`; resets on cold start/redeploy — zero prod Turso or Resend access)\n- **Indexing:** `X-Robots-Tag: noindex, nofollow` & `/robots.txt` (`Disallow: /`)\n' "$MARKER" "$PREVIEW_URL" "$SHORT_SHA")
+          BODY=$(printf '%s\n### Staging Preview Ready\n\n- **PR Preview:** %s\n- **Staging Domain:** https://staging.sanakenno.fi *(shows the newest preview; the admin login works only here)*\n- **Commit:** `%s`\n- **Database:** Isolated ephemeral SQLite (`SEED_ON_BOOT=true`; resets on cold start/redeploy — zero prod Turso or Resend access)\n- **Indexing:** `X-Robots-Tag: noindex, nofollow` & `/robots.txt` (`Disallow: /`)\n' "$MARKER" "$PREVIEW_URL" "$SHORT_SHA")
 
           COMMENT_ID=$(gh api "repos/${REPO}/issues/${PR_NUM}/comments" --paginate --jq ".[] | select(.body | contains(\"${MARKER}\")) | .id" | head -n 1 || true)
           if [ -n "$COMMENT_ID" ]; then
@@ -168,7 +169,7 @@ jobs:
             --cpu-boost \
             --max-instances 3 \
             --update-env-vars BASE_URL=https://sanakenno.fi,SEED_ON_BOOT=false,GIT_COMMIT=${{ github.sha }} \
-            --update-secrets TURSO_DATABASE_URL=turso-database-url:latest,TURSO_AUTH_TOKEN=turso-auth-token:latest,RESEND_API_KEY=resend-api-key:latest
+            --update-secrets TURSO_DATABASE_URL=turso-database-url:latest,TURSO_AUTH_TOKEN=turso-auth-token:latest,RESEND_API_KEY=resend-api-key:latest,GOOGLE_OAUTH_CLIENT_ID=google-oauth-client-id:latest,GOOGLE_OAUTH_CLIENT_SECRET=google-oauth-client-secret:latest,ADMIN_GOOGLE_EMAIL=admin-google-email:latest
 
       - name: Verify Live Deployment
         run: |

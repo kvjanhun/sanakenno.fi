@@ -54,6 +54,16 @@ export async function ensureColumnAsync(
   );
 }
 
+export async function dropColumnAsync(
+  db: Kysely<Database>,
+  table: string,
+  column: string,
+): Promise<void> {
+  const info = await sql<{ name: string }>`PRAGMA table_info(${sql.raw(table)})`.execute(db);
+  if (!info.rows.some((row) => row.name === column)) return;
+  await sql`ALTER TABLE ${sql.raw(table)} DROP COLUMN ${sql.raw(column)}`.execute(db);
+}
+
 export async function seedCuratedBlockedWordsAsync(
   db: Kysely<Database>,
   words: readonly string[] = CURATED_BLOCKED_WORDS,

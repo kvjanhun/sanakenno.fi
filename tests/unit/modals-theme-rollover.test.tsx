@@ -367,7 +367,6 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     expect(screen.getByText('Kotus (Nykysuomen sanalista)')).toBeInTheDocument();
     expect(screen.getByText('CC BY 4.0')).toBeInTheDocument();
     expect(screen.getByText('Zod')).toBeInTheDocument();
-    expect(screen.getByText('Argon2')).toBeInTheDocument();
     expect(screen.getByText('libSQL (@libsql/client)')).toBeInTheDocument();
   });
 

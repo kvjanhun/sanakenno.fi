@@ -89,13 +89,6 @@ export const OPEN_LICENSES: readonly OpenLicenseEntry[] = [
     type: 'library',
   },
   {
-    name: 'Argon2',
-    license: 'MIT',
-    copyright: 'Ranisalt',
-    url: 'https://github.com/ranisalt/node-argon2',
-    type: 'library',
-  },
-  {
     name: 'libSQL (@libsql/client)',
     license: 'MIT',
     copyright: 'Turso',

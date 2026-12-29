@@ -34,37 +34,6 @@ describe('Admin session failures in AdminLayout', () => {
     vi.restoreAllMocks();
   });
 
-  it('keeps both login fields and shows the error after a wrong password', async () => {
-    let answerLogin: (res: Response) => void = () => undefined;
-    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
-      if (String(input) === '/api/auth/login') {
-        return new Promise<Response>((resolve) => {
-          answerLogin = resolve;
-        });
-      }
-      return Promise.resolve(json({ error: 'Unauthorized' }, 401));
-    });
-    renderLayout();
-
-    const username = await screen.findByLabelText('Käyttäjätunnus');
-    const password = screen.getByLabelText('Salasana');
-    fireEvent.change(username, { target: { value: 'admin' } });
-    fireEvent.change(password, { target: { value: 'wrong-password' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Kirjaudu' }));
-
-    expect(await screen.findByRole('button', { name: 'Kirjaudutaan...' })).toHaveProperty(
-      'disabled',
-      true,
-    );
-
-    answerLogin(json({ error: 'Virheellinen tunnus' }, 401));
-
-    expect(await screen.findByText('Virheellinen tunnus')).toBeTruthy();
-    expect(screen.getByLabelText('Käyttäjätunnus')).toHaveProperty('value', 'admin');
-    expect(screen.getByLabelText('Salasana')).toHaveProperty('value', 'wrong-password');
-    expect(screen.getByRole('button', { name: 'Kirjaudu' })).toHaveProperty('disabled', false);
-  });
-
   it('shows a failed logout to the still signed-in admin', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
       const url = String(input);

@@ -1,32 +1,21 @@
-import argon2 from 'argon2';
 import { getHelsinkiDateString } from '@sanakenno/shared';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createAdminUser } from '../../packages/server/src/features/admin-auth/admin-auth.queries.js';
-import {
-  DUMMY_HASH,
-  resetLoginRateLimit,
-} from '../../packages/server/src/features/admin-auth/admin-auth.routes.js';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { addDaysToIsoDate } from '../../packages/server/src/features/puzzle/puzzle-rotation.js';
 import {
   DEFAULT_SEED_WORDS,
   setWordlist,
 } from '../../packages/server/src/features/puzzle/wordlist.js';
 import { createTestHarness } from '../../packages/server/src/testing.js';
+import { signInAdmin } from './admin-session-helper.js';
 
 describe('Admin Auth & Puzzle Editor (Kysely + Hono integration)', () => {
   let harness: Awaited<ReturnType<typeof createTestHarness>>;
-  let adminId: number;
   let sessionCookie: string;
   let csrfToken: string;
 
   beforeEach(async () => {
-    resetLoginRateLimit();
     harness = await createTestHarness();
     setWordlist(DEFAULT_SEED_WORDS);
-
-    const hash = await argon2.hash('correct-horse-battery-staple');
-    adminId = await createAdminUser(harness.db, 'admin', hash);
-    expect(adminId).toBeGreaterThan(0);
 
     await harness.db
       .insertInto('puzzles')
@@ -43,22 +32,10 @@ describe('Admin Auth & Puzzle Editor (Kysely + Hono integration)', () => {
       .values({ key: 'epoch_date', value: getHelsinkiDateString() })
       .execute();
 
-    // Login as admin
-    const loginRes = await harness.client.api.auth.login.$post({
-      json: { username: 'admin', password: 'correct-horse-battery-staple' },
-    });
-    expect(loginRes.status).toBe(200);
-
-    const rawCookies = loginRes.headers.get('set-cookie');
-    expect(rawCookies).toBeTruthy();
-    sessionCookie = rawCookies?.split(';')[0] ?? '';
-
-    const data = (await loginRes.json()) as { csrfToken: string };
-    csrfToken = data.csrfToken;
+    ({ sessionCookie, csrfToken } = await signInAdmin(harness.db));
   });
 
   afterEach(async () => {
-    resetLoginRateLimit();
     await harness.destroy();
   });
 
@@ -101,35 +78,7 @@ describe('Admin Auth & Puzzle Editor (Kysely + Hono integration)', () => {
       expect(res.status).toBe(401);
     });
 
-    it('changes admin password and accepts the new one at login', async () => {
-      const changeRes = await harness.client.api.auth['change-password'].$post(
-        {
-          json: {
-            currentPassword: 'correct-horse-battery-staple',
-            newPassword: 'new-secure-password-1234',
-          },
-        },
-        { headers: adminHeaders() },
-      );
-      expect(changeRes.status).toBe(200);
-
-      // Verify login with new password works
-      const loginRes = await harness.client.api.auth.login.$post({
-        json: { username: 'admin', password: 'new-secure-password-1234' },
-      });
-      expect(loginRes.status).toBe(200);
-
-      const adminRow = await harness.db
-        .selectFrom('admins')
-        .select('updated_at')
-        .where('id', '=', adminId)
-        .executeTakeFirstOrThrow();
-      expect(adminRow.updated_at).toBeTruthy();
-    });
-
-    it('verifies DUMMY_HASH in Argon2 without throwing a salt-length error and enforces CSRF on POST /api/auth/logout', async () => {
-      await expect(argon2.verify(DUMMY_HASH, 'any-password')).resolves.toBe(false);
-
+    it('enforces CSRF on POST /api/auth/logout', async () => {
       // Missing CSRF token on logout returns 403
       const missingCsrf = await harness.client.api.auth.logout.$post(
         {},
@@ -146,51 +95,6 @@ describe('Admin Auth & Puzzle Editor (Kysely + Hono integration)', () => {
         { headers: { Cookie: sessionCookie } },
       );
       expect(sessionAfter.status).toBe(401);
-    });
-
-    it('enforces sliding-window rate limit on admin login and resets after window expires', async () => {
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date('2026-04-10T10:00:00Z'));
-      resetLoginRateLimit();
-
-      try {
-        for (let i = 0; i < 5; i++) {
-          const res = await harness.app.request('/api/auth/login', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Forwarded-For': '198.51.100.88',
-            },
-            body: JSON.stringify({ username: 'admin', password: 'wrong-password' }),
-          });
-          expect(res.status).toBe(401);
-        }
-
-        const blocked = await harness.app.request('/api/auth/login', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Forwarded-For': '198.51.100.88',
-          },
-          body: JSON.stringify({ username: 'admin', password: 'correct-horse-battery-staple' }),
-        });
-        expect(blocked.status).toBe(429);
-
-        // Advance past 15-minute sliding window
-        vi.advanceTimersByTime(15 * 60 * 1000 + 1000);
-
-        const allowedAgain = await harness.app.request('/api/auth/login', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Forwarded-For': '198.51.100.88',
-          },
-          body: JSON.stringify({ username: 'admin', password: 'correct-horse-battery-staple' }),
-        });
-        expect(allowedAgain.status).toBe(200);
-      } finally {
-        vi.useRealTimers();
-      }
     });
   });
 

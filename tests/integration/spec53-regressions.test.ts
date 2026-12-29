@@ -7,8 +7,6 @@ import { sql } from 'kysely';
 import { afterEach, describe, expect, it } from 'vitest';
 import { runMigrationsAsync } from '../../packages/server/src/db/async-migrations.js';
 import { createDb } from '../../packages/server/src/db/connection.js';
-import argon2 from 'argon2';
-import { createAdminUser } from '../../packages/server/src/features/admin-auth/admin-auth.queries.js';
 import {
   insertOrUpdatePuzzle,
   softDeletePuzzle,
@@ -18,6 +16,7 @@ import {
   setWordlist,
 } from '../../packages/server/src/features/puzzle/wordlist.js';
 import { createTestHarness } from '../../packages/server/src/testing.js';
+import { signInAdmin } from './admin-session-helper.js';
 
 describe('Spec 53 regressions (elapsed_ms, session_id, in_rotation, migration 0011)', () => {
   const tempFiles: string[] = [];
@@ -110,9 +109,6 @@ describe('Spec 53 regressions (elapsed_ms, session_id, in_rotation, migration 00
         .insertInto('puzzles')
         .values([{ slot: 1, letters: 'a,e,i,k,l,n,s', center: 'a', is_active: 1, max_score: 100 }])
         .execute();
-      const pwHash = await argon2.hash('admin-secret-123');
-      await createAdminUser(harness.db, 'admin', pwHash);
-
       const sid = 'a'.repeat(32);
       const r1 = await harness.client.api.achievement.$post({
         json: {
@@ -137,14 +133,11 @@ describe('Spec 53 regressions (elapsed_ms, session_id, in_rotation, migration 00
       expect(r1.status).toBe(201);
       expect(r2.status).toBe(201);
 
-      const loginRes = await harness.client.api.auth.login.$post({
-        json: { username: 'admin', password: 'admin-secret-123' },
-      });
-      const cookie = loginRes.headers.get('set-cookie')?.split(';')[0] ?? '';
+      const { sessionCookie } = await signInAdmin(harness.db);
 
       const statsRes = await harness.client.api.admin.achievements.$get(
         { query: { days: '7', mode: 'users' } },
-        { headers: { Cookie: cookie } },
+        { headers: { Cookie: sessionCookie } },
       );
       expect(statsRes.status).toBe(200);
       const body = (await statsRes.json()) as { totals: Record<string, number> };
