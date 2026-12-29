@@ -1,4 +1,6 @@
-import { getHelsinkiDateString } from '@sanakenno/shared';
+import { getHelsinkiDateString, parseSqliteUtcTimestampToHelsinkiDate } from '@sanakenno/shared';
+
+export { parseSqliteUtcTimestampToHelsinkiDate };
 
 export type SlotScheduleRelation = 'past' | 'today' | 'future' | 'inactive';
 
@@ -168,19 +170,4 @@ export function resolveEffectiveFrozenAt(
   airDateIfReached: string | null,
 ): string | null {
   return frozenAt ?? airDateIfReached ?? null;
-}
-
-/** Convert a SQLite UTC timestamp (`YYYY-MM-DD HH:MM:SS` or ISO) into a Helsinki `YYYY-MM-DD` date. */
-export function parseSqliteUtcTimestampToHelsinkiDate(utcTimestamp: string): string | null {
-  const trimmed = utcTimestamp.trim();
-  if (!trimmed) return null;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
-  const iso = trimmed.includes('T')
-    ? trimmed.endsWith('Z') || /[+-]\d{2}:\d{2}$/.test(trimmed)
-      ? trimmed
-      : `${trimmed}Z`
-    : `${trimmed.replace(' ', 'T')}Z`;
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return null;
-  return getHelsinkiDateString(dt);
 }

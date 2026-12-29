@@ -19,14 +19,9 @@ export interface PreviewTargetParams {
   center: string;
 }
 
-export function usePuzzleEditorQueries(
-  csrfToken: string | null,
-  targetPuzzle: PuzzleTargetParams | null,
-  previewTarget: PreviewTargetParams | null,
-) {
-  const queryClient = useQueryClient();
-
-  const slotsQuery = useQuery({
+/** One query for every admin view, so the cached value under this key has a single shape. */
+export function useAdminSlotsQuery(csrfToken: string | null) {
+  return useQuery({
     queryKey: ['admin', 'slots', csrfToken],
     enabled: Boolean(csrfToken),
     queryFn: async () => {
@@ -40,6 +35,16 @@ export function usePuzzleEditorQueries(
       };
     },
   });
+}
+
+export function usePuzzleEditorQueries(
+  csrfToken: string | null,
+  targetPuzzle: PuzzleTargetParams | null,
+  previewTarget: PreviewTargetParams | null,
+) {
+  const queryClient = useQueryClient();
+
+  const slotsQuery = useAdminSlotsQuery(csrfToken);
 
   const puzzleQuery = useQuery({
     queryKey: ['admin', 'puzzle-variations', csrfToken, targetPuzzle],

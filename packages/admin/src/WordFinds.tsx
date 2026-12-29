@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { compareFinnishAlphabetically, type AdminWordFindsResponse } from '@sanakenno/shared';
-import { adminBlockWord, adminGetSlots, adminGetWordFinds } from './api/admin-client.js';
+import { adminBlockWord, adminGetWordFinds } from './api/admin-client.js';
 import {
   ADMIN_CARD_CLASS,
   ADMIN_CARD_STYLE,
@@ -16,6 +16,7 @@ import {
   adminButtonStyle,
   useIsDesktop,
 } from './AdminPrimitives.js';
+import { useAdminSlotsQuery } from './usePuzzleEditorQueries.js';
 
 interface WordFindsProps {
   csrfToken: string | null;
@@ -30,13 +31,9 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
   const [sortMode, setSortMode] = useState<'found' | 'hardest'>('hardest');
   const [blockingWord, setBlockingWord] = useState<string | null>(null);
 
-  const slotsQuery = useQuery({
-    queryKey: ['admin', 'slots', csrfToken],
-    enabled: Boolean(csrfToken),
-    queryFn: () => adminGetSlots(csrfToken!),
-  });
+  const slotsQuery = useAdminSlotsQuery(csrfToken);
 
-  const totalPuzzles = slotsQuery.data?.total_puzzles ?? 0;
+  const totalPuzzles = slotsQuery.data?.totalPuzzles ?? 0;
 
   const {
     data,

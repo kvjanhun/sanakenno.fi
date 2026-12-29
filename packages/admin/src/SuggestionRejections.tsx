@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AdminSuggestionRejection } from '@sanakenno/shared';
+import {
+  parseSqliteUtcTimestampToHelsinkiDate,
+  type AdminSuggestionRejection,
+} from '@sanakenno/shared';
 import {
   adminDeleteSuggestionRejection,
   adminGetSuggestionRejections,
@@ -128,7 +131,9 @@ export function SuggestionRejections({ csrfToken }: SuggestionRejectionsProps): 
                     </span>
                   </div>
                   <div className="text-[11px]" style={{ color: 'var(--color-text-secondary)' }}>
-                    Hylätty {r.rejected_at.slice(0, 10)}
+                    Hylätty{' '}
+                    {parseSqliteUtcTimestampToHelsinkiDate(r.rejected_at) ??
+                      r.rejected_at.slice(0, 10)}
                   </div>
                 </div>
                 <button
@@ -191,7 +196,8 @@ export function SuggestionRejections({ csrfToken }: SuggestionRejectionsProps): 
                       )}
                     </td>
                     <td className="p-3" style={{ color: 'var(--color-text-secondary)' }}>
-                      {r.rejected_at.slice(0, 10)}
+                      {parseSqliteUtcTimestampToHelsinkiDate(r.rejected_at) ??
+                        r.rejected_at.slice(0, 10)}
                     </td>
                     <td className="p-3 text-right">
                       <button

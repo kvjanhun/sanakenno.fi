@@ -97,10 +97,10 @@ export async function adminSwapPuzzles(csrfToken: string, slotA: number, slotB: 
 }
 
 export async function adminGetSlots(csrfToken: string) {
-  const data = await unwrapOptionalRpcJson(
+  return unwrapRpcJson(
     await adminApiClient.api.admin.puzzle.slots.$get({}, { headers: csrfHeaders(csrfToken) }),
+    'Pelien haku epäonnistui',
   );
-  return data ?? { slots: [], active_slots: [] as number[], total_puzzles: 0, today_slot: null };
 }
 
 export async function adminGetPuzzleVariations(

@@ -139,6 +139,7 @@ export {
   computeLifetimeStats,
   computeLifetimeNoHintStats,
   getHelsinkiDateString,
+  parseSqliteUtcTimestampToHelsinkiDate,
   computeRankDistribution,
   computeAverageCompletion,
   emptyStats,
