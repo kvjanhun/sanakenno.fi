@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -126,7 +126,9 @@ describe('Admin editor regressions', () => {
     // The refetch never answers, so only the cached value can set the last-puzzle limit.
     mockAdminGetSlots.mockReturnValue(new Promise(() => undefined));
     renderWithQuery(<WordFinds csrfToken="test-csrf" />, client);
-    await screen.findByText('0 / 0 sanaa');
+    // Let the word list settle: the button is also disabled while words are loading.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(client.isFetching({ queryKey: ['admin', 'word-finds'] })).toBe(0);
     expect(screen.getByRole('button', { name: 'Seuraava peli →' })).toBeDisabled();
   });
 
