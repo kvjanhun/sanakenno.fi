@@ -1,8 +1,8 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import argon2 from 'argon2';
 import type { Kysely } from 'kysely';
 import { getHelsinkiDateString } from '@sanakenno/shared';
+import { ensureAdmin } from '../features/admin-auth/admin-auth.queries.js';
 import { getBlockedWords } from '../features/puzzle/custom-words.queries.js';
 import { addDaysToIsoDate, parseIsoDateUtcMs } from '../features/puzzle/puzzle-rotation.js';
 import {
@@ -74,22 +74,7 @@ export async function seedDatabase(
     }
   }
 
-  const adminCount = await db
-    .selectFrom('admins')
-    .select((eb) => eb.fn.countAll<number>().as('count'))
-    .executeTakeFirstOrThrow();
-
-  if (Number(adminCount.count) === 0) {
-    const adminPassword = process.env.ADMIN_INITIAL_PASSWORD ?? 'adminpassword123';
-    const hash = await argon2.hash(adminPassword);
-    await db
-      .insertInto('admins')
-      .values({
-        username: 'admin',
-        password_hash: hash,
-      })
-      .execute();
-  }
+  await ensureAdmin(db);
 
   const existing = await db
     .selectFrom('puzzles')

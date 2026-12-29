@@ -3,6 +3,7 @@ import { BASELINE_STATEMENTS, EMPIRICAL_UNFINDABLE_BLOCKED_WORDS } from './basel
 import {
   backfillMissingActivePuzzlesAsync,
   consolidateLegacyPlayerStatsAsync,
+  dropColumnAsync,
   ensureColumnAsync,
   freezeReachedPuzzlesAndRollbackPostFreezeCustomWordsAsync,
   hasTableAsync,
@@ -275,6 +276,14 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
       await sql`
         CREATE INDEX IF NOT EXISTS idx_player_keys_player ON player_keys(player_id)
       `.execute(db);
+    },
+  },
+  {
+    version: '0016-remove-admin-passwords',
+    description: 'End every admin session once and drop admins.password_hash for Google sign-in',
+    async up(db) {
+      await db.deleteFrom('sessions').execute();
+      await dropColumnAsync(db, 'admins', 'password_hash');
     },
   },
 ];

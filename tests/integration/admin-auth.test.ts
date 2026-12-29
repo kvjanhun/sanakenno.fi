@@ -1,33 +1,21 @@
-import argon2 from 'argon2';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createAdminUser } from '../../packages/server/src/features/admin-auth/admin-auth.queries.js';
-import { resetLoginRateLimit } from '../../packages/server/src/features/admin-auth/admin-auth.routes.js';
 import { createTestHarness } from '../../packages/server/src/testing.js';
+import { signInAdmin } from './admin-session-helper.js';
 
-const PASSWORD = 'admin-auth-test-secret';
-
-describe('Admin sessions, CSRF and password change', () => {
+describe('Admin sessions and CSRF', () => {
   let harness: Awaited<ReturnType<typeof createTestHarness>>;
 
   beforeEach(async () => {
-    resetLoginRateLimit();
     harness = await createTestHarness();
-    await createAdminUser(harness.db, 'admin', await argon2.hash(PASSWORD));
   });
 
   afterEach(async () => {
-    resetLoginRateLimit();
     await harness.destroy();
   });
 
   async function login() {
-    const res = await harness.client.api.auth.login.$post({
-      json: { username: 'admin', password: PASSWORD },
-    });
-    expect(res.status).toBe(200);
-    const cookie = res.headers.get('set-cookie')?.split(';')[0] ?? '';
-    const { csrfToken } = (await res.json()) as { csrfToken: string };
-    return { Cookie: cookie, 'X-CSRF-Token': csrfToken };
+    const { sessionCookie, csrfToken } = await signInAdmin(harness.db);
+    return { Cookie: sessionCookie, 'X-CSRF-Token': csrfToken };
   }
 
   async function sessionStatus({ Cookie }: { Cookie: string }) {
@@ -67,22 +55,5 @@ describe('Admin sessions, CSRF and password change', () => {
       .execute();
 
     expect(await sessionStatus(headers)).toBe(401);
-  });
-
-  it('changes the password only with the current one and ends the other sessions', async () => {
-    const current = await login();
-    const other = await login();
-    const changePassword = (currentPassword: string) =>
-      harness.client.api.auth['change-password'].$post(
-        { json: { currentPassword, newPassword: 'a-brand-new-password' } },
-        { headers: current },
-      );
-
-    expect((await changePassword('not-the-password')).status).toBe(400);
-    expect(await sessionStatus(other)).toBe(200);
-
-    expect((await changePassword(PASSWORD)).status).toBe(200);
-    expect(await sessionStatus(other)).toBe(401);
-    expect(await sessionStatus(current)).toBe(200);
   });
 });

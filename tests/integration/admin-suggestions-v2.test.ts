@@ -1,13 +1,11 @@
-import argon2 from 'argon2';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createAdminUser } from '../../packages/server/src/features/admin-auth/admin-auth.queries.js';
-import { resetLoginRateLimit } from '../../packages/server/src/features/admin-auth/admin-auth.routes.js';
 import { setSuggestionQualityForTesting } from '../../packages/server/src/features/admin-suggestions/suggestion-scorer.js';
 import {
   DEFAULT_SEED_WORDS,
   setWordlist,
 } from '../../packages/server/src/features/puzzle/wordlist.js';
 import { createTestHarness } from '../../packages/server/src/testing.js';
+import { signInAdmin } from './admin-session-helper.js';
 
 const SUGGESTION_V2_WORDS = [
   ...DEFAULT_SEED_WORDS,
@@ -33,12 +31,8 @@ describe('Admin Suggestions v2: Whole-Set Rejections & Sibling Penalty (integrat
   let csrfToken: string;
 
   beforeEach(async () => {
-    resetLoginRateLimit();
     harness = await createTestHarness();
     setWordlist(SUGGESTION_V2_WORDS);
-
-    const hash = await argon2.hash('admin-suggestions-v2-secret');
-    await createAdminUser(harness.db, 'admin', hash);
 
     await harness.db
       .insertInto('puzzles')
@@ -82,16 +76,10 @@ describe('Admin Suggestions v2: Whole-Set Rejections & Sibling Penalty (integrat
       ])
       .execute();
 
-    const loginRes = await harness.client.api.auth.login.$post({
-      json: { username: 'admin', password: 'admin-suggestions-v2-secret' },
-    });
-    expect(loginRes.status).toBe(200);
-    sessionCookie = loginRes.headers.get('set-cookie')?.split(';')[0] ?? '';
-    csrfToken = ((await loginRes.json()) as { csrfToken: string }).csrfToken;
+    ({ sessionCookie, csrfToken } = await signInAdmin(harness.db));
   });
 
   afterEach(async () => {
-    resetLoginRateLimit();
     setSuggestionQualityForTesting(null);
     await harness.destroy();
   });

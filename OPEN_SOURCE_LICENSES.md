@@ -29,7 +29,6 @@ Sanakenno incorporates open-source software libraries, build tooling, and open l
 | **libSQL (`@libsql/client`)** | MIT | Turso | [turso.tech](https://turso.tech) |
 | **better-sqlite3** | MIT | Joshua Wise | [github.com/WiseLibs/better-sqlite3](https://github.com/WiseLibs/better-sqlite3) |
 | **Zod** | MIT | Colin McDonnell | [zod.dev](https://zod.dev) |
-| **Argon2** (`node-argon2`) | MIT | Ranisalt | [github.com/ranisalt/node-argon2](https://github.com/ranisalt/node-argon2) |
 | **Lucide** (`lucide-react`) | ISC | Lucide Contributors | [lucide.dev](https://lucide.dev) |
 | **Flat Color Icons** (`packages/web/src/assets/flat-color/`, as packaged by [Iconify](https://github.com/iconify/icon-sets); `alphabetical-sorting-az`, `approval`, `calendar`, `diploma-2`, `flash-on`, `planner`, `positive-dynamic`, `puzzle`, `rating`, `ruler`, `rules` and `settings` are recolored, the medals are made for this app from the disc and star of `rating`, and `bar-chart`, `clock`, `full-comb`, `keyboard`, `license`, `open-book` and `web-page` are drawn for it) | MIT | Icons8 | [github.com/icons8/flat-color-icons](https://github.com/icons8/flat-color-icons) |
 | **Android robot** (`packages/web/src/assets/android-head.svg`, modified to a single colour) | CC BY 3.0 | Google LLC | [Android brand guidelines](https://developer.android.com/distribute/tools/promote/brand) |

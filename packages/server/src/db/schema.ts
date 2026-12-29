@@ -53,7 +53,6 @@ export interface SuggestionRejectionsTable {
 export interface AdminsTable {
   id: Generated<number>;
   username: string;
-  password_hash: string;
   created_at: Generated<string>;
   updated_at: Generated<string>;
 }

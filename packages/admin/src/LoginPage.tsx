@@ -1,32 +1,20 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ADMIN_CARD_CLASS,
   ADMIN_CARD_STYLE,
-  ADMIN_INPUT_CLASS,
-  ADMIN_INPUT_STYLE,
   AdminAlert,
   adminButtonClass,
   adminButtonStyle,
 } from './AdminPrimitives.js';
+import { clearLoginError, readLoginError } from './login-error.js';
 import { useAdminStore } from './useAdminStore.js';
 
 export function LoginPage(): React.JSX.Element {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const login = useAdminStore((s) => s.login);
-  const error = useAdminStore((s) => s.error);
+  const [loginError] = useState(readLoginError);
+  const sessionError = useAdminStore((s) => s.error);
+  const error = loginError ?? sessionError;
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!username.trim() || !password) return;
-    setSubmitting(true);
-    try {
-      await login(username.trim(), password);
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  useEffect(clearLoginError, []);
 
   return (
     <div
@@ -55,61 +43,13 @@ export function LoginPage(): React.JSX.Element {
 
         {error && <AdminAlert variant="error">{error}</AdminAlert>}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1">
-            <label
-              htmlFor="admin-username"
-              className="block text-[11px] font-semibold uppercase tracking-wider"
-              style={{ color: 'var(--color-text-secondary)' }}
-            >
-              Käyttäjätunnus
-            </label>
-            <input
-              id="admin-username"
-              type="text"
-              autoComplete="username"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              disabled={submitting}
-              className={`w-full py-2 ${ADMIN_INPUT_CLASS}`}
-              style={ADMIN_INPUT_STYLE}
-              required
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label
-              htmlFor="admin-password"
-              className="block text-[11px] font-semibold uppercase tracking-wider"
-              style={{ color: 'var(--color-text-secondary)' }}
-            >
-              Salasana
-            </label>
-            <input
-              id="admin-password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={submitting}
-              className={`w-full py-2 ${ADMIN_INPUT_CLASS}`}
-              style={ADMIN_INPUT_STYLE}
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={submitting || !username.trim() || !password}
-            className={`w-full py-2.5 text-sm ${adminButtonClass('md')}`}
-            style={adminButtonStyle('primary')}
-          >
-            {submitting ? 'Kirjaudutaan...' : 'Kirjaudu'}
-          </button>
-        </form>
+        <a
+          href="/api/auth/google/start"
+          className={`block w-full py-2.5 text-sm text-center no-underline ${adminButtonClass('md')}`}
+          style={adminButtonStyle('primary')}
+        >
+          Kirjaudu Googlella
+        </a>
       </div>
     </div>
   );

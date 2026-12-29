@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { Context, MiddlewareHandler, Next } from 'hono';
-import { getCookie } from 'hono/cookie';
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { Kysely } from 'kysely';
 import type { Database } from '../../db/schema.js';
 import { validateAdminSession, type AdminSessionData } from './admin-auth.queries.js';
@@ -11,6 +11,26 @@ export type AdminVariables = {
   admin: AdminSessionData;
   sessionId: string;
 };
+
+function sessionCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'Strict',
+    path: '/',
+  } as const;
+}
+
+export function setSessionCookie(c: Context, sessionId: string): void {
+  setCookie(c, SESSION_COOKIE, sessionId, {
+    ...sessionCookieOptions(),
+    maxAge: 7 * 24 * 60 * 60,
+  });
+}
+
+export function clearSessionCookie(c: Context): void {
+  deleteCookie(c, SESSION_COOKIE, sessionCookieOptions());
+}
 
 export async function securityHeaders(c: Context, next: Next): Promise<void> {
   await next();

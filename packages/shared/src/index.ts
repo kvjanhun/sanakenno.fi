@@ -1,6 +1,5 @@
 export {
-  AdminLoginPayloadSchema,
-  AdminChangePasswordPayloadSchema,
+  AdminGoogleCallbackQuerySchema,
   AdminPuzzleSavePayloadSchema,
   AdminPuzzleSwapPayloadSchema,
   AdminPuzzleCenterPayloadSchema,

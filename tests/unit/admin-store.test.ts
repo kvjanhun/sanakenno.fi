@@ -74,45 +74,6 @@ describe('Admin Store (Web)', () => {
     });
   });
 
-  it('sets auth state on login success and surfaces server error message on failure', async () => {
-    const fetchSpy = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ username: 'editor', csrfToken: 'csrf-login' }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ error: 'Virheellinen tunnus' }), {
-          status: 401,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-      );
-
-    const ok = await useAdminStore.getState().login('editor', 'secret1234');
-    expect(ok).toBe(true);
-    expect(fetchSpy).toHaveBeenNthCalledWith(
-      1,
-      '/api/auth/login',
-      expect.objectContaining({ method: 'POST' }),
-    );
-    expect(useAdminStore.getState()).toMatchObject({
-      isAuthenticated: true,
-      username: 'editor',
-      csrfToken: 'csrf-login',
-      isLoading: false,
-      error: null,
-    });
-
-    const failed = await useAdminStore.getState().login('editor', 'wrong');
-    expect(failed).toBe(false);
-    expect(useAdminStore.getState()).toMatchObject({
-      isLoading: false,
-      error: 'Virheellinen tunnus',
-    });
-  });
-
   it('calls /api/auth/logout and resets auth state on logout', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')

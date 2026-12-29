@@ -1,9 +1,6 @@
-import argon2 from 'argon2';
 import { getHelsinkiDateString } from '@sanakenno/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../packages/server/src/app.js';
-import { createAdminUser } from '../../packages/server/src/features/admin-auth/admin-auth.queries.js';
-import { resetLoginRateLimit } from '../../packages/server/src/features/admin-auth/admin-auth.routes.js';
 import { addDaysToIsoDate } from '../../packages/server/src/features/puzzle/puzzle-rotation.js';
 import {
   computePuzzle,
@@ -11,6 +8,7 @@ import {
   setWordlist,
 } from '../../packages/server/src/features/puzzle/wordlist.js';
 import { createTestHarness } from '../../packages/server/src/testing.js';
+import { signInAdmin } from './admin-session-helper.js';
 
 describe('Puzzle Scalar Metadata & Covered Projections (Spec 50 integration)', () => {
   let harness: Awaited<ReturnType<typeof createTestHarness>>;
@@ -18,28 +16,18 @@ describe('Puzzle Scalar Metadata & Covered Projections (Spec 50 integration)', (
   let csrfToken: string;
 
   beforeEach(async () => {
-    resetLoginRateLimit();
     setWordlist(DEFAULT_SEED_WORDS);
     harness = await createTestHarness();
-
-    const hash = await argon2.hash('admin-projections-secret');
-    await createAdminUser(harness.db, 'admin', hash);
 
     await harness.db
       .insertInto('config')
       .values({ key: 'epoch_date', value: '2026-01-01' })
       .execute();
 
-    const loginRes = await harness.client.api.auth.login.$post({
-      json: { username: 'admin', password: 'admin-projections-secret' },
-    });
-    expect(loginRes.status).toBe(200);
-    sessionCookie = loginRes.headers.get('set-cookie')?.split(';')[0] ?? '';
-    csrfToken = ((await loginRes.json()) as { csrfToken: string }).csrfToken;
+    ({ sessionCookie, csrfToken } = await signInAdmin(harness.db));
   });
 
   afterEach(async () => {
-    resetLoginRateLimit();
     setWordlist(DEFAULT_SEED_WORDS);
     await harness.destroy();
   });

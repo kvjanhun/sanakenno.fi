@@ -1,9 +1,6 @@
-import argon2 from 'argon2';
 import { getHelsinkiDateString } from '@sanakenno/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../packages/server/src/app.js';
-import { createAdminUser } from '../../packages/server/src/features/admin-auth/admin-auth.queries.js';
-import { resetLoginRateLimit } from '../../packages/server/src/features/admin-auth/admin-auth.routes.js';
 import {
   computePuzzle,
   DEFAULT_SEED_WORDS,
@@ -12,6 +9,7 @@ import {
   setWordlist,
 } from '../../packages/server/src/features/puzzle/wordlist.js';
 import { createTestHarness } from '../../packages/server/src/testing.js';
+import { signInAdmin } from './admin-session-helper.js';
 
 describe('Admin Word Review Queue & Custom Words (Kysely + Hono integration)', () => {
   let harness: Awaited<ReturnType<typeof createTestHarness>>;
@@ -19,12 +17,8 @@ describe('Admin Word Review Queue & Custom Words (Kysely + Hono integration)', (
   let csrfToken: string;
 
   beforeEach(async () => {
-    resetLoginRateLimit();
     harness = await createTestHarness();
     setWordlist(DEFAULT_SEED_WORDS);
-
-    const hash = await argon2.hash('admin-word-review-secret');
-    await createAdminUser(harness.db, 'admin', hash);
 
     const computedFrozen = computePuzzle('a,e,i,k,l,n,s', 'a');
     const computedFuture = computePuzzle('a,e,i,k,l,n,s', 'a');
@@ -60,16 +54,10 @@ describe('Admin Word Review Queue & Custom Words (Kysely + Hono integration)', (
       .values({ key: 'epoch_date', value: getHelsinkiDateString() })
       .execute();
 
-    const loginRes = await harness.client.api.auth.login.$post({
-      json: { username: 'admin', password: 'admin-word-review-secret' },
-    });
-    expect(loginRes.status).toBe(200);
-    sessionCookie = loginRes.headers.get('set-cookie')?.split(';')[0] ?? '';
-    csrfToken = ((await loginRes.json()) as { csrfToken: string }).csrfToken;
+    ({ sessionCookie, csrfToken } = await signInAdmin(harness.db));
   });
 
   afterEach(async () => {
-    resetLoginRateLimit();
     await harness.destroy();
   });
 

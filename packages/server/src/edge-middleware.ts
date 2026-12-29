@@ -7,6 +7,7 @@ import type { Kysely } from 'kysely';
 import { createApp } from './app.js';
 import type { DbEngine } from './db/connection.js';
 import type { Database } from './db/schema.js';
+import { extractRequestHost } from './lib/request-host.js';
 
 export const CANONICAL_ORIGIN = 'https://sanakenno.fi';
 
@@ -47,12 +48,6 @@ const SECURITY_HEADERS_CONFIG = {
 
 export const edgeSecureHeadersMiddleware: MiddlewareHandler =
   secureHeaders(SECURITY_HEADERS_CONFIG);
-
-function extractRequestHost(rawHeader: string | undefined): string {
-  if (!rawHeader) return '';
-  const firstHost = rawHeader.split(',')[0]?.trim().toLowerCase() ?? '';
-  return firstHost.replace(/:\d+$/, '');
-}
 
 /**
  * Create middleware that 302-redirects `www.sanakenno.fi` to `https://sanakenno.fi`

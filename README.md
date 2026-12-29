@@ -23,6 +23,7 @@
 ```sh
 pnpm install
 pnpm run dev           # Starts Hono API (:3001, auto-seeds empty local SQLite dev DB) + Vite Web (:5173)
+pnpm run admin:session # Opens an admin session in the local dev DB and prints its cookie
 pnpm run check:agent   # Format + Typecheck + ESLint + Architecture Fitness + Unit/Integration + Build
 ```
 

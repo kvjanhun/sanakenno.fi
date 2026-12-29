@@ -55,7 +55,6 @@ export const BASELINE_STATEMENTS: readonly string[] = [
   `CREATE TABLE IF NOT EXISTS admins (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     username        TEXT NOT NULL UNIQUE,
-    password_hash   TEXT NOT NULL,
     created_at      TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at      TEXT NOT NULL DEFAULT (datetime('now'))
 )`,

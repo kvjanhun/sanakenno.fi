@@ -1,14 +1,12 @@
-import argon2 from 'argon2';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../packages/server/src/app.js';
-import { createAdminUser } from '../../packages/server/src/features/admin-auth/admin-auth.queries.js';
-import { resetLoginRateLimit } from '../../packages/server/src/features/admin-auth/admin-auth.routes.js';
 import {
   computePuzzle,
   DEFAULT_SEED_WORDS,
   setWordlist,
 } from '../../packages/server/src/features/puzzle/wordlist.js';
 import { createTestHarness } from '../../packages/server/src/testing.js';
+import { signInAdmin } from './admin-session-helper.js';
 
 describe('Admin Analytics & Word Data (Kysely + Hono integration)', () => {
   let harness: Awaited<ReturnType<typeof createTestHarness>>;
@@ -16,12 +14,8 @@ describe('Admin Analytics & Word Data (Kysely + Hono integration)', () => {
   let csrfToken: string;
 
   beforeEach(async () => {
-    resetLoginRateLimit();
     harness = await createTestHarness();
     setWordlist(DEFAULT_SEED_WORDS);
-
-    const hash = await argon2.hash('admin-analytics-secret');
-    await createAdminUser(harness.db, 'admin', hash);
 
     // Seed puzzle 1
     await harness.db
@@ -34,21 +28,10 @@ describe('Admin Analytics & Word Data (Kysely + Hono integration)', () => {
       .values({ key: 'epoch_date', value: '2026-01-01' })
       .execute();
 
-    // Login as admin
-    const loginRes = await harness.client.api.auth.login.$post({
-      json: { username: 'admin', password: 'admin-analytics-secret' },
-    });
-    expect(loginRes.status).toBe(200);
-
-    const rawCookies = loginRes.headers.get('set-cookie');
-    sessionCookie = rawCookies?.split(';')[0] ?? '';
-
-    const data = (await loginRes.json()) as { csrfToken: string };
-    csrfToken = data.csrfToken;
+    ({ sessionCookie, csrfToken } = await signInAdmin(harness.db));
   });
 
   afterEach(async () => {
-    resetLoginRateLimit();
     await harness.destroy();
   });
 

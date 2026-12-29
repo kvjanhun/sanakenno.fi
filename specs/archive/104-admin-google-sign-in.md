@@ -1,6 +1,6 @@
 # Spec 104: Google Sign-In for the Admin
 
-Status: approved
+Status: shipped
 Branch: spec/104-admin-google-sign-in
 Execution: isolated
 
@@ -117,7 +117,7 @@ Google deletes a client that has not been used for six months, and emails 30 day
 
 ### New / Updated Tests (real boundaries, not mock-only)
 
-- [ ] **Integration (`tests/integration/admin-google.test.ts`, real app and database, with only Google's token endpoint replaced):**
+- [x] **Integration (`tests/integration/admin-google.test.ts`, real app and database, with only Google's token endpoint replaced):**
   - The allowed account gets a session that opens an admin endpoint, and an `admin_log` row.
   - No session is created for: another address, an unverified address, a wrong or missing `state`, a wrong `nonce`, `aud` or `iss`, an expired token, a cancelled sign-in, a token endpoint error or timeout, and missing settings.
   - The token request carries the PKCE verifier that matches the challenge sent by `start`.
@@ -125,14 +125,14 @@ Google deletes a client that has not been used for six months, and emails 30 day
   - The 21st request in 15 minutes from one IP is refused, and works again after the window.
   - The redirect address ignores `Host` and `X-Forwarded-Host`.
   - Neither the logs nor the redirect contain the address, the code or a token.
-- [ ] **Integration (migration):** on a database with an admin, a password and sessions, `0016` empties `sessions`, drops the column, and keeps the `admins` row, `admin_log` and `player_sessions`. It also passes through the libSQL dialect, and a new database ends up with the same schema.
-- [ ] **Integration (`admin-session.ts`):** the printed cookie opens an admin endpoint, and the script refuses Turso and production.
-- [ ] **UI Interaction:** `LoginPage` links to the Google sign-in and shows an error code once.
-- [ ] The CSRF, session expiry and logout tests still pass with the new helper. Only the tests of the password itself are deleted.
+- [x] **Integration (migration):** on a database with an admin, a password and sessions, `0016` empties `sessions`, drops the column, and keeps the `admins` row, `admin_log` and `player_sessions`. It also passes through the libSQL dialect, and a new database ends up with the same schema.
+- [x] **Integration (`admin-session.ts`):** the printed cookie opens an admin endpoint, and the script refuses Turso and production.
+- [x] **UI Interaction:** `LoginPage` links to the Google sign-in and shows an error code once.
+- [x] The CSRF, session expiry and logout tests still pass with the new helper. Only the tests of the password itself are deleted.
 
 ### Visual & Mechanical Gate
 
-- [ ] **Visual Inspection:** the login page, with and without an error, at 390px and 1280px in light and dark.
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Visual Inspection:** the login page, with and without an error, at 390px and 1280px in light and dark.
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%
 - [ ] **Staging, by the curator:** sign-in with Google works at `staging.sanakenno.fi`.
 - [ ] **Production, by the curator:** sign-in with Google works after the deploy.

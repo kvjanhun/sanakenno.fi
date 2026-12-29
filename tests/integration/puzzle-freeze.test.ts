@@ -1,13 +1,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import argon2 from 'argon2';
 import SQLite from 'better-sqlite3';
 import { getHelsinkiDateString } from '@sanakenno/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDb } from '../../packages/server/src/db/connection.js';
-import { createAdminUser } from '../../packages/server/src/features/admin-auth/admin-auth.queries.js';
-import { resetLoginRateLimit } from '../../packages/server/src/features/admin-auth/admin-auth.routes.js';
 import { freezeReachedPuzzlesAndRollbackPostFreezeCustomWordsAsync } from '../../packages/server/src/features/puzzle/puzzle-freeze.queries.js';
 import { addDaysToIsoDate } from '../../packages/server/src/features/puzzle/puzzle-rotation.js';
 import {
@@ -16,6 +13,7 @@ import {
   setWordlist,
 } from '../../packages/server/src/features/puzzle/wordlist.js';
 import { createTestHarness } from '../../packages/server/src/testing.js';
+import { signInAdmin } from './admin-session-helper.js';
 
 describe('Scheduled Puzzle Freezing & Retroactive Rollback (Spec 62)', () => {
   const tempFiles: string[] = [];
@@ -30,7 +28,6 @@ describe('Scheduled Puzzle Freezing & Retroactive Rollback (Spec 62)', () => {
   }
 
   afterEach(() => {
-    resetLoginRateLimit();
     for (const file of tempFiles.splice(0)) {
       for (const suffix of ['', '-wal', '-shm']) {
         const candidate = `${file}${suffix}`;
@@ -194,12 +191,8 @@ describe('Scheduled Puzzle Freezing & Retroactive Rollback (Spec 62)', () => {
     const yesterday = addDaysToIsoDate(today, -1);
 
     beforeEach(async () => {
-      resetLoginRateLimit();
       harness = await createTestHarness();
       setWordlist(DEFAULT_SEED_WORDS);
-
-      const hash = await argon2.hash('freeze-admin-secret');
-      await createAdminUser(harness.db, 'admin', hash);
 
       const p = computePuzzle('a,e,i,k,l,n,s', 'a');
       const pJson = JSON.stringify(p);
@@ -249,11 +242,7 @@ describe('Scheduled Puzzle Freezing & Retroactive Rollback (Spec 62)', () => {
         .values({ key: 'epoch_date', value: yesterday })
         .execute();
 
-      const loginRes = await harness.client.api.auth.login.$post({
-        json: { username: 'admin', password: 'freeze-admin-secret' },
-      });
-      sessionCookie = loginRes.headers.get('set-cookie')?.split(';')[0] ?? '';
-      csrfToken = ((await loginRes.json()) as { csrfToken: string }).csrfToken;
+      ({ sessionCookie, csrfToken } = await signInAdmin(harness.db));
     });
 
     afterEach(async () => {

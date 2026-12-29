@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BlockedWords,
   CombinationsBrowser,
@@ -66,39 +66,33 @@ describe('Admin UI Components', () => {
   });
 
   describe('LoginPage', () => {
-    it('renders login form and submits username and password', async () => {
-      const mockLogin = vi.fn().mockResolvedValue(undefined);
-      useAdminStore.setState({
-        isAuthenticated: false,
-        username: null,
-        csrfToken: null,
-        login: mockLogin,
-      } as unknown as Partial<ReturnType<typeof useAdminStore.getState>>);
-
-      render(<LoginPage />);
-
-      expect(screen.getByText('Sanakenno Admin')).toBeInTheDocument();
-
-      const userInput = screen.getByLabelText(/Käyttäjätunnus/i);
-      const passInput = screen.getByLabelText(/Salasana/i);
-      fireEvent.change(userInput, { target: { value: 'admin' } });
-      fireEvent.change(passInput, { target: { value: 'secret123' } });
-
-      const submitBtn = screen.getByRole('button', { name: /Kirjaudu/i });
-      fireEvent.click(submitBtn);
-
-      await waitFor(() => {
-        expect(mockLogin).toHaveBeenCalledWith('admin', 'secret123');
-      });
+    afterEach(() => {
+      window.history.replaceState(null, '', '/');
     });
 
-    it('displays error banner if login fails', () => {
-      useAdminStore.setState({
-        error: 'Virheellinen käyttäjätunnus tai salasana',
-      });
+    it('links to the Google sign-in and shows the reason of a refused one only once', () => {
+      window.history.replaceState(null, '', '/#/admin?login_error=denied');
+      useAdminStore.setState({ isAuthenticated: false, username: null, csrfToken: null });
+
+      const { unmount } = render(<LoginPage />);
+
+      expect(screen.getByRole('link', { name: 'Kirjaudu Googlella' })).toHaveAttribute(
+        'href',
+        '/api/auth/google/start',
+      );
+      expect(screen.getByText('Tällä Google-tilillä ei ole pääsyä ylläpitoon.')).toBeVisible();
+      expect(window.location.hash).toBe('#/admin');
+
+      unmount();
+      render(<LoginPage />);
+      expect(screen.queryByText('Tällä Google-tilillä ei ole pääsyä ylläpitoon.')).toBeNull();
+    });
+
+    it('shows why the session ended', () => {
+      useAdminStore.setState({ error: 'Istunto on vanhentunut. Kirjaudu uudelleen.' });
 
       render(<LoginPage />);
-      expect(screen.getByText('Virheellinen käyttäjätunnus tai salasana')).toBeInTheDocument();
+      expect(screen.getByText('Istunto on vanhentunut. Kirjaudu uudelleen.')).toBeVisible();
     });
   });
 
