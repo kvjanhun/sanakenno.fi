@@ -302,20 +302,17 @@ export function SettingsModal({
                       borderColor: 'color-mix(in srgb, var(--color-border) 40%, transparent)',
                     }}
                   >
-                    <div className="min-w-0 flex-1 flex items-baseline gap-1.5">
+                    <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-1.5">
                       <a
                         href={entry.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-semibold text-[10.5px] truncate hover:underline"
+                        className="font-semibold text-[10.5px] hover:underline"
                         style={{ color: 'var(--color-text-primary)' }}
                       >
                         {entry.name}
                       </a>
-                      <span
-                        className="text-[8.5px] truncate"
-                        style={{ color: 'var(--color-text-primary)' }}
-                      >
+                      <span className="text-[8.5px]" style={{ color: 'var(--color-text-primary)' }}>
                         {entry.copyright}
                       </span>
                     </div>

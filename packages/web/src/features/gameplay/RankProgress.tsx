@@ -217,7 +217,7 @@ export function RankProgress({
           >
             <div className="flex items-center justify-between gap-2">
               <span
-                className="min-w-0 truncate whitespace-nowrap text-sm"
+                className="min-w-0 text-sm leading-tight"
                 data-no-hint-current
                 style={{ color: 'var(--color-text-primary)' }}
               >
