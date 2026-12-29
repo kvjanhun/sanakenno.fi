@@ -9,6 +9,7 @@ import {
   type PuzzleResponse,
 } from '@sanakenno/shared';
 import { postFailedGuess } from '../../api/client.js';
+import { useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { createBoardStorage, emptyProgress } from './board-storage.js';
 import { handleAcceptedWordEffects, handleHintUnlockedEffects } from './gameplay-effects.js';
@@ -223,6 +224,21 @@ export const useGameStore = create<GameState>()((set, get) => ({
     }
 
     if (!isValid) {
+      const slot = fresh.puzzle.puzzle_number;
+      const bonus = useBonusWordsStore.getState().submit(slot, normalized, wordHash);
+      if (bonus === 'repeat') {
+        // A double Enter submits the same word twice, as above.
+        if (fresh.currentWord === currentWord) rejectWord('Löysit jo tämän!', 'notice');
+        return;
+      }
+      if (bonus === 'found') {
+        const ui = useUiStore.getState();
+        ui.clearWordRejection();
+        ui.resetGuessNudge();
+        ui.showToast(`+${scoreWord(normalized, fresh.allLetters())}`, 'ok', 2500, 'Lisäsana!');
+        set({ currentWord: '' });
+        return;
+      }
       if (!isPuzzleRevealed(fresh.puzzle.puzzle_number)) {
         postFailedGuess({
           word: normalized,

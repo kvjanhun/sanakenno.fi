@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { BonusWords } from '../bonus-words/BonusWords.js';
+import { useBonusWords } from '../bonus-words/useBonusWords.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
 import { applyRankToRoot } from '../theme/rank-colors.js';
@@ -79,6 +81,7 @@ export function GameplayView(): React.JSX.Element {
   }, [puzzleNumber, timerEpoch, timer]);
 
   useForegroundSync();
+  useBonusWords(board?.puzzle_number ?? null);
 
   useMidnightRollover(() => {
     void queryClient.invalidateQueries({ queryKey: ['archive'] });
@@ -370,6 +373,7 @@ export function GameplayView(): React.JSX.Element {
                     )
                   }
                 />
+                <BonusWords slot={board.puzzle_number} allLetters={allLetters} />
               </div>
             </>
           )}

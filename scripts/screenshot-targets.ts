@@ -58,6 +58,7 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   desk('desktop-hint-nudge', 'view-hint-nudge'),
   desk('desktop-celebration', 'view-celebration-meri'),
   desk('desktop-puzzle-words', 'view-puzzle-words'),
+  desk('desktop-bonus-words', 'view-bonus-words'),
   mob('mobile'),
   mob('mobile-light', 'theme-light'),
   { ...mob('mobile-short'), height: 664 },
@@ -101,6 +102,8 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   mob('mobile-celebration-light', 'view-celebration-taysikenno-light'),
   mob('mobile-puzzle-words', 'view-puzzle-words'),
   mob('mobile-puzzle-words-light', 'view-puzzle-words-light'),
+  mob('mobile-bonus-words', 'view-bonus-words'),
+  mob('mobile-bonus-words-light', 'view-bonus-words-light'),
 ];
 
 const PALETTE_ARG = /^--palette=/i;
@@ -267,6 +270,18 @@ export function buildTargetActionSteps(action?: string, palette?: ThemeId): Targ
         delayAfterMs: 300,
       });
     }
+  } else if (action.startsWith('view-bonus-words')) {
+    // The seed has no bonus words, so put found ones straight into the store of the dev server.
+    steps.push({
+      expression: `(async () => {
+        const { useBonusWordsStore } = await import('/src/features/bonus-words/useBonusWordsStore.ts');
+        const { useGameStore } = await import('/src/features/gameplay/useGameStore.ts');
+        const slot = useGameStore.getState().puzzle.puzzle_number;
+        useBonusWordsStore.setState({ slot, found: ['rilli', 'dodo', 'kaneliässä'] });
+      })()`,
+      awaitPromise: true,
+      delayAfterMs: 300,
+    });
   } else if (action.startsWith('view-archive')) {
     const seedPlayedArchiveDay = `
       const sampleState = JSON.stringify({

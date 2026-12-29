@@ -3,6 +3,7 @@ import type { AppType } from '@sanakenno/server/app';
 import {
   AUTH_TOKEN_STORAGE_KEY,
   type AchievementPayload,
+  type BonusWordsResponse,
   type DeviceKeyResponse,
   type FailedGuessPayload,
   type PlayerAuthInitResponse,
@@ -10,6 +11,7 @@ import {
   type PlayerMeResponse,
   type PlayerPreferences,
   type PlayerStats,
+  type SupporterStatusResponse,
   type SyncPayload,
   type SyncProgressPayload,
   type SyncProgressResponse,
@@ -64,6 +66,22 @@ async function unwrapOptionalJson<T>(res: Response): Promise<T | null> {
 
 async function assertOk(res: Response, fallback: string): Promise<void> {
   if (!res.ok) throw await createApiError(res, fallback);
+}
+
+export async function fetchSupporterStatus(): Promise<SupporterStatusResponse> {
+  return unwrapJson<SupporterStatusResponse>(
+    await apiClient.api.supporter.$get(),
+    'Lisäosien tarkistus epäonnistui',
+  );
+}
+
+export async function fetchBonusWords(puzzleNumber: number): Promise<BonusWordsResponse> {
+  return unwrapJson<BonusWordsResponse>(
+    await apiClient.api.supporter['bonus-words'][':number'].$get({
+      param: { number: String(puzzleNumber) },
+    }),
+    'Lisäsanojen haku epäonnistui',
+  );
 }
 
 export async function fetchPlayerMe(token: string): Promise<PlayerMeResponse | null> {

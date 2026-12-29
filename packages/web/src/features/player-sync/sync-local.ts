@@ -13,6 +13,7 @@ import {
   type SyncProgressPayload,
   type SyncPuzzleState,
 } from '@sanakenno/shared';
+import { useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { writeClearMarker } from '../gameplay/clear-marker.js';
 import { filterVisibleHintIds } from '../gameplay/hint-ids.js';
 import {
@@ -150,7 +151,7 @@ export function clearAllLocalProgress(): void {
     const keysToRemove: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i);
-      if (key && (key.startsWith('sanakenno_state_') || key.startsWith('revealed_'))) {
+      if (key && /^(sanakenno_state_|revealed_|sanakenno_bonus_\d)/.test(key)) {
         keysToRemove.push(key);
       }
     }
@@ -161,6 +162,7 @@ export function clearAllLocalProgress(): void {
     // ignore quota/storage issues
   }
   writeClearMarker();
+  void useBonusWordsStore.getState().refresh();
 }
 
 function isHintNudgeDismissedLocally(): boolean {

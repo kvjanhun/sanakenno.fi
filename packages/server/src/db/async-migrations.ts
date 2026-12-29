@@ -286,6 +286,30 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
       await dropColumnAsync(db, 'admins', 'password_hash');
     },
   },
+  {
+    version: '0017-word-decisions-bonus',
+    description: 'Rebuild word_decisions so that its CHECK also allows bonus words',
+    async up(db) {
+      await sql`DROP TABLE IF EXISTS word_decisions_new`.execute(db);
+      await sql`
+        CREATE TABLE word_decisions_new (
+          word       TEXT PRIMARY KEY,
+          decision   TEXT NOT NULL CHECK (decision IN ('accepted', 'bonus', 'rejected')),
+          decided_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+      `.execute(db);
+      await sql`
+        INSERT INTO word_decisions_new (word, decision, decided_at)
+        SELECT word, decision, decided_at FROM word_decisions
+      `.execute(db);
+      await sql`DROP TABLE word_decisions`.execute(db);
+      await sql`ALTER TABLE word_decisions_new RENAME TO word_decisions`.execute(db);
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_word_decisions_decision
+          ON word_decisions(decision)
+      `.execute(db);
+    },
+  },
 ];
 
 /**

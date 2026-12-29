@@ -43,6 +43,12 @@ export {
   type AdminWordReviewDecisionItem,
   type AdminWordReviewListResponse,
 } from './schemas/admin-word-review.js';
+export {
+  BonusWordsResponseSchema,
+  SupporterStatusResponseSchema,
+  type BonusWordsResponse,
+  type SupporterStatusResponse,
+} from './schemas/supporter.js';
 export { HealthResponseSchema } from './schemas/health.js';
 export {
   APP_VERSION,

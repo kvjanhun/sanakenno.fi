@@ -1,5 +1,6 @@
 import { hc } from 'hono/client';
 import type { AppType } from '@sanakenno/server/app';
+import type { WordDecision } from '@sanakenno/shared';
 import { reportAuthFailure } from './auth-failure.js';
 
 const adminApiClient = hc<AppType>('/');
@@ -338,7 +339,7 @@ export async function adminGetNextWordReview(
 export async function adminSubmitWordDecision(
   csrfToken: string,
   word: string,
-  decision: 'accepted' | 'rejected',
+  decision: WordDecision,
 ) {
   return unwrapRpcJson(
     await adminApiClient.api.admin['word-review'].$post(
@@ -349,8 +350,8 @@ export async function adminSubmitWordDecision(
   );
 }
 
-export async function adminGetWordDecisions(csrfToken: string, decision?: 'accepted' | 'rejected') {
-  const query: { decision?: 'accepted' | 'rejected' } = {};
+export async function adminGetWordDecisions(csrfToken: string, decision?: WordDecision) {
+  const query: { decision?: WordDecision } = {};
   if (decision) query.decision = decision;
 
   return unwrapRpcJson(

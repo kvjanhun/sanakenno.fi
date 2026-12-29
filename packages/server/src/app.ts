@@ -12,6 +12,7 @@ import { createPlayerAuthRoutes } from './features/player-auth/player-auth.route
 import { createPlayerSyncRoutes } from './features/player-sync/player-sync.routes.js';
 import { createArchiveRoutes } from './features/puzzle/archive.routes.js';
 import { createPuzzleRoutes } from './features/puzzle/puzzle.routes.js';
+import { createSupporterRoutes } from './features/supporter/supporter.routes.js';
 import {
   createAchievementRoutes,
   createFailedGuessRoutes,
@@ -27,6 +28,7 @@ export function createApp(db: Kysely<Database>, engine: DbEngine = 'kysely-sqlit
     .route('/health', createHealthRoutes(db, engine))
     .route('/puzzle', createPuzzleRoutes(db))
     .route('/archive', createArchiveRoutes(db))
+    .route('/supporter', createSupporterRoutes(db))
     .route('/player', createPlayerAuthRoutes(db))
     .route('/player/sync', createPlayerSyncRoutes(db))
     .route('/achievement', createAchievementRoutes(db))

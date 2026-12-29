@@ -239,7 +239,10 @@ async function main() {
   let cdp: CdpSession | null = null;
 
   try {
-    await ensureServer(spawned, apiHealthUrl, '@sanakenno/server', true, { SEED_ON_BOOT: 'true' });
+    await ensureServer(spawned, apiHealthUrl, '@sanakenno/server', true, {
+      SEED_ON_BOOT: 'true',
+      SUPPORTER_PREVIEW: 'true',
+    });
     await ensureServer(spawned, url, '@sanakenno/web', false);
     const conn = await connectCdp(chrome, await getFreePort(), userDataDir);
     chromeProc = conn.proc;

@@ -154,7 +154,7 @@ export interface SchemaMigrationsTable {
 
 export interface WordDecisionsTable {
   word: string;
-  decision: 'accepted' | 'rejected';
+  decision: 'accepted' | 'bonus' | 'rejected';
   decided_at: Generated<string>;
 }
 

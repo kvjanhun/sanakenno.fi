@@ -31,6 +31,17 @@ export async function getAcceptedCustomWords(db: Kysely<Database>): Promise<stri
   }
 }
 
+/** Return the words that only supporters can find. */
+export async function getBonusWords(db: Kysely<Database>): Promise<string[]> {
+  const rows = await db
+    .selectFrom('word_decisions')
+    .select('word')
+    .where('decision', '=', 'bonus')
+    .orderBy('word', 'asc')
+    .execute();
+  return rows.map((r) => r.word);
+}
+
 /**
  * Load blocked words and accepted custom words in a single parallel wave.
  */
