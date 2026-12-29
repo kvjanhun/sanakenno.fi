@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AdminStatus, revealElement } from './AdminPrimitives.js';
 import { AdminWordListPanel } from './AdminWordListPanel.js';
 import { PuzzleSlotControls } from './PuzzleSlotControls.js';
 import { SuggestionPanel } from './SuggestionPanel.js';
+import { useFormReveal } from './useFormReveal.js';
 import { useAdminStore } from './useAdminStore.js';
 import {
   usePuzzleEditorQueries,
@@ -45,7 +46,6 @@ export function PuzzleEditor({
   const [statusType, setStatusType] = useState<'success' | 'error' | 'warning' | null>(null);
   const [currentForceRequired, setCurrentForceRequired] = useState(false);
   const [formForceRequired, setFormForceRequired] = useState(false);
-  const revealOnLoad = useRef(false);
 
   const {
     slotsQuery,
@@ -57,6 +57,8 @@ export function PuzzleEditor({
     blockWordMutation,
     saving,
   } = usePuzzleEditorQueries(csrfToken, selectedTarget, previewTarget);
+
+  const { revealForm, cancelFormReveal } = useFormReveal(puzzleQuery.data);
 
   const activeSlots = slotsQuery.data?.slots ?? [];
   const todaySlot = slotsQuery.data?.todaySlot ?? null;
@@ -75,17 +77,9 @@ export function PuzzleEditor({
     setNewCenter('');
     setNewSlot('');
     setFormForceRequired(false);
-    revealElement('manual-puzzle-form');
-    revealOnLoad.current = true;
+    revealForm();
     onPrefillConsumed?.();
-  }, [prefillLetters, onPrefillConsumed]);
-
-  // The controls above the form grow when the puzzle arrives and push the form down.
-  useEffect(() => {
-    if (!puzzleQuery.data || !revealOnLoad.current) return;
-    revealOnLoad.current = false;
-    revealElement('manual-puzzle-form');
-  }, [puzzleQuery.data]);
+  }, [prefillLetters, onPrefillConsumed, revealForm]);
 
   const loaded = selectedTarget !== null ? (puzzleQuery.data ?? null) : null;
   const currentSlot = loaded?.slot ?? null;
@@ -134,7 +128,7 @@ export function PuzzleEditor({
   const alertVariant = statusMessage ? (statusType ?? 'success') : 'error';
 
   const selectPuzzleTarget = (next: PuzzleTargetParams | null) => {
-    revealOnLoad.current = false;
+    cancelFormReveal();
     setClearedSelection(next === null);
     setSelectedTarget(next);
     setDraft(null);

@@ -1,3 +1,4 @@
+import { useTodayNumberQuery } from './useTodayNumber.js';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { compareFinnishAlphabetically, type AdminWordFindsResponse } from '@sanakenno/shared';
@@ -44,19 +45,7 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
 
   const totalPuzzles = slotsQuery.data?.total_puzzles ?? 0;
 
-  const todayQuery = useQuery({
-    queryKey: ['admin', 'today-number', csrfToken],
-    enabled: Boolean(csrfToken),
-    queryFn: async () => {
-      const res = await adminGetSlots(csrfToken!);
-      const slots = res.slots as { slot: number; display_number: number }[];
-      return {
-        today: slots.find((s) => s.slot === res.today_slot)?.display_number ?? null,
-        total: res.total_puzzles,
-      };
-    },
-  });
-
+  const todayQuery = useTodayNumberQuery(csrfToken);
   const today = todayQuery.data?.today ?? null;
   const displayNumber = picked ?? today ?? 1;
 
