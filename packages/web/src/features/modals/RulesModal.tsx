@@ -280,7 +280,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
         <RulesCard id="rules-words" icon={ListChecksIcon} flat="rules" title="Pelin säännöt">
           <IconRows>
             <RuleRow icon={CenterHexagonIcon}>
-              <Strong>Keskimmäinen kirjain</Strong> on pakollinen.
+              Käytä vain kennon kirjaimia. <Strong>Keskimmäinen kirjain</Strong> on pakollinen.
             </RuleRow>
             <RuleRow icon={RulerIcon}>
               Sanassa on oltava <Strong>vähintään 4 kirjainta</Strong>.
@@ -347,6 +347,11 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
             <RuleRow icon={EyeIcon}>
               <span className="block font-bold">Vihjeet</span>
               Pangrammien alkukirjaimet ja pituudet sekä yleisimmät alkuparit ja päätteet.
+            </RuleRow>
+            <RuleRow icon={TrophyIcon}>
+              <span className="block font-bold">Pisteet ilman apuja</span>
+              Kertyvät, kunnes avaat matriisin tai jonkin vihjeen. Kokonaispisteet kertyvät sen
+              jälkeenkin.
             </RuleRow>
           </IconRows>
         </RulesCard>
