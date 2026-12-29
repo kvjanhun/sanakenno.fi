@@ -22,6 +22,7 @@ export function VariationsGrid({
             key={v.center}
             type="button"
             onClick={() => onSelect(v.center)}
+            aria-pressed={isActive}
             className="flex flex-col w-full min-w-0 rounded-lg sm:rounded-xl overflow-hidden shadow-xs hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer border select-none"
             style={{
               borderColor: isActive ? 'var(--color-accent)' : 'var(--color-border)',

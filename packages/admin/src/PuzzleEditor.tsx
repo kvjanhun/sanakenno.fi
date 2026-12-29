@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { AdminAlert } from './AdminPrimitives.js';
+import { AdminStatus, revealElement } from './AdminPrimitives.js';
 import { AdminWordListPanel } from './AdminWordListPanel.js';
 import { PuzzleSlotControls } from './PuzzleSlotControls.js';
 import { SuggestionPanel } from './SuggestionPanel.js';
+import { useFormReveal } from './useFormReveal.js';
 import { useAdminStore } from './useAdminStore.js';
 import {
   usePuzzleEditorQueries,
@@ -12,17 +13,21 @@ import {
 } from './usePuzzleEditorQueries.js';
 
 interface PuzzleEditorProps {
+  initialSlot?: number | null;
   prefillLetters?: string | null;
   onPrefillConsumed?: () => void;
 }
 
 export function PuzzleEditor({
+  initialSlot = null,
   prefillLetters,
   onPrefillConsumed,
 }: PuzzleEditorProps = {}): React.JSX.Element {
   const csrfToken = useAdminStore((s) => s.csrfToken);
 
-  const [selectedTarget, setSelectedTarget] = useState<PuzzleTargetParams | null>(null);
+  const [selectedTarget, setSelectedTarget] = useState<PuzzleTargetParams | null>(
+    initialSlot === null ? null : { slot: initialSlot },
+  );
   const [clearedSelection, setClearedSelection] = useState(false);
   const [previewTarget, setPreviewTarget] = useState<PreviewTargetParams | null>(null);
   const [draft, setDraft] = useState<{
@@ -53,6 +58,8 @@ export function PuzzleEditor({
     saving,
   } = usePuzzleEditorQueries(csrfToken, selectedTarget, previewTarget);
 
+  const { revealForm, cancelFormReveal } = useFormReveal(puzzleQuery.data);
+
   const activeSlots = slotsQuery.data?.slots ?? [];
   const todaySlot = slotsQuery.data?.todaySlot ?? null;
 
@@ -70,8 +77,9 @@ export function PuzzleEditor({
     setNewCenter('');
     setNewSlot('');
     setFormForceRequired(false);
+    revealForm();
     onPrefillConsumed?.();
-  }, [prefillLetters, onPrefillConsumed]);
+  }, [prefillLetters, onPrefillConsumed, revealForm]);
 
   const loaded = selectedTarget !== null ? (puzzleQuery.data ?? null) : null;
   const currentSlot = loaded?.slot ?? null;
@@ -101,6 +109,9 @@ export function PuzzleEditor({
   const savedWords = loaded?.saved_words ?? [];
   const savedMaxScore = loaded?.saved_max_score;
 
+  const isDraftPreview =
+    previewTarget?.letters === activeDraft?.letters &&
+    previewTarget?.center === activeDraft?.center;
   const usingLivePreview = previewTarget !== null;
   const words = usingLivePreview ? (previewQuery.data?.words ?? []) : savedWords;
   const displayedMaxScore = usingLivePreview ? previewQuery.data?.max_score : savedMaxScore;
@@ -121,6 +132,7 @@ export function PuzzleEditor({
   const alertVariant = showQueryError ? 'error' : (statusType ?? 'success');
 
   const selectPuzzleTarget = (next: PuzzleTargetParams | null) => {
+    cancelFormReveal();
     setClearedSelection(next === null);
     setSelectedTarget(next);
     setDraft(null);
@@ -128,6 +140,11 @@ export function PuzzleEditor({
     setCurrentForceRequired(false);
     setJumpInput(null);
   };
+
+  const showPuzzleWords = () =>
+    setPreviewTarget(
+      activeDraft ? { letters: activeDraft.letters, center: activeDraft.center } : null,
+    );
 
   const handleCenterSelect = (center: string) => {
     if (currentSlot === null) return;
@@ -212,7 +229,11 @@ export function PuzzleEditor({
 
   const handleDelete = async (targetSlot: number) => {
     if (!csrfToken) return;
-    if (!window.confirm(`Haluatko varmasti poistaa slotin ${targetSlot}?`)) return;
+    const number = activeSlots.indexOf(targetSlot) + 1;
+    const what = number
+      ? `pelin ${number} (slotti ${targetSlot}) kierrosta`
+      : `slotin ${targetSlot}`;
+    if (!window.confirm(`Haluatko varmasti poistaa ${what}?`)) return;
 
     setStatusMessage(null);
     try {
@@ -347,12 +368,6 @@ export function PuzzleEditor({
 
   return (
     <div className="space-y-6 text-sm" style={{ color: 'var(--color-text-primary)' }}>
-      {alertMessage && (
-        <AdminAlert variant={alertVariant} role="alert">
-          {alertMessage}
-        </AdminAlert>
-      )}
-
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 space-y-6">
           <PuzzleSlotControls
@@ -422,6 +437,8 @@ export function PuzzleEditor({
               setNewSlot('');
               setFormForceRequired(false);
               setStatusMessage(null);
+              showPuzzleWords();
+              revealElement('puzzle-letters');
             }}
             onNewLettersChange={(val) => {
               setNewLetters(val);
@@ -463,9 +480,19 @@ export function PuzzleEditor({
             maxScore={displayedMaxScore}
             loading={wordsLoading}
             onBlock={(word) => void handleBlockWord(word)}
+            preview={isDraftPreview ? null : previewTarget}
+            onClosePreview={loaded ? showPuzzleWords : undefined}
           />
         </div>
       </div>
+
+      {alertMessage && (
+        <AdminStatus
+          variant={alertVariant}
+          message={alertMessage}
+          onDismiss={statusMessage ? () => setStatusMessage(null) : undefined}
+        />
+      )}
     </div>
   );
 }

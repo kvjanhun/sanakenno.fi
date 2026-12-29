@@ -15,7 +15,17 @@ import {
 } from './AdminPrimitives.js';
 import { useAdminStore } from './useAdminStore.js';
 
-export function Schedule(): React.JSX.Element {
+const weekdayFormat = new Intl.DateTimeFormat('fi-FI', { weekday: 'short', timeZone: 'UTC' });
+
+function weekday(date: string): string {
+  return weekdayFormat.format(new Date(`${date}T12:00:00Z`));
+}
+
+export function Schedule({
+  onOpenSlot,
+}: {
+  onOpenSlot?: (slot: number) => void;
+} = {}): React.JSX.Element {
   const csrfToken = useAdminStore((s) => s.csrfToken);
   const isDesktop = useIsDesktop();
 
@@ -37,6 +47,19 @@ export function Schedule(): React.JSX.Element {
       : queryError
         ? 'Aikataulun haku epäonnistui'
         : null;
+
+  const openButton = (slot: number, displayNumber: number, surface: 'primary' | 'secondary') =>
+    onOpenSlot && (
+      <button
+        type="button"
+        onClick={() => onOpenSlot(slot)}
+        aria-label={`Avaa peli ${displayNumber} muokkaimessa`}
+        className={adminButtonClass('sm')}
+        style={adminButtonStyle('secondary', surface)}
+      >
+        Avaa
+      </button>
+    );
 
   return (
     <div className="space-y-6 text-sm" style={{ color: 'var(--color-text-primary)' }}>
@@ -73,6 +96,9 @@ export function Schedule(): React.JSX.Element {
             >
               <div className="flex items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-1.5 font-semibold">
+                  <span style={{ color: 'var(--color-text-secondary)' }}>
+                    {weekday(entry.date)}
+                  </span>
                   <span>{entry.date}</span>
                   {entry.is_today && (
                     <span
@@ -118,6 +144,11 @@ export function Schedule(): React.JSX.Element {
                 <span>{entry.max_score} p</span>
                 <span>·</span>
                 <span>{entry.pangram_count} pg</span>
+                {entry.letters && (
+                  <span className="ml-auto">
+                    {openButton(entry.slot, entry.display_number, 'primary')}
+                  </span>
+                )}
               </div>
             </div>
           ))}
@@ -134,6 +165,9 @@ export function Schedule(): React.JSX.Element {
                 <th className="p-3 text-right">Sanoja</th>
                 <th className="p-3 text-right">Pisteet</th>
                 <th className="p-3 text-right">Pangrammit</th>
+                <th className="p-3">
+                  <span className="sr-only">Toiminnot</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -149,7 +183,13 @@ export function Schedule(): React.JSX.Element {
                   }}
                 >
                   <td className="p-3 font-medium whitespace-nowrap">
-                    {entry.date}{' '}
+                    <span
+                      className="inline-block w-6"
+                      style={{ color: 'var(--color-text-secondary)' }}
+                    >
+                      {weekday(entry.date)}
+                    </span>
+                    <span>{entry.date}</span>{' '}
                     {entry.is_today && (
                       <span
                         className="ml-1.5 px-1.5 py-0.5 rounded-full text-[11px] font-semibold"
@@ -188,6 +228,9 @@ export function Schedule(): React.JSX.Element {
                   <td className="p-3 text-right font-medium">{entry.word_count}</td>
                   <td className="p-3 text-right">{entry.max_score}</td>
                   <td className="p-3 text-right">{entry.pangram_count}</td>
+                  <td className="p-3 text-right">
+                    {entry.letters && openButton(entry.slot, entry.display_number, 'secondary')}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -73,6 +73,7 @@ describe('HardestWords admin audit view', () => {
       expect(screen.getByText('5 %')).toBeInTheDocument();
     });
 
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const blockButtons = screen.getAllByRole('button', { name: 'Estä sana' });
     fireEvent.click(blockButtons[0]!);
 

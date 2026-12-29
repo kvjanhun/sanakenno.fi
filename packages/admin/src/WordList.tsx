@@ -42,7 +42,8 @@ export function WordList({ words, letters, loading, onBlock }: WordListProps): R
         className="text-xs mb-3 font-medium tabular-nums"
         style={{ color: 'var(--color-text-secondary)' }}
       >
-        {words.length} sanaa, {pangramCount} pangrammia
+        {words.length} {words.length === 1 ? 'sana' : 'sanaa'}, {pangramCount}{' '}
+        {pangramCount === 1 ? 'pangrammi' : 'pangrammia'}
       </div>
       <div
         className="grid gap-x-3 gap-y-1 text-xs"
@@ -57,7 +58,7 @@ export function WordList({ words, letters, loading, onBlock }: WordListProps): R
               <button
                 type="button"
                 onClick={() => onBlock(word)}
-                className="inline-flex h-5 w-5 items-center justify-center rounded-md opacity-35 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer transition-opacity shrink-0"
+                className="inline-flex h-6 w-6 max-md:h-9 max-md:w-9 items-center justify-center rounded-md opacity-60 max-md:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer transition-opacity shrink-0"
                 style={{
                   color: 'var(--color-error)',
                   background: 'none',
@@ -69,6 +70,7 @@ export function WordList({ words, letters, loading, onBlock }: WordListProps): R
                 <Trash2 size={13} strokeWidth={2} aria-hidden="true" />
               </button>
               <span
+                className="min-w-0 break-words"
                 style={{
                   color: pg ? 'var(--color-accent)' : 'var(--color-text-primary)',
                   fontWeight: pg ? 700 : 400,

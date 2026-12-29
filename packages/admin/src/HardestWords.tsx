@@ -9,6 +9,7 @@ import {
   ADMIN_TABLE_ROW_CLASS,
   ADMIN_TABLE_WRAPPER_CLASS,
   AdminAlert,
+  AdminStatus,
   SegmentedControl,
   adminButtonClass,
   adminButtonStyle,
@@ -75,13 +76,19 @@ export function HardestWords({ csrfToken }: HardestWordsProps): React.JSX.Elemen
     },
   });
 
+  const handleBlock = (word: string) => {
+    if (!csrfToken) return;
+    if (!window.confirm(`Haluatko varmasti estää sanan "${word}" tulevista peleistä?`)) return;
+    blockMutation.mutate(word);
+  };
+
   const error =
-    mutationError ??
-    (queryError instanceof Error
+    queryError instanceof Error
       ? queryError.message
       : queryError
         ? 'Vaikeimpien sanojen haku epäonnistui'
-        : null);
+        : null;
+  const actionMessage = mutationError ?? statusMessage;
 
   const words = data?.words ?? [];
 
@@ -129,7 +136,6 @@ export function HardestWords({ csrfToken }: HardestWordsProps): React.JSX.Elemen
         </div>
       </div>
 
-      {statusMessage && <AdminAlert variant="success">{statusMessage}</AdminAlert>}
       {error && <AdminAlert variant="error">{error}</AdminAlert>}
 
       {words.length === 0 ? (
@@ -155,7 +161,9 @@ export function HardestWords({ csrfToken }: HardestWordsProps): React.JSX.Elemen
                     className="text-xs mt-0.5 flex flex-wrap items-center gap-2"
                     style={{ color: 'var(--color-text-secondary)' }}
                   >
-                    <span>{item.puzzles_appeared} peliä</span>
+                    <span>
+                      {item.puzzles_appeared} {item.puzzles_appeared === 1 ? 'peli' : 'peliä'}
+                    </span>
                     <span>·</span>
                     <span>
                       {item.total_finds} / {item.estimated_players}
@@ -174,7 +182,7 @@ export function HardestWords({ csrfToken }: HardestWordsProps): React.JSX.Elemen
                 </div>
                 <button
                   type="button"
-                  onClick={() => blockMutation.mutate(item.word)}
+                  onClick={() => handleBlock(item.word)}
                   disabled={blockingWord === item.word}
                   className={`${adminButtonClass('sm')} shrink-0`}
                   style={adminButtonStyle('danger')}
@@ -225,7 +233,7 @@ export function HardestWords({ csrfToken }: HardestWordsProps): React.JSX.Elemen
                     <td className="p-3 text-right">
                       <button
                         type="button"
-                        onClick={() => blockMutation.mutate(item.word)}
+                        onClick={() => handleBlock(item.word)}
                         disabled={blockingWord === item.word}
                         className={adminButtonClass('sm')}
                         style={adminButtonStyle('danger')}
@@ -239,6 +247,17 @@ export function HardestWords({ csrfToken }: HardestWordsProps): React.JSX.Elemen
             </tbody>
           </table>
         </div>
+      )}
+
+      {actionMessage && (
+        <AdminStatus
+          variant={mutationError ? 'error' : 'success'}
+          message={actionMessage}
+          onDismiss={() => {
+            setStatusMessage(null);
+            setMutationError(null);
+          }}
+        />
       )}
     </div>
   );

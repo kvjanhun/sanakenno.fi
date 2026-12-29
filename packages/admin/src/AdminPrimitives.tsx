@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { X } from 'lucide-react';
 
 export function useIsDesktop(): boolean {
   const getMatches = () => {
@@ -112,6 +113,48 @@ export function AdminAlert({
   );
 }
 
+/** Action feedback that stays in view. Render as the last child of the view's root. */
+export function AdminStatus({
+  variant,
+  message,
+  onDismiss,
+}: {
+  variant: AdminAlertVariant;
+  message: string;
+  onDismiss?: () => void;
+}): React.JSX.Element {
+  return (
+    <div
+      className="sticky bottom-3 z-20 shadow-lg rounded-xl flex items-stretch gap-1"
+      style={{ backgroundColor: 'var(--color-bg-primary)' }}
+    >
+      <div className="flex-1 min-w-0 grid">
+        <AdminAlert variant={variant} role="alert">
+          {message}
+        </AdminAlert>
+      </div>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Sulje ilmoitus"
+          title="Sulje ilmoitus"
+          className={`${adminButtonClass('sm')} shrink-0`}
+          style={adminButtonStyle('secondary', 'secondary')}
+        >
+          <X size={14} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function revealElement(id: string): void {
+  const el = document.getElementById(id);
+  el?.scrollIntoView?.({ block: 'center' });
+  el?.focus({ preventScroll: true });
+}
+
 export function AdminPageHeader({
   title,
   subtitle,
@@ -156,7 +199,7 @@ export function SegmentedControl<T extends string | number>({
     <div
       role={ariaLabel ? 'group' : undefined}
       aria-label={ariaLabel}
-      className="inline-flex rounded-xl p-1 gap-0.5 border"
+      className="inline-flex flex-wrap max-w-full rounded-xl p-1 gap-0.5 border"
       style={{
         backgroundColor: 'var(--color-bg-primary)',
         borderColor: 'var(--color-border)',
@@ -169,7 +212,8 @@ export function SegmentedControl<T extends string | number>({
             key={String(opt.value)}
             type="button"
             onClick={() => onChange(opt.value)}
-            className="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border-none transition-all"
+            aria-pressed={selected}
+            className="whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border-none transition-all"
             style={{
               backgroundColor: selected ? 'var(--color-accent)' : 'transparent',
               color: selected ? 'var(--color-on-accent)' : 'var(--color-text-secondary)',

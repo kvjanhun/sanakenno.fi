@@ -26,12 +26,24 @@ const ADMIN_TABS: readonly { id: Tab; label: string }[] = [
   { id: 'worddata', label: 'Sanadata' },
 ];
 
+const TAB_STORAGE_KEY = 'sanakenno_admin_tab';
+
+function readStoredTab(): Tab {
+  try {
+    const stored = window.sessionStorage.getItem(TAB_STORAGE_KEY);
+    return ADMIN_TABS.find((item) => item.id === stored)?.id ?? 'editor';
+  } catch {
+    return 'editor';
+  }
+}
+
 export interface AdminLayoutProps {
   themeToggle?: ReactNode;
 }
 
 export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.Element {
-  const [tab, setTab] = useState<Tab>('editor');
+  const [tab, setTab] = useState<Tab>(readStoredTab);
+  const [editorSlot, setEditorSlot] = useState<number | null>(null);
   const [prefillLetters, setPrefillLetters] = useState<string | null>(null);
   const isAuthenticated = useAdminStore((s) => s.isAuthenticated);
   const isLoading = useAdminStore((s) => s.isLoading);
@@ -44,6 +56,20 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
   useEffect(() => {
     void checkSession();
   }, [checkSession]);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(TAB_STORAGE_KEY, tab);
+    } catch {
+      // Without storage the tab is simply not kept over a reload.
+    }
+  }, [tab]);
+
+  // Only "Avaa" in the schedule passes a slot; every other tab change drops it.
+  const changeTab = (next: Tab, slot: number | null = null) => {
+    setEditorSlot(slot);
+    setTab(next);
+  };
 
   const healthQuery = useQuery({
     queryKey: ['health'],
@@ -175,7 +201,7 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setTab(item.id)}
+                    onClick={() => changeTab(item.id)}
                     className="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer border-none transition-all"
                     style={{
                       backgroundColor: active ? 'var(--color-accent)' : 'transparent',
@@ -207,7 +233,7 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
               {tab !== 'editor' && (
                 <button
                   type="button"
-                  onClick={() => setTab('editor')}
+                  onClick={() => changeTab('editor')}
                   className={adminButtonClass('sm')}
                   style={adminButtonStyle('primary')}
                 >
@@ -219,18 +245,19 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
         )}
         {tab === 'editor' && (
           <PuzzleEditor
+            initialSlot={editorSlot}
             prefillLetters={prefillLetters}
             onPrefillConsumed={() => setPrefillLetters(null)}
           />
         )}
-        {tab === 'schedule' && <Schedule />}
+        {tab === 'schedule' && <Schedule onOpenSlot={(slot) => changeTab('editor', slot)} />}
         {tab === 'blocked' && <BlockedWords />}
         {tab === 'combinations' && (
           <CombinationsBrowser
             csrfToken={csrfToken}
             onSelectLetters={(letters) => {
               setPrefillLetters(letters);
-              setTab('editor');
+              changeTab('editor');
             }}
           />
         )}
