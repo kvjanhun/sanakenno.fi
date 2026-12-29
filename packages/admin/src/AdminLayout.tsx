@@ -38,6 +38,7 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
   const username = useAdminStore((s) => s.username);
   const csrfToken = useAdminStore((s) => s.csrfToken);
   const logout = useAdminStore((s) => s.logout);
+  const error = useAdminStore((s) => s.error);
   const checkSession = useAdminStore((s) => s.checkSession);
 
   useEffect(() => {
@@ -191,6 +192,11 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
       </header>
 
       <main className="max-w-5xl mx-auto p-4 sm:p-6 space-y-4">
+        {error && (
+          <AdminAlert variant="error" role="alert">
+            {error}
+          </AdminAlert>
+        )}
         {isHeadroomLow && (
           <AdminAlert variant={isHeadroomCritical ? 'error' : 'warning'} role="alert">
             <div className="flex flex-wrap items-center justify-between gap-2">

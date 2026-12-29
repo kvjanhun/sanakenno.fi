@@ -50,6 +50,8 @@ export function createAdminBlockedRoutes(db: Kysely<Database>) {
         });
 
         if (!inserted) {
+          // A recompute that failed after the earlier block committed is repaired by retrying.
+          await recomputeActivePuzzlesAffectedByWordsAsync(db, [word]);
           return c.json({ error: 'Sana on jo estetty' }, 409);
         }
 

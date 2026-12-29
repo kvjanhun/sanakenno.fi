@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type {
-  AdminWordReviewListResponse,
-  AdminWordReviewNextResponse,
-  WordDecision,
+import {
+  parseSqliteUtcTimestampToHelsinkiDate,
+  type AdminWordReviewListResponse,
+  type AdminWordReviewNextResponse,
+  type WordDecision,
 } from '@sanakenno/shared';
 import {
   adminDeleteWordDecision,
@@ -288,7 +289,8 @@ export function WordReview({ csrfToken }: WordReviewProps): React.JSX.Element {
                     className="ml-2 text-[11px]"
                     style={{ color: 'var(--color-text-secondary)' }}
                   >
-                    {item.decided_at.slice(0, 10)}
+                    {parseSqliteUtcTimestampToHelsinkiDate(item.decided_at) ??
+                      item.decided_at.slice(0, 10)}
                   </span>
                 </div>
                 <button

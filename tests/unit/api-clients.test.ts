@@ -152,13 +152,7 @@ describe('Web API Clients (client.ts & admin-client.ts)', () => {
     expect(saveInit?.credentials).toBeUndefined();
     expect(new Headers(saveInit?.headers).get('X-CSRF-Token')).toBe('csrf-xyz');
 
-    const slotsFallback = await adminGetSlots('csrf-xyz');
-    expect(slotsFallback).toEqual({
-      slots: [],
-      active_slots: [],
-      total_puzzles: 0,
-      today_slot: null,
-    });
+    await expect(adminGetSlots('csrf-xyz')).rejects.toThrow('Pelien haku epäonnistui');
 
     await expect(adminDeletePuzzle('csrf-xyz', 1)).rejects.toThrow('Poisto epäonnistui');
     await expect(adminGetBlocked('csrf-xyz')).rejects.toThrow('Estot epäonnistuivat');

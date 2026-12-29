@@ -55,6 +55,21 @@ export function getHelsinkiDateString(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+/** Convert a SQLite UTC timestamp (`YYYY-MM-DD HH:MM:SS` or ISO) into a Helsinki `YYYY-MM-DD` date. */
+export function parseSqliteUtcTimestampToHelsinkiDate(utcTimestamp: string): string | null {
+  const trimmed = utcTimestamp.trim();
+  if (!trimmed) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const iso = trimmed.includes('T')
+    ? trimmed.endsWith('Z') || /[+-]\d{2}:\d{2}$/.test(trimmed)
+      ? trimmed
+      : `${trimmed}Z`
+    : `${trimmed.replace(' ', 'T')}Z`;
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return null;
+  return getHelsinkiDateString(dt);
+}
+
 /** Map a Finnish rank name to its numeric index (higher = better). */
 export function rankIndex(name: string): number {
   const idx = RANKS.findIndex((r) => r.name === name);

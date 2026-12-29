@@ -108,13 +108,17 @@ export function PuzzleEditor({
   const wordsLoading = usingLivePreview ? previewQuery.isFetching : false;
   const loading = puzzleQuery.isFetching;
 
-  const queryErrorMessage = puzzleQuery.error
-    ? puzzleQuery.error instanceof Error
-      ? puzzleQuery.error.message
+  const queryError =
+    puzzleQuery.error ?? (usingLivePreview ? previewQuery.error : null) ?? slotsQuery.error;
+  const queryErrorMessage = queryError
+    ? queryError instanceof Error
+      ? queryError.message
       : 'Pelin lataus epäonnistui'
     : null;
-  const alertMessage = statusMessage ?? queryErrorMessage;
-  const alertVariant = statusMessage ? (statusType ?? 'success') : 'error';
+  // A load error replaces an old success message; errors and warnings keep priority.
+  const showQueryError = queryErrorMessage !== null && (!statusMessage || statusType === 'success');
+  const alertMessage = showQueryError ? queryErrorMessage : statusMessage;
+  const alertVariant = showQueryError ? 'error' : (statusType ?? 'success');
 
   const selectPuzzleTarget = (next: PuzzleTargetParams | null) => {
     setClearedSelection(next === null);
@@ -296,9 +300,14 @@ export function PuzzleEditor({
     const payload: { slot?: number; letters: string; center: string; force?: boolean } = {
       letters: newLetters,
       center: newCenter,
-      force: overrideForce || formForceRequired,
+      force: overrideForce,
     };
-    if (typeof newSlot === 'number' && newSlot >= 0) {
+    if (typeof newSlot === 'number') {
+      if (!Number.isInteger(newSlot) || newSlot < 0) {
+        setStatusMessage('Virheellinen slotti');
+        setStatusType('error');
+        return;
+      }
       payload.slot = newSlot;
     }
     await savePuzzlePayload(payload, () => 'Peli tallennettu onnistuneesti!').catch(
@@ -414,9 +423,18 @@ export function PuzzleEditor({
               setFormForceRequired(false);
               setStatusMessage(null);
             }}
-            onNewLettersChange={setNewLetters}
-            onNewCenterChange={setNewCenter}
-            onNewSlotChange={setNewSlot}
+            onNewLettersChange={(val) => {
+              setNewLetters(val);
+              setFormForceRequired(false);
+            }}
+            onNewCenterChange={(val) => {
+              setNewCenter(val);
+              setFormForceRequired(false);
+            }}
+            onNewSlotChange={(val) => {
+              setNewSlot(val);
+              setFormForceRequired(false);
+            }}
             onPreviewForm={handlePreviewForm}
             onCreateForm={(force) => void handleSaveForm(force)}
           />

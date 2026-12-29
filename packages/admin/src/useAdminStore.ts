@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { adminCheckSession, adminLogin, adminLogout } from './api/admin-client.js';
+import { setAuthFailureHandler } from './api/auth-failure.js';
 
 export interface AdminState {
   isAuthenticated: boolean;
@@ -49,7 +50,8 @@ export const useAdminStore = create<AdminState>((set, get) => ({
   },
 
   login: async (username: string, password: string) => {
-    set({ isLoading: true, error: null });
+    // isLoading stays false: it would unmount LoginPage and empty its fields.
+    set({ error: null });
     try {
       const res = await adminLogin({ username, password });
       set({
@@ -69,14 +71,46 @@ export const useAdminStore = create<AdminState>((set, get) => ({
   },
 
   logout: async () => {
-    const token = get().csrfToken;
-    set({ isLoading: true });
-    await adminLogout(token);
+    set({ error: null });
+    let status = await adminLogout(get().csrfToken);
+    if (status === 403) {
+      // Another tab's login replaced the session cookie and made our CSRF token stale.
+      const session = await adminCheckSession().catch(() => null);
+      if (session) {
+        set({ username: session.username, csrfToken: session.csrfToken });
+        status = await adminLogout(session.csrfToken);
+      }
+    }
+    if (status !== 200 && status !== 401) {
+      set({ error: 'Uloskirjautuminen epäonnistui. Yritä uudelleen.' });
+      return;
+    }
     set({
       isAuthenticated: false,
       username: null,
       csrfToken: null,
       isLoading: false,
+      error: null,
     });
   },
 }));
+
+// Never sets isLoading: that would unmount the editor and lose its drafts.
+setAuthFailureHandler((status) => {
+  if (!useAdminStore.getState().isAuthenticated) return;
+  if (status === 401) {
+    useAdminStore.setState({
+      isAuthenticated: false,
+      username: null,
+      csrfToken: null,
+      error: 'Istunto on vanhentunut. Kirjaudu uudelleen.',
+    });
+    return;
+  }
+  void adminCheckSession()
+    .then((session) => {
+      if (!session || !useAdminStore.getState().isAuthenticated) return;
+      useAdminStore.setState({ username: session.username, csrfToken: session.csrfToken });
+    })
+    .catch(() => undefined);
+});
