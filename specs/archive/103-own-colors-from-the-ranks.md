@@ -7,12 +7,12 @@ Depends on: Spec 102
 
 ## 1. Objective
 
-The colors under "Oma väri" are the colors of the eight ranks. Requested by the curator on 2026-12-29.
+The colors under "Oma väri" are the colors of the eight ranks, and "Hiili" for high contrast. Requested by the curator on 2026-12-29.
 
 ## 2. Invariants & Non-Goals
 
 - **Saved colors keep working.** The ids `aamu`, `yo`, `meri`, `metsa` and `hehku` stay and take the color of the nearest rank. Nobody's stored or synced value is rewritten.
-- `mono` is no rank's color. A player who has it keeps it, and its swatch shows only while it is chosen.
+- `mono` ("Hiili") is no rank's color, but it stays for players who like its high contrast.
 - **Preserved Invariants:** #11 (`moni` as the default, the mark on `hehku`, `mergePalette`) and #12 do not change.
 - **Explicit Non-Goals:** the look of "Tason mukaan", the colors of the ranks, and a database migration (`players.preferences` is JSON).
 
@@ -33,14 +33,14 @@ The colors under "Oma väri" are the colors of the eight ranks. Requested by the
   | Täysi kenno  | `kanerva`  | Violetti                |
 
   - Each palette points at the `fill`, `button` and `text` tones of its rank in `rank-colors.css`, so no color is written twice.
-  - The swatches are in two rows of four, in the order of the ranks.
+  - The swatches are on one row, in the order of the ranks, with "Hiili" last.
 - **Version History:** `Skip` (the curator writes the notes)
 
 ## 4. Acceptance Criteria & Verification
 
 - [x] **Unit:** the centers of the own colors are the centers of the ranks in "Tason mukaan", in light and dark, and each swatch matches its center.
 - [x] **Unit:** text in every own color has at least 4.5:1 contrast, and marks 3:1, except the honey yellow as before.
-- [x] **UI Interaction:** "Hiili" stays for a player who has it and disappears after another pick.
+- [x] **UI Interaction:** "Oma väri" shows nine swatches, and picking one changes the palette.
 - [x] **Integration:** a new color syncs to a linked device.
 - [x] **Visual Inspection:** the game, settings and hints in own colors at 390px & 1280px.
 - [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

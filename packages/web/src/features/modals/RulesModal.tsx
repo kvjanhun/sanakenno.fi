@@ -348,11 +348,6 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
               <span className="block font-bold">Vihjeet</span>
               Pangrammien alkukirjaimet ja pituudet sekä yleisimmät alkuparit ja päätteet.
             </RuleRow>
-            <RuleRow icon={TrophyIcon}>
-              <span className="block font-bold">Pisteet ilman apuja</span>
-              Kertyvät, kunnes avaat matriisin tai jonkin vihjeen. Kokonaispisteet kertyvät sen
-              jälkeenkin.
-            </RuleRow>
           </IconRows>
         </RulesCard>
 

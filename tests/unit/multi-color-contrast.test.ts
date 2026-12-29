@@ -5,7 +5,7 @@ import { RANKS, THEME_IDS } from '@sanakenno/shared';
 import { STRONGEST_SHADE_WORDS } from '../../packages/web/src/features/gameplay/hints.js';
 import { rankColor } from '../../packages/web/src/features/theme/rank-colors.js';
 import {
-  ownColorChoices,
+  ACCENT_THEME_IDS,
   swatchColor,
 } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
@@ -332,7 +332,7 @@ describe('Multi-color palette contrast (Spec 87)', () => {
   });
 
   it('gives each rank an own color with the center it has in "Tason mukaan" (Spec 103)', () => {
-    const choices = ownColorChoices('moni');
+    const choices = ACCENT_THEME_IDS.filter((id) => id !== 'mono');
     for (const [theme, systemDark] of [
       ['light', false],
       ['dark', false],

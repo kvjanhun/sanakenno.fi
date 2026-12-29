@@ -139,7 +139,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     fireEvent.click(own);
     expect(own).toBeChecked();
     expect(palette()).toBe('yo');
-    expect(within(swatches()!).getAllByRole('radio')).toHaveLength(8);
+    expect(within(swatches()!).getAllByRole('radio')).toHaveLength(9);
 
     fireEvent.click(within(swatches()!).getByRole('radio', { name: 'Turkoosi' }));
     expect(palette()).toBe('meri');
@@ -153,21 +153,6 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     act(() => useDisplaySettingsStore.getState().hydrate()); // as after a reload
     fireEvent.click(own);
     expect(palette()).toBe('meri');
-  });
-
-  it('keeps "Hiili" for a player who has it, and offers it to nobody else (Spec 103)', () => {
-    act(() => usePaletteStore.getState().setLocal('mono', true));
-    render(<SettingsModal show={true} onClose={() => {}} />);
-    const swatches = within(screen.getByRole('radiogroup', { name: 'Oma väri' }));
-    expect(swatches.getByRole('radio', { name: 'Hiili' })).toBeChecked();
-
-    fireEvent.click(screen.getByRole('radio', { name: 'Tason mukaan' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Oma väri' }));
-    expect(document.documentElement.getAttribute('data-palette')).toBe('mono');
-
-    fireEvent.click(screen.getByRole('radio', { name: 'Violetti' }));
-    expect(document.documentElement.getAttribute('data-palette')).toBe('kanerva');
-    expect(screen.queryByRole('radio', { name: 'Hiili' })).toBeNull();
   });
 
   it('brings back a color that was picked before the app saved it separately (Spec 98)', () => {

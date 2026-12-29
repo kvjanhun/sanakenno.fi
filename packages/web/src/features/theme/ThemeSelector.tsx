@@ -4,7 +4,7 @@ import { CheckIcon, PaletteIcon } from '../gameplay/icons.js';
 import { rankColor } from './rank-colors.js';
 import { useDisplaySettingsStore } from './useDisplaySettingsStore.js';
 import {
-  ownColorChoices,
+  ACCENT_THEME_IDS,
   PALETTE_LABELS,
   RANK_THEME_ID,
   swatchColor,
@@ -74,8 +74,8 @@ export function ColorChoices({
       </div>
 
       {!byRank && (
-        <div role={groupRole} aria-label="Oma väri" className="grid grid-cols-4 gap-1.5">
-          {ownColorChoices(themeId).map((id) => {
+        <div role={groupRole} aria-label="Oma väri" className="grid grid-cols-9 gap-1">
+          {ACCENT_THEME_IDS.map((id) => {
             const selected = id === themeId;
             return (
               <button
@@ -85,7 +85,7 @@ export function ColorChoices({
                 aria-checked={selected}
                 aria-label={PALETTE_LABELS[id]}
                 onClick={() => onSelect(id)}
-                className="w-full min-w-9 h-9 flex items-center justify-center rounded-lg cursor-pointer p-0 transition-transform active:scale-95"
+                className="w-full h-9 flex items-center justify-center rounded-lg cursor-pointer p-0 transition-transform active:scale-95"
                 style={{
                   backgroundColor: swatchColor(id),
                   border: selected
@@ -97,7 +97,7 @@ export function ColorChoices({
               >
                 {selected && (
                   <CheckIcon
-                    size={16}
+                    size={14}
                     strokeWidth={3}
                     style={{ color: 'var(--color-on-center)' }}
                   />

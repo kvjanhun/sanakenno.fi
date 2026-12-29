@@ -192,8 +192,7 @@
 }
 
 /* ------------------------------------------------------------------------ */
-/* Own colors: one rank's color each, and mono, which only players who had  */
-/* picked it still see.                                                     */
+/* Own colors: one rank's color each, and mono, which has the most contrast. */
 /*   own-fill    center cell and bars      own-button  what has a text on it */
 /*   own-text    text, links and icons     on-own      on own-fill and button */
 /* ------------------------------------------------------------------------ */

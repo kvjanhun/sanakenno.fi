@@ -35,8 +35,8 @@ export const PALETTE_LABELS: Record<ThemeId, string> = {
 export const RANK_THEME_ID = 'moni' satisfies ThemeId;
 export type AccentThemeId = Exclude<ThemeId, typeof RANK_THEME_ID>;
 
-/** The colors to pick from, each the color of one rank, from the lowest rank to the highest. */
-const OWN_COLORS = {
+/** The rank that each own color comes from. `mono` is no rank's color, but has the most contrast. */
+const OWN_COLOR_RANKS = {
   aamu: 'Etsi sanoja!',
   yo: 'Hyvä alku',
   meri: 'Nyt mennään!',
@@ -47,19 +47,19 @@ const OWN_COLORS = {
   kanerva: 'Täysi kenno',
 } as const satisfies Record<Exclude<AccentThemeId, 'mono'>, string>;
 
-export function isAccentTheme(id: ThemeId | null): id is AccentThemeId {
-  return id === 'mono' || (id !== null && Object.hasOwn(OWN_COLORS, id));
-}
+/** The swatches: the colors of the ranks from the lowest to the highest, and then `mono`. */
+export const ACCENT_THEME_IDS = [
+  ...(Object.keys(OWN_COLOR_RANKS) as (keyof typeof OWN_COLOR_RANKS)[]),
+  'mono',
+] as const satisfies readonly AccentThemeId[];
 
-/** The swatches to show. `mono` is no rank's color, so only a player who already has it sees it. */
-export function ownColorChoices(current: ThemeId): AccentThemeId[] {
-  const colors = Object.keys(OWN_COLORS) as AccentThemeId[];
-  return current === 'mono' ? [...colors, 'mono'] : colors;
+export function isAccentTheme(id: ThemeId | null): id is AccentThemeId {
+  return (ACCENT_THEME_IDS as readonly (ThemeId | null)[]).includes(id);
 }
 
 /** The color of a swatch: the center cell that the palette gives. */
 export function swatchColor(id: AccentThemeId): string {
-  return id === 'mono' ? 'var(--color-mono)' : rankFill(OWN_COLORS[id]);
+  return id === 'mono' ? 'var(--color-mono)' : rankFill(OWN_COLOR_RANKS[id]);
 }
 
 export interface PaletteState {
