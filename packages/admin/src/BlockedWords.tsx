@@ -117,6 +117,9 @@ export function BlockedWords(): React.JSX.Element {
         <input
           type="text"
           placeholder="Estä uusi sana..."
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           value={newWord}
           onChange={(e) => setNewWord(e.target.value)}
           className={`flex-1 min-w-0 ${ADMIN_INPUT_CLASS}`}

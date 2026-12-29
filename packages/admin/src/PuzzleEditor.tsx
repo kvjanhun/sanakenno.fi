@@ -12,17 +12,21 @@ import {
 } from './usePuzzleEditorQueries.js';
 
 interface PuzzleEditorProps {
+  initialSlot?: number | null;
   prefillLetters?: string | null;
   onPrefillConsumed?: () => void;
 }
 
 export function PuzzleEditor({
+  initialSlot = null,
   prefillLetters,
   onPrefillConsumed,
 }: PuzzleEditorProps = {}): React.JSX.Element {
   const csrfToken = useAdminStore((s) => s.csrfToken);
 
-  const [selectedTarget, setSelectedTarget] = useState<PuzzleTargetParams | null>(null);
+  const [selectedTarget, setSelectedTarget] = useState<PuzzleTargetParams | null>(
+    initialSlot === null ? null : { slot: initialSlot },
+  );
   const [clearedSelection, setClearedSelection] = useState(false);
   const [previewTarget, setPreviewTarget] = useState<PreviewTargetParams | null>(null);
   const [draft, setDraft] = useState<{

@@ -92,6 +92,9 @@ export function ManualPuzzleForm({
             id="puzzle-letters"
             type="text"
             placeholder="esim. a,e,i,k,l,n,s"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={newLetters}
             onChange={(e) => onLettersChange(e.target.value)}
             className={`w-full ${ADMIN_INPUT_CLASS}`}
@@ -112,6 +115,9 @@ export function ManualPuzzleForm({
             type="text"
             maxLength={1}
             placeholder="Keskus"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={newCenter}
             onChange={(e) => onCenterChange(e.target.value.toLowerCase())}
             className={`w-full text-center font-bold uppercase ${ADMIN_INPUT_CLASS}`}
@@ -136,6 +142,7 @@ export function ManualPuzzleForm({
                   key={ch}
                   type="button"
                   onClick={() => onCenterChange(ch)}
+                  aria-pressed={selected}
                   className="w-8 h-8 rounded-lg text-xs font-bold uppercase cursor-pointer border transition-all"
                   style={{
                     fontFamily: 'var(--font-game)',

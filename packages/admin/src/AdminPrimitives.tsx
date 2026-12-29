@@ -212,6 +212,7 @@ export function SegmentedControl<T extends string | number>({
             key={String(opt.value)}
             type="button"
             onClick={() => onChange(opt.value)}
+            aria-pressed={selected}
             className="whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border-none transition-all"
             style={{
               backgroundColor: selected ? 'var(--color-accent)' : 'transparent',
