@@ -199,7 +199,7 @@ export function SegmentedControl<T extends string | number>({
     <div
       role={ariaLabel ? 'group' : undefined}
       aria-label={ariaLabel}
-      className="inline-flex rounded-xl p-1 gap-0.5 border"
+      className="inline-flex flex-wrap max-w-full rounded-xl p-1 gap-0.5 border"
       style={{
         backgroundColor: 'var(--color-bg-primary)',
         borderColor: 'var(--color-border)',
@@ -212,7 +212,7 @@ export function SegmentedControl<T extends string | number>({
             key={String(opt.value)}
             type="button"
             onClick={() => onChange(opt.value)}
-            className="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border-none transition-all"
+            className="whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border-none transition-all"
             style={{
               backgroundColor: selected ? 'var(--color-accent)' : 'transparent',
               color: selected ? 'var(--color-on-accent)' : 'var(--color-text-secondary)',

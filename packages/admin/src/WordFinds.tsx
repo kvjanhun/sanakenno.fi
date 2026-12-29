@@ -5,6 +5,9 @@ import { adminBlockWord, adminGetSlots, adminGetWordFinds } from './api/admin-cl
 import {
   ADMIN_CARD_CLASS,
   ADMIN_CARD_STYLE,
+  ADMIN_INPUT_CLASS,
+  ADMIN_INPUT_STYLE,
+  ADMIN_NO_SPINNER_CLASS,
   ADMIN_TABLE_HEAD_ROW_CLASS,
   ADMIN_TABLE_HEAD_ROW_STYLE,
   ADMIN_TABLE_ROW_CLASS,
@@ -25,7 +28,9 @@ interface WordFindsProps {
 export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
   const isDesktop = useIsDesktop();
   const queryClient = useQueryClient();
-  const [displayNumber, setDisplayNumber] = useState(1);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [jumpInput, setJumpInput] = useState<string | null>(null);
+  const [jumpError, setJumpError] = useState<string | null>(null);
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [sortMode, setSortMode] = useState<'found' | 'hardest'>('hardest');
@@ -39,13 +44,30 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
 
   const totalPuzzles = slotsQuery.data?.total_puzzles ?? 0;
 
+  const todayQuery = useQuery({
+    queryKey: ['admin', 'today-number', csrfToken],
+    enabled: Boolean(csrfToken),
+    queryFn: async () => {
+      const res = await adminGetSlots(csrfToken!);
+      const slots = res.slots as { slot: number; display_number: number }[];
+      return {
+        today: slots.find((s) => s.slot === res.today_slot)?.display_number ?? null,
+        total: res.total_puzzles,
+      };
+    },
+  });
+
+  const today = todayQuery.data?.today ?? null;
+  const displayNumber = picked ?? today ?? 1;
+
   const {
     data,
     isFetching: loading,
     error: queryError,
   } = useQuery({
     queryKey: ['admin', 'word-finds', csrfToken, displayNumber],
-    enabled: Boolean(csrfToken),
+    // Wait for today's number so that puzzle 1 is not fetched first.
+    enabled: Boolean(csrfToken) && (picked !== null || todayQuery.isFetched),
     queryFn: async () => {
       return (await adminGetWordFinds(csrfToken!, {
         display_number: displayNumber,
@@ -58,6 +80,7 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
       setBlockingWord(word);
       setStatusMessage(null);
       setMutationError(null);
+      setJumpError(null);
       await adminBlockWord(csrfToken!, word);
       return word;
     },
@@ -74,6 +97,27 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
     },
   });
 
+  const goTo = (target: number | null) => {
+    setPicked(target);
+    setJumpInput(null);
+    setJumpError(null);
+  };
+
+  const jumpValue = jumpInput ?? String(displayNumber);
+
+  const handleJump = (e: React.FormEvent) => {
+    e.preventDefault();
+    const total = todayQuery.data?.total ?? totalPuzzles;
+    const target = Number(jumpValue);
+    if (!Number.isInteger(target) || target < 1 || (total > 0 && target > total)) {
+      setStatusMessage(null);
+      setMutationError(null);
+      setJumpError(total > 0 ? `Anna pelinumero 1-${total}` : 'Anna pelinumero');
+      return;
+    }
+    goTo(target);
+  };
+
   const handleBlock = (word: string) => {
     if (!csrfToken) return;
     if (!window.confirm(`Haluatko varmasti estää sanan "${word}" tulevista peleistä?`)) return;
@@ -86,7 +130,7 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
       : queryError
         ? 'Sanalöytöjen haku epäonnistui'
         : null;
-  const actionMessage = mutationError ?? statusMessage;
+  const actionMessage = jumpError ?? mutationError ?? statusMessage;
 
   const sortedWords = useMemo(() => {
     if (!data) return [];
@@ -115,11 +159,11 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <button
             type="button"
             disabled={displayNumber <= 1 || loading}
-            onClick={() => setDisplayNumber((d) => Math.max(1, d - 1))}
+            onClick={() => goTo(Math.max(1, displayNumber - 1))}
             className={adminButtonClass('sm')}
             style={adminButtonStyle('secondary', 'secondary')}
           >
@@ -130,17 +174,54 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
             type="button"
             disabled={loading || atLastPuzzle}
             onClick={() =>
-              setDisplayNumber((d) => (totalPuzzles > 0 ? Math.min(totalPuzzles, d + 1) : d + 1))
+              goTo(totalPuzzles > 0 ? Math.min(totalPuzzles, displayNumber + 1) : displayNumber + 1)
             }
             className={adminButtonClass('sm')}
             style={adminButtonStyle('secondary', 'secondary')}
           >
             Seuraava peli →
           </button>
+          <button
+            type="button"
+            disabled={today === null || displayNumber === today}
+            onClick={() => goTo(null)}
+            className={adminButtonClass('sm')}
+            style={adminButtonStyle('secondary', 'secondary')}
+          >
+            Tänään
+          </button>
+          <form onSubmit={handleJump} noValidate className="flex items-center gap-1.5 text-xs">
+            <label htmlFor="finds-jump-input" style={{ color: 'var(--color-text-secondary)' }}>
+              Siirry:
+            </label>
+            <input
+              id="finds-jump-input"
+              aria-label="Siirry pelinumeroon"
+              type="number"
+              min={1}
+              value={jumpValue}
+              onChange={(e) => setJumpInput(e.target.value)}
+              className={`w-20 px-2 text-center tabular-nums py-1 ${ADMIN_INPUT_CLASS} ${ADMIN_NO_SPINNER_CLASS}`}
+              style={ADMIN_INPUT_STYLE}
+            />
+            <button
+              type="submit"
+              className={adminButtonClass('sm')}
+              style={adminButtonStyle('secondary', 'secondary')}
+            >
+              Siirry
+            </button>
+          </form>
         </div>
       </div>
 
       {error && <AdminAlert variant="error">{error}</AdminAlert>}
+
+      {!data && !error && (
+        <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+          Ladataan löydettyjä sanoja...
+        </p>
+      )}
 
       {data && (
         <div className="space-y-4">
@@ -150,7 +231,7 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
           >
             <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums">
               <div className="flex items-center gap-1">
-                {Array.from(data.letters).map((ch) => (
+                {Array.from(data.letters.replaceAll(',', '')).map((ch) => (
                   <LetterTile
                     key={ch}
                     letter={ch}
@@ -279,11 +360,12 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
 
       {actionMessage && (
         <AdminStatus
-          variant={mutationError ? 'error' : 'success'}
+          variant={jumpError ? 'warning' : mutationError ? 'error' : 'success'}
           message={actionMessage}
           onDismiss={() => {
             setStatusMessage(null);
             setMutationError(null);
+            setJumpError(null);
           }}
         />
       )}

@@ -76,6 +76,12 @@ export function HardestWords({ csrfToken }: HardestWordsProps): React.JSX.Elemen
     },
   });
 
+  const handleBlock = (word: string) => {
+    if (!csrfToken) return;
+    if (!window.confirm(`Haluatko varmasti estää sanan "${word}" tulevista peleistä?`)) return;
+    blockMutation.mutate(word);
+  };
+
   const error =
     queryError instanceof Error
       ? queryError.message
@@ -176,7 +182,7 @@ export function HardestWords({ csrfToken }: HardestWordsProps): React.JSX.Elemen
                 </div>
                 <button
                   type="button"
-                  onClick={() => blockMutation.mutate(item.word)}
+                  onClick={() => handleBlock(item.word)}
                   disabled={blockingWord === item.word}
                   className={`${adminButtonClass('sm')} shrink-0`}
                   style={adminButtonStyle('danger')}
@@ -227,7 +233,7 @@ export function HardestWords({ csrfToken }: HardestWordsProps): React.JSX.Elemen
                     <td className="p-3 text-right">
                       <button
                         type="button"
-                        onClick={() => blockMutation.mutate(item.word)}
+                        onClick={() => handleBlock(item.word)}
                         disabled={blockingWord === item.word}
                         className={adminButtonClass('sm')}
                         style={adminButtonStyle('danger')}

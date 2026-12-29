@@ -135,14 +135,14 @@ export function SuggestionPanel({
       {suggestion && (
         <div className={`${ADMIN_SUBCARD_CLASS} space-y-4`} style={ADMIN_SUBCARD_STYLE}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span
                 className="text-[11px] uppercase font-semibold tracking-wide"
                 style={{ color: 'var(--color-text-secondary)' }}
               >
                 Kirjaimet:
               </span>
-              <div className="flex gap-1">
+              <div className="flex flex-wrap gap-1">
                 {suggestion.letters.map((ch) => (
                   <LetterTile
                     key={ch}
