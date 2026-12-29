@@ -6,60 +6,63 @@ Execution: isolated
 
 ## 1. Objective
 
-In production the admin opens with the curator's own Google account and nothing else. Password login is switched off there, so a stolen or phished password no longer opens it. Staging offers the same Google sign-in at one fixed address, so it can be tried before a merge. Requested by the curator on 2026-12-29.
+The admin opens with the curator's own Google account and nothing else, in production and on staging. Password login is removed altogether, so there is no password to steal or phish. Requested by the curator on 2026-12-29.
 
 ## 2. Invariants & Non-Goals
 
 - **Invariants:**
-  - Production never accepts a password. If the Google settings are missing, nobody can sign in. It does not fall back to the password.
+  - Google is the only way to sign in to a deployed admin. If its settings are missing, nobody can sign in.
   - Exactly one Google account is let in, and the server checks it even though Google's own "Personal" setting (§3, step 1) also keeps others out.
   - The game never depends on Google. Missing or wrong settings affect only the admin login.
   - Sessions work as they do now: a random ID in an `HttpOnly`, `SameSite=Strict` cookie, seven days, with CSRF tokens.
   - The repository is public, so the allowed address, client secret and tokens never appear in code, workflow files, logs or error messages.
-- **Staging has both logins.** Google accepts only addresses registered in advance, and every PR preview gets its own. So Google sign-in works at the fixed staging address, which shows the PR deployed last, and the password works at every staging address. The password's default value is readable in the public repository (`seed.ts`), as it is today, and it protects only a temporary database with sample puzzles. Google on staging is there for testing, not for protection.
+- **Staging signs in at `https://staging.sanakenno.fi`,** which shows the PR deployed last. Google accepts only addresses registered in advance, and every PR preview gets its own, so the separate `pr-<N>` links have no admin login. To use the admin of an older PR, re-run its preview job, which makes it the newest.
 - **Staging has its own Google client**, so code in an unmerged PR never holds the production client secret.
-- **Local development keeps the password.**
-- **No recovery feature.** The curator can change the allowed account in Secret Manager and redeploy, or send traffic back to the previous Cloud Run revision, which still has password login.
-- **Non-goals:** several admins or roles, player accounts, passkeys, Google access beyond sign-in, a new session length, removing the password code or the `admins.password_hash` column.
+- **No recovery feature.** The curator can change the allowed account in Secret Manager and redeploy.
+- **Non-goals:** several admins or roles, player accounts, passkeys, Google access beyond sign-in, a new session length. The `admins` table stays, because sessions and `admin_log` point to it.
 
 ## 3. Contract & Architecture
 
-- **Which login is offered (`admin-login-config.ts`, a pure function of the environment and the request's host name):**
-
-  | Environment                                       | Google                                                                           | Password |
-  | ------------------------------------------------- | -------------------------------------------------------------------------------- | -------- |
-  | `NODE_ENV=production`, `APP_ENV` is not `staging` | Always                                                                           | Never    |
-  | Staging, local development and tests              | When the Google settings exist and the host name is the one in `BASE_URL` | Always   |
-
-  The settings are `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `ADMIN_GOOGLE_EMAIL` and the existing `BASE_URL`. Production never looks at the host name, so a forged header cannot bring the password back.
-
+- **Settings (`admin-google-config.ts`):** `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `ADMIN_GOOGLE_EMAIL` and the existing `BASE_URL`. All four are required, and there is no separate rule for any environment.
 - **Hono Routes (`/api/auth`, new file `admin-google.routes.ts`):**
-  - `GET /method` returns `{ google: boolean, password: boolean }` for the login page.
-  - `GET /google/start` creates a random `state`, `nonce` and PKCE verifier, stores them in a 10-minute `HttpOnly`, `SameSite=Lax` cookie limited to `/api/auth/google`, and redirects to Google with scope `openid email` and `prompt=select_account`. The cookie is needed because the callback can land on another of the three Cloud Run instances. It must be `Lax`, since a `Strict` cookie is not sent on the way back from Google. The request carries no `login_hint`, which would show the admin's address to anyone who opens the link.
-  - `GET /google/callback` clears that cookie, compares `state`, exchanges the code at Google's token endpoint (10-second timeout), and checks the ID token: `iss`, `aud`, `exp`, `nonce`, `email_verified`, and `email` equal to `ADMIN_GOOGLE_EMAIL` ignoring case. It then creates the session exactly as password login does, writes `login` with detail `google` to `admin_log`, and redirects to `/#/admin`.
+  - `GET /google/start` creates a random `state`, `nonce` and PKCE verifier, stores them in a 10-minute `HttpOnly`, `SameSite=Lax` cookie limited to `/api/auth/google`, and redirects to Google with scope `openid email` and `prompt=select_account`. The cookie is needed because the callback can land on another of the three Cloud Run instances. It must be `Lax`, since a `Strict` cookie is not sent on the way back from Google. The request carries no `login_hint`, which would show the admin's address to anyone who opens the link. Opened at any other host than the one in `BASE_URL`, such as a `pr-<N>` link, it redirects to the admin at `BASE_URL` instead, since the callback could not read the cookie there.
+  - `GET /google/callback` clears that cookie, compares `state`, exchanges the code at Google's token endpoint (10-second timeout), and checks the ID token: `iss`, `aud`, `exp`, `nonce`, `email_verified`, and `email` equal to `ADMIN_GOOGLE_EMAIL` ignoring case. It then creates the session with the existing `createAdminSession`, writes `login` with detail `google` to `admin_log`, and redirects to `/#/admin`.
   - Any failure redirects to `/#/admin?login_error=<code>` with `denied`, `cancelled`, `busy` or `failed`, creates no session, and logs only the reason.
   - `start` and `callback` share a limiter of 20 requests per IP in 15 minutes.
-  - `POST /login` and `POST /change-password` answer `404` where the password is not offered, and the Google routes where Google is not.
+  - `POST /login` and `POST /change-password` are removed. `POST /logout` and `GET /session` stay as they are.
   - The redirect address is always built from `BASE_URL`, never from request headers.
 - **No new dependency.** The ID token comes straight from Google over HTTPS in exchange for the client secret, and [Google's guide](https://developers.google.com/identity/openid-connect/openid-connect) says it can then be trusted without checking the signature. The claims are still checked, with a Zod schema.
 - **Address instead of Google's account ID:** Google recommends `sub`, because an address can change owner on some domains. The address is easier to set and read, and this is safe for a `@gmail.com` account. If the admin account is on another domain, use `sub` instead.
-- **Kysely Queries (`admin-auth.queries.ts`):** `getPrimaryAdmin` returns the oldest `admins` row, which the session and log belong to. Without one, sign-in fails with `failed`.
-- **Database:** migration `0016-end-admin-sessions` deletes all rows in `sessions` once, so no session opened with the password survives the change. Player sessions are in another table and are not touched.
-- **Admin UI (`@sanakenno/admin`):** `LoginPage` asks which logins are offered and shows the button "Kirjaudu Googlella", the current form, or both with the button first. The button is a plain link to `/api/auth/google/start`. If the list of logins cannot be fetched, the page shows an error and "Yritä uudelleen". The error code is read once and removed from the address bar:
+- **Kysely Queries (`admin-auth.queries.ts`):** `ensureAdmin` returns the oldest `admins` row, which the session and log belong to, and creates one named `admin` in an empty database. `getAdminByUsername`, `getAdminById`, `createAdminUser`, `updateAdminPassword` and `deleteSessionsForAdmin` are removed.
+- **Database:** migration `0016-remove-admin-passwords` deletes all rows in `sessions` once, so no session opened with the password survives, and drops `admins.password_hash` where it exists. The baseline and `AdminsTable` lose the column. Player sessions are in another table and are not touched.
+- **Admin UI (`@sanakenno/admin`):** `LoginPage` shows one button, "Kirjaudu Googlella", a plain link to `/api/auth/google/start`, in place of the form. `useAdminStore.login` and `adminLogin` are removed. The error code is read once and removed from the address bar:
 
-  | Code        | Text                                             |
-  | ----------- | ------------------------------------------------ |
-  | `denied`    | Tällä Google-tilillä ei ole pääsyä ylläpitoon.   |
-  | `cancelled` | Kirjautuminen peruttiin.                         |
-  | `busy`      | Liian monta yritystä, odota hetki.               |
+  | Code        | Text                                               |
+  | ----------- | -------------------------------------------------- |
+  | `denied`    | Tällä Google-tilillä ei ole pääsyä ylläpitoon.     |
+  | `cancelled` | Kirjautuminen peruttiin.                           |
+  | `busy`      | Liian monta yritystä, odota hetki.                 |
   | `failed`    | Google-kirjautuminen epäonnistui. Yritä uudelleen. |
+
+- **What replaces the password elsewhere:**
+
+  | Used the password                                   | Instead                                                                                                                      |
+  | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+  | Local development                                   | `pnpm run admin:session` (below), or Google through a registered `localhost` address with the settings in a git-ignored `.env` |
+  | Agents viewing the admin, in cloud sessions too     | `pnpm run admin:session`                                                                                                     |
+  | 11 integration test files that log in               | One shared helper that opens a session with `createAdminSession`                                                             |
+  | `seed.ts` (`ADMIN_INITIAL_PASSWORD` or the default) | Creates the `admin` row without a password                                                                                   |
+  | `scripts/create-admin.ts`                           | Deleted, since `ensureAdmin` creates the row                                                                                 |
+  | `argon2`                                            | Removed from both `package.json` files, `onlyBuiltDependencies`, `licenses.ts` and `OPEN_SOURCE_LICENSES.md`                  |
+
+  `scripts/admin-session.ts` adds a session to the local SQLite file and prints its cookie, to set in the browser. It refuses to run with `TURSO_DATABASE_URL` or `NODE_ENV=production`. It is not a way around the login, because it needs write access to the database file, and the server gets no new endpoint or setting. `pnpm run dev` reads `.env` when the file exists. `pnpm run screenshot` has no admin targets and does not change.
 
 - **Deployment (`ci-web.yml`):**
   - Production adds its three secrets (step 3) to `--update-secrets`.
-  - Staging adds `BASE_URL=https://sanakenno-staging-fnb6t4fafa-lz.a.run.app` to `--set-env-vars` and its three secrets with `--set-secrets`.
-  - No fixed tag is needed. The preview deploy has no `--no-traffic`, so the service's own address already serves the newest revision. The PR's own `pr-<N>` address keeps working beside it.
-  - The sticky PR comment links that address for Google sign-in, in place of `staging.sanakenno.fi`, which depends on DNS. If that name is taken into use later, change `BASE_URL` and register the new address.
-- **Docs:** `PROJECT_MAP.md` (admin login, endpoints, production and staging settings, `LoginPage`).
+  - Staging adds `BASE_URL=https://staging.sanakenno.fi` to `--set-env-vars` and its three secrets with `--set-secrets`.
+  - The preview deploy has no `--no-traffic`, so `staging.sanakenno.fi` follows the newest revision without a fixed tag.
+  - The sticky PR comment says that the admin login works only at `staging.sanakenno.fi`, and loses its "once DNS is mapped" note.
+- **Docs:** `PROJECT_MAP.md` (admin login, endpoints, production and staging settings, `LoginPage`, scripts).
 - **Version History:** `Skip (internal / admin / infra / refactor / test / chore)`
 
 ### Manual / External Steps (before the PR is opened)
@@ -68,12 +71,12 @@ A deploy fails if one of its secrets is missing, and the version already running
 
 1. **Set up sign-in.** Signed in with the Google account that will be the admin, open [Google Auth Platform](https://console.cloud.google.com/auth/overview) in the Sanakenno project and choose "Get started". Name the app "Sanakenno Admin" and choose the audience **Personal**, which lets in only the account that created the app.
    - Personal is a permanent choice for the project. If the project already has another audience, it cannot be switched. Then either create the client in a new project, or keep **External**. With External, any Google account reaches the callback and the server turns it away.
-2. **Create two clients** under Clients, both of type "Web application", each with its own authorized redirect URI:
+2. **Create two clients** under Clients, both of type "Web application", each with its own authorized redirect URIs:
 
-   | Client             | Authorized redirect URI                                                              |
-   | ------------------ | ------------------------------------------------------------------------------------ |
-   | Sanakenno          | `https://sanakenno.fi/api/auth/google/callback`                                      |
-   | Sanakenno staging  | `https://sanakenno-staging-fnb6t4fafa-lz.a.run.app/api/auth/google/callback`         |
+   | Client            | Authorized redirect URIs                                                                                              |
+   | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+   | Sanakenno         | `https://sanakenno.fi/api/auth/google/callback`                                                                       |
+   | Sanakenno staging | `https://staging.sanakenno.fi/api/auth/google/callback` and `http://localhost:5173/api/auth/google/callback` (optional, for local use) |
 
    A client secret is shown in full only once, so store it (step 3) before closing the page. A new address can take from five minutes to a few hours to work.
 
@@ -102,14 +105,11 @@ A deploy fails if one of its secrets is missing, and the version already running
    allow sanakenno-staging admin-google-email
    ```
 
-**Before the merge:** sign in with Google at `https://sanakenno-staging-fnb6t4fafa-lz.a.run.app/#/admin`. If another PR was deployed after this one, that address shows the other PR. Re-run this PR's preview job to bring it back.
+**Before the merge:** sign in at `https://staging.sanakenno.fi/#/admin`. If another PR was deployed after this one, re-run this PR's preview job first.
 
-**After the merge has deployed:** sign in at `https://sanakenno.fi/#/admin`. If it fails, list the revisions and send traffic back to the previous one. After a fix, run the second command with `--to-latest`, or later deploys get no traffic.
+**After the merge has deployed:** sign in at `https://sanakenno.fi/#/admin`. If it fails, correct the secret or the redirect URI. A corrected secret needs a new deploy, for example by re-running the deploy job. Sending traffic back to the previous revision restores the game but not the password login, because the password column is gone.
 
-```sh
-gcloud run revisions list --service sanakenno --region europe-north1
-gcloud run services update-traffic sanakenno --region europe-north1 --to-revisions=<previous>=100
-```
+If the production service still has `ADMIN_INITIAL_PASSWORD`, remove it. It is not used any more.
 
 Google deletes a client that has not been used for six months, and emails 30 days before.
 
@@ -117,21 +117,22 @@ Google deletes a client that has not been used for six months, and emails 30 day
 
 ### New / Updated Tests (real boundaries, not mock-only)
 
-- [ ] **Unit / Domain:** production without Google settings, or with an unknown `APP_ENV`, resolves to Google and never to the password. Staging offers the password at every address, and Google only at the `BASE_URL` host and only with all settings present. In production no host name changes the answer.
 - [ ] **Integration (`tests/integration/admin-google.test.ts`, real app and database, with only Google's token endpoint replaced):**
   - The allowed account gets a session that opens an admin endpoint, and an `admin_log` row.
   - No session is created for: another address, an unverified address, a wrong or missing `state`, a wrong `nonce`, `aud` or `iss`, an expired token, a cancelled sign-in, a token endpoint error or timeout, and missing settings.
   - The token request carries the PKCE verifier that matches the challenge sent by `start`.
-  - In production mode `POST /login` with the right password, and `POST /change-password`, answer `404` and create no session.
+  - `start` at another host than the one in `BASE_URL` sets no cookie and redirects to the admin at `BASE_URL`.
+  - The 21st request in 15 minutes from one IP is refused, and works again after the window.
   - The redirect address ignores `Host` and `X-Forwarded-Host`.
   - Neither the logs nor the redirect contain the address, the code or a token.
-- [ ] **Integration (migration):** `0016` empties `sessions` once and leaves `player_sessions` alone.
-- [ ] **UI Interaction:** `LoginPage` shows the button, the form or both as offered, and shows an error code once.
-- [ ] The existing password tests still pass.
+- [ ] **Integration (migration):** on a database with an admin, a password and sessions, `0016` empties `sessions`, drops the column, and keeps the `admins` row, `admin_log` and `player_sessions`. It also passes through the libSQL dialect, and a new database ends up with the same schema.
+- [ ] **Integration (`admin-session.ts`):** the printed cookie opens an admin endpoint, and the script refuses Turso and production.
+- [ ] **UI Interaction:** `LoginPage` links to the Google sign-in and shows an error code once.
+- [ ] The CSRF, session expiry and logout tests still pass with the new helper. Only the tests of the password itself are deleted.
 
 ### Visual & Mechanical Gate
 
-- [ ] **Visual Inspection:** the login page with the button, with the form, with both, and with an error, at 390px and 1280px in light and dark.
+- [ ] **Visual Inspection:** the login page, with and without an error, at 390px and 1280px in light and dark.
 - [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
-- [ ] **Staging:** the password works on the PR preview, and the curator's Google sign-in works at the fixed address.
+- [ ] **Staging, by the curator:** sign-in with Google works at `staging.sanakenno.fi`.
 - [ ] **Production, by the curator:** sign-in with Google works after the deploy.
