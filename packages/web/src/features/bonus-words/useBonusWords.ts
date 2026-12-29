@@ -1,13 +1,11 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchBonusWords } from '../../api/client.js';
-import { useSupporterStatus } from '../supporter/useSupporterStatus.js';
 import { cacheBonusHashes, readCachedBonusHashes } from './bonus-storage.js';
 import { useBonusWordsStore } from './useBonusWordsStore.js';
 
 /** Fetch the bonus words of the puzzle on the board when the player has the supporter features. */
-export function useBonusWords(slot: number | null): void {
-  const unlocked = useSupporterStatus();
+export function useBonusWords(slot: number | null, unlocked: boolean): void {
   const { data } = useQuery<{ slot: number; hashes: string[] }>({
     queryKey: ['bonus-words', slot],
     enabled: unlocked && slot !== null,

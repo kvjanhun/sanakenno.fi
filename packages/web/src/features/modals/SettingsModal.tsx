@@ -3,6 +3,7 @@ import { APP_VERSION, type ThemePreference } from '@sanakenno/shared';
 import {
   ExternalLinkIcon,
   GitHubIcon,
+  HexagonIcon,
   HistoryIcon,
   LinkIcon,
   MonitorIcon,
@@ -34,6 +35,8 @@ export interface SettingsModalProps {
   onClose: () => void;
   onOpenSync?: () => void;
   onOpenVersionHistory?: () => void;
+  /** Given only to players who have the supporter features. */
+  onOpenQuickGame?: () => void;
   sessionCount?: number;
   syncSlot?: ReactNode;
 }
@@ -59,6 +62,7 @@ export function SettingsModal({
   onClose,
   onOpenSync,
   onOpenVersionHistory,
+  onOpenQuickGame,
   sessionCount = 1,
   syncSlot,
 }: SettingsModalProps): React.JSX.Element {
@@ -107,6 +111,14 @@ export function SettingsModal({
       headerMeta={<NextPuzzleCountdown active={show} />}
     >
       <div className="space-y-4">
+        {onOpenQuickGame && (
+          <MenuRow
+            icon={HexagonIcon}
+            label="Pikakenno"
+            testId="open-quick-game-button"
+            onClick={onOpenQuickGame}
+          />
+        )}
         <div className="space-y-1.5">
           <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
             Ulkoasu

@@ -4,6 +4,7 @@ import { BonusWords } from '../bonus-words/BonusWords.js';
 import { useBonusWords } from '../bonus-words/useBonusWords.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
+import { useSupporterStatus } from '../supporter/useSupporterStatus.js';
 import { applyRankToRoot } from '../theme/rank-colors.js';
 import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { AnnouncementBanner } from './AnnouncementBanner.js';
@@ -68,7 +69,16 @@ export function GameplayView(): React.JSX.Element {
     setLiveElapsedMsReader(() =>
       restoredEpochRef.current === useGameStore.getState().timerEpoch ? timer.getElapsedMs() : 0,
     );
-    return () => setLiveElapsedMsReader(null);
+    return () => {
+      // Opening Pikakenno unmounts the board, so keep the time played since the last flush
+      if (
+        useGameStore.getState().puzzle &&
+        restoredEpochRef.current === useGameStore.getState().timerEpoch
+      ) {
+        useGameStore.getState().tickTimer(timer.getElapsedMs());
+      }
+      setLiveElapsedMsReader(null);
+    };
   }, [timer]);
 
   useEffect(() => {
@@ -81,7 +91,8 @@ export function GameplayView(): React.JSX.Element {
   }, [puzzleNumber, timerEpoch, timer]);
 
   useForegroundSync();
-  useBonusWords(board?.puzzle_number ?? null);
+  const supporterUnlocked = useSupporterStatus();
+  useBonusWords(board?.puzzle_number ?? null, supporterUnlocked);
 
   useMidnightRollover(() => {
     void queryClient.invalidateQueries({ queryKey: ['archive'] });
@@ -272,6 +283,7 @@ export function GameplayView(): React.JSX.Element {
 
       <GameplayModals
         currentPuzzleNumber={board?.puzzle_number ?? null}
+        supporterUnlocked={supporterUnlocked}
         connectToken={connectToken}
         onClearConnectToken={() => setConnectToken(null)}
         revealPuzzle={revealPuzzle}

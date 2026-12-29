@@ -9,6 +9,7 @@ import { VersionHistoryModal } from '../modals/VersionHistoryModal.js';
 import { ConnectBanner } from '../player-sync/ConnectBanner.js';
 import { SyncModal } from '../player-sync/SyncModal.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
+import { QUICK_GAME_HASH } from '../quick-game/quick-game-route.js';
 import { usePaletteStore } from '../theme/usePaletteStore.js';
 import type { CelebrationOverlayType } from './Celebration.js';
 import { useGameStore } from './useGameStore.js';
@@ -21,6 +22,7 @@ export interface RevealPuzzleTarget {
 
 export interface GameplayModalsProps {
   currentPuzzleNumber: number | null;
+  supporterUnlocked?: boolean;
   connectToken: string | null;
   onClearConnectToken: () => void;
   revealPuzzle: RevealPuzzleTarget | null;
@@ -29,6 +31,7 @@ export interface GameplayModalsProps {
 
 export function GameplayModals({
   currentPuzzleNumber,
+  supporterUnlocked = false,
   connectToken,
   onClearConnectToken,
   revealPuzzle,
@@ -85,6 +88,14 @@ export function GameplayModals({
             useUiStore.getState().setShowSettings(false);
             useUiStore.getState().setShowVersionHistory(true);
           }}
+          onOpenQuickGame={
+            supporterUnlocked
+              ? () => {
+                  useUiStore.getState().setShowSettings(false);
+                  window.location.hash = QUICK_GAME_HASH;
+                }
+              : undefined
+          }
           sessionCount={sessionCount}
         />
       )}

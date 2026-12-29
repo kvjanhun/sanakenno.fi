@@ -32,6 +32,17 @@ export function computeHexes(center: string, outerLetters: string[]): HexCell[] 
   const cy = 150;
   const ol = outerLetters;
 
+  // The five letters of Pikakenno: the four outer ones above and below the center
+  if (ol.length === 4) {
+    return [
+      { x: cx - dx / 2, y: cy - dy, letter: ol[0]!, isCenter: false },
+      { x: cx + dx / 2, y: cy - dy, letter: ol[1]!, isCenter: false },
+      { x: cx, y: cy, letter: center, isCenter: true },
+      { x: cx - dx / 2, y: cy + dy, letter: ol[2]!, isCenter: false },
+      { x: cx + dx / 2, y: cy + dy, letter: ol[3]!, isCenter: false },
+    ];
+  }
+
   return [
     { x: cx - dx / 2, y: cy - dy, letter: ol[0] ?? '', isCenter: false },
     { x: cx + dx / 2, y: cy - dy, letter: ol[1] ?? '', isCenter: false },

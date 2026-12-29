@@ -76,7 +76,7 @@ const boardStorage = createBoardStorage({
   setState: (update) => useGameStore.setState(update),
 });
 
-function fisherYatesShuffle<T>(arr: readonly T[]): T[] {
+export function fisherYatesShuffle<T>(arr: readonly T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));

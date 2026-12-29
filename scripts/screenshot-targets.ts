@@ -1,4 +1,5 @@
 import { THEME_IDS, type ThemeId } from '../packages/shared/src/auth-types.js';
+import { isSupporterAction, supporterSteps } from './screenshot-supporter-steps.js';
 
 export interface ScreenshotTarget {
   name: string;
@@ -104,6 +105,14 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   mob('mobile-puzzle-words-light', 'view-puzzle-words-light'),
   mob('mobile-bonus-words', 'view-bonus-words'),
   mob('mobile-bonus-words-light', 'view-bonus-words-light'),
+  mob('mobile-quick-start', 'view-quick-start'),
+  mob('mobile-quick-game', 'view-quick-game'),
+  mob('mobile-quick-result', 'view-quick-result'),
+  desk('desktop-quick-start', 'view-quick-start'),
+  desk('desktop-quick-game', 'view-quick-game'),
+  desk('desktop-quick-result', 'view-quick-result'),
+  mob('mobile-quick-game-light', 'view-quick-game-light'),
+  mob('mobile-quick-result-light', 'view-quick-result-light'),
 ];
 
 const PALETTE_ARG = /^--palette=/i;
@@ -270,18 +279,8 @@ export function buildTargetActionSteps(action?: string, palette?: ThemeId): Targ
         delayAfterMs: 300,
       });
     }
-  } else if (action.startsWith('view-bonus-words')) {
-    // The seed has no bonus words, so put found ones straight into the store of the dev server.
-    steps.push({
-      expression: `(async () => {
-        const { useBonusWordsStore } = await import('/src/features/bonus-words/useBonusWordsStore.ts');
-        const { useGameStore } = await import('/src/features/gameplay/useGameStore.ts');
-        const slot = useGameStore.getState().puzzle.puzzle_number;
-        useBonusWordsStore.setState({ slot, found: ['rilli', 'dodo', 'kaneliässä'] });
-      })()`,
-      awaitPromise: true,
-      delayAfterMs: 300,
-    });
+  } else if (isSupporterAction(action)) {
+    steps.push(...supporterSteps(action));
   } else if (action.startsWith('view-archive')) {
     const seedPlayedArchiveDay = `
       const sampleState = JSON.stringify({

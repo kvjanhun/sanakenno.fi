@@ -12,4 +12,15 @@ export const BonusWordsResponseSchema = z.object({
   word_hashes: z.array(z.string()),
 });
 
+/** A game of Pikakenno. The words are plain text, because the game is played on the device. */
+export const QuickGameSchema = z.object({
+  center: z.string(),
+  letters: z.array(z.string()),
+  words: z.array(z.string()),
+  /** The words that have no Kotus entry. */
+  custom_words: z.array(z.string()),
+});
+
+export type QuickGame = z.infer<typeof QuickGameSchema>;
+
 export type BonusWordsResponse = z.infer<typeof BonusWordsResponseSchema>;

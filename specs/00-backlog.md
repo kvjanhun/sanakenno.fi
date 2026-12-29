@@ -110,7 +110,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 103 | [Own Colors from the Ranks](archive/103-own-colors-from-the-ranks.md) | `shipped` | Offer the colors of the eight ranks and "Hiili" under "Oma väri" on one row, and keep saved colors working. |
 | 104 | [Google Sign-In for the Admin](archive/104-admin-google-sign-in.md) | `shipped` | Let only the curator's Google account into the admin, in production and on staging, and remove password login altogether. |
 | 105 | [Supporter Bonus Words](archive/105-supporter-bonus-words.md) | `shipped` | Let the curator mark reviewed words as bonus words that supporters can find for separate points, locked in production until buying exists. |
-| 106 | [Pikakenno](106-pikakenno.md) | `approved` | Add a five-letter mode of its own against a one-minute clock that grows with every word, locked in production until buying exists. |
+| 106 | [Pikakenno](archive/106-pikakenno.md) | `shipped` | Add a five-letter mode of its own against a one-minute clock that grows with every word, locked in production until buying exists. |
 
 ## Future Ideas
 

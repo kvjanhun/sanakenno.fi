@@ -152,6 +152,7 @@ export function loadWordlist(customPath?: string): Set<string> {
  * Return the currently loaded in-memory wordlist.
  */
 export function getWordlist(): Set<string> {
+  ensureWordlist();
   return _allWords;
 }
 

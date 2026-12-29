@@ -11,6 +11,7 @@ import {
   type PlayerMeResponse,
   type PlayerPreferences,
   type PlayerStats,
+  type QuickGame,
   type SupporterStatusResponse,
   type SyncPayload,
   type SyncProgressPayload,
@@ -81,6 +82,13 @@ export async function fetchBonusWords(puzzleNumber: number): Promise<BonusWordsR
       param: { number: String(puzzleNumber) },
     }),
     'Lisäsanojen haku epäonnistui',
+  );
+}
+
+export async function fetchQuickGame(): Promise<QuickGame> {
+  return unwrapJson<QuickGame>(
+    await apiClient.api.supporter['quick-game'].$get(),
+    'Pelin haku epäonnistui',
   );
 }
 
