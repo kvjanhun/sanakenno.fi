@@ -107,6 +107,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 100 | [Optional Compact Game Controls](archive/100-optional-compact-game-controls.md) | `shipped` | Add two optional control layouts, keys beside the comb and a word bar, saved only on the device. |
 | 101 | [Collapsible Sections in Peliohjeet](archive/101-collapsible-peliohjeet-sections.md) | `shipped` | Make "Avut", "Asenna sovelluksena" and "Pelaa näppäimistöllä" collapsible. |
 | 102 | [Sync the Display Settings](archive/102-sync-display-settings.md) | `shipped` | Sync the key layout, color icons and rank colors in the bar with the player, each by its latest choice, and turn color icons on by default. |
+| 103 | [Own Colors from the Ranks](archive/103-own-colors-from-the-ranks.md) | `shipped` | Offer the colors of the eight ranks and "Hiili" under "Oma väri" on one row, and keep saved colors working. |
 
 ## Future Ideas
 

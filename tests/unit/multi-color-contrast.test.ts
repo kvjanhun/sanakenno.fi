@@ -4,6 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { RANKS, THEME_IDS } from '@sanakenno/shared';
 import { STRONGEST_SHADE_WORDS } from '../../packages/web/src/features/gameplay/hints.js';
 import { rankColor } from '../../packages/web/src/features/theme/rank-colors.js';
+import {
+  ACCENT_THEME_IDS,
+  swatchColor,
+} from '../../packages/web/src/features/theme/usePaletteStore.js';
 
 const CSS = ['rank-colors.css', 'tokens.css']
   .map((file) => fs.readFileSync(path.resolve('packages/web/src/styles', file), 'utf8'))
@@ -228,6 +232,9 @@ const MARK_PAIRS = [
  */
 const isHoney = (color: Rgb, honey: Rgb) => color.join() === honey.join();
 
+/** Not from the own color: a faint edge on a filled button, a mark in a circle, and the medals. */
+const NOT_OWN_COLOR = new Set(['selected-border', 'mode-edge', ...TIER_TOKENS]);
+
 describe('Multi-color palette contrast (Spec 87)', () => {
   it.each([
     ['light', 'light', false],
@@ -292,6 +299,58 @@ describe('Multi-color palette contrast (Spec 87)', () => {
     },
   );
 
+  it('keeps every own color as readable as "Tason mukaan" (Spec 103)', () => {
+    const tooLow = THEME_IDS.filter((id) => id !== 'moni').flatMap((palette) =>
+      (
+        [
+          ['light', false],
+          ['dark', false],
+          [null, true],
+        ] as const
+      ).flatMap(([theme, systemDark]) => {
+        const token = tokensFor(palette, theme, systemDark);
+        return [
+          ...TEXT_PAIRS.map((pair) => ({ pair, min: 4.5 })),
+          ...MARK_PAIRS.filter(([fg]) => !NOT_OWN_COLOR.has(fg)).map((pair) => ({ pair, min: 3 })),
+        ]
+          .map(({ pair: [fg, bg], min }) => ({
+            palette,
+            theme,
+            fg,
+            bg,
+            min,
+            ratio: contrast(token(fg), token(bg)),
+          }))
+          .filter(({ ratio, min }) => ratio < min)
+          .filter(
+            ({ min, fg }) =>
+              !(min === 3 && theme === 'light' && isHoney(token(fg), token('rank-0-fill'))),
+          );
+      }),
+    );
+    expect(tooLow).toEqual([]);
+  });
+
+  it('gives each rank an own color with the center it has in "Tason mukaan" (Spec 103)', () => {
+    const choices = ACCENT_THEME_IDS.filter((id) => id !== 'mono');
+    for (const [theme, systemDark] of [
+      ['light', false],
+      ['dark', false],
+      [null, true],
+    ] as const) {
+      const own = choices.map((palette) => {
+        const token = tokensFor(palette, theme, systemDark);
+        const swatch = token(swatchColor(palette).replace(/^var\(--color-|\)$/g, ''));
+        expect([palette, swatch]).toEqual([palette, token('center')]);
+        return token('center').join();
+      });
+      const byRank = RANKS.map(({ pct: rank }) =>
+        tokensFor('moni', theme, systemDark, { rank })('center').join(),
+      );
+      expect(own.toSorted()).toEqual(byRank.toSorted());
+    }
+  });
+
   it('gives messages the same readable colors in every palette (Spec 97)', () => {
     for (const [theme, systemDark] of [
       ['light', true],
@@ -336,22 +395,17 @@ describe('Multi-color palette contrast (Spec 87)', () => {
   it('gives a one-accent palette rank colors in the bar only when asked (Spec 98)', () => {
     const own = tokensFor('meri', 'dark', false, { rank: 40, rankColors: true });
     expect(own('rank-40')).toEqual(tokensFor('moni', 'dark', false)('rank-40'));
-    expect(own('center')).toEqual(own('accent'));
+    expect(own('center')).toEqual(own('rank-10-fill'));
   });
 
-  it('leaves the one-accent palettes on their accent', () => {
+  it('uses the text tone of an own color for text and its fill for bars', () => {
     const token = tokensFor('meri', 'light', false);
-    for (const role of [
-      'action',
-      'link',
-      'center',
-      'game',
-      'progress',
-      'icon',
-      'heading',
-      ...RANK_TOKENS,
-    ]) {
-      expect([role, token(role)]).toEqual([role, token('accent')]);
+    for (const [tone, roles] of [
+      ['rank-10-text', ['link', 'game', 'hint', 'icon', 'heading', 'accent']],
+      ['rank-10-button', ['action', 'selected', 'rank-button']],
+      ['rank-10-fill', ['center', 'key', 'progress', ...RANK_TOKENS]],
+    ] as const) {
+      for (const role of roles) expect([role, token(role)]).toEqual([role, token(tone)]);
     }
   });
 });

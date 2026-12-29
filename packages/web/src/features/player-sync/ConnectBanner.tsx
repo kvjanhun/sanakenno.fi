@@ -51,14 +51,14 @@ export function ConnectBanner({ token, onClose }: ConnectBannerProps): React.JSX
   return (
     <ModalShell
       show={Boolean(token)}
-      title="Yhdistä laite tiliisi"
+      title="Yhdistä laite"
       titleId="connect-banner-title"
       onClose={handleClose}
     >
       <div className="space-y-4 text-sm" style={{ color: 'var(--color-text-primary)' }}>
         <p style={{ color: 'var(--color-text-primary)' }}>
-          Haluatko yhdistää tämän laitteen toiseen Sanakenno-tiliin? Kaikki löydetyt sanat ja
-          tilastot yhdistetään.
+          Haluatko yhdistää tämän laitteen toiseen laitteeseesi? Kaikki löydetyt sanat ja tilastot
+          yhdistetään.
         </p>
 
         {error && (

@@ -11,6 +11,7 @@ import {
   stampPreferencesChanged,
   THEME_CHOSEN_AT_STORAGE_KEY,
 } from './preference-sync.js';
+import { rankFill } from './rank-colors.js';
 
 export const PALETTE_STORAGE_KEY = 'sanakenno_palette';
 export const THEME_ID_STORAGE_KEY = 'sanakenno_theme_id';
@@ -18,11 +19,14 @@ export const THEME_ID_STORAGE_KEY = 'sanakenno_theme_id';
 export const THEME_CHOSEN_STORAGE_KEY = 'sanakenno_theme_chosen';
 
 export const PALETTE_LABELS: Record<ThemeId, string> = {
-  hehku: 'Hehku',
-  meri: 'Meri',
-  metsa: 'Metsä',
-  yo: 'Yö',
-  aamu: 'Aamu',
+  aamu: 'Keltainen',
+  yo: 'Sininen',
+  meri: 'Turkoosi',
+  metsa: 'Vihreä',
+  ruusu: 'Pinkki',
+  puolukka: 'Punainen',
+  hehku: 'Oranssi',
+  kanerva: 'Violetti',
   mono: 'Hiili',
   moni: 'Tason mukaan',
 };
@@ -31,19 +35,31 @@ export const PALETTE_LABELS: Record<ThemeId, string> = {
 export const RANK_THEME_ID = 'moni' satisfies ThemeId;
 export type AccentThemeId = Exclude<ThemeId, typeof RANK_THEME_ID>;
 
-export const ACCENT_THEME_IDS = THEME_IDS.filter((id): id is AccentThemeId => id !== RANK_THEME_ID);
+/** The rank that each own color comes from. `mono` is no rank's color, but has the most contrast. */
+const OWN_COLOR_RANKS = {
+  aamu: 'Etsi sanoja!',
+  yo: 'Hyvä alku',
+  meri: 'Nyt mennään!',
+  metsa: 'Onnistuja',
+  ruusu: 'Sanavalmis',
+  puolukka: 'Sanataituri',
+  hehku: 'Ällistyttävä',
+  kanerva: 'Täysi kenno',
+} as const satisfies Record<Exclude<AccentThemeId, 'mono'>, string>;
 
-/** Accent swatch colour for a palette in the resolved scheme. */
-export function paletteAccent(id: AccentThemeId, scheme: 'light' | 'dark'): string {
-  const map: Record<AccentThemeId, { light: string; dark: string }> = {
-    hehku: { light: '#ff643e', dark: '#e05030' },
-    meri: { light: '#0d9488', dark: '#2dd4bf' },
-    metsa: { light: '#15803d', dark: '#22c55e' },
-    yo: { light: '#6366f1', dark: '#818cf8' },
-    aamu: { light: '#d97706', dark: '#f59e0b' },
-    mono: { light: '#111827', dark: '#f3f4f6' },
-  };
-  return map[id][scheme];
+/** The swatches: the colors of the ranks from the lowest to the highest, and then `mono`. */
+export const ACCENT_THEME_IDS = [
+  ...(Object.keys(OWN_COLOR_RANKS) as (keyof typeof OWN_COLOR_RANKS)[]),
+  'mono',
+] as const satisfies readonly AccentThemeId[];
+
+export function isAccentTheme(id: ThemeId | null): id is AccentThemeId {
+  return (ACCENT_THEME_IDS as readonly (ThemeId | null)[]).includes(id);
+}
+
+/** The color of a swatch: the center cell that the palette gives. */
+export function swatchColor(id: AccentThemeId): string {
+  return id === 'mono' ? 'var(--color-mono)' : rankFill(OWN_COLOR_RANKS[id]);
 }
 
 export interface PaletteState {

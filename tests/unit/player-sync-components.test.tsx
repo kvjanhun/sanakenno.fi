@@ -43,7 +43,7 @@ describe('Player Sync UI Components', () => {
       render(<ConnectBanner token="sample-token-123" onClose={onClose} />);
 
       expect(screen.getByRole('dialog')).toBeInTheDocument();
-      expect(screen.getByText('Yhdistä laite tiliisi')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Yhdistä laite' })).toBeInTheDocument();
 
       const connectBtn = screen.getByRole('button', { name: 'Yhdistä laite' });
       fireEvent.click(connectBtn);

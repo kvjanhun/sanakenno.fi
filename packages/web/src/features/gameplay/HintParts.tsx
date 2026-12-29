@@ -356,7 +356,7 @@ export function WordClues({
         ) : (
           <ClueLockedRow
             title="Alkuparit"
-            description="7 yleisintä alkua ja määrät"
+            description="7 yleisintä ja määrät"
             onUnlock={onUnlockPairs}
             testId="clue-locked-pairs"
             buttonTestId="unlock-pairs-button"
@@ -381,7 +381,7 @@ export function WordClues({
         ) : (
           <ClueLockedRow
             title="Sananpäätteet"
-            description="7 yleisintä päätettä ja määrät"
+            description="7 yleisintä ja määrät"
             onUnlock={onUnlockSuffixes}
             testId="clue-locked-suffixes"
             buttonTestId="unlock-suffixes-button"

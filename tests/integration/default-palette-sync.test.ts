@@ -154,6 +154,13 @@ describe('Palette and display settings across devices (web stores against the re
     expect(await savedRow()).toBe(before);
   });
 
+  it('brings a color added with the rank colors to a linked device (Spec 103)', async () => {
+    const [a, b] = [paired(), paired()];
+    await a.open(({ palette }) => palette.getState().setThemeId('kanerva'));
+    expect(await saved()).toMatchObject({ themeId: 'kanerva', themeChosen: true });
+    expect(await b.start()).toBe('kanerva');
+  });
+
   it('brings a Hehku chosen on one device to a device that updates later', async () => {
     await savePreferences({ themeId: 'hehku', updated_at: '2026-01-01T00:00:00.000Z' });
     const a = oldHehkuDevice();

@@ -1,118 +1,125 @@
 /* ------------------------------------------------------------------------ */
-/* Rank colors. <html data-rank-colors> turns them on: always in moni, and   */
-/* with a one-accent palette when the player wants the bar in rank colors.  */
-/* <html data-rank> is the rank of the board on screen (theme/rank-colors.ts). */
+/* Rank colors. The palettes in tokens.css take their color from them too.  */
 /*   rank-N         bars and dots, with the rank's name beside them         */
 /*   rank-N-fill    center cell and accept key: letter and icon at 3:1       */
 /*   rank-N-button  buttons with a text on them, at 4.5:1                    */
 /*   rank-N-text    text, lines and selected edges on every surface, 4.5:1  */
+/* rank-N has the rank's color only with <html data-rank-colors>: always in */
+/* moni, and with an own color when the player wants the bar in rank colors. */
+/* <html data-rank> is the rank of the board on screen (theme/rank-colors.ts). */
 /* The honey yellow of rank 0 takes dark text. The others take white.       */
 /* tests/unit/multi-color-contrast.test.ts guards the pairs.                */
 /* :root in the selectors makes them win over the defaults in tokens.css.   */
 /* ------------------------------------------------------------------------ */
-:root[data-rank-colors] {
-  --color-rank-0: #f2b01e;
+:root {
   --color-rank-0-fill: #f2b01e;
   --color-rank-0-button: #f2b01e;
   --color-rank-0-text: #8a6411;
-  --color-rank-2: #1f7ae0;
   --color-rank-2-fill: #1f7ae0;
   --color-rank-2-button: #1e75d7;
   --color-rank-2-text: #1b6ac3;
-  --color-rank-10: #0d9488;
   --color-rank-10-fill: #0d9488;
   --color-rank-10-button: #0c8479;
   --color-rank-10-text: #0a766d;
-  --color-rank-20: #2e8b3d;
   --color-rank-20-fill: #2e8b3d;
   --color-rank-20-button: #2c853b;
   --color-rank-20-text: #287935;
-  --color-rank-40: #d63a9b;
   --color-rank-40-fill: #d63a9b;
   --color-rank-40-button: #cd3895;
   --color-rank-40-text: #b83285;
-  --color-rank-55: #cf2233;
   --color-rank-55-fill: #cf2233;
   --color-rank-55-button: #cf2233;
   --color-rank-55-text: #cb2132;
-  --color-rank-70: #dd5b00;
   --color-rank-70-fill: #dd5b00;
   --color-rank-70-button: #c55100;
   --color-rank-70-text: #b14900;
-  --color-rank-100: #8b3fd9;
   --color-rank-100-fill: #8b3fd9;
   --color-rank-100-button: #8b3fd9;
   --color-rank-100-text: #8b3fd9;
 }
+:root[data-rank-colors] {
+  --color-rank-0: #f2b01e;
+  --color-rank-2: #1f7ae0;
+  --color-rank-10: #0d9488;
+  --color-rank-20: #2e8b3d;
+  --color-rank-40: #d63a9b;
+  --color-rank-55: #cf2233;
+  --color-rank-70: #dd5b00;
+  --color-rank-100: #8b3fd9;
+}
 @media (prefers-color-scheme: dark) {
-  :root[data-rank-colors]:not([data-theme='light']) {
-    --color-rank-0: #ffc53d;
+  :root:not([data-theme='light']) {
     --color-rank-0-fill: #ffc53d;
     --color-rank-0-button: #ffc53d;
     --color-rank-0-text: #ffc53d;
-    --color-rank-2: #3d95f5;
     --color-rank-2-fill: #3c92f0;
     --color-rank-2-button: #1e75d7;
     --color-rank-2-text: #5ea7f7;
-    --color-rank-10: #1fb5a5;
     --color-rank-10-fill: #1b9f91;
     --color-rank-10-button: #0c8479;
     --color-rank-10-text: #21b6a6;
-    --color-rank-20: #3fae52;
     --color-rank-20-fill: #3ba24c;
     --color-rank-20-button: #2c853b;
     --color-rank-20-text: #54b765;
-    --color-rank-40: #ee6fc0;
     --color-rank-40-fill: #db66b1;
     --color-rank-40-button: #cd3895;
     --color-rank-40-text: #ef7bc5;
-    --color-rank-55: #f0525f;
     --color-rank-55-fill: #f0525f;
     --color-rank-55-button: #cf2233;
     --color-rank-55-text: #f4818a;
-    --color-rank-70: #ff8c3a;
     --color-rank-70-fill: #e8650c;
     --color-rank-70-button: #c55100;
     --color-rank-70-text: #ff8c3a;
-    --color-rank-100: #a968f0;
     --color-rank-100-fill: #a968f0;
     --color-rank-100-button: #8b3fd9;
     --color-rank-100-text: #be8ef4;
   }
+  :root[data-rank-colors]:not([data-theme='light']) {
+    --color-rank-0: #ffc53d;
+    --color-rank-2: #3d95f5;
+    --color-rank-10: #1fb5a5;
+    --color-rank-20: #3fae52;
+    --color-rank-40: #ee6fc0;
+    --color-rank-55: #f0525f;
+    --color-rank-70: #ff8c3a;
+    --color-rank-100: #a968f0;
+  }
 }
-:root[data-theme='dark'][data-rank-colors] {
-  --color-rank-0: #ffc53d;
+:root[data-theme='dark'] {
   --color-rank-0-fill: #ffc53d;
   --color-rank-0-button: #ffc53d;
   --color-rank-0-text: #ffc53d;
-  --color-rank-2: #3d95f5;
   --color-rank-2-fill: #3c92f0;
   --color-rank-2-button: #1e75d7;
   --color-rank-2-text: #5ea7f7;
-  --color-rank-10: #1fb5a5;
   --color-rank-10-fill: #1b9f91;
   --color-rank-10-button: #0c8479;
   --color-rank-10-text: #21b6a6;
-  --color-rank-20: #3fae52;
   --color-rank-20-fill: #3ba24c;
   --color-rank-20-button: #2c853b;
   --color-rank-20-text: #54b765;
-  --color-rank-40: #ee6fc0;
   --color-rank-40-fill: #db66b1;
   --color-rank-40-button: #cd3895;
   --color-rank-40-text: #ef7bc5;
-  --color-rank-55: #f0525f;
   --color-rank-55-fill: #f0525f;
   --color-rank-55-button: #cf2233;
   --color-rank-55-text: #f4818a;
-  --color-rank-70: #ff8c3a;
   --color-rank-70-fill: #e8650c;
   --color-rank-70-button: #c55100;
   --color-rank-70-text: #ff8c3a;
-  --color-rank-100: #a968f0;
   --color-rank-100-fill: #a968f0;
   --color-rank-100-button: #8b3fd9;
   --color-rank-100-text: #be8ef4;
+}
+:root[data-theme='dark'][data-rank-colors] {
+  --color-rank-0: #ffc53d;
+  --color-rank-2: #3d95f5;
+  --color-rank-10: #1fb5a5;
+  --color-rank-20: #3fae52;
+  --color-rank-40: #ee6fc0;
+  --color-rank-55: #f0525f;
+  --color-rank-70: #ff8c3a;
+  --color-rank-100: #a968f0;
 }
 
 /* The colors of the rank on screen. Rank 0 also until a board has loaded. */

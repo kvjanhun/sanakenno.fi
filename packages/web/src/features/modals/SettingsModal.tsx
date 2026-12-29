@@ -66,7 +66,6 @@ export function SettingsModal({
   const setThemeId = usePaletteStore((s) => s.setThemeId);
   const preference = useThemePreferenceStore((s) => s.preference);
   const setPreference = useThemePreferenceStore((s) => s.setPreference);
-  const scheme = useThemePreferenceStore((s) => s.resolvedScheme);
 
   const rankBar = useDisplaySettingsStore((s) => s.rankBar);
   const colorIcons = useColorIcons();
@@ -117,7 +116,7 @@ export function SettingsModal({
             className="@container space-y-2 p-2.5 rounded-xl"
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
-            <ColorChoices themeId={themeId} scheme={scheme} onSelect={setThemeId} />
+            <ColorChoices themeId={themeId} onSelect={setThemeId} />
 
             <div
               role="radiogroup"
@@ -303,20 +302,17 @@ export function SettingsModal({
                       borderColor: 'color-mix(in srgb, var(--color-border) 40%, transparent)',
                     }}
                   >
-                    <div className="min-w-0 flex-1 flex items-baseline gap-1.5">
+                    <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-1.5">
                       <a
                         href={entry.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-semibold text-[10.5px] truncate hover:underline"
+                        className="font-semibold text-[10.5px] hover:underline"
                         style={{ color: 'var(--color-text-primary)' }}
                       >
                         {entry.name}
                       </a>
-                      <span
-                        className="text-[8.5px] truncate"
-                        style={{ color: 'var(--color-text-primary)' }}
-                      >
+                      <span className="text-[8.5px]" style={{ color: 'var(--color-text-primary)' }}>
                         {entry.copyright}
                       </span>
                     </div>

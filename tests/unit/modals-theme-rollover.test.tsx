@@ -92,14 +92,14 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     );
 
     // Palette names are accessible via aria-label on radio/menuitemradio, not rendered visually
-    expect(screen.queryByText('Hehku')).not.toBeInTheDocument();
-    expect(screen.queryByText('Metsä')).not.toBeInTheDocument();
+    expect(screen.queryByText('Oranssi')).not.toBeInTheDocument();
+    expect(screen.queryByText('Vihreä')).not.toBeInTheDocument();
 
-    // Open ThemeSelector menu and select Metsä
+    // Open ThemeSelector menu and select Vihreä
     fireEvent.click(screen.getByRole('button', { name: 'Valitse väriteema' }));
-    expect(screen.queryByText('Metsä')).not.toBeInTheDocument();
+    expect(screen.queryByText('Vihreä')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Oma väri' }));
-    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Metsä' }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Vihreä' }));
     expect(usePaletteStore.getState().themeId).toBe('metsa');
     expect(document.documentElement.getAttribute('data-palette')).toBe('metsa');
 
@@ -110,7 +110,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
 
     // Switch palette and theme via SettingsModal radio controls
     fireEvent.click(screen.getByRole('radio', { name: 'Oma väri' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Yö' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Sininen' }));
     expect(usePaletteStore.getState().themeId).toBe('yo');
     expect(document.documentElement.getAttribute('data-palette')).toBe('yo');
 
@@ -139,9 +139,9 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     fireEvent.click(own);
     expect(own).toBeChecked();
     expect(palette()).toBe('yo');
-    expect(within(swatches()!).getAllByRole('radio')).toHaveLength(6);
+    expect(within(swatches()!).getAllByRole('radio')).toHaveLength(9);
 
-    fireEvent.click(within(swatches()!).getByRole('radio', { name: 'Meri' }));
+    fireEvent.click(within(swatches()!).getByRole('radio', { name: 'Turkoosi' }));
     expect(palette()).toBe('meri');
     fireEvent.click(own); // already chosen, so it keeps the color
     expect(palette()).toBe('meri');

@@ -27,7 +27,7 @@ export async function sendTransferLink(
     body: JSON.stringify({
       from: 'Sanakenno <noreply@sanakenno.fi>',
       to: email,
-      subject: 'Yhdistä Sanakenno uudelle laitteelle',
+      subject: 'Yhdistä laite Sanakennoon',
       html: `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 32px 24px; color: #1a1a1a;">
         <h1 style="color: #ff643e; margin: 0 0 20px 0; font-size: 24px; font-weight: 700;">
@@ -35,7 +35,7 @@ export async function sendTransferLink(
           <span style="vertical-align: middle;">Sanakenno</span>
         </h1>
         <p style="font-size: 16px; line-height: 1.5; margin: 0 0 28px 0;">
-          Klikkaa alla olevaa painiketta yhdistääksesi tilisi tähän laitteeseen.
+          Klikkaa alla olevaa painiketta sillä laitteella, jonka haluat yhdistää.
         </p>
         <p style="margin: 0 0 28px 0;">
           <a href="${link}"
@@ -54,7 +54,7 @@ export async function sendTransferLink(
         </p>
       </div>
     `,
-      text: `Sanakenno\n\nKlikkaa alla olevaa linkkiä yhdistääksesi tilisi tähän laitteeseen:\n\n${link}\n\nLinkki on kertakäyttöinen ja voimassa 15 minuuttia.\n\n—\nSähköpostiosoitettasi ei tallenneta Sanakennon tietokantaan. Sähköpostipalveluntarjoajamme (Resend) säilyttää toimituslokeja 30 päivää toimituksen varmistamiseksi (https://resend.com/legal/privacy-policy). Jos et pyytänyt tätä viestiä, voit jättää sen huomiotta.`,
+      text: `Sanakenno\n\nAvaa alla oleva linkki sillä laitteella, jonka haluat yhdistää:\n\n${link}\n\nLinkki on kertakäyttöinen ja voimassa 15 minuuttia.\n\n—\nSähköpostiosoitettasi ei tallenneta Sanakennon tietokantaan. Sähköpostipalveluntarjoajamme (Resend) säilyttää toimituslokeja 30 päivää toimituksen varmistamiseksi (https://resend.com/legal/privacy-policy). Jos et pyytänyt tätä viestiä, voit jättää sen huomiotta.`,
     }),
   });
 
