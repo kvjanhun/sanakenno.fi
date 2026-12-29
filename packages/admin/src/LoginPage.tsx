@@ -13,14 +13,19 @@ import { useAdminStore } from './useAdminStore.js';
 export function LoginPage(): React.JSX.Element {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const login = useAdminStore((s) => s.login);
-  const isLoading = useAdminStore((s) => s.isLoading);
   const error = useAdminStore((s) => s.error);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password) return;
-    await login(username.trim(), password);
+    setSubmitting(true);
+    try {
+      await login(username.trim(), password);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -65,7 +70,7 @@ export function LoginPage(): React.JSX.Element {
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              disabled={isLoading}
+              disabled={submitting}
               className={`w-full py-2 ${ADMIN_INPUT_CLASS}`}
               style={ADMIN_INPUT_STYLE}
               required
@@ -86,7 +91,7 @@ export function LoginPage(): React.JSX.Element {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              disabled={isLoading}
+              disabled={submitting}
               className={`w-full py-2 ${ADMIN_INPUT_CLASS}`}
               style={ADMIN_INPUT_STYLE}
               required
@@ -95,11 +100,11 @@ export function LoginPage(): React.JSX.Element {
 
           <button
             type="submit"
-            disabled={isLoading || !username.trim() || !password}
+            disabled={submitting || !username.trim() || !password}
             className={`w-full py-2.5 text-sm ${adminButtonClass('md')}`}
             style={adminButtonStyle('primary')}
           >
-            {isLoading ? 'Kirjaudutaan...' : 'Kirjaudu'}
+            {submitting ? 'Kirjaudutaan...' : 'Kirjaudu'}
           </button>
         </form>
       </div>

@@ -1,5 +1,6 @@
 import { hc } from 'hono/client';
 import type { AppType } from '@sanakenno/server/app';
+import { reportAuthFailure } from './auth-failure.js';
 
 const adminApiClient = hc<AppType>('/');
 
@@ -20,11 +21,14 @@ async function readErrorMessage(res: Response, fallback: string): Promise<string
   }
 }
 
-async function unwrapRpcJson<R extends { ok: boolean; json(): Promise<unknown> }>(
+async function unwrapRpcJson<R extends { ok: boolean; status: number; json(): Promise<unknown> }>(
   res: R,
   fallback: string,
 ): Promise<OkJson<R>> {
-  if (!res.ok) throw new Error(await readErrorMessage(res as unknown as Response, fallback));
+  if (!res.ok) {
+    reportAuthFailure(res.status);
+    throw new Error(await readErrorMessage(res as unknown as Response, fallback));
+  }
   return (await res.json()) as OkJson<R>;
 }
 
@@ -44,16 +48,27 @@ export async function adminGetHealth() {
 }
 
 export async function adminLogin(payload: { username: string; password: string }) {
-  return unwrapRpcJson(
-    await adminApiClient.api.auth.login.$post({ json: payload }),
-    'Kirjautuminen epäonnistui',
-  );
+  const res = await adminApiClient.api.auth.login.$post({ json: payload });
+  // A rejected password is not a lost session, so it is not reported as an auth failure.
+  if (!res.ok) {
+    throw new Error(
+      await readErrorMessage(res as unknown as Response, 'Kirjautuminen epäonnistui'),
+    );
+  }
+  return (await res.json()) as OkJson<typeof res>;
 }
 
-export async function adminLogout(csrfToken?: string | null): Promise<void> {
-  await adminApiClient.api.auth.logout
-    .$post({}, { headers: csrfToken ? csrfHeaders(csrfToken) : undefined })
-    .catch(() => undefined);
+/** Resolves to the response status, or 0 when the request never got one. */
+export async function adminLogout(csrfToken?: string | null): Promise<number> {
+  try {
+    const res = await adminApiClient.api.auth.logout.$post(
+      {},
+      { headers: csrfToken ? csrfHeaders(csrfToken) : undefined },
+    );
+    return res.status;
+  } catch {
+    return 0;
+  }
 }
 
 export async function adminSavePuzzle(
@@ -65,6 +80,7 @@ export async function adminSavePuzzle(
     { headers: csrfHeaders(csrfToken) },
   );
   if (!res.ok) {
+    reportAuthFailure(res.status);
     const body = (await res.json().catch(() => ({}))) as {
       error?: string;
       requires_force?: boolean;
