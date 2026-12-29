@@ -10,6 +10,7 @@ import {
   ADMIN_TABLE_ROW_CLASS,
   ADMIN_TABLE_WRAPPER_CLASS,
   AdminAlert,
+  AdminStatus,
   LetterTile,
   SegmentedControl,
   adminButtonClass,
@@ -80,12 +81,12 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
   };
 
   const error =
-    mutationError ??
-    (queryError instanceof Error
+    queryError instanceof Error
       ? queryError.message
       : queryError
         ? 'Sanalöytöjen haku epäonnistui'
-        : null);
+        : null;
+  const actionMessage = mutationError ?? statusMessage;
 
   const sortedWords = useMemo(() => {
     if (!data) return [];
@@ -139,7 +140,6 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
         </div>
       </div>
 
-      {statusMessage && <AdminAlert variant="success">{statusMessage}</AdminAlert>}
       {error && <AdminAlert variant="error">{error}</AdminAlert>}
 
       {data && (
@@ -206,7 +206,9 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
                               : 'var(--color-text-primary)',
                         }}
                       >
-                        {item.find_count === 0 ? '0 (Ei löydetty)' : `${item.find_count} löytöä`}
+                        {item.find_count === 0
+                          ? '0 (Ei löydetty)'
+                          : `${item.find_count} ${item.find_count === 1 ? 'löytö' : 'löytöä'}`}
                       </span>
                     </div>
                   </div>
@@ -273,6 +275,17 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
             </div>
           )}
         </div>
+      )}
+
+      {actionMessage && (
+        <AdminStatus
+          variant={mutationError ? 'error' : 'success'}
+          message={actionMessage}
+          onDismiss={() => {
+            setStatusMessage(null);
+            setMutationError(null);
+          }}
+        />
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { X } from 'lucide-react';
 
 export function useIsDesktop(): boolean {
   const getMatches = () => {
@@ -110,6 +111,48 @@ export function AdminAlert({
       <span>{children}</span>
     </div>
   );
+}
+
+/** Action feedback that stays in view. Render as the last child of the view's root. */
+export function AdminStatus({
+  variant,
+  message,
+  onDismiss,
+}: {
+  variant: AdminAlertVariant;
+  message: string;
+  onDismiss?: () => void;
+}): React.JSX.Element {
+  return (
+    <div
+      className="sticky bottom-3 z-20 shadow-lg rounded-xl flex items-stretch gap-1"
+      style={{ backgroundColor: 'var(--color-bg-primary)' }}
+    >
+      <div className="flex-1 min-w-0 grid">
+        <AdminAlert variant={variant} role="alert">
+          {message}
+        </AdminAlert>
+      </div>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Sulje ilmoitus"
+          title="Sulje ilmoitus"
+          className={`${adminButtonClass('sm')} shrink-0`}
+          style={adminButtonStyle('secondary', 'secondary')}
+        >
+          <X size={14} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function revealElement(id: string): void {
+  const el = document.getElementById(id);
+  el?.scrollIntoView?.({ block: 'center' });
+  el?.focus({ preventScroll: true });
 }
 
 export function AdminPageHeader({

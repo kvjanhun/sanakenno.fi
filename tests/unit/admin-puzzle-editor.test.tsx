@@ -294,7 +294,7 @@ describe('Admin Puzzle Editor UI Components', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Esikatsele ehdotus' }));
       await waitFor(() => {
         expect(screen.getByText('kaamo')).toBeInTheDocument();
-        expect(screen.getByText('2 sanaa, 1 pangrammia')).toBeInTheDocument();
+        expect(screen.getByText('2 sanaa, 1 pangrammi')).toBeInTheDocument();
       });
 
       fireEvent.click(screen.getByRole('button', { name: 'Lisää peli' }));

@@ -8,6 +8,7 @@ import {
   ADMIN_INPUT_STYLE,
   AdminAlert,
   AdminPageHeader,
+  AdminStatus,
   adminButtonClass,
   adminButtonStyle,
 } from './AdminPrimitives.js';
@@ -75,12 +76,12 @@ export function BlockedWords(): React.JSX.Element {
   const blocked = data?.blocked ?? [];
   const loading = blockMutation.isPending || unblockMutation.isPending;
   const error =
-    mutationError ??
-    (queryError instanceof Error
+    queryError instanceof Error
       ? queryError.message
       : queryError
         ? 'Estettyjen sanojen haku epäonnistui'
-        : null);
+        : null;
+  const actionMessage = mutationError ?? statusMessage;
 
   const handleBlock = (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,7 +103,6 @@ export function BlockedWords(): React.JSX.Element {
         subtitle={`Yhteensä: ${blocked.length} sanaa · Vaikuttaa vain tuleviin peleihin`}
       />
 
-      {statusMessage && <AdminAlert variant="success">{statusMessage}</AdminAlert>}
       {error && <AdminAlert variant="error">{error}</AdminAlert>}
 
       <form
@@ -186,6 +186,17 @@ export function BlockedWords(): React.JSX.Element {
           </>
         )}
       </div>
+
+      {actionMessage && (
+        <AdminStatus
+          variant={mutationError ? 'error' : 'success'}
+          message={actionMessage}
+          onDismiss={() => {
+            setStatusMessage(null);
+            setMutationError(null);
+          }}
+        />
+      )}
     </div>
   );
 }

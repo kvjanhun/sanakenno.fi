@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { List } from 'lucide-react';
-import { ADMIN_CARD_STYLE } from './AdminPrimitives.js';
+import { ADMIN_CARD_STYLE, adminButtonClass, adminButtonStyle } from './AdminPrimitives.js';
 import { WordList } from './WordList.js';
 
 interface AdminWordListPanelProps {
@@ -8,6 +9,9 @@ interface AdminWordListPanelProps {
   maxScore?: number;
   loading: boolean;
   onBlock: (word: string) => void;
+  /** Set while the list shows something other than the loaded puzzle. */
+  preview?: { letters: string; center: string } | null;
+  onClosePreview?: () => void;
 }
 
 export function AdminWordListPanel({
@@ -16,10 +20,26 @@ export function AdminWordListPanel({
   maxScore,
   loading,
   onBlock,
+  preview = null,
+  onClosePreview,
 }: AdminWordListPanelProps): React.JSX.Element {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Below lg the list sits under the controls, so bring a new preview into view.
+  useEffect(() => {
+    if (!preview || typeof window.matchMedia !== 'function') return;
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    sectionRef.current?.scrollIntoView?.({ block: 'start' });
+  }, [preview]);
+
+  const title = preview
+    ? `Esikatselu: ${Array.from(preview.letters.toUpperCase().replace(/[^A-ZÅÄÖ]/g, '')).join(' ')}, keskus ${preview.center.toUpperCase()}`
+    : 'Sanalista';
+
   return (
     <section
-      className="rounded-2xl border flex flex-col h-full overflow-hidden"
+      ref={sectionRef}
+      className="scroll-mt-44 rounded-2xl border flex flex-col h-full overflow-hidden"
       style={ADMIN_CARD_STYLE}
     >
       <div
@@ -39,11 +59,21 @@ export function AdminWordListPanel({
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
-              Sanalista
+              {title}
             </h3>
             <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
               Sallitut sanat. Klikkaa roskakoria estääksesi sanan.
             </p>
+            {preview && onClosePreview && (
+              <button
+                type="button"
+                onClick={onClosePreview}
+                className={`${adminButtonClass('sm')} mt-2`}
+                style={adminButtonStyle('secondary', 'primary')}
+              >
+                Takaisin peliin
+              </button>
+            )}
           </div>
         </div>
 
@@ -61,7 +91,9 @@ export function AdminWordListPanel({
         )}
       </div>
 
-      <div className="p-4 flex-1 overflow-y-auto max-h-96 lg:max-h-[600px]">
+      <div
+        className={`p-4 flex-1 overflow-y-auto max-h-96 lg:max-h-[600px] ${preview ? 'min-h-96 lg:min-h-0' : ''}`}
+      >
         <WordList words={words} letters={letters} loading={loading} onBlock={onBlock} />
       </div>
     </section>

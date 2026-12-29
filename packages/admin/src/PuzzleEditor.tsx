@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { AdminAlert } from './AdminPrimitives.js';
+import { AdminStatus, revealElement } from './AdminPrimitives.js';
 import { AdminWordListPanel } from './AdminWordListPanel.js';
 import { PuzzleSlotControls } from './PuzzleSlotControls.js';
 import { SuggestionPanel } from './SuggestionPanel.js';
@@ -41,6 +41,7 @@ export function PuzzleEditor({
   const [statusType, setStatusType] = useState<'success' | 'error' | 'warning' | null>(null);
   const [currentForceRequired, setCurrentForceRequired] = useState(false);
   const [formForceRequired, setFormForceRequired] = useState(false);
+  const revealOnLoad = useRef(false);
 
   const {
     slotsQuery,
@@ -70,8 +71,17 @@ export function PuzzleEditor({
     setNewCenter('');
     setNewSlot('');
     setFormForceRequired(false);
+    revealElement('manual-puzzle-form');
+    revealOnLoad.current = true;
     onPrefillConsumed?.();
   }, [prefillLetters, onPrefillConsumed]);
+
+  // The controls above the form grow when the puzzle arrives and push the form down.
+  useEffect(() => {
+    if (!puzzleQuery.data || !revealOnLoad.current) return;
+    revealOnLoad.current = false;
+    revealElement('manual-puzzle-form');
+  }, [puzzleQuery.data]);
 
   const loaded = selectedTarget !== null ? (puzzleQuery.data ?? null) : null;
   const currentSlot = loaded?.slot ?? null;
@@ -101,6 +111,9 @@ export function PuzzleEditor({
   const savedWords = loaded?.saved_words ?? [];
   const savedMaxScore = loaded?.saved_max_score;
 
+  const isDraftPreview =
+    previewTarget?.letters === activeDraft?.letters &&
+    previewTarget?.center === activeDraft?.center;
   const usingLivePreview = previewTarget !== null;
   const words = usingLivePreview ? (previewQuery.data?.words ?? []) : savedWords;
   const displayedMaxScore = usingLivePreview ? previewQuery.data?.max_score : savedMaxScore;
@@ -117,6 +130,7 @@ export function PuzzleEditor({
   const alertVariant = statusMessage ? (statusType ?? 'success') : 'error';
 
   const selectPuzzleTarget = (next: PuzzleTargetParams | null) => {
+    revealOnLoad.current = false;
     setClearedSelection(next === null);
     setSelectedTarget(next);
     setDraft(null);
@@ -124,6 +138,11 @@ export function PuzzleEditor({
     setCurrentForceRequired(false);
     setJumpInput(null);
   };
+
+  const showPuzzleWords = () =>
+    setPreviewTarget(
+      activeDraft ? { letters: activeDraft.letters, center: activeDraft.center } : null,
+    );
 
   const handleCenterSelect = (center: string) => {
     if (currentSlot === null) return;
@@ -208,7 +227,11 @@ export function PuzzleEditor({
 
   const handleDelete = async (targetSlot: number) => {
     if (!csrfToken) return;
-    if (!window.confirm(`Haluatko varmasti poistaa slotin ${targetSlot}?`)) return;
+    const number = activeSlots.indexOf(targetSlot) + 1;
+    const what = number
+      ? `pelin ${number} (slotti ${targetSlot}) kierrosta`
+      : `slotin ${targetSlot}`;
+    if (!window.confirm(`Haluatko varmasti poistaa ${what}?`)) return;
 
     setStatusMessage(null);
     try {
@@ -338,12 +361,6 @@ export function PuzzleEditor({
 
   return (
     <div className="space-y-6 text-sm" style={{ color: 'var(--color-text-primary)' }}>
-      {alertMessage && (
-        <AdminAlert variant={alertVariant} role="alert">
-          {alertMessage}
-        </AdminAlert>
-      )}
-
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 space-y-6">
           <PuzzleSlotControls
@@ -413,6 +430,8 @@ export function PuzzleEditor({
               setNewSlot('');
               setFormForceRequired(false);
               setStatusMessage(null);
+              showPuzzleWords();
+              revealElement('puzzle-letters');
             }}
             onNewLettersChange={setNewLetters}
             onNewCenterChange={setNewCenter}
@@ -445,9 +464,19 @@ export function PuzzleEditor({
             maxScore={displayedMaxScore}
             loading={wordsLoading}
             onBlock={(word) => void handleBlockWord(word)}
+            preview={isDraftPreview ? null : previewTarget}
+            onClosePreview={loaded ? showPuzzleWords : undefined}
           />
         </div>
       </div>
+
+      {alertMessage && (
+        <AdminStatus
+          variant={alertVariant}
+          message={alertMessage}
+          onDismiss={statusMessage ? () => setStatusMessage(null) : undefined}
+        />
+      )}
     </div>
   );
 }

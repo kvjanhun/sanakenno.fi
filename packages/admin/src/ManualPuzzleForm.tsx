@@ -42,7 +42,12 @@ export function ManualPuzzleForm({
   const letterChars = Array.from(new Set(newLetters.toLowerCase().replace(/[^a-zåäö]/g, '')));
 
   return (
-    <div className={`${ADMIN_SUBCARD_CLASS} space-y-4`} style={ADMIN_SUBCARD_STYLE}>
+    <div
+      id="manual-puzzle-form"
+      tabIndex={-1}
+      className={`${ADMIN_SUBCARD_CLASS} space-y-4 outline-none`}
+      style={ADMIN_SUBCARD_STYLE}
+    >
       <div className="flex justify-between items-center">
         <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
           Luo tai muokkaa peliä käsin
