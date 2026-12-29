@@ -289,7 +289,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
               <Strong>Samaa kirjainta</Strong> voi käyttää monta kertaa.
             </RuleRow>
             <RuleRow icon={BookOpenIcon}>
-              Sanan on oltava <Strong>perusmuodossa</Strong> ja löytyä{' '}
+              Sanan on oltava <Strong>perusmuodossa</Strong> ja löydyttävä{' '}
               <a
                 href={KOTUS_WORDLIST_URL}
                 target="_blank"
