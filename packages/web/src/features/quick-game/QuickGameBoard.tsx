@@ -32,7 +32,10 @@ export function QuickGameBoard({ paused }: { paused: boolean }): React.JSX.Eleme
     onClearWord: store.clearWord,
     onShuffle: store.shuffle,
     onEnter: store.submit,
-    onEscape: store.clearWord,
+    // Escape is heard during a pause too, when it closes a menu
+    onEscape: () => {
+      if (!paused) store.clearWord();
+    },
     enabled: !paused,
   });
 

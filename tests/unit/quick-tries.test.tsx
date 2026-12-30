@@ -169,6 +169,25 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     useAuthStore.setState({ isLoggedIn: false });
   });
 
+  it('takes no taps on the result right after the time ends', async () => {
+    await play('Aloita', 'kala');
+    await timeOut();
+    expect(screen.getByTestId('quick-result')).toHaveStyle({ pointerEvents: 'none' });
+    pass(1_000);
+    expect(screen.getByTestId('quick-result')).not.toHaveStyle({ pointerEvents: 'none' });
+  });
+
+  it('keeps the typed word when Escape closes a menu', async () => {
+    await press('Aloita');
+    for (const key of 'kal') fireEvent.keyDown(window, { key });
+    fireEvent.click(screen.getByRole('button', { name: 'Tilastot' }));
+    fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' });
+    expect(useQuickGameStore.getState().typed).toBe('kal');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useQuickGameStore.getState().typed).toBe('');
+  });
+
   describe('with another tab', () => {
     const RUN_KEY = 'sanakenno_quick_run_2027-01-10';
     /** What another tab does: writes to the storage and tells this one about the day. */

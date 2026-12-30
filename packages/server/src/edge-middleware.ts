@@ -11,7 +11,7 @@ import { isQuickGameOpen } from './features/quick-game/quick-game-access.js';
 import { extractRequestHost } from './lib/request-host.js';
 
 /** Addresses of Pikakenno. The rest of the app is at `/`. */
-const QUICK_GAME_PATHS = ['/pikakenno', '/pika'];
+const QUICK_GAME_PATHS = ['/pikakenno', '/pikakenno/', '/pika', '/pika/'];
 
 export const CANONICAL_ORIGIN = 'https://sanakenno.fi';
 
@@ -244,6 +244,10 @@ export function createServerApp(
         .replace(
           'property="og:title" content="Sanakenno"',
           'property="og:title" content="Pikakenno"',
+        )
+        .replace(
+          'name="twitter:title" content="Sanakenno"',
+          'name="twitter:title" content="Pikakenno"',
         )
         .replace('content="https://sanakenno.fi"', 'content="https://sanakenno.fi/pikakenno"');
       app.on('GET', QUICK_GAME_PATHS, (c) => {

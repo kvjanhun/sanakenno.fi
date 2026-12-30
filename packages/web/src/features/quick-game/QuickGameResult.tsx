@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   formatClock,
   formatTries,
@@ -75,6 +75,22 @@ function Figure({ value, label }: { value: string; label: string }): React.JSX.E
   );
 }
 
+/** Longer than the pause between two taps of a fast player. */
+const TAP_GUARD_MS = 800;
+
+/**
+ * Whether the result takes taps. It replaces the letters the moment the time ends, so a tap that
+ * was meant for a letter would otherwise start a new try or open sharing.
+ */
+function useTakesTaps(): boolean {
+  const [takesTaps, setTakesTaps] = useState(() => !useQuickGameStore.getState().justFinished);
+  useEffect(() => {
+    const timer = setTimeout(() => setTakesTaps(true), TAP_GUARD_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return takesTaps;
+}
+
 /** The result of the run on screen, its words, sharing the day, and revealing the answers. */
 export function QuickGameResult({
   onNext,
@@ -86,11 +102,19 @@ export function QuickGameResult({
     useQuickGameStore();
   const shareCopied = useUiStore((s) => s.shareCopied);
   const [asking, setAsking] = useState(false);
+  const takesTaps = useTakesTaps();
   if (!game) return null;
   const revealed = day !== null && day.revealed_at !== null;
   const missed = game.words.filter((word) => !found.includes(word));
   return (
-    <div className="space-y-2.5 pb-2" style={{ color: 'var(--color-text-primary)' }}>
+    <div
+      className="space-y-2.5 pb-2"
+      style={{
+        color: 'var(--color-text-primary)',
+        pointerEvents: takesTaps ? undefined : 'none',
+      }}
+      data-testid="quick-result"
+    >
       <div className="pt-5 pb-2 text-center" role="status">
         <p className="m-0 text-base font-semibold">
           {isReplay && 'Harjoitus: '}
