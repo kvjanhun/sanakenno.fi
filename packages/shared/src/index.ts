@@ -49,7 +49,13 @@ export {
   QUICK_GAME_MAX_WORDS,
   QUICK_GAME_MIN_WORDS,
   QUICK_GAME_START_MS,
+  buildQuickShareText,
+  formatClock,
+  mergeQuickDays,
   quickGameExtraMs,
+  quickGameTotalMs,
+  quickRankForScore,
+  type QuickDay,
 } from './quick-game.js';
 export {
   AdminQuickGamePreviewQuerySchema,
@@ -62,10 +68,8 @@ export {
 } from './schemas/quick-game.js';
 export {
   BonusWordsResponseSchema,
-  QuickGameSchema,
   SupporterStatusResponseSchema,
   type BonusWordsResponse,
-  type QuickGame,
   type SupporterStatusResponse,
 } from './schemas/supporter.js';
 export { HealthResponseSchema } from './schemas/health.js';

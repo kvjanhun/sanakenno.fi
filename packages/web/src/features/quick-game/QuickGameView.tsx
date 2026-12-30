@@ -1,96 +1,150 @@
-import { useLayoutEffect, useRef } from 'react';
-import { useMutation } from '@tanstack/react-query';
-import { fetchQuickGame } from '../../api/client.js';
-import { ArrowLeftIcon } from '../gameplay/icons.js';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { GameHeader } from '../gameplay/GameHeader.js';
+import { HexagonIcon } from '../gameplay/icons.js';
+import { SharedModals } from '../gameplay/SharedModals.js';
+import { useMidnightRollover } from '../gameplay/useMidnightRollover.js';
+import { useScrollBoundaryGuard } from '../gameplay/useScrollBoundaryGuard.js';
+import { useUiStore } from '../gameplay/useUiStore.js';
+import { useAuthStore } from '../player-sync/useAuthStore.js';
+import { useForegroundSync } from '../player-sync/useForegroundSync.js';
+import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { QuickGameBoard } from './QuickGameBoard.js';
 import { QuickGameResult } from './QuickGameResult.js';
-import { useQuickGameStore } from './useQuickGameStore.js';
+import { QuickGameStart } from './QuickGameStart.js';
+import { QuickRulesModal } from './QuickRulesModal.js';
+import { DAILY_PATH } from './quick-game-route.js';
+import { useIsAway } from './useQuickClock.js';
+import { useQuickGameQuery } from './useQuickGameQuery.js';
+import { refreshQuickDay, useQuickGameStore } from './useQuickGameStore.js';
+
+const SANAKENNO_LINK = {
+  path: DAILY_PATH,
+  label: 'Sanakenno',
+  line: HexagonIcon,
+  flat: 'full-comb',
+} as const;
 
 /** Pikakenno: five letters against a clock that every found word extends. */
 export function QuickGameView(): React.JSX.Element {
+  const queryClient = useQueryClient();
+  const [viewingDate, setViewingDate] = useState<string | null>(null);
+  const { data, isError, refetch } = useQuickGameQuery(viewingDate);
   const phase = useQuickGameStore((s) => s.phase);
-  const best = useQuickGameStore((s) => s.best);
-  const mountedRef = useRef(false);
-  const { mutate, isPending, isError } = useMutation({
-    mutationFn: fetchQuickGame,
-    networkMode: 'always',
-    retry: false,
-    // An answer that comes after leaving the view starts nothing
-    onSuccess: (game) => {
-      if (mountedRef.current) useQuickGameStore.getState().start(game);
-    },
-  });
+  const game = useQuickGameStore((s) => s.game);
+  const justFinished = useQuickGameStore((s) => s.justFinished);
+  const controlLayout = useDisplaySettingsStore((s) => s.controlLayout);
+  const showRules = useUiStore((s) => s.showRules);
+  const modalOpen = useUiStore(
+    (s) =>
+      s.showRules ||
+      s.showArchive ||
+      s.showStats ||
+      s.showSettings ||
+      s.showVersionHistory ||
+      s.showAuth,
+  );
+  const away = useIsAway();
 
-  // In a layout effect, so that it always runs before the first press of the button
+  // The two games share these, and nothing of the daily board belongs here
   useLayoutEffect(() => {
-    mountedRef.current = true;
-    useQuickGameStore.getState().reset();
+    useUiStore.getState().resetUi();
+    document.title = 'Pikakenno';
     return () => {
-      mountedRef.current = false;
+      document.title = 'Sanakenno';
       useQuickGameStore.getState().reset();
+      useUiStore.getState().resetUi();
     };
   }, []);
 
+  useEffect(() => {
+    void useAuthStore.getState().initialize();
+  }, []);
+  useForegroundSync();
+
+  // At midnight a game that is being played, or its result, stays until the player goes on
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const isHeld = viewingDate === loadedFor && (phase === 'playing' || justFinished);
+  const hasOther = data !== undefined && data.date !== game?.date;
+  useEffect(() => {
+    if (!data || !hasOther || isHeld) return;
+    useQuickGameStore.getState().load(data);
+    setLoadedFor(viewingDate);
+  }, [data, hasOther, isHeld, viewingDate]);
+
+  // Progress can be deleted or merged in the settings
+  useEffect(() => {
+    if (!modalOpen) refreshQuickDay();
+  }, [modalOpen]);
+
+  useMidnightRollover(() => {
+    void queryClient.invalidateQueries({ queryKey: ['quick-game'] });
+  });
+
+  const scrollRef = useRef<HTMLElement | null>(null);
+  useScrollBoundaryGuard(scrollRef);
+
+  const onScreen = game !== null && (isHeld || game.date === data?.date);
   return (
     <div
-      className="fixed inset-0 overflow-y-auto"
+      className="fixed inset-0 overflow-hidden"
       style={{ backgroundColor: 'var(--color-bg-primary)', color: 'var(--color-text-primary)' }}
     >
-      <header
-        className="sticky top-0 z-10 border-b"
-        style={{
-          backgroundColor: 'var(--color-bg-primary)',
-          borderColor: 'var(--color-border)',
-          paddingTop: 'env(safe-area-inset-top)',
-        }}
+      <GameHeader
+        gameLink={SANAKENNO_LINK}
+        viewingDate={viewingDate}
+        onBackToToday={() => setViewingDate(null)}
+        number={onScreen ? game.number : undefined}
       >
-        <div className="relative mx-auto flex h-12 w-full max-w-[440px] items-center justify-center">
-          <a
-            href="#/"
-            aria-label="Takaisin päivän kennoon"
-            className="absolute left-1 flex h-10 w-10 items-center justify-center rounded-lg"
-            style={{ color: 'var(--color-link)' }}
-          >
-            <ArrowLeftIcon />
-          </a>
-          <h1 className="m-0 text-lg font-semibold">Pikakenno</h1>
-        </div>
-      </header>
+        Pikakenno
+      </GameHeader>
+
+      {showRules && (
+        <QuickRulesModal show onClose={() => useUiStore.getState().setShowRules(false)} />
+      )}
+      <SharedModals />
 
       <main
-        className="mx-auto w-full max-w-[440px] px-3.5 sm:px-4"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1rem)' }}
+        ref={scrollRef}
+        data-game-scroll
+        data-keys={controlLayout}
+        className="absolute left-0 right-0 bottom-0 z-10 overflow-y-auto overscroll-contain game-scroll-surface"
+        style={{
+          top: 'calc(env(safe-area-inset-top) + 3rem)',
+          backgroundColor: 'var(--color-bg-primary)',
+        }}
       >
-        {phase === 'playing' && <QuickGameBoard />}
-        {phase === 'over' && <QuickGameResult />}
-        {phase === 'start' && (
-          <div className="space-y-3 py-8 text-center">
-            <p className="m-0 text-lg font-semibold">Viisi kirjainta ja minuutti aikaa.</p>
-            <p className="m-0 text-sm">
-              Jokainen löydetty sana antaa 5 sekuntia lisää, ja kaikki kirjaimet käyttävä sana 15
-              sekuntia. Sanassa on vähintään neljä kirjainta, ja keskimmäinen on aina mukana.
-            </p>
-            {best > 0 && <p className="m-0 text-sm font-bold">Ennätyksesi on {best} p</p>}
-          </div>
-        )}
-        {phase !== 'playing' && (
-          <div className="text-center">
-            {isError && (
-              <p role="alert" className="mb-3 text-sm" style={{ color: 'var(--color-error)' }}>
-                Pelin haku epäonnistui. Tarkista verkkoyhteys ja yritä uudelleen.
+        <div
+          className="w-full max-w-[440px] mx-auto px-3.5 sm:px-4 pt-1"
+          style={{
+            touchAction: 'manipulation',
+            paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.5rem)',
+          }}
+        >
+          {!onScreen && !isError && <p className="py-16 text-center">Ladataan...</p>}
+          {!onScreen && isError && (
+            <div className="py-16 text-center" role="alert">
+              <p className="mb-4 text-base" style={{ color: 'var(--color-error)' }}>
+                Lataus epäonnistui.
               </p>
-            )}
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => mutate()}
-              className="h-11 cursor-pointer rounded-xl border-none px-8 font-semibold disabled:opacity-60"
-              style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
-            >
-              {phase === 'over' ? 'Pelaa uudestaan' : 'Aloita'}
-            </button>
-          </div>
-        )}
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="cursor-pointer rounded-lg border-none px-4 py-2 font-semibold"
+                style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
+              >
+                Yritä uudelleen
+              </button>
+            </div>
+          )}
+          {onScreen && phase === 'start' && <QuickGameStart />}
+          {onScreen && phase === 'playing' && <QuickGameBoard paused={away || modalOpen} />}
+          {onScreen && phase === 'over' && (
+            <QuickGameResult
+              onNext={hasOther ? () => useQuickGameStore.getState().load(data) : undefined}
+            />
+          )}
+        </div>
       </main>
     </div>
   );

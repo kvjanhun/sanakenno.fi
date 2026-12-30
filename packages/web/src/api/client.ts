@@ -4,6 +4,7 @@ import {
   AUTH_TOKEN_STORAGE_KEY,
   type AchievementPayload,
   type BonusWordsResponse,
+  type DailyQuickGame,
   type DeviceKeyResponse,
   type FailedGuessPayload,
   type PlayerAuthInitResponse,
@@ -11,7 +12,6 @@ import {
   type PlayerMeResponse,
   type PlayerPreferences,
   type PlayerStats,
-  type QuickGame,
   type SupporterStatusResponse,
   type SyncPayload,
   type SyncProgressPayload,
@@ -85,9 +85,10 @@ export async function fetchBonusWords(puzzleNumber: number): Promise<BonusWordsR
   );
 }
 
-export async function fetchQuickGame(): Promise<QuickGame> {
-  return unwrapJson<QuickGame>(
-    await apiClient.api.supporter['quick-game'].$get(),
+/** The Pikakenno of today, or of an earlier date. */
+export async function fetchQuickGame(date: string | null): Promise<DailyQuickGame> {
+  return unwrapJson<DailyQuickGame>(
+    await apiClient.api['quick-game'].$get({ query: date ? { date } : {} }),
     'Pelin haku epäonnistui',
   );
 }

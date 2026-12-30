@@ -50,6 +50,7 @@ import {
   UserRoundPen,
   WifiOff,
   X,
+  Zap,
 } from 'lucide-react';
 import androidHead from '../../assets/android-head.svg';
 
@@ -339,4 +340,8 @@ export function TrashIcon(props: IconProps): React.JSX.Element {
 
 export function UnlinkIcon(props: IconProps): React.JSX.Element {
   return <Unlink size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function ZapIcon(props: IconProps): React.JSX.Element {
+  return <Zap size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
 }

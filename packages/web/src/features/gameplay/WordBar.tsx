@@ -69,7 +69,10 @@ export function WordBar({
 export function InlineShareButton({
   onShare,
   shareCopied,
-}: Pick<GameControlsProps, 'onShare' | 'shareCopied'>): React.JSX.Element {
+}: {
+  onShare: () => void;
+  shareCopied: boolean;
+}): React.JSX.Element {
   const ref = usePreventTouch<HTMLButtonElement>();
   const press = usePressAction({ onAction: onShare });
   return (

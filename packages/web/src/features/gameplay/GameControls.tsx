@@ -7,15 +7,14 @@ export interface GameControlsProps {
   onDelete: () => void;
   onClear: () => void;
   onShuffle: () => void;
-  onShare: () => void;
-  shareCopied: boolean;
+  /** Left out when there is nothing to share yet, and then there is no share key. */
+  onShare?: () => void;
+  shareCopied?: boolean;
   onSubmit: () => void;
   disabled?: boolean;
 }
 
-type ShareProps = 'onShare' | 'shareCopied';
-
-/** The keys in a row below the honeycomb ("Kennon alla"). Without `onShare` there is no share key. */
+/** The keys in a row below the honeycomb ("Kennon alla"). */
 export function GameControls({
   onDelete,
   onClear,
@@ -24,8 +23,7 @@ export function GameControls({
   shareCopied = false,
   onSubmit,
   disabled = false,
-}: Omit<GameControlsProps, ShareProps> &
-  Partial<Pick<GameControlsProps, ShareProps>>): React.JSX.Element {
+}: GameControlsProps): React.JSX.Element {
   const ref = usePreventTouch<HTMLDivElement>();
   return (
     <div

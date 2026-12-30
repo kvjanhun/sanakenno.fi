@@ -7,7 +7,11 @@ import type { Kysely } from 'kysely';
 import { createApp } from './app.js';
 import type { DbEngine } from './db/connection.js';
 import type { Database } from './db/schema.js';
+import { isQuickGameOpen } from './features/quick-game/quick-game-access.js';
 import { extractRequestHost } from './lib/request-host.js';
+
+/** Addresses of Pikakenno. The rest of the app is at `/`. */
+const QUICK_GAME_PATHS = ['/pikakenno', '/pika'];
 
 export const CANONICAL_ORIGIN = 'https://sanakenno.fi';
 
@@ -91,7 +95,10 @@ export function createEdgeMiddleware(
 
     if (
       c.res.status < 500 &&
-      (c.req.path === '/sw.js' || c.req.path === '/' || c.req.path === '/index.html')
+      (c.req.path === '/sw.js' ||
+        c.req.path === '/' ||
+        c.req.path === '/index.html' ||
+        QUICK_GAME_PATHS.includes(c.req.path))
     ) {
       c.header('Cache-Control', 'no-cache');
     } else if (c.req.path.startsWith('/assets/') && c.res.status >= 200 && c.res.status < 300) {
@@ -231,6 +238,17 @@ export function createServerApp(
       app.on('GET', ['/', '/index.html'], (c) => {
         c.header('Cache-Control', 'no-cache');
         return c.html(indexHtml);
+      });
+      const quickGameHtml = indexHtml
+        .replace('<title>Sanakenno</title>', '<title>Pikakenno</title>')
+        .replace(
+          'property="og:title" content="Sanakenno"',
+          'property="og:title" content="Pikakenno"',
+        )
+        .replace('content="https://sanakenno.fi"', 'content="https://sanakenno.fi/pikakenno"');
+      app.on('GET', QUICK_GAME_PATHS, (c) => {
+        c.header('Cache-Control', 'no-cache');
+        return isQuickGameOpen() ? c.html(quickGameHtml) : c.redirect('/', 302);
       });
       app.get('/connect', (c) => {
         c.header('Cache-Control', 'no-store');

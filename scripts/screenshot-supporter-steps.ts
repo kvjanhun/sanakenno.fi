@@ -22,10 +22,10 @@ export function supporterSteps(action: string): TargetEvalStep[] {
   }
 
   const play = `
-    document.querySelector('main button').click();
+    document.querySelector('[data-testid="quick-start"] button').click();
     await waitFor('[role="timer"]');
     const { useQuickGameStore } = await import('/src/features/quick-game/useQuickGameStore.ts');
-    for (const word of useQuickGameStore.getState().game.words.slice(0, 9)) {
+    for (const word of useQuickGameStore.getState().game.words.filter((w, i) => i % 3 === 0).slice(0, 9)) {
       useQuickGameStore.setState({ typed: word });
       useQuickGameStore.getState().submit();
     }`;
@@ -38,8 +38,8 @@ export function supporterSteps(action: string): TargetEvalStep[] {
             await new Promise((r) => setTimeout(r, 100));
           }
         };
-        window.location.hash = '#/pika';
-        await waitFor('a[aria-label="Takaisin päivän kennoon"]');
+        (await import('/src/features/quick-game/quick-game-route.ts')).openPath('/pikakenno');
+        await waitFor('[data-testid="quick-start"]');
         ${action.includes('start') ? '' : play}
         ${action.includes('result') ? finish : ''}
       })()`,

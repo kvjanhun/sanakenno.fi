@@ -1,46 +1,23 @@
-import { useEffect, useState } from 'react';
-import { GameControls } from '../gameplay/GameControls.js';
-import { Honeycomb } from '../gameplay/Honeycomb.js';
-import { MessageBar } from '../gameplay/MessageBar.js';
-import { useGameTimer } from '../gameplay/useGameTimer.js';
+import { useMemo } from 'react';
+import { FoundWords } from '../gameplay/FoundWords.js';
+import { PlayAreaLayout } from '../gameplay/PlayArea.js';
 import { useKeyboard } from '../gameplay/useKeyboard.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
-import { WordInput } from '../gameplay/WordInput.js';
-import { usePaletteStore } from '../theme/usePaletteStore.js';
-import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
+import { QuickGameClock } from './QuickGameClock.js';
+import { useQuickClock } from './useQuickClock.js';
 import { useQuickGameStore } from './useQuickGameStore.js';
 
-const TICK_MS = 100;
-/** The clock turns red when this much time is left. */
-const HURRY_SECONDS = 10;
-
-/** The game on the clock. Mounted for one game at a time, which starts the clock. */
-export function QuickGameBoard(): React.JSX.Element | null {
+/** The game on the clock. While `paused` the time stands still and the letters are covered. */
+export function QuickGameBoard({ paused }: { paused: boolean }): React.JSX.Element | null {
   const game = useQuickGameStore((s) => s.game);
   const outerLetters = useQuickGameStore((s) => s.outerLetters);
   const typed = useQuickGameStore((s) => s.typed);
   const found = useQuickGameStore((s) => s.found);
-  const score = useQuickGameStore((s) => s.score);
-  const totalMs = useQuickGameStore((s) => s.totalMs);
-  const { message, messageType, secondaryMessage, secondaryType, wordShake, pressedHexIndex } =
-    useUiStore();
-  const themeId = usePaletteStore((s) => s.themeId);
-  const scheme = useThemePreferenceStore((s) => s.resolvedScheme);
-
-  const timer = useGameTimer(undefined, 0);
-  const [elapsedMs, setElapsedMs] = useState(0);
-  useEffect(() => {
-    timer.restore(0);
-    const id = window.setInterval(() => {
-      const elapsed = timer.getElapsedMs();
-      setElapsedMs(elapsed);
-      const state = useQuickGameStore.getState();
-      if (elapsed >= state.totalMs) state.finish();
-    }, TICK_MS);
-    return () => window.clearInterval(id);
-  }, [timer]);
-
+  const canRecall = useQuickGameStore((s) => s.lastSubmitted !== null);
+  const lastResubmittedWord = useUiStore((s) => s.lastResubmittedWord);
   const store = useQuickGameStore.getState();
+
+  useQuickClock(!paused);
   useKeyboard({
     onLetter: store.addLetter,
     onBackspace: store.deleteLetter,
@@ -48,70 +25,67 @@ export function QuickGameBoard(): React.JSX.Element | null {
     onShuffle: store.shuffle,
     onEnter: store.submit,
     onEscape: store.clearWord,
-    enabled: true,
+    enabled: !paused,
   });
 
+  const allLetters = useMemo(() => new Set(game?.letters), [game]);
+  const customWords = useMemo(() => new Set(game?.custom_words), [game]);
+  const recentWords = useMemo(() => [...found].reverse(), [found]);
+
   if (!game) return null;
-  const seconds = Math.ceil(Math.max(0, totalMs - elapsedMs) / 1000);
   return (
     <>
-      <div className="flex items-baseline justify-between pt-2 mb-3">
-        <span
-          role="timer"
-          aria-label="Aikaa jäljellä"
-          className="text-4xl font-bold tabular-nums"
-          style={{
-            color: seconds <= HURRY_SECONDS ? 'var(--color-error)' : 'var(--color-text-primary)',
-          }}
+      <div
+        className="sticky top-0 z-20 py-1 mb-2"
+        style={{ backgroundColor: 'var(--color-bg-primary)' }}
+      >
+        <QuickGameClock />
+      </div>
+      <div className="relative">
+        <div
+          style={{ visibility: paused ? 'hidden' : undefined }}
+          aria-hidden={paused}
+          data-testid="quick-play-area"
         >
-          {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
-        </span>
-        <span className="text-xl font-bold tabular-nums" data-testid="quick-score">
-          {score} p
-        </span>
+          <PlayAreaLayout
+            center={game.center}
+            outerLetters={outerLetters}
+            allLetters={allLetters}
+            currentWord={typed}
+            canRecall={canRecall}
+            onLetter={store.addLetter}
+            onRecall={store.recallWord}
+            controls={{
+              onDelete: store.deleteLetter,
+              onClear: store.clearWord,
+              onShuffle: store.shuffle,
+              onSubmit: store.submit,
+            }}
+          />
+        </div>
+        {paused && (
+          <div
+            className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-2xl text-center"
+            style={{
+              backgroundColor: 'var(--color-bg-secondary)',
+              color: 'var(--color-text-primary)',
+            }}
+            role="status"
+          >
+            <p className="m-0 text-lg font-bold">Tauko</p>
+            <p className="m-0 text-sm">Kello jatkaa, kun palaat peliin.</p>
+          </div>
+        )}
       </div>
-
-      <div className="mb-2">
-        <WordInput
-          currentWord={typed}
-          center={game.center}
-          allLetters={new Set(game.letters)}
-          shake={wordShake}
-          allFound={false}
+      <div className="min-h-[56px] w-full">
+        <FoundWords
+          foundWords={found}
+          recentWords={recentWords}
+          allLetters={allLetters}
+          lastResubmittedWord={lastResubmittedWord}
+          customWords={customWords}
         />
       </div>
-      <div className="mb-2">
-        <MessageBar
-          message={message}
-          type={messageType}
-          secondaryMessage={secondaryMessage}
-          secondaryType={secondaryType}
-        />
-      </div>
-      <div className="mb-3 flex justify-center">
-        <Honeycomb
-          center={game.center}
-          outerLetters={outerLetters}
-          pressedHexIndex={pressedHexIndex}
-          themeId={themeId}
-          scheme={scheme}
-          onLetterPress={store.addLetter}
-          onHexDown={(index) => useUiStore.getState().setPressedHexIndex(index)}
-          onHexUp={() => useUiStore.getState().setPressedHexIndex(null)}
-        />
-      </div>
-      <GameControls
-        onDelete={store.deleteLetter}
-        onClear={store.clearWord}
-        onShuffle={store.shuffle}
-        onSubmit={store.submit}
-      />
-      <p className="mt-4 text-sm" data-testid="quick-found">
-        <span className="font-bold">
-          {found.length}/{game.words.length} sanaa
-        </span>{' '}
-        {found.join(', ')}
-      </p>
     </>
   );
 }

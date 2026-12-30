@@ -97,7 +97,7 @@ export function SideKeys({
   onClear,
   onShuffle,
   onShare,
-  shareCopied,
+  shareCopied = false,
   onSubmit,
   disabled = false,
   onRecall,
@@ -140,17 +140,19 @@ export function SideKeys({
         onAction={onShuffle}
         disabled={disabled}
       />
-      <div className="absolute" style={{ left: 0, top: 201, width: 48, height: 44 }}>
-        <SideKey
-          label="Jaa"
-          shape="small"
-          Icon={ShareIcon}
-          iconSize={20}
-          style={{ left: 0, top: 0 }}
-          onAction={onShare}
-        />
-        <ShareCopied show={shareCopied} alignLeft />
-      </div>
+      {onShare && (
+        <div className="absolute" style={{ left: 0, top: 201, width: 48, height: 44 }}>
+          <SideKey
+            label="Jaa"
+            shape="small"
+            Icon={ShareIcon}
+            iconSize={20}
+            style={{ left: 0, top: 0 }}
+            onAction={onShare}
+          />
+          <ShareCopied show={shareCopied} alignLeft />
+        </div>
+      )}
       <SideKey
         label="OK"
         shape="hexagon"

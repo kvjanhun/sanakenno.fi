@@ -1,70 +1,151 @@
-import { getCanonicalLemma } from '@sanakenno/shared';
+import {
+  formatClock,
+  getCanonicalLemma,
+  isPangram,
+  quickRankForScore,
+  type DailyQuickGame,
+} from '@sanakenno/shared';
 import { DictionaryWord } from '../gameplay/DictionaryWord.js';
+import { ShareIcon } from '../gameplay/icons.js';
+import { ShareCopied } from '../gameplay/ShareCopied.js';
+import { useUiStore } from '../gameplay/useUiStore.js';
 import { useQuickGameStore } from './useQuickGameStore.js';
 
 function WordSection({
   title,
   words,
-  color,
-  customWords,
+  game,
+  muted = false,
 }: {
   title: string;
   words: string[];
-  color: string;
-  customWords: string[];
+  game: DailyQuickGame;
+  muted?: boolean;
 }): React.JSX.Element | null {
   if (words.length === 0) return null;
   return (
-    <section className="mb-4" aria-label={title}>
-      <h2 className="mb-1 text-sm font-bold">{title}</h2>
+    <section
+      className="rounded-xl p-3"
+      style={{ backgroundColor: 'var(--color-bg-secondary)' }}
+      aria-label={title}
+    >
+      <h2 className="m-0 mb-1.5 text-sm font-bold">{title}</h2>
       <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-sm">
-        {words.map((word) => (
-          <li key={word}>
-            <DictionaryWord
-              word={word}
-              hasEntry={!customWords.includes(word)}
-              linkClassName="hover:underline"
-              style={{ color }}
-            >
-              {getCanonicalLemma(word)}
-            </DictionaryWord>
-          </li>
-        ))}
+        {words.map((word) => {
+          const pangram = isPangram(word, game.letters);
+          return (
+            <li key={word}>
+              <DictionaryWord
+                word={word}
+                hasEntry={!game.custom_words.includes(word)}
+                linkClassName="hover:underline"
+                style={{
+                  color: pangram
+                    ? 'var(--color-on-found-pangram)'
+                    : muted
+                      ? 'var(--color-text-secondary)'
+                      : 'var(--color-text-primary)',
+                  fontWeight: pangram ? 700 : 400,
+                }}
+              >
+                {getCanonicalLemma(word)}
+              </DictionaryWord>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
 }
 
-/** The score, and the found and missed words of the finished game. */
-export function QuickGameResult(): React.JSX.Element | null {
-  const { game, found, score, best, isRecord } = useQuickGameStore();
+function Figure({ value, label }: { value: string; label: string }): React.JSX.Element {
+  return (
+    <div
+      className="flex-1 rounded-xl px-2 py-2.5 text-center"
+      style={{ backgroundColor: 'var(--color-bg-secondary)' }}
+    >
+      <p className="m-0 text-lg font-bold tabular-nums leading-tight">{value}</p>
+      <p className="m-0 text-xs">{label}</p>
+    </div>
+  );
+}
+
+/** The result of the try on screen, its words, and sharing the first try of the day. */
+export function QuickGameResult({
+  onNext,
+}: {
+  /** Opens the new day's game when one has arrived while this result is on screen. */
+  onNext?: () => void;
+}): React.JSX.Element | null {
+  const { game, day, found, score, elapsedMs, isReplay, start, share } = useQuickGameStore();
+  const shareCopied = useUiStore((s) => s.shareCopied);
   if (!game) return null;
   const missed = game.words.filter((word) => !found.includes(word));
   return (
-    <>
-      <div className="py-6 text-center" role="status">
-        <p className="m-0 text-lg font-semibold">
+    <div className="space-y-2.5 pb-2" style={{ color: 'var(--color-text-primary)' }}>
+      <div className="pt-5 pb-2 text-center" role="status">
+        <p className="m-0 text-base font-semibold">
+          {isReplay && 'Harjoitus: '}
           {missed.length === 0 ? 'Kaikki sanat löydetty!' : 'Aika loppui!'}
         </p>
-        <p className="m-0 text-5xl font-bold tabular-nums" data-testid="quick-score">
-          {score} p
+        <p
+          className="m-0 text-5xl font-bold tabular-nums"
+          style={{ fontFamily: 'var(--font-game)' }}
+          data-testid="quick-score"
+        >
+          {score} p.
         </p>
-        <p className="m-0 mt-1 text-sm">
-          {isRecord ? 'Uusi ennätys!' : `Ennätyksesi on ${best} p`}
+        <p className="m-0 mt-1 text-lg font-bold" style={{ color: 'var(--color-link)' }}>
+          {quickRankForScore(score, game.max_score)}
         </p>
+        {isReplay && day && (
+          <p className="m-0 mt-1 text-sm">Päivän tulos on ensimmäinen yritys: {day.score} p.</p>
+        )}
       </div>
+
+      <div className="flex gap-2">
+        <Figure value={`${found.length}/${game.words.length}`} label="sanaa" />
+        <Figure value={formatClock(Math.round(elapsedMs / 1000))} label="peliaika" />
+        <Figure value={`${score}/${game.max_score}`} label="pistettä" />
+      </div>
+
+      {onNext && (
+        <button
+          type="button"
+          onClick={onNext}
+          className="h-11 w-full cursor-pointer rounded-xl border-none font-semibold"
+          style={{ backgroundColor: 'var(--color-chip)', color: 'var(--color-text-primary)' }}
+        >
+          Avaa uusi Pikakenno
+        </button>
+      )}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => void share()}
+          className="relative flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border-none font-semibold"
+          style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
+        >
+          <ShareIcon size={18} strokeWidth={2.2} />
+          Jaa päivän tulos
+          <ShareCopied show={shareCopied} />
+        </button>
+        <button
+          type="button"
+          onClick={start}
+          className="h-11 flex-1 cursor-pointer rounded-xl border-none font-semibold"
+          style={{ backgroundColor: 'var(--color-chip)', color: 'var(--color-text-primary)' }}
+        >
+          Pelaa uudestaan
+        </button>
+      </div>
+
       <WordSection
-        title={`Löysit ${found.length}/${game.words.length} sanaa`}
+        title="Löysit"
         words={[...found].sort((a, b) => a.localeCompare(b, 'fi'))}
-        color="var(--color-text-primary)"
-        customWords={game.custom_words}
+        game={game}
       />
-      <WordSection
-        title="Jäi löytämättä"
-        words={missed}
-        color="var(--color-text-tertiary)"
-        customWords={game.custom_words}
-      />
-    </>
+      <WordSection title="Jäi löytämättä" words={missed} game={game} muted />
+    </div>
   );
 }

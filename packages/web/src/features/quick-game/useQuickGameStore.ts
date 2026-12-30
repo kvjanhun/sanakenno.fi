@@ -1,63 +1,103 @@
 import { create } from 'zustand';
 import {
+  buildQuickShareText,
+  getHelsinkiDateString,
   isPangram,
   MIN_WORD_LENGTH,
   normalizeWord,
   QUICK_GAME_START_MS,
   quickGameExtraMs,
+  quickGameTotalMs,
+  recalcScore,
   scoreWord,
-  type QuickGame,
+  type DailyQuickGame,
+  type QuickDay,
 } from '@sanakenno/shared';
-import { loadFromStorage, saveToStorage } from '../gameplay/storage.js';
+import { readClearMarker } from '../gameplay/clear-marker.js';
+import { watchOtherTabs } from '../gameplay/other-tabs.js';
+import { shareText } from '../gameplay/storage.js';
 import { fisherYatesShuffle } from '../gameplay/useGameStore.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
+import { quickDayKey, readQuickDay, saveQuickDay } from './quick-storage.js';
 
-const BEST_SCORE_KEY = 'sanakenno_quick_best';
 const MAX_TYPED_LETTERS = 30;
+/** A longer pause between two ticks means that the device slept, so it is not play time. */
+const MAX_TICK_MS = 2_000;
 
 export interface QuickGameState {
   phase: 'start' | 'playing' | 'over';
-  game: QuickGame | null;
+  game: DailyQuickGame | null;
+  /** The first try of the day, or null before it has begun. */
+  day: QuickDay | null;
+  /** Whether the game on screen is played again for fun, which is never saved. */
+  isReplay: boolean;
+  /** Whether the game on screen ended here, so that its result stays when the day changes. */
+  justFinished: boolean;
   outerLetters: string[];
   typed: string;
-  /** Found words, the latest first. */
+  lastSubmitted: string | null;
+  /** Found words in the order they were found. */
   found: string[];
   score: number;
-  /** All the time of this game: the first minute and what the found words have added. */
-  totalMs: number;
-  best: number;
-  isRecord: boolean;
-  start: (game: QuickGame) => void;
+  elapsedMs: number;
+  /** Whole seconds left, updated once a second. */
+  remainingSeconds: number;
+  /** Put a day on screen, as its first try was left. */
+  load: (game: DailyQuickGame) => void;
+  /** Start or continue the first try, or play a finished day again. */
+  start: () => void;
+  /** Add time played. */
+  tick: (ms: number) => void;
   finish: () => void;
-  /** Back to the start view, with the best score that is stored now. */
   reset: () => void;
   addLetter: (letter: string) => void;
   deleteLetter: () => void;
   clearWord: () => void;
+  recallWord: () => void;
   shuffle: () => void;
   submit: () => void;
+  /** Share the first try, whatever is on screen. */
+  share: () => Promise<void>;
 }
 
-const readBest = () => Number(loadFromStorage<number>(BEST_SCORE_KEY)) || 0;
+const secondsLeft = (found: string[], letters: string[], elapsedMs: number) =>
+  Math.ceil(Math.max(0, quickGameTotalMs(found, letters) - elapsedMs) / 1000);
 
-const freshGame = () => ({
+const EMPTY_TRY = {
   typed: '',
-  found: [],
+  lastSubmitted: null,
+  found: [] as string[],
   score: 0,
-  totalMs: QUICK_GAME_START_MS,
-  isRecord: false,
-});
+  elapsedMs: 0,
+  remainingSeconds: QUICK_GAME_START_MS / 1000,
+};
 
-/** Pikakenno has a state of its own, so it never touches the board or the statistics. */
+/** A stored try for the screen, with only the words that the game has. */
+function tryFromDay(game: DailyQuickGame, day: QuickDay | null) {
+  const found = day ? [...new Set(day.found)].filter((word) => game.words.includes(word)) : [];
+  const elapsedMs = day?.elapsed_ms ?? 0;
+  return {
+    ...EMPTY_TRY,
+    day,
+    found,
+    score: recalcScore(found, game.letters),
+    elapsedMs,
+    remainingSeconds: secondsLeft(found, game.letters, elapsedMs),
+  };
+}
+
+/** The clear marker when the try on screen was read. Another value means that it was deleted. */
+let marker: string | null = null;
+
 export const useQuickGameStore = create<QuickGameState>()((set, get) => {
-  const reject = (msg: string, type: 'error' | 'notice') => {
+  const reject = (msg: string, type: 'error' | 'notice', refound: string | null = null) => {
     const ui = useUiStore.getState();
     ui.showToast(msg, type, 1500, '', 'ok', () => {
       if (!useUiStore.getState().wordRejected) return;
       useUiStore.getState().clearWordRejection();
       set({ typed: '' });
     });
-    ui.triggerWordShake();
+    ui.triggerWordShake(refound);
   };
   /** The next key after a rejected word starts a new one. Returns whether that happened. */
   const dropRejected = () => {
@@ -72,38 +112,119 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     dropRejected();
     useUiStore.getState().setPressedHexIndex(null);
   };
+  const readTry = (game: DailyQuickGame) => tryFromDay(game, readQuickDay(game.date));
+  /** Save the first try as it is now. */
+  const save = (finishedAt: number | null = null) => {
+    const { game, day, isReplay, found, score, elapsedMs } = get();
+    if (!game || !day || isReplay || readClearMarker() !== marker) return;
+    const stored = readQuickDay(game.date);
+    // Another tab has played further, so the try goes on from there, even if it ended here
+    if (stored && stored.finished_at === null && stored.elapsed_ms > Math.round(elapsedMs)) {
+      set({ ...readTry(game), phase: 'playing', justFinished: false });
+      return;
+    }
+    const saved = saveQuickDay({
+      ...day,
+      found,
+      score,
+      elapsed_ms: Math.round(elapsedMs),
+      finished_at: finishedAt,
+    });
+    set({ day: saved });
+    // Another tab has already finished the first try of this day
+    if (saved.finished_at !== null && saved.finished_at !== finishedAt) {
+      leaveBoard();
+      set({ ...readTry(game), phase: 'over' });
+    }
+  };
 
   return {
     phase: 'start',
     game: null,
+    day: null,
+    isReplay: false,
+    justFinished: false,
     outerLetters: [],
-    best: readBest(),
-    ...freshGame(),
+    ...EMPTY_TRY,
 
-    start: (game) => {
-      dropRejected();
+    load: (game) => {
+      leaveBoard();
+      marker = readClearMarker();
+      const loaded = readTry(game);
       set({
-        ...freshGame(),
-        phase: 'playing',
+        ...loaded,
         game,
+        phase: loaded.day?.finished_at != null ? 'over' : 'start',
+        isReplay: false,
+        justFinished: false,
         outerLetters: fisherYatesShuffle(game.letters.filter((l) => l !== game.center)),
-        best: readBest(),
       });
     },
 
-    finish: () => {
-      const { phase, score } = get();
-      if (phase !== 'playing') return;
-      const best = readBest();
-      const isRecord = score > best;
-      if (isRecord) saveToStorage(BEST_SCORE_KEY, score);
+    start: () => {
+      const { game } = get();
+      if (!game) return;
       leaveBoard();
-      set({ phase: 'over', typed: '', best: Math.max(best, score), isRecord });
+      marker = readClearMarker();
+      const stored = readTry(game);
+      const isReplay = stored.day?.finished_at != null;
+      if (isReplay) {
+        set({ ...EMPTY_TRY, day: stored.day, isReplay, justFinished: false, phase: 'playing' });
+        return;
+      }
+      const day = stored.day ?? {
+        date: game.date,
+        number: game.number,
+        found: [],
+        score: 0,
+        max_score: game.max_score,
+        word_count: game.words.length,
+        elapsed_ms: 0,
+        played_on: getHelsinkiDateString(),
+        finished_at: null,
+      };
+      set({ ...stored, day, isReplay, justFinished: false, phase: 'playing' });
+      save();
+    },
+
+    tick: (ms) => {
+      const { phase, game, found, elapsedMs, remainingSeconds } = get();
+      if (phase !== 'playing' || !game) return;
+      const total = quickGameTotalMs(found, game.letters);
+      const elapsed = Math.min(total, elapsedMs + Math.min(MAX_TICK_MS, Math.max(0, ms)));
+      const seconds = secondsLeft(found, game.letters, elapsed);
+      set({ elapsedMs: elapsed });
+      if (elapsed >= total) get().finish();
+      else if (seconds !== remainingSeconds) {
+        set({ remainingSeconds: seconds });
+        save();
+      }
+    },
+
+    finish: () => {
+      const { phase, game, found, elapsedMs } = get();
+      if (phase !== 'playing' || !game) return;
+      leaveBoard();
+      set({
+        phase: 'over',
+        justFinished: true,
+        typed: '',
+        remainingSeconds: secondsLeft(found, game.letters, elapsedMs),
+      });
+      save(Date.now());
     },
 
     reset: () => {
+      if (get().phase === 'playing') save();
       leaveBoard();
-      set({ ...freshGame(), phase: 'start', game: null, best: readBest() });
+      set({
+        ...EMPTY_TRY,
+        phase: 'start',
+        game: null,
+        day: null,
+        isReplay: false,
+        justFinished: false,
+      });
     },
 
     addLetter: (letter) => {
@@ -120,14 +241,20 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
       set({ typed: '' });
     },
 
+    recallWord: () => {
+      dropRejected();
+      set((s) => (s.lastSubmitted === null ? s : { typed: s.lastSubmitted }));
+    },
+
     shuffle: () => {
       useUiStore.getState().triggerShuffleSpin();
       set((s) => ({ outerLetters: fisherYatesShuffle(s.outerLetters) }));
     },
 
     submit: () => {
-      const { phase, game, typed, found, score, totalMs } = get();
+      const { phase, game, typed, found, score, elapsedMs } = get();
       if (phase !== 'playing' || !game || typed === '') return;
+      set({ lastSubmitted: typed });
       const word = normalizeWord(typed);
       if (word.length < MIN_WORD_LENGTH) return reject('Liian lyhyt!', 'error');
       if (!word.includes(game.center)) {
@@ -136,10 +263,9 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
       if ([...word].some((letter) => !game.letters.includes(letter))) {
         return reject('Käytä vain annettuja kirjaimia!', 'error');
       }
-      if (found.includes(word)) return reject('Löysit jo tämän!', 'notice');
+      if (found.includes(word)) return reject('Löysit jo tämän!', 'notice', word);
       if (!game.words.includes(word)) return reject('Ei sanakirjassa', 'notice');
 
-      const extraMs = quickGameExtraMs(word, game.letters);
       const points = scoreWord(word, game.letters);
       const pangram = isPangram(word, game.letters);
       const ui = useUiStore.getState();
@@ -148,17 +274,48 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
         `+${points}`,
         'ok',
         1500,
-        `${pangram ? 'Pangrammi! ' : ''}+${extraMs / 1000} s`,
+        `${pangram ? 'Pangrammi! ' : ''}+${quickGameExtraMs(word, game.letters) / 1000} s`,
         pangram ? 'special' : 'ok',
       );
       if (pangram) ui.triggerPangramRipple();
+      const nowFound = [...found, word];
       set({
         typed: '',
-        found: [word, ...found],
+        found: nowFound,
         score: score + points,
-        totalMs: totalMs + extraMs,
+        remainingSeconds: secondsLeft(nowFound, game.letters, elapsedMs),
       });
-      if (found.length + 1 === game.words.length) get().finish();
+      if (nowFound.length === game.words.length) get().finish();
+      else save();
+    },
+
+    share: async () => {
+      const { day } = get();
+      if (day?.finished_at == null) return;
+      if ((await shareText(buildQuickShareText(day))) === 'clipboard') {
+        useUiStore.getState().setShareCopied(true);
+        setTimeout(() => useUiStore.getState().setShareCopied(false), 2000);
+      }
     },
   };
 });
+
+/** Take the stored first try into use again after another tab or a sync has changed it. */
+export function refreshQuickDay(): void {
+  const { game, day, phase, isReplay, elapsedMs } = useQuickGameStore.getState();
+  if (!game) return;
+  const stored = readQuickDay(game.date);
+  if (readClearMarker() === marker) {
+    if (!stored || (phase === 'playing' && isReplay)) return;
+    if (phase === 'playing' && stored.finished_at === null) {
+      if (stored.elapsed_ms > elapsedMs) useQuickGameStore.setState(tryFromDay(game, stored));
+      return;
+    }
+  }
+  if (JSON.stringify(stored) !== JSON.stringify(day)) useQuickGameStore.getState().load(game);
+}
+
+watchOtherTabs(() => {
+  const { game } = useQuickGameStore.getState();
+  return game && quickDayKey(game.date);
+}, refreshQuickDay);

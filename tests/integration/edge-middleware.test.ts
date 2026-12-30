@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createDb } from '../../packages/server/src/db/connection.js';
 import {
   createMaintenanceApp,
@@ -109,6 +109,22 @@ describe('Cloud Run Edge Middleware & Static Serving', () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("base-uri 'self'");
+  });
+
+  it('serves Pikakenno at its two addresses only while it is open', async () => {
+    for (const pathname of ['/pikakenno', '/pika']) {
+      const url = `https://sanakenno.fi${pathname}`;
+      const closed = await app.request(url, { headers: { Host: 'sanakenno.fi' } });
+      expect(closed.status).toBe(302);
+      expect(closed.headers.get('location')).toBe('/');
+
+      vi.stubEnv('QUICK_GAME_OPEN', 'true');
+      const opened = await app.request(url, { headers: { Host: 'sanakenno.fi' } });
+      vi.unstubAllEnvs();
+      expect(opened.status).toBe(200);
+      expect(opened.headers.get('cache-control')).toBe('no-cache');
+      expect(await opened.text()).toContain('<title>Pikakenno</title>');
+    }
   });
 
   it('serves /, /index.html, and /sw.js with Cache-Control: no-cache and /manifest.webmanifest with manifest MIME type', async () => {

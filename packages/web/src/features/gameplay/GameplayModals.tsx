@@ -3,15 +3,11 @@ import type { ThemeId } from '@sanakenno/shared';
 import { ArchiveModal } from '../modals/ArchiveModal.js';
 import { PuzzleWordsModal } from '../modals/PuzzleWordsModal.js';
 import { RulesModal } from '../modals/RulesModal.js';
-import { SettingsModal } from '../modals/SettingsModal.js';
 import { StatsModal } from '../modals/StatsModal.js';
-import { VersionHistoryModal } from '../modals/VersionHistoryModal.js';
 import { ConnectBanner } from '../player-sync/ConnectBanner.js';
-import { SyncModal } from '../player-sync/SyncModal.js';
-import { useAuthStore } from '../player-sync/useAuthStore.js';
-import { QUICK_GAME_HASH } from '../quick-game/quick-game-route.js';
 import { usePaletteStore } from '../theme/usePaletteStore.js';
 import type { CelebrationOverlayType } from './Celebration.js';
+import { SharedModals } from './SharedModals.js';
 import { useGameStore } from './useGameStore.js';
 import { useUiStore } from './useUiStore.js';
 
@@ -22,7 +18,6 @@ export interface RevealPuzzleTarget {
 
 export interface GameplayModalsProps {
   currentPuzzleNumber: number | null;
-  supporterUnlocked?: boolean;
   connectToken: string | null;
   onClearConnectToken: () => void;
   revealPuzzle: RevealPuzzleTarget | null;
@@ -31,7 +26,6 @@ export interface GameplayModalsProps {
 
 export function GameplayModals({
   currentPuzzleNumber,
-  supporterUnlocked = false,
   connectToken,
   onClearConnectToken,
   revealPuzzle,
@@ -40,10 +34,6 @@ export function GameplayModals({
   const showRules = useUiStore((s) => s.showRules);
   const showArchive = useUiStore((s) => s.showArchive);
   const showStats = useUiStore((s) => s.showStats);
-  const showSettings = useUiStore((s) => s.showSettings);
-  const showVersionHistory = useUiStore((s) => s.showVersionHistory);
-  const showAuth = useUiStore((s) => s.showAuth);
-  const sessionCount = useAuthStore((s) => s.sessionCount);
 
   useEffect(() => {
     const previewCelebration = (
@@ -76,49 +66,7 @@ export function GameplayModals({
       {showRules && (
         <RulesModal show={showRules} onClose={() => useUiStore.getState().setShowRules(false)} />
       )}
-      {showSettings && (
-        <SettingsModal
-          show={showSettings}
-          onClose={() => useUiStore.getState().setShowSettings(false)}
-          onOpenSync={() => {
-            useUiStore.getState().setShowSettings(false);
-            useUiStore.getState().setShowAuth(true);
-          }}
-          onOpenVersionHistory={() => {
-            useUiStore.getState().setShowSettings(false);
-            useUiStore.getState().setShowVersionHistory(true);
-          }}
-          onOpenQuickGame={
-            supporterUnlocked
-              ? () => {
-                  useUiStore.getState().setShowSettings(false);
-                  window.location.hash = QUICK_GAME_HASH;
-                }
-              : undefined
-          }
-          sessionCount={sessionCount}
-        />
-      )}
-      {showVersionHistory && (
-        <VersionHistoryModal
-          show={showVersionHistory}
-          onClose={() => useUiStore.getState().setShowVersionHistory(false)}
-          onBack={() => {
-            useUiStore.getState().setShowVersionHistory(false);
-            useUiStore.getState().setShowSettings(true);
-          }}
-        />
-      )}
-      {showAuth && (
-        <SyncModal
-          show={showAuth}
-          onClose={() => useUiStore.getState().setShowAuth(false)}
-          onBack={() => {
-            useUiStore.getState().setShowAuth(false);
-            useUiStore.getState().setShowSettings(true);
-          }}
-        />
-      )}
+      <SharedModals />
       {/* Stays mounted behind the answer list so that going back keeps the selected day. */}
       {(showArchive || revealPuzzle !== null) && (
         <ArchiveModal

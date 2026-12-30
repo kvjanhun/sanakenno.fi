@@ -1,21 +1,31 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PuzzleResponse, QuickGame } from '@sanakenno/shared';
-import { App } from '../../packages/web/src/App.js';
+import {
+  mergeQuickDays,
+  type DailyQuickGame,
+  type PuzzleResponse,
+  type QuickDay,
+} from '@sanakenno/shared';
+import { App, queryClient as queryCache } from '../../packages/web/src/App.js';
 import { hashWord } from '../../packages/web/src/features/gameplay/hash.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
+import { useQuickGameStore } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
+import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
 import { clearAllLocalProgress } from '../../packages/web/src/features/player-sync/sync-local.js';
 
-const GAME: QuickGame = {
+const GAME: DailyQuickGame = {
+  number: 12,
+  date: '2027-01-10',
   center: 'a',
   letters: ['a', 'i', 'k', 'l', 's'],
   words: ['aika', 'kala', 'lasi', 'sakila'],
   custom_words: ['sakila'],
+  max_score: 16,
 };
 const server = vi.hoisted(() => ({
-  unlocked: true,
+  open: true,
   puzzle: null as PuzzleResponse | null,
   telemetry: vi.fn(),
 }));
@@ -35,7 +45,7 @@ vi.mock('../../packages/web/src/api/client.js', async (importOriginal) => ({
       player: { auth: { init: { $post: async () => ({ ok: false, status: 400 }) } } },
     },
   },
-  fetchSupporterStatus: async () => ({ unlocked: server.unlocked }),
+  fetchSupporterStatus: async () => ({ unlocked: false, quick_game: server.open }),
   fetchBonusWords: async () => ({ puzzle_number: 1, word_hashes: [] }),
   fetchQuickGame,
   postAchievement: server.telemetry,
@@ -55,24 +65,34 @@ const startGame = async (button: string) => {
   await screen.findByRole('timer', undefined, SLOW);
 };
 
-describe('Pikakenno (Spec 106)', () => {
+const stored = () =>
+  JSON.parse(
+    window.localStorage.getItem('sanakenno_quick_2027-01-10') ?? 'null',
+  ) as QuickDay | null;
+const open = (path: string) => {
+  window.history.replaceState(null, '', path);
+  return render(<App />);
+};
+
+describe('Pikakenno (Spec 108)', () => {
   beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2027-01-10T10:00:00Z'));
     window.localStorage.clear();
-    window.location.hash = '#/pika';
-    server.unlocked = true;
+    server.open = true;
     server.puzzle = null;
     server.telemetry.mockClear();
     fetchQuickGame.mockReset().mockResolvedValue(GAME);
-    vi.useFakeTimers({ shouldAdvanceTime: true });
   });
   afterEach(() => {
     cleanup();
+    queryCache.clear();
     vi.useRealTimers();
-    window.location.hash = '';
+    window.history.replaceState(null, '', '/');
   });
 
   it('adds points and time for words, and ends with the missed words when time runs out', async () => {
-    render(<App />);
+    open('/pikakenno');
     await startGame('Aloita');
     pass(20_000);
     expect(clock()).toMatch(/^0:(40|39)$/);
@@ -84,22 +104,192 @@ describe('Pikakenno (Spec 106)', () => {
     pass(200);
     expect(clock()).toMatch(/^(1:00|0:59)$/);
     // 1 for four letters, and 6 + 7 for a word with every letter
-    expect(screen.getByTestId('quick-score')).toHaveTextContent('14 p');
+    expect(screen.getByTestId('quick-score')).toHaveTextContent('14 p.');
 
     type('aika');
     expect(screen.getByText('Löysit jo tämän!')).toBeInTheDocument();
     type('kissa');
     expect(screen.getByText('Ei sanakirjassa')).toBeInTheDocument();
-    expect(screen.getByTestId('quick-score')).toHaveTextContent('14 p');
+    expect(screen.queryByRole('button', { name: 'Kaikki' })).toBeNull();
 
     pass(61_000);
     expect(screen.queryByRole('timer')).toBeNull();
     expect(screen.getByText('Aika loppui!')).toBeInTheDocument();
     const missed = within(screen.getByRole('region', { name: 'Jäi löytämättä' }));
     expect(missed.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['kala', 'lasi']);
+    expect(stored()).toMatchObject({
+      number: 12,
+      found: ['aika', 'sakila'],
+      score: 14,
+      elapsed_ms: 80_000,
+      played_on: '2027-01-10',
+    });
+    expect(stored()!.finished_at).toBeGreaterThan(0);
+
+    cleanup();
+    queryCache.clear();
+    open('/pikakenno');
+    expect(await screen.findByText('Aika loppui!', undefined, SLOW)).toBeInTheDocument();
+    expect(screen.getByTestId('quick-score')).toHaveTextContent('14 p.');
+    expect(screen.queryByRole('button', { name: 'Aloita' })).toBeNull();
   });
 
-  it('saves the time of the daily board when it opens, and then leaves the board alone', async () => {
+  it('continues an unfinished try after a reload with the time that was left', async () => {
+    open('/pikakenno');
+    await startGame('Aloita');
+    pass(30_000);
+    type('aika');
+    cleanup();
+    queryCache.clear();
+    pass(600_000);
+
+    open('/pikakenno');
+    expect(await screen.findByText('Pelisi on kesken', undefined, SLOW)).toBeInTheDocument();
+    await startGame('Jatka');
+    expect(clock()).toMatch(/^0:(35|34)$/);
+    expect(screen.getByTestId('quick-score')).toHaveTextContent('1 p.');
+  });
+
+  it('counts and shares only the first try', async () => {
+    const writeText = vi.fn(async () => undefined);
+    vi.stubGlobal(
+      'navigator',
+      Object.assign(Object.create(navigator), { clipboard: { writeText } }),
+    );
+    open('/pikakenno');
+    await startGame('Aloita');
+    type('kala');
+    pass(66_000);
+    const first = stored();
+    expect(first).toMatchObject({ found: ['kala'], score: 1 });
+
+    await startGame('Pelaa uudestaan');
+    expect(screen.getByTestId('quick-score')).toHaveTextContent('0 p.');
+    GAME.words.forEach(type);
+    expect(await screen.findByText('Harjoitus: Kaikki sanat löydetty!')).toBeInTheDocument();
+    expect(screen.getByText('Päivän tulos on ensimmäinen yritys: 1 p.')).toBeInTheDocument();
+    expect(stored()).toEqual(first);
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: /Jaa päivän tulos/ })),
+    );
+    expect(writeText).toHaveBeenCalledWith(
+      'Pikakenno #12\nHyvä alku · 1 p.\n⚡ 1 sana · 1:05\nsanakenno.fi/pikakenno',
+    );
+    vi.unstubAllGlobals();
+
+    act(() => clearAllLocalProgress());
+    expect(stored()).toBeNull();
+  });
+
+  it.each([
+    ['the page is hidden', 'hidden'],
+    ['another window is active', 'blur'],
+    ['a modal is open', 'modal'],
+  ])('stops the clock and covers the letters while %s', async (_, reason) => {
+    open('/pikakenno');
+    await startGame('Aloita');
+    pass(10_000);
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(reason === 'hidden');
+    act(() => {
+      if (reason === 'hidden') document.dispatchEvent(new Event('visibilitychange'));
+      if (reason === 'blur') window.dispatchEvent(new Event('blur'));
+      if (reason === 'modal') useUiStore.getState().setShowRules(true);
+    });
+    expect(screen.getByText('Tauko')).toBeInTheDocument();
+    expect(screen.getByTestId('quick-play-area')).not.toBeVisible();
+    pass(120_000);
+    type('aika');
+    hidden.mockReturnValue(false);
+    act(() => {
+      if (reason === 'hidden') document.dispatchEvent(new Event('visibilitychange'));
+      if (reason === 'blur') window.dispatchEvent(new Event('focus'));
+      if (reason === 'modal') useUiStore.getState().setShowRules(false);
+    });
+    pass(200);
+    expect(screen.queryByText('Tauko')).toBeNull();
+    expect(clock()).toMatch(/^0:(50|49)$/);
+    expect(useQuickGameStore.getState().found).toEqual([]);
+    hidden.mockRestore();
+  });
+
+  it('goes on from the try that another tab has played further', async () => {
+    open('/pikakenno');
+    await startGame('Aloita');
+    pass(5_000);
+    const further = { ...stored()!, found: ['kala'], score: 1, elapsed_ms: 40_000 };
+    window.localStorage.setItem('sanakenno_quick_2027-01-10', JSON.stringify(further));
+    type('aika');
+    pass(1_100);
+    expect(clock()).toMatch(/^0:(24|23)$/);
+    expect(useQuickGameStore.getState().found).toEqual(['kala']);
+    pass(30_000);
+    expect(stored()).toMatchObject({ found: ['kala'], score: 1, elapsed_ms: 65_000 });
+  });
+
+  it('does not write a try back after the progress is deleted in the settings', async () => {
+    open('/pikakenno');
+    await startGame('Aloita');
+    pass(5_000);
+    act(() => useUiStore.getState().setShowSettings(true));
+    act(() => clearAllLocalProgress());
+    act(() => useUiStore.getState().setShowSettings(false));
+    pass(3_000);
+    expect(screen.getByRole('button', { name: 'Aloita' })).toBeInTheDocument();
+    expect(stored()).toBeNull();
+
+    await startGame('Aloita');
+    act(() => clearAllLocalProgress());
+    cleanup();
+    expect(stored()).toBeNull();
+  });
+
+  it('keeps a game and its result on screen past midnight', async () => {
+    vi.setSystemTime(new Date('2027-01-10T21:59:40Z'));
+    open('/pikakenno');
+    await startGame('Aloita');
+    fetchQuickGame.mockResolvedValue({ ...GAME, number: 13, date: '2027-01-11' });
+    pass(30_000);
+    await waitFor(() => expect(fetchQuickGame).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole('timer')).toBeInTheDocument();
+    pass(31_000);
+    expect(screen.getByText('Aika loppui!')).toBeInTheDocument();
+    expect(stored()).toMatchObject({ number: 12, played_on: '2027-01-10' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Avaa uusi Pikakenno' }, SLOW));
+    expect(screen.getByRole('button', { name: 'Aloita' })).toBeInTheDocument();
+    expect(useQuickGameStore.getState().game?.number).toBe(13);
+  });
+
+  it('releases a letter that is held down when the time runs out', async () => {
+    open('/pikakenno');
+    await startGame('Aloita');
+    fireEvent.pointerDown(screen.getByTestId('hex-cell-k'), { button: 0 });
+    expect(useUiStore.getState().pressedHexIndex).not.toBeNull();
+    pass(61_000);
+    expect(useUiStore.getState().pressedHexIndex).toBeNull();
+  });
+
+  it('has the keys of every layout, without a share key during the game', async () => {
+    open('/pikakenno');
+    await startGame('Aloita');
+    for (const layout of ['below', 'side', 'word'] as const) {
+      act(() => useDisplaySettingsStore.setState({ controlLayout: layout }));
+      for (const letter of 'aika') {
+        fireEvent.pointerDown(screen.getByTestId(`hex-cell-${letter}`), { button: 0 });
+        fireEvent.pointerUp(screen.getByTestId(`hex-cell-${letter}`), { button: 0 });
+      }
+      expect(useQuickGameStore.getState().typed).toBe('aika');
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'OK' }), { button: 0 });
+      expect(useQuickGameStore.getState().typed === '' || useUiStore.getState().wordRejected).toBe(
+        true,
+      );
+      act(() => useQuickGameStore.getState().clearWord());
+      expect(screen.queryByRole('button', { name: 'Jaa' })).toBeNull();
+    }
+    expect(useQuickGameStore.getState().found).toEqual(['aika']);
+    act(() => useDisplaySettingsStore.setState({ controlLayout: 'below' }));
+  });
+
+  it('moves between the games from the top bars, and leaves the daily board alone', async () => {
     server.puzzle = {
       center: 'a',
       letters: ['a', 'i', 'k', 'l', 'n', 'o', 's'],
@@ -116,23 +306,24 @@ describe('Pikakenno (Spec 106)', () => {
       display_number: 9,
       total_puzzles: 10,
     };
-    window.location.hash = '';
-    render(<App />);
+    open('/');
     await screen.findByTestId('hex-cell-o', undefined, SLOW);
     type('sana');
     await waitFor(() => expect(useGameStore.getState().foundWords.size).toBe(1));
     // Less than the interval between the timer's own saves
     pass(9_000);
-    const stored = () =>
+    const board = () =>
       JSON.parse(window.localStorage.getItem('sanakenno_state_9')!) as { elapsedMs: number };
-    expect(stored().elapsedMs).toBeLessThan(5_000);
+    expect(board().elapsedMs).toBeLessThan(5_000);
 
-    window.location.hash = '#/pika';
+    fireEvent.click(screen.getByRole('link', { name: 'Pikakenno' }));
+    expect(window.location.pathname).toBe('/pikakenno');
     await startGame('Aloita');
-    expect(stored().elapsedMs).toBeGreaterThanOrEqual(9_000);
+    expect(document.title).toBe('Pikakenno');
+    expect(board().elapsedMs).toBeGreaterThanOrEqual(9_000);
     const allStorage = () =>
       JSON.stringify(
-        Object.entries(window.localStorage).filter(([key]) => key !== 'sanakenno_quick_best'),
+        Object.entries(window.localStorage).filter(([key]) => !key.startsWith('sanakenno_quick_')),
       );
     const before = allStorage();
     server.telemetry.mockClear();
@@ -147,79 +338,67 @@ describe('Pikakenno (Spec 106)', () => {
     expect(server.telemetry).not.toHaveBeenCalled();
     expect(queueSync).not.toHaveBeenCalled();
     queueSync.mockRestore();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Sanakenno' }));
+    expect(window.location.pathname).toBe('/');
+    expect(document.title).toBe('Sanakenno');
+    expect(await screen.findByTestId('hex-cell-o', undefined, SLOW)).toBeInTheDocument();
   });
 
-  it('releases a letter that is held down when the time runs out', async () => {
-    render(<App />);
-    await startGame('Aloita');
-    fireEvent.pointerDown(screen.getByTestId('hex-cell-k'), { button: 0 });
-    expect(useUiStore.getState().pressedHexIndex).not.toBeNull();
-    pass(61_000);
-    expect(screen.getByText('Aika loppui!')).toBeInTheDocument();
-    expect(useUiStore.getState().pressedHexIndex).toBeNull();
-  });
-
-  it('stops the clock while the page is hidden', async () => {
-    render(<App />);
-    await startGame('Aloita');
-    pass(10_000);
-    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
-    fireEvent(document, new Event('visibilitychange'));
-    pass(120_000);
-    hidden.mockReturnValue(false);
-    fireEvent(document, new Event('visibilitychange'));
-    pass(200);
-    expect(clock()).toMatch(/^0:(50|49)$/);
-    hidden.mockRestore();
-  });
-
-  it('ends when every word is found, and keeps only a better score', async () => {
-    render(<App />);
-    await startGame('Aloita');
-    GAME.words.forEach(type);
-    expect(await screen.findByText('Kaikki sanat löydetty!')).toBeInTheDocument();
-    expect(screen.getByText('Uusi ennätys!')).toBeInTheDocument();
-
-    await startGame('Pelaa uudestaan');
-    expect(screen.getByTestId('quick-score')).toHaveTextContent('0 p');
-    type('kala');
-    pass(66_000);
-    expect(screen.getByText('Ennätyksesi on 16 p')).toBeInTheDocument();
-
-    act(() => clearAllLocalProgress());
-    expect(window.localStorage.getItem('sanakenno_quick_best')).toBeNull();
-  });
-
-  it('tells when a game cannot be fetched and lets the player try again', async () => {
-    fetchQuickGame.mockRejectedValueOnce(new Error('offline'));
-    render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Aloita' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Pelin haku epäonnistui');
-    await startGame('Aloita');
-  });
-
-  it('opens from the settings only for those who have it', async () => {
-    window.location.hash = '';
-    render(<App />);
-    act(() => useUiStore.getState().setShowSettings(true));
-    fireEvent.click(await screen.findByTestId('open-quick-game-button'));
+  it('plays a fetched game offline, and tells when there is none', async () => {
+    fetchQuickGame.mockRejectedValue(new Error('offline'));
+    open('/pikakenno');
+    expect(await screen.findByRole('alert', undefined, SLOW)).toHaveTextContent(
+      'Lataus epäonnistui',
+    );
+    fetchQuickGame.mockResolvedValueOnce(GAME);
+    fireEvent.click(screen.getByRole('button', { name: 'Yritä uudelleen' }));
     expect(await screen.findByRole('button', { name: 'Aloita' })).toBeInTheDocument();
     cleanup();
+    queryCache.clear();
+    open('/pikakenno');
+    await startGame('Aloita');
+  });
+
+  it('opens from the short address, and not at all while it is closed', async () => {
+    open('/pika');
+    expect(await screen.findByRole('button', { name: 'Aloita' }, SLOW)).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/pikakenno');
+    cleanup();
+    queryCache.clear();
 
     window.localStorage.clear();
-    server.unlocked = false;
-    window.location.hash = '#/pika';
-    vi.resetModules();
-    const { App: LockedApp } = await import('../../packages/web/src/App.js');
-    const { useUiStore: lockedUi } =
-      await import('../../packages/web/src/features/gameplay/useUiStore.js');
-    render(<LockedApp />);
-    await waitFor(() =>
-      expect(window.localStorage.getItem('sanakenno_supporter_unlocked')).toBe('false'),
-    );
+    server.open = false;
+    open('/pikakenno');
+    expect(await screen.findByRole('button', { name: 'Peliohjeet' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Aloita' })).toBeNull();
-    act(() => lockedUi.getState().setShowSettings(true));
-    expect(await screen.findByText('Versiohistoria')).toBeInTheDocument();
-    expect(screen.queryByTestId('open-quick-game-button')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Pikakenno' })).toBeNull();
+  });
+});
+
+describe('mergeQuickDays', () => {
+  const day = (over: Partial<QuickDay>): QuickDay => ({
+    date: '2027-01-10',
+    number: 12,
+    found: [],
+    score: 0,
+    max_score: 16,
+    word_count: 4,
+    elapsed_ms: 1000,
+    played_on: '2027-01-10',
+    finished_at: null,
+    ...over,
+  });
+  it.each([
+    ['a finished try over a longer unfinished one', { finished_at: 5 }, { elapsed_ms: 9000 }],
+    [
+      'the try that ended first, even with fewer points',
+      { finished_at: 5 },
+      { finished_at: 6, score: 9 },
+    ],
+    ['the longer of two unfinished tries', { elapsed_ms: 2000 }, { score: 9 }],
+  ])('keeps %s', (_, winner, loser) => {
+    expect(mergeQuickDays(day(winner), day(loser))).toEqual(day(winner));
+    expect(mergeQuickDays(day(loser), day(winner))).toEqual(day(winner));
   });
 });

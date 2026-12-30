@@ -10,11 +10,14 @@ const FADE_WIDTH_PX = 28;
 export interface FoundWordsProps {
   foundWords: string[];
   recentWords: string[];
-  showAll: boolean;
+  showAll?: boolean;
   allLetters: Set<string>;
-  onToggleShowAll: () => void;
+  /** Without it only the row of recent words is shown. */
+  onToggleShowAll?: () => void;
   lastResubmittedWord: string | null;
   customWordHashes?: string[];
+  /** The words without a Kotus entry, when they are known as such. */
+  customWords?: ReadonlySet<string>;
   /** The share key, when the layout of the keys has it here. */
   shareButton?: React.ReactNode;
 }
@@ -22,11 +25,12 @@ export interface FoundWordsProps {
 export function FoundWords({
   foundWords,
   recentWords,
-  showAll,
+  showAll = false,
   allLetters,
   onToggleShowAll,
   lastResubmittedWord,
   customWordHashes,
+  customWords: knownCustomWords,
   shareButton,
 }: FoundWordsProps): React.JSX.Element | null {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -38,7 +42,8 @@ export function FoundWords({
 
   const columns = useMemo(() => toColumns(sorted), [sorted]);
 
-  const customWords = useCustomWords(foundWords, customWordHashes);
+  const hashedCustomWords = useCustomWords(foundWords, customWordHashes);
+  const customWords = knownCustomWords ?? hashedCustomWords;
 
   const count = recentWords.length;
   const latestWord = recentWords[0];
@@ -66,7 +71,6 @@ export function FoundWords({
   }
 
   const countText = foundWords.length === 1 ? 'löydetty sana' : 'löydettyä sanaa';
-  const showToggle = foundWords.length >= 1;
   const collapsed = recentWords;
 
   return (
@@ -87,7 +91,7 @@ export function FoundWords({
         </div>
         <div className="flex items-center gap-2">
           {shareButton}
-          {showToggle && (
+          {onToggleShowAll && (
             <button
               type="button"
               onClick={onToggleShowAll}
