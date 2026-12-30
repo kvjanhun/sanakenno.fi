@@ -138,7 +138,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     expect(missed()).toHaveTextContent('aikakalalasi');
     expect(screen.queryByRole('button', { name: 'Paljasta vastaukset' })).toBeNull();
 
-    await play('Pelaa huviksesi', ...GAME.words);
+    await play('Pelaa harjoitukseksi', ...GAME.words);
     expect(await screen.findByText('Harjoitus: Kaikki sanat löydetty!')).toBeInTheDocument();
     expect(stored()).toEqual(ended);
   });
@@ -147,7 +147,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     await play('Aloita', ...GAME.words);
     expect(await screen.findByText('Kaikki sanat löydetty!')).toBeInTheDocument();
     expect(stored()!.revealed_at).toBe(stored()!.finished_at);
-    expect(screen.getByRole('button', { name: 'Pelaa huviksesi' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pelaa harjoitukseksi' })).toBeInTheDocument();
   });
 
   it('goes on with the same try after a reload', async () => {
@@ -158,7 +158,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     cleanup();
     queryClient.clear();
     render(<App />);
-    expect(await screen.findByText('Pelisi on kesken', undefined, SLOW)).toBeInTheDocument();
+    expect(await screen.findByText('Pelisi jäi kesken.', undefined, SLOW)).toBeInTheDocument();
     await press('Jatka');
     expect(screen.getByRole('timer').textContent).toMatch(/^0:4[45]$/);
     expect(useQuickGameStore.getState().found).toEqual(['aika']);
@@ -217,7 +217,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
       await timeOut();
       expect(screen.getByText('Päivän paras: 13 p. · 2 yritystä')).toBeInTheDocument();
       reveal();
-      await press('Pelaa huviksesi');
+      await press('Pelaa harjoitukseksi');
       expect(useQuickGameStore.getState().isReplay).toBe(true);
     } finally {
       setItem.mockRestore();
@@ -239,7 +239,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
       expect(screen.getByText('Päivän paras: 13 p. · 3 yritystä')).toBeInTheDocument();
       reveal();
       refreshQuickDay();
-      await press('Pelaa huviksesi');
+      await press('Pelaa harjoitukseksi');
       expect(useQuickGameStore.getState().isReplay).toBe(true);
     } finally {
       setItem.mockRestore();
@@ -285,7 +285,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
       elsewhere({ score: 1, found: ['kala'], finished_at: 5, tries: 2 }, theirs);
       window.dispatchEvent(new Event('pagehide'));
       expect(run()).toEqual(theirs);
-      expect(await screen.findByText('Pelisi on kesken')).toBeInTheDocument();
+      expect(await screen.findByText('Pelisi jäi kesken.')).toBeInTheDocument();
     });
 
     it('does not count a run that goes on after the answers were revealed there', async () => {

@@ -120,7 +120,7 @@ export function QuickGameTip({
           className="h-7 shrink-0 cursor-pointer rounded-lg border-none px-2.5 text-xs font-semibold transition-opacity hover:opacity-90 active:scale-95"
           style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
         >
-          Kokeile
+          Pelaa nyt!
         </button>
         <label
           className="inline-flex min-h-[28px] cursor-pointer select-none items-center gap-1.5 text-[11px] leading-tight"

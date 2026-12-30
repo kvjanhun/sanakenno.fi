@@ -126,12 +126,12 @@ export const QUICK_EXTRA_WORDS_ACHIEVEMENT: AchievementDefinition = {
   tiers: makeTiers([3, 15, 50, 125, 300]),
 };
 
-/** Pikakenno's own achievements, which count the best run of each day. */
+/** Pikakenno's own achievements. `evaluateQuickAchievements` says what they count. */
 export const QUICK_ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'quick_streak',
     category: 'Päiväputki',
-    title: 'Pikainen tapa',
+    title: 'Päivittäinen nopea',
     description: 'Pelaa päivän Pikakenno peräkkäisinä päivinä',
     unit: 'päivää',
     tiers: makeTiers([7, 30, 60, 120, 365]),
@@ -139,7 +139,7 @@ export const QUICK_ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'quick_words',
     category: 'Sanat',
-    title: 'Sanaryöppy',
+    title: 'Pikasanailija',
     description: 'Löydä sanoja Pikakennossa',
     unit: 'sanaa',
     tiers: makeTiers([50, 250, 1000, 2500, 5000]),
@@ -150,7 +150,7 @@ export const QUICK_ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     title: 'Täyskäsi',
     description: 'Löydä sanoja, joissa on kaikki viisi kirjainta',
     unit: 'pangrammia',
-    tiers: makeTiers([5, 20, 50, 125, 365]),
+    tiers: makeTiers([5, 25, 50, 125, 625]),
   },
   {
     id: 'quick_full',

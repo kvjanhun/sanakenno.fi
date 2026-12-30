@@ -90,7 +90,7 @@ describe('Achievements of Pikakenno (Spec 112)', () => {
     pass(66_000);
     expect(await screen.findByText('Aika loppui!')).toBeInTheDocument();
     act(() => useQuickGameStore.getState().reveal());
-    await press('Pelaa huviksesi');
+    await press('Pelaa harjoitukseksi');
     GAME.words.forEach(type);
     expect(await screen.findByText('Harjoitus: Kaikki sanat löydetty!')).toBeInTheDocument();
     expect(banner()).toBeNull();

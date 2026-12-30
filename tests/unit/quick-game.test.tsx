@@ -185,7 +185,7 @@ describe('Pikakenno (Spec 108)', () => {
     pass(600_000);
 
     open('/pikakenno');
-    expect(await screen.findByText('Pelisi on kesken', undefined, SLOW)).toBeInTheDocument();
+    expect(await screen.findByText('Pelisi jäi kesken.', undefined, SLOW)).toBeInTheDocument();
     await startGame('Jatka');
     expect(clock()).toMatch(/^0:(35|34)$/);
     expect(screen.getByTestId('quick-score')).toHaveTextContent('1 p.');

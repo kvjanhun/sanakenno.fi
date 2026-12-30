@@ -130,7 +130,7 @@ describe('Tip about Pikakenno (Spec 120)', () => {
 
   it('opens Pikakenno', () => {
     visit();
-    fireEvent.click(screen.getByRole('button', { name: 'Kokeile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pelaa nyt!' }));
     expect(window.location.pathname).toBe('/pikakenno');
   });
 });

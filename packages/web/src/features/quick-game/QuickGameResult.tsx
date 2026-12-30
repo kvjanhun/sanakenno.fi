@@ -170,7 +170,7 @@ export function QuickGameResult({
           className="h-11 flex-1 cursor-pointer rounded-xl border-none font-semibold"
           style={{ backgroundColor: 'var(--color-chip)', color: 'var(--color-text-primary)' }}
         >
-          {revealed ? 'Pelaa huviksesi' : 'Yritä uudestaan'}
+          {revealed ? 'Pelaa harjoitukseksi' : 'Yritä uudestaan'}
         </button>
       </div>
       {!revealed && (
@@ -193,7 +193,7 @@ export function QuickGameResult({
           reveal();
         }}
       >
-        Paljastaminen lukitsee päivän tuloksen. Sen jälkeen voit pelata tätä kennoa vain huviksesi.
+        Paljastaminen lukitsee päivän tuloksen. Sen jälkeen voit pelata tätä kennoa harjoitukseksi.
       </RevealDialog>
 
       {/* Over the word lists, so that it hides neither the result nor the buttons */}

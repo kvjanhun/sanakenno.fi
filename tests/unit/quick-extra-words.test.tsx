@@ -158,7 +158,7 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     await type('alas');
     await pass(61_000);
     act(() => useQuickGameStore.getState().reveal());
-    await press('Pelaa huviksesi');
+    await press('Pelaa harjoitukseksi');
     server.postSyncExtraWords.mockClear();
     expect(extraWords()).toBeNull();
 
@@ -174,7 +174,7 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     expect(server.postSyncExtraWords).not.toHaveBeenCalled();
 
     // The next replay starts from nothing, and the day still has its own
-    await press('Pelaa huviksesi');
+    await press('Pelaa harjoitukseksi');
     expect(extraWords()).toBeNull();
     close();
     window.history.replaceState(null, '', '/pikakenno');
