@@ -109,6 +109,7 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   mob('mobile-quick-start', 'view-quick-start'),
   mob('mobile-quick-game', 'view-quick-game'),
   mob('mobile-quick-result', 'view-quick-result'),
+  mob('mobile-quick-announcement', 'view-quick-announcement'),
   desk('desktop-quick-start', 'view-quick-start'),
   desk('desktop-quick-game', 'view-quick-game'),
   desk('desktop-quick-result', 'view-quick-result'),

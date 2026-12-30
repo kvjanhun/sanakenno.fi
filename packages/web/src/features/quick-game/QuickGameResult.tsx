@@ -5,6 +5,7 @@ import {
   quickRankForScore,
   type DailyQuickGame,
 } from '@sanakenno/shared';
+import { BonusWords } from '../bonus-words/BonusWords.js';
 import { DictionaryWord } from '../gameplay/DictionaryWord.js';
 import { ShareIcon } from '../gameplay/icons.js';
 import { ShareCopied } from '../gameplay/ShareCopied.js';
@@ -77,7 +78,8 @@ export function QuickGameResult({
   /** Opens the new day's game when one has arrived while this result is on screen. */
   onNext?: () => void;
 }): React.JSX.Element | null {
-  const { game, day, found, score, elapsedMs, isReplay, start, share } = useQuickGameStore();
+  const { game, day, found, score, elapsedMs, isReplay, replayExtraWords, start, share } =
+    useQuickGameStore();
   const shareCopied = useUiStore((s) => s.shareCopied);
   if (!game) return null;
   const missed = game.words.filter((word) => !found.includes(word));
@@ -144,6 +146,12 @@ export function QuickGameResult({
         title="Löysit"
         words={[...found].sort((a, b) => a.localeCompare(b, 'fi'))}
         game={game}
+      />
+      <BonusWords
+        number={game.number}
+        game="pikakenno"
+        allLetters={new Set(game.letters)}
+        unsaved={isReplay ? replayExtraWords : undefined}
       />
       <WordSection title="Jäi löytämättä" words={missed} game={game} muted />
     </div>

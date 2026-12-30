@@ -20,6 +20,8 @@ export interface BonusWordsState {
   clear: () => void;
   /** Read the found words again after they have changed in storage. */
   refresh: () => Promise<void>;
+  /** Whether a word is a bonus word of the puzzle on the board. */
+  has: (puzzle: BonusPuzzle, wordHash: string) => boolean;
   submit: (puzzle: BonusPuzzle, word: string, wordHash: string) => BonusResult;
 }
 
@@ -60,9 +62,10 @@ export const useBonusWordsStore = create<BonusWordsState>()((set, get) => ({
     }
   },
 
+  has: (puzzle, wordHash) => isSamePuzzle(get().puzzle, puzzle) && get().hashes.has(wordHash),
+
   submit: (puzzle, word, wordHash) => {
-    const { puzzle: loaded, hashes } = get();
-    if (!isSamePuzzle(loaded, puzzle) || !hashes.has(wordHash)) return 'unknown';
+    if (!get().has(puzzle, wordHash)) return 'unknown';
     const stored = readFoundBonusWords(puzzle);
     if (stored.includes(word)) return 'repeat';
     saveFoundBonusWords(puzzle, [...stored, word]);

@@ -6,6 +6,8 @@ export interface BonusWordsProps {
   number: number;
   game?: ExtraWordsGame;
   allLetters: Set<string>;
+  /** Shown instead of the saved ones, for a replay that saves nothing. */
+  unsaved?: string[];
 }
 
 /** The found bonus words with their own points, below the words of the puzzle. */
@@ -13,9 +15,11 @@ export function BonusWords({
   number,
   game = 'sanakenno',
   allLetters,
+  unsaved,
 }: BonusWordsProps): React.JSX.Element | null {
-  const found = useBonusWordsStore((s) => s.found);
+  const saved = useBonusWordsStore((s) => s.found);
   const loaded = useBonusWordsStore((s) => s.puzzle);
+  const found = unsaved ?? saved;
   if (!isSamePuzzle(loaded, { game, number }) || found.length === 0) return null;
 
   const points = found.reduce((sum, word) => sum + scoreWord(word, allLetters), 0);

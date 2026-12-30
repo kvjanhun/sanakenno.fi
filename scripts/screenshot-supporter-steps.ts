@@ -28,7 +28,21 @@ export function supporterSteps(action: string): TargetEvalStep[] {
     for (const word of useQuickGameStore.getState().game.words.filter((w, i) => i % 3 === 0).slice(0, 9)) {
       useQuickGameStore.setState({ typed: word });
       useQuickGameStore.getState().submit();
-    }`;
+    }
+    // The seed has no extra words, so words that were not found stand in for them
+    const { useBonusWordsStore } = await import('/src/features/bonus-words/useBonusWordsStore.ts');
+    for (let i = 0; i < 40 && !useBonusWordsStore.getState().puzzle; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    useBonusWordsStore.setState({
+      found: useQuickGameStore.getState().game.words.filter((w, i) => i % 3 === 1).slice(0, 3),
+    });`;
+  const announce = `
+    const { achievementUnlocked } = await import('/src/features/gameplay/announcements.ts');
+    const { useUiStore } = await import('/src/features/gameplay/useUiStore.ts');
+    const { QUICK_EXTRA_WORDS_ACHIEVEMENT: achievement } = await import('/@fs/' + '${process.cwd()}/packages/shared/src/achievements.ts');
+    useUiStore.getState().enqueueAnnouncement(achievementUnlocked(achievement, achievement.tiers[0]));
+    useQuickGameStore.setState({ typed: 'kakku' });`;
   const finish = `useQuickGameStore.getState().finish();`;
   return [
     {
@@ -42,6 +56,7 @@ export function supporterSteps(action: string): TargetEvalStep[] {
         await waitFor('[data-testid="quick-start"]');
         ${action.includes('start') ? '' : play}
         ${action.includes('result') ? finish : ''}
+        ${action.includes('announcement') ? announce : ''}
       })()`,
       awaitPromise: true,
       delayAfterMs: 400,

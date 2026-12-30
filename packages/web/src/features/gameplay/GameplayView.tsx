@@ -214,6 +214,7 @@ export function GameplayView(): React.JSX.Element {
 
       <GameplayModals
         currentPuzzleNumber={board?.puzzle_number ?? null}
+        supporterUnlocked={supporterUnlocked}
         connectToken={connectToken}
         onClearConnectToken={() => setConnectToken(null)}
         revealPuzzle={revealPuzzle}

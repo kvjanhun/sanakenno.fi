@@ -114,7 +114,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 107 | [Daily Pikakenno: Calendar & Admin](archive/107-daily-pikakenno-calendar.md) | `shipped` | Give Pikakenno one game per day from a calendar that fills itself, with its own view in the admin, closed in production until launch. |
 | 108 | [The Pikakenno Game View](archive/108-pikakenno-game-view.md) | `shipped` | Make the day's Pikakenno a whole game at `/pikakenno` and `/pika`: shared top bar, keys and settings, a clock that pauses, own rules, and a shareable first try. |
 | 110 | [Extra Words Sync & Achievement](archive/110-extra-words-progress.md) | `shipped` | Sync the extra words a supporter finds between devices and add an achievement for them, locked in production until buying exists. |
-| 113 | [Extra Words in Pikakenno](113-pikakenno-extra-words.md) | `in-progress` | Let supporters find extra words in Pikakenno too, with sync and an achievement of its own, locked in production until buying exists. |
+| 113 | [Extra Words in Pikakenno](archive/113-pikakenno-extra-words.md) | `shipped` | Let supporters find extra words in Pikakenno too, with sync and an achievement of its own, locked in production until buying exists. |
 
 ## Future Ideas
 
