@@ -45,7 +45,11 @@ vi.mock('../../packages/web/src/api/client.js', async (importOriginal) => ({
       player: { auth: { init: { $post: async () => ({ ok: false, status: 400 }) } } },
     },
   },
-  fetchSupporterStatus: async () => ({ unlocked: false, quick_game: server.open }),
+  fetchSupporterStatus: async () => ({
+    unlocked: false,
+    quick_game: server.open,
+    themes_locked: false,
+  }),
   fetchBonusWords: async () => ({ puzzle_number: 1, word_hashes: [] }),
   fetchQuickGame,
   postAchievement: server.telemetry,
@@ -132,6 +136,28 @@ describe('Pikakenno (Spec 108)', () => {
     expect(await screen.findByText('Aika loppui!', undefined, SLOW)).toBeInTheDocument();
     expect(screen.getByTestId('quick-score')).toHaveTextContent('14 p.');
     expect(screen.queryByRole('button', { name: 'Aloita' })).toBeNull();
+  });
+
+  it('has the color of the time left, and gives it up when the view closes (Spec 111)', async () => {
+    const root = document.documentElement;
+    const shares = () =>
+      ['--time-green', '--time-red'].map((name) => parseFloat(root.style.getPropertyValue(name)));
+    open('/pikakenno');
+    await screen.findByRole('button', { name: 'Aloita' }, SLOW);
+    expect(shares()).toEqual([100, 0]);
+    await startGame('Aloita');
+    pass(45_200);
+    expect(shares()[0]).toBe(0);
+    expect(shares()[1]).toBeGreaterThanOrEqual(50);
+    type('sakila'); // 15 seconds more
+    pass(200);
+    expect(shares()[1]).toBeLessThan(10);
+    pass(61_000);
+    expect(screen.getByText('Aika loppui!')).toBeInTheDocument();
+    expect(shares()).toEqual([0, 100]);
+
+    cleanup();
+    expect(root).not.toHaveAttribute('data-time-color');
   });
 
   it('continues an unfinished try after a reload with the time that was left', async () => {

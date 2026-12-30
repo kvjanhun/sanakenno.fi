@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { SupporterStatusResponse } from '@sanakenno/shared';
 import { fetchSupporterStatus } from '../../api/client.js';
 import { loadFromStorage, saveToStorage } from '../gameplay/storage.js';
+import { usePaletteStore } from '../theme/usePaletteStore.js';
 
 /** The last answer of the server, for playing offline. */
 const STATUS_KEY = 'sanakenno_feature_status';
@@ -24,9 +25,10 @@ function useFeatureStatus(): SupporterStatusResponse | null {
       try {
         const status = await fetchSupporterStatus();
         saveToStorage(STATUS_KEY, status);
+        usePaletteStore.getState().setLocked(status.themes_locked === true);
         return status;
       } catch {
-        return readStoredStatus() ?? { unlocked: false, quick_game: false };
+        return readStoredStatus() ?? { unlocked: false, quick_game: false, themes_locked: false };
       }
     },
   });

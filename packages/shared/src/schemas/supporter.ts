@@ -4,6 +4,8 @@ export const SupporterStatusResponseSchema = z.object({
   unlocked: z.boolean(),
   /** Whether Pikakenno, which is free, is open. */
   quick_game: z.boolean(),
+  /** Whether this player sees only the automatic color, and cannot choose one. */
+  themes_locked: z.boolean(),
 });
 
 export type SupporterStatusResponse = z.infer<typeof SupporterStatusResponseSchema>;

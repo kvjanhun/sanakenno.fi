@@ -131,16 +131,19 @@ describe('Supporter bonus words (Spec 105)', () => {
     const status = async (path: string) => (await harness.app.request(path)).status;
     const unlocked = async () => (await harness.app.request('/api/supporter')).json();
 
-    expect(await unlocked()).toEqual({ unlocked: true, quick_game: false });
+    expect(await unlocked()).toEqual({ unlocked: true, quick_game: false, themes_locked: false });
     expect(await status('/api/supporter/bonus-words/2')).toBe(403);
     expect(await status('/api/supporter/bonus-words/99')).toBe(404);
     expect(await status('/api/supporter/bonus-words/1x')).toBe(400);
 
     vi.stubEnv('SUPPORTER_PREVIEW', '');
-    expect(await unlocked()).toEqual({ unlocked: false, quick_game: false });
+    expect(await unlocked()).toEqual({ unlocked: false, quick_game: false, themes_locked: false });
     expect(await status('/api/supporter/bonus-words/1')).toBe(403);
+    // Spec 111: a switch of its own, which never locks out a supporter
+    vi.stubEnv('THEME_LOCK', 'true');
+    expect(await unlocked()).toEqual({ unlocked: false, quick_game: false, themes_locked: true });
     vi.stubEnv('APP_ENV', 'staging');
-    expect(await unlocked()).toEqual({ unlocked: true, quick_game: true });
+    expect(await unlocked()).toEqual({ unlocked: true, quick_game: true, themes_locked: false });
   });
 
   it('migration 0017 keeps earlier decisions and then allows bonus words', async () => {

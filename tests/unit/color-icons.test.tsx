@@ -51,7 +51,7 @@ describe('Color icons (Spec 88)', () => {
     expect(icons).toBeChecked();
     expect(licenses()).toHaveAttribute('data-flat', 'license');
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Tason mukaan' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Pelin mukaan' }));
     fireEvent.click(icons);
     reload();
     expect(icons).not.toBeChecked();

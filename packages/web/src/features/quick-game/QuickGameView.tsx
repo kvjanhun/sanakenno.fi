@@ -8,6 +8,7 @@ import { useScrollBoundaryGuard } from '../gameplay/useScrollBoundaryGuard.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
+import { useTimeColor } from '../theme/time-color.js';
 import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { QuickGameBoard } from './QuickGameBoard.js';
 import { QuickGameResult } from './QuickGameResult.js';
@@ -33,6 +34,7 @@ export function QuickGameView(): React.JSX.Element {
   const phase = useQuickGameStore((s) => s.phase);
   const game = useQuickGameStore((s) => s.game);
   const justFinished = useQuickGameStore((s) => s.justFinished);
+  useTimeColor(useQuickGameStore((s) => s.remainingSeconds));
   const controlLayout = useDisplaySettingsStore((s) => s.controlLayout);
   const showRules = useUiStore((s) => s.showRules);
   const modalOpen = useUiStore(

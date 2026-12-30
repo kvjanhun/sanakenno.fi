@@ -217,7 +217,7 @@ describe('StatsModal Achievements & Streak UI', () => {
     expect(screen.getByText('aamu-uninen')).toBeInTheDocument();
   });
 
-  describe('in "Tason mukaan" (Spec 95)', () => {
+  describe('in "Pelin mukaan" (Spec 95)', () => {
     const initialThemeId = usePaletteStore.getState().themeId;
     afterEach(() =>
       act(() => {

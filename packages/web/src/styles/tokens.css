@@ -409,8 +409,8 @@
 }
 
 /* ------------------------------------------------------------------------ */
-/* moni — "Tason mukaan": the color of the rank on screen (rank-colors.css), */
-/* on grey steps without outlines. Must come AFTER the roles it overrides.  */
+/* moni — "Pelin mukaan": the color of the rank on screen, or of the time in  */
+/* Pikakenno (rank-colors.css), on grey steps without outlines. Must come AFTER the roles it overrides.  */
 /* tests/unit/multi-color-contrast.test.ts guards the pairs.                */
 /* ------------------------------------------------------------------------ */
 [data-palette='moni'] {

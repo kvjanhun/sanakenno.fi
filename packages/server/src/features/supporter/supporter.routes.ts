@@ -11,7 +11,7 @@ import { isWordFormableByPuzzle } from '../puzzle/puzzle-freeze.queries.js';
 import { getPuzzleForSync, getSlotScheduleInfo } from '../puzzle/puzzle.queries.js';
 import { hashWord } from '../puzzle/wordlist.js';
 import { isQuickGameOpen } from '../quick-game/quick-game-access.js';
-import { isSupporterUnlocked } from './supporter-access.js';
+import { areThemesLocked, isSupporterUnlocked } from './supporter-access.js';
 
 /** Mount GET /api/supporter and /api/supporter/bonus-words/:number. */
 export function createSupporterRoutes(db: Kysely<Database>) {
@@ -22,6 +22,7 @@ export function createSupporterRoutes(db: Kysely<Database>) {
         SupporterStatusResponseSchema.parse({
           unlocked: isSupporterUnlocked(),
           quick_game: isQuickGameOpen(),
+          themes_locked: areThemesLocked(),
         }),
         200,
       );

@@ -23,16 +23,18 @@ export interface ColorChoicesProps {
 }
 
 /**
- * The color choices of ThemeSelector and SettingsModal: "Tason mukaan" or "Oma väri", and a swatch
- * for each own color while "Oma väri" is chosen.
+ * The color choices of ThemeSelector and SettingsModal: "Pelin mukaan" or "Oma väri", and a swatch
+ * for each own color while "Oma väri" is chosen. Nothing while choosing is locked.
  */
 export function ColorChoices({
   themeId,
   onSelect,
   itemRole = 'radio',
-}: ColorChoicesProps): React.JSX.Element {
+}: ColorChoicesProps): React.JSX.Element | null {
+  const locked = usePaletteStore((s) => s.locked);
   const ownColor = useDisplaySettingsStore((s) => s.ownColor);
   const byRank = themeId === RANK_THEME_ID;
+  if (locked) return null;
   const groupRole = itemRole === 'radio' ? 'radiogroup' : 'group';
   return (
     <div className="space-y-2">
