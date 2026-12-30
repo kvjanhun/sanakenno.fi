@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DailyQuickGame, QuickDay } from '@sanakenno/shared';
 import { App, queryClient } from '../../packages/web/src/App.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
-import { useQuickGameStore } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
+import {
+  refreshQuickDay,
+  useQuickGameStore,
+} from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
 import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 
 const GAME: DailyQuickGame = {
@@ -186,6 +189,46 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(useQuickGameStore.getState().typed).toBe('');
+  });
+
+  it('remembers the best run, the tries and the reveal when nothing can be stored', async () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    try {
+      await play('Aloita', 'sakila');
+      await timeOut();
+      await play('Yritä uudestaan', 'kala');
+      await timeOut();
+      expect(screen.getByText('Päivän paras: 13 p. · 2 yritystä')).toBeInTheDocument();
+      reveal();
+      await press('Pelaa huviksesi');
+      expect(useQuickGameStore.getState().isReplay).toBe(true);
+    } finally {
+      setItem.mockRestore();
+    }
+  });
+
+  it('keeps a better run and the reveal when the storage fills up after the first try', async () => {
+    await play('Aloita', 'kala');
+    await timeOut();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    try {
+      await play('Yritä uudestaan', 'sakila');
+      await timeOut();
+      refreshQuickDay();
+      await press('Yritä uudestaan');
+      await timeOut();
+      expect(screen.getByText('Päivän paras: 13 p. · 3 yritystä')).toBeInTheDocument();
+      reveal();
+      refreshQuickDay();
+      await press('Pelaa huviksesi');
+      expect(useQuickGameStore.getState().isReplay).toBe(true);
+    } finally {
+      setItem.mockRestore();
+    }
   });
 
   describe('with another tab', () => {

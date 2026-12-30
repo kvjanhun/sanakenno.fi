@@ -6,6 +6,7 @@ import {
   getHelsinkiDateString,
   isPangram,
   isSameQuickDay,
+  mergeQuickDays,
   MIN_WORD_LENGTH,
   newlyReachedTiers,
   normalizeWord,
@@ -122,6 +123,14 @@ const readAchievements = () => evaluateQuickAchievements(computeQuickStats(readA
 /** The clear marker when the day on screen was read. Another value means that it was deleted. */
 let marker: string | null = null;
 
+/** The stored day with what only this page knows, as a full storage may have refused the newest. */
+function readLatestDay(date: string): QuickDay | null {
+  const { game, day } = useQuickGameStore.getState();
+  const stored = readQuickDay(date);
+  const known = game?.date === date && readClearMarker() === marker ? day : null;
+  return stored && known ? mergeQuickDays(known, stored) : (stored ?? known);
+}
+
 export const useQuickGameStore = create<QuickGameState>()((set, get) => {
   const reject = (msg: string, type: 'error' | 'notice', refound: string | null = null) => {
     const ui = useUiStore.getState();
@@ -202,7 +211,9 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
   /** Save the day, send it to the player's other devices and announce new achievements. */
   const saveDay = (day: QuickDay) => {
     const before = readAchievements();
-    const saved = saveQuickDay(day);
+    // The day on screen counts even when the browser refuses to store it
+    const known = get().day;
+    const saved = saveQuickDay(known ? mergeQuickDays(known, day) : day);
     set({ day: saved });
     queueQuickDay(day.date);
     for (const reached of newlyReachedTiers(before, readAchievements())) {
@@ -223,8 +234,8 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
 
     load: (game) => {
       leaveBoard();
+      const day = readLatestDay(game.date);
       marker = readClearMarker();
-      const day = readQuickDay(game.date);
       const run = isRevealed(day) ? null : readQuickRun(game.date);
       const hasResult = run === null && day !== null && day.finished_at !== null;
       set({
@@ -243,8 +254,8 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
       const { game } = get();
       if (!game) return;
       leaveBoard();
+      const day = readLatestDay(game.date);
       marker = readClearMarker();
-      const day = readQuickDay(game.date);
       const isReplay = isRevealed(day);
       const run = isReplay ? null : readQuickRun(game.date);
       set({
@@ -427,18 +438,17 @@ onLeavingPage(() => useQuickGameStore.getState().pause());
 export function refreshQuickDay(): void {
   const { game, day, phase, isReplay, justFinished, load, pause } = useQuickGameStore.getState();
   if (!game) return;
-  const stored = readQuickDay(game.date);
-  if (stored && day ? isSameQuickDay(stored, day) : stored === day) return;
+  const latest = readLatestDay(game.date);
+  if (latest && day ? isSameQuickDay(latest, day) : latest === day) return;
   const wasDeleted = readClearMarker() !== marker;
-  if (!stored && !wasDeleted) return;
   if (wasDeleted || (phase !== 'playing' && !justFinished)) {
     load(game);
     return;
   }
   // The run on screen stays, but one that goes on after the reveal is only for fun
-  const lateRun = phase === 'playing' && !isReplay && isRevealed(stored);
+  const lateRun = phase === 'playing' && !isReplay && isRevealed(latest);
   if (lateRun) clearQuickRun(game.date);
-  useQuickGameStore.setState(lateRun ? { day: stored, isReplay: true } : { day: stored });
+  useQuickGameStore.setState(lateRun ? { day: latest, isReplay: true } : { day: latest });
   // Another tab may have ended the same try
   pause();
 }

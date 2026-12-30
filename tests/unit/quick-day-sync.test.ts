@@ -116,6 +116,29 @@ describe('Syncing the days of Pikakenno (Specs 109 and 115)', () => {
     expect(readQuickDay('2027-01-01')).toBeNull();
   });
 
+  it('sends a day that failed when the connection is back, unless it was deleted', async () => {
+    api.postSyncQuickDay.mockRejectedValueOnce(new Error('offline'));
+    store(day('2027-01-01', { finished_at: 5 }));
+    queueQuickDay('2027-01-01');
+    await flushQuickDays();
+    expect(sent()).toHaveLength(1);
+    window.dispatchEvent(new Event('online'));
+    await vi.waitFor(() => expect(sent()).toHaveLength(2));
+    await flushQuickDays();
+    expect(sent()).toHaveLength(2);
+
+    api.postSyncQuickDay.mockRejectedValueOnce(new Error('offline'));
+    queueQuickDay('2027-01-01');
+    await flushQuickDays();
+    clearAllLocalProgress();
+    const makePlayer = vi.spyOn(useAuthStore.getState(), 'ensurePlayerInitialized');
+    window.dispatchEvent(new Event('online'));
+    await flushQuickDays();
+    expect(sent()).toHaveLength(3);
+    expect(makePlayer).not.toHaveBeenCalled();
+    makePlayer.mockRestore();
+  });
+
   it('sends a try at once when the page is left, and keeps the running one here', async () => {
     const game: DailyQuickGame = {
       number: 1,
