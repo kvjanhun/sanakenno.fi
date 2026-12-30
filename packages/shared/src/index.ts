@@ -63,6 +63,7 @@ export {
   type QuickStats,
 } from './quick-game.js';
 export {
+  AdminQuickGameMovePayloadSchema,
   AdminQuickGamePreviewQuerySchema,
   AdminQuickGameSavePayloadSchema,
   AdminQuickGamesQuerySchema,
@@ -70,6 +71,7 @@ export {
   DailyQuickGameSchema,
   QuickGameDateQuerySchema,
   type AdminQuickGame,
+  type AdminQuickGameMovePayload,
   type AdminQuickStatsDay,
   type DailyQuickGame,
 } from './schemas/quick-game.js';

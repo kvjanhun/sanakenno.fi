@@ -11,10 +11,13 @@ import {
 import { getEpochDate } from '../puzzle/puzzle.queries.js';
 import { computePuzzle, type PuzzleData } from '../puzzle/wordlist.js';
 import { parseComputedPuzzleData } from '../puzzle/wordlist-helpers.js';
-import { drawQuickGame, type QuickGameLetters } from './quick-game-generator.js';
+import { BASE_QUICK_GAMES } from './quick-game-base.js';
+import { drawQuickGame, isSuitable, type QuickGameLetters } from './quick-game-generator.js';
 
 /** How many days ahead the calendar is filled. */
-const DAYS_AHEAD = 30;
+const DAYS_AHEAD = 50;
+/** The most that the admin can ask for. */
+const MAX_DAYS_AHEAD = 60;
 
 export interface QuickGameDay extends QuickGameLetters {
   date: string;
@@ -55,7 +58,13 @@ export async function getMainLettersByDate(
   };
 }
 
-/** Give every day from the last filled one to `lastDate` a game. Returns false if one can't be made. */
+/** Letters of the curated games, which a drawn game leaves for the calendar to use. */
+const baseLetters = BASE_QUICK_GAMES.map((game) => game.letters);
+
+/**
+ * Give every day from the last filled one to `lastDate` a game: the first unused curated one that
+ * suits the day, or a drawn one. Returns false if one can't be made.
+ */
 export async function fillQuickGameCalendar(
   db: Kysely<Database>,
   today: string,
@@ -76,12 +85,11 @@ export async function fillQuickGameCalendar(
     const added: Array<QuickGameLetters & { date: string }> = [];
     let complete = true;
     for (; date <= lastDate; date = addDaysToIsoDate(date, 1)) {
-      const game = drawQuickGame({
-        blockedWords,
-        extraWords,
-        usedLetters,
-        mainLetters: mainLetters(date),
-      });
+      const rules = { blockedWords, extraWords, mainLetters: mainLetters(date), usedLetters };
+      const game =
+        BASE_QUICK_GAMES.find(
+          (base) => !usedLetters.has(base.letters) && isSuitable(base, rules),
+        ) ?? drawQuickGame({ ...rules, usedLetters: new Set([...usedLetters, ...baseLetters]) });
       if (!game) {
         complete = false;
         break;
@@ -165,7 +173,7 @@ export async function listQuickGames(
   const end = addDaysToIsoDate(start, days - 1);
   // At least the usual days ahead, and never without a limit, whatever dates are asked for
   const nearest = addDaysToIsoDate(today, DAYS_AHEAD);
-  const farthest = addDaysToIsoDate(today, DAYS_AHEAD * 2);
+  const farthest = addDaysToIsoDate(today, MAX_DAYS_AHEAD);
   const lastDate = end < nearest ? nearest : end > farthest ? farthest : end;
   await fillQuickGameCalendar(db, today, lastDate);
 
@@ -223,6 +231,52 @@ export async function updateQuickGame(
   return result.numUpdatedRows > 0n;
 }
 
+/**
+ * Send a coming day's game to another coming day. With `swap` the two days trade games, and with
+ * `insert` the days between them move by one. Returns false when either day can't be changed.
+ */
+export async function moveQuickGame(
+  db: Kysely<Database>,
+  today: string,
+  from: string,
+  to: string,
+  mode: 'swap' | 'insert',
+): Promise<boolean> {
+  const [first, last] = from < to ? [from, to] : [to, from];
+  const rows = await db
+    .selectFrom('quick_games')
+    .select(['date', 'letters', 'center'])
+    .where('date', '>=', first)
+    .where('date', '<=', last)
+    .where('date', '>', today)
+    .where('computed_data', 'is', null)
+    .orderBy('date', 'asc')
+    .execute();
+  if (from === to || rows[0]?.date !== first || rows.at(-1)?.date !== last) return false;
+
+  const dates = rows.map((row) => row.date);
+  const games = rows.map(({ letters, center }) => ({ letters, center }));
+  if (mode === 'swap') {
+    [games[0], games[games.length - 1]] = [games.at(-1)!, games[0]!];
+  } else if (from < to) {
+    games.push(games.shift()!);
+  } else {
+    games.unshift(games.pop()!);
+  }
+  await db
+    .insertInto('quick_games')
+    .values(games.map((game, i) => ({ date: dates[i]!, ...game })))
+    .onConflict((oc) =>
+      oc.column('date').doUpdateSet((eb) => ({
+        letters: eb.ref('excluded.letters'),
+        center: eb.ref('excluded.center'),
+        updated_at: sql`datetime('now')`,
+      })),
+    )
+    .execute();
+  return true;
+}
+
 /** Draw a new game for a day, unlike the one it has and those of the other days. */
 export async function redrawQuickGame(
   db: Kysely<Database>,
@@ -236,7 +290,7 @@ export async function redrawQuickGame(
   return drawQuickGame({
     blockedWords,
     extraWords,
-    usedLetters: new Set(rows.map((row) => row.letters)),
+    usedLetters: new Set([...rows.map((row) => row.letters), ...baseLetters]),
     mainLetters: mainLetters(date),
   });
 }

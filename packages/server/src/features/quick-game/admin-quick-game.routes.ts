@@ -1,5 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
 import {
+  AdminQuickGameMovePayloadSchema,
   AdminQuickGamePreviewQuerySchema,
   AdminQuickGameSavePayloadSchema,
   AdminQuickGamesQuerySchema,
@@ -34,6 +35,7 @@ import {
   getMainLettersByDate,
   getQuickGameDatesWithLetters,
   listQuickGames,
+  moveQuickGame,
   redrawQuickGame,
   updateQuickGame,
 } from './quick-game.queries.js';
@@ -176,6 +178,30 @@ export function createAdminQuickGameRoutes(db: Kysely<Database>) {
         });
         if (!saved) return c.json({ error: 'Päivää ei löydy' }, 404);
         return c.json({ date, letters: letters.split(','), center }, 200);
+      },
+    )
+    .post(
+      '/:date/move',
+      requireCsrf,
+      zValidator('json', AdminQuickGameMovePayloadSchema, zodErrorHook('Virheellinen siirto')),
+      async (c) => {
+        const from = c.req.param('date');
+        const { to, mode } = c.req.valid('json');
+        const today = getHelsinkiDateString();
+        if (from <= today || to <= today) return c.json({ error: LOCKED_ERROR }, 409);
+        const { adminId } = c.get('admin');
+        const moved = await runImmediateTransactionWithRetry(db, async (trx) => {
+          if (!(await moveQuickGame(trx, today, from, to, mode))) return false;
+          await insertAdminLog(
+            trx,
+            adminId,
+            'quick_game_move',
+            `from=${from},to=${to},mode=${mode}`,
+          );
+          return true;
+        });
+        if (!moved) return c.json({ error: 'Päivää ei löydy kalenterista' }, 404);
+        return c.json({ from, to, mode }, 200);
       },
     )
     .post('/:date/redraw', requireCsrf, async (c) => {

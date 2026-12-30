@@ -2,7 +2,12 @@
   {
     "version": "2026.12.11",
     "date": "2026-12-30",
-    "changes": ["Pelipainikkeet myös vasenkätisille"]
+    "heading": "Uusi pelimuoto: Pikakenno!",
+    "changes": [
+      "Koettele sanapäätäsi rajatun ajan pelimuodolla.",
+      "Pelaa päivän pikakennoa niin monta kertaa kuin haluat, paras jää voimaan!",
+      "Pelipainikkeet myös vasenkätisille"
+    ]
   },
   {
     "version": "2026.12.10",

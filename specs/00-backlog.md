@@ -121,6 +121,8 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 114 | [Left-Handed Game Controls](archive/114-left-handed-controls.md) | `shipped` | Mirror every layout of the game keys with `"Vasenkätinen"` in the settings, synced like the layout. |
 | 115 | [Pikakenno: Tries and Revealing the Answers](archive/115-pikakenno-tries.md) | `shipped` | Let the player try the day's Pikakenno freely, count the tries, and end the day with the best run when the answers are revealed. |
 | 116 | [Pikakenno: Glow of the Last Seconds](archive/116-pikakenno-last-seconds-glow.md) | `shipped` | Pulse a red glow around the letters for the last five seconds, with a setting to turn it off. |
+| 117 | [Pikakenno: Release for Everyone](archive/117-pikakenno-release.md) | `shipped` | Open Pikakenno to every player in 2026.12.11 and leave out everything that waits for buying. |
+| 118 | [Pikakenno: Curated Games and Their Order](archive/118-pikakenno-base-games.md) | `shipped` | Fill the calendar with 60 curated games first, and let the curator reorder the coming ones. |
 
 ## Future Ideas
 

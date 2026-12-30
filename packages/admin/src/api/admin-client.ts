@@ -1,6 +1,6 @@
 import { hc } from 'hono/client';
 import type { AppType } from '@sanakenno/server/app';
-import type { WordDecision } from '@sanakenno/shared';
+import type { AdminQuickGameMovePayload, WordDecision } from '@sanakenno/shared';
 import { reportAuthFailure } from './auth-failure.js';
 
 const adminApiClient = hc<AppType>('/');
@@ -413,6 +413,19 @@ export async function adminSaveQuickGame(
   throw new Error(body.error ?? 'Pikakennon tallennus epäonnistui');
 }
 
+export async function adminMoveQuickGame(
+  csrfToken: string,
+  date: string,
+  move: AdminQuickGameMovePayload,
+) {
+  return unwrapRpcJson(
+    await adminApiClient.api.admin['quick-games'][':date'].move.$post(
+      { param: { date }, json: move },
+      { headers: csrfHeaders(csrfToken) },
+    ),
+    'Pelin siirto epäonnistui',
+  );
+}
 export async function adminRedrawQuickGame(csrfToken: string, date: string) {
   return unwrapRpcJson(
     await adminApiClient.api.admin['quick-games'][':date'].redraw.$post(

@@ -28,7 +28,7 @@ function useFeatureStatus(): SupporterStatusResponse | null {
         usePaletteStore.getState().setLocked(status.themes_locked === true);
         return status;
       } catch {
-        return readStoredStatus() ?? { unlocked: false, quick_game: false, themes_locked: false };
+        return readStoredStatus() ?? { unlocked: false, quick_game: true, themes_locked: false };
       }
     },
   });

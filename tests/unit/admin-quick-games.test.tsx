@@ -7,6 +7,7 @@ import { AdminLayout, useAdminStore } from '@sanakenno/admin';
 const getGames = vi.fn();
 const saveGame = vi.fn();
 const redrawGame = vi.fn();
+const moveGame = vi.fn();
 
 vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
   adminCheckSession: async () => ({ username: 'admin', csrfToken: 'test-csrf' }),
@@ -23,6 +24,7 @@ vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
     })),
   }),
   adminSaveQuickGame: (...args: unknown[]) => saveGame(...args),
+  adminMoveQuickGame: (...args: unknown[]) => moveGame(...args),
   adminRedrawQuickGame: (...args: unknown[]) => redrawGame(...args),
 }));
 
@@ -94,6 +96,46 @@ describe('Pikakenno calendar in the admin', () => {
 
     fireEvent.click(within(tomorrow).getByRole('button', { name: 'Arvo uusi' }));
     await waitFor(() => expect(redrawGame).toHaveBeenCalledWith('test-csrf', '2027-01-11'));
+  });
+
+  it('moves a game by a day, or to a chosen day', async () => {
+    const future = { is_today: false, editable: true };
+    getGames.mockResolvedValue({
+      open: true,
+      games: [
+        day({}),
+        day({ ...future, number: 2, date: '2027-01-11' }),
+        day({ ...future, number: 3, date: '2027-01-12' }),
+        day({ ...future, number: 4, date: '2027-01-13' }),
+      ],
+    });
+    moveGame.mockResolvedValue({});
+    const tomorrow = await openCalendar();
+    const button = (name: string) => within(tomorrow).getByRole('button', { name });
+    // Today's game can't make room
+    expect(button('Siirrä päivää aiemmaksi')).toBeDisabled();
+    fireEvent.click(button('Siirrä päivää myöhemmäksi'));
+    await waitFor(() =>
+      expect(moveGame).toHaveBeenLastCalledWith('test-csrf', '2027-01-11', {
+        to: '2027-01-12',
+        mode: 'swap',
+      }),
+    );
+
+    await waitFor(() => expect(button('Siirrä')).toBeEnabled());
+    fireEvent.click(button('Siirrä'));
+    const date = within(tomorrow).getByLabelText('Uusi päivä');
+    expect(date).toHaveAttribute('min', '2027-01-11');
+    expect(date).toHaveAttribute('max', '2027-01-13');
+    fireEvent.change(date, { target: { value: '2027-01-13' } });
+    await waitFor(() => expect(button('Siirrä')).toBeEnabled());
+    moveGame.mockRejectedValueOnce(new Error('Päivää ei löydy kalenterista'));
+    fireEvent.click(button('Siirrä'));
+    expect(await screen.findByText('Päivää ei löydy kalenterista')).toBeInTheDocument();
+    expect(moveGame).toHaveBeenLastCalledWith('test-csrf', '2027-01-11', {
+      to: '2027-01-13',
+      mode: 'insert',
+    });
   });
 
   it('asks before saving an unusual game', async () => {

@@ -6,9 +6,11 @@ import {
   QUICK_GAME_MAX_WORDS,
   QUICK_GAME_MIN_WORDS,
   type AdminQuickGame,
+  type AdminQuickGameMovePayload,
 } from '@sanakenno/shared';
 import {
   adminGetQuickGames,
+  adminMoveQuickGame,
   adminPreviewQuickGame,
   adminRedrawQuickGame,
   adminSaveQuickGame,
@@ -26,6 +28,7 @@ import {
 const DAY_OPTIONS = [
   { value: 14, label: '14 pv' },
   { value: 30, label: '30 pv' },
+  { value: 50, label: '50 pv' },
 ] as const;
 
 const dateFormat = new Intl.DateTimeFormat('fi-FI', {
@@ -145,11 +148,89 @@ function GameEditor({
   );
 }
 
-/** The calendar of Pikakenno. Days after today can be edited or drawn again. */
+/** Choose the day that gets this game, and what happens to the day's own game. */
+function GameMover({
+  game,
+  range,
+  isPending,
+  onMove,
+  onCancel,
+}: {
+  game: AdminQuickGame;
+  /** The first and last day that the game can go to. */
+  range: { first: string; last: string };
+  isPending: boolean;
+  onMove: (move: AdminQuickGameMovePayload) => void;
+  onCancel: () => void;
+}): React.JSX.Element {
+  const [to, setTo] = useState('');
+  const [mode, setMode] = useState<AdminQuickGameMovePayload['mode']>('insert');
+  return (
+    <form
+      className="space-y-3 pt-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onMove({ to, mode });
+      }}
+    >
+      <label className="block text-xs font-semibold">
+        Uusi päivä
+        <input
+          type="date"
+          required
+          value={to}
+          min={range.first}
+          max={range.last}
+          onChange={(event) => setTo(event.target.value)}
+          className="mt-1 block rounded-lg border px-2.5 py-1.5 text-base"
+          style={{
+            backgroundColor: 'var(--color-bg-primary)',
+            borderColor: 'var(--color-border)',
+            color: 'var(--color-text-primary)',
+          }}
+        />
+      </label>
+      <SegmentedControl
+        ariaLabel="Siirtotapa"
+        value={mode}
+        options={[
+          { value: 'insert', label: 'Siirrä väliin' },
+          { value: 'swap', label: 'Vaihda paikkaa' },
+        ]}
+        onChange={setMode}
+      />
+      <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+        {mode === 'insert'
+          ? 'Päivien välissä olevat pelit siirtyvät yhdellä päivällä.'
+          : 'Päivien pelit vaihtavat paikkaa, ja muut pysyvät paikoillaan.'}
+      </p>
+      <div className="flex gap-2">
+        <button
+          type="submit"
+          disabled={!to || to === game.date || isPending}
+          className={adminButtonClass('sm')}
+          style={adminButtonStyle('primary')}
+        >
+          Siirrä
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className={adminButtonClass('sm')}
+          style={adminButtonStyle()}
+        >
+          Peruuta
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** The calendar of Pikakenno. Days after today can be edited, moved or drawn again. */
 export function QuickGames({ csrfToken }: { csrfToken: string | null }): React.JSX.Element {
   const queryClient = useQueryClient();
-  const [days, setDays] = useState<14 | 30>(14);
-  const [editing, setEditing] = useState<string | null>(null);
+  const [days, setDays] = useState<14 | 30 | 50>(14);
+  const [open, setOpen] = useState<{ date: string; form: 'edit' | 'move' } | null>(null);
   const { data, error } = useQuery({
     queryKey: ['admin', 'quick-games', days],
     enabled: Boolean(csrfToken),
@@ -158,14 +239,43 @@ export function QuickGames({ csrfToken }: { csrfToken: string | null }): React.J
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['admin', 'quick-games'] });
   const redraw = useMutation({
     mutationFn: (date: string) => adminRedrawQuickGame(csrfToken!, date),
+    onMutate: (): void => move.reset(),
     onSuccess: refresh,
   });
+  const move = useMutation({
+    mutationFn: ({ date, ...payload }: AdminQuickGameMovePayload & { date: string }) =>
+      adminMoveQuickGame(csrfToken!, date, payload),
+    onMutate: (): void => redraw.reset(),
+    onSuccess: async () => {
+      setOpen(null);
+      await refresh();
+    },
+  });
+  const isBusy = redraw.isPending || move.isPending;
+  const failed = [redraw, move].find((mutation) => mutation.error !== null);
+  const editable = data?.games.filter((game) => game.editable) ?? [];
+  /** A button that moves a game by one day. */
+  const stepButton = (game: AdminQuickGame, step: -1 | 1) => {
+    const target = editable[editable.indexOf(game) + step];
+    return (
+      <button
+        type="button"
+        aria-label={step < 0 ? 'Siirrä päivää aiemmaksi' : 'Siirrä päivää myöhemmäksi'}
+        disabled={!target || isBusy}
+        onClick={() => target && move.mutate({ date: game.date, to: target.date, mode: 'swap' })}
+        className={adminButtonClass('sm')}
+        style={adminButtonStyle()}
+      >
+        {step < 0 ? '↑' : '↓'}
+      </button>
+    );
+  };
 
   return (
     <div className="space-y-4 text-sm" style={{ color: 'var(--color-text-primary)' }}>
       <AdminPageHeader
         title="Pikakennon kalenteri"
-        subtitle="Kalenteri täyttyy itsestään. Tulevia päiviä voi muuttaa."
+        subtitle="Kalenteri täyttyy itsestään 50 päivää eteenpäin, ensin valmiiksi valituilla peleillä. Tulevia päiviä voi muuttaa ja järjestellä."
         actions={
           <SegmentedControl
             ariaLabel="Päivien määrä"
@@ -216,11 +326,21 @@ export function QuickGames({ csrfToken }: { csrfToken: string | null }): React.J
                 >
                   {game.words.length} sanaa · {game.max_score} p · {game.pangram_count} pg
                 </span>
-                {game.editable && editing !== game.date && (
-                  <span className="ml-auto flex gap-2">
+                {game.editable && open?.date !== game.date && (
+                  <span className="ml-auto flex flex-wrap gap-2">
+                    {stepButton(game, -1)}
+                    {stepButton(game, 1)}
                     <button
                       type="button"
-                      onClick={() => setEditing(game.date)}
+                      onClick={() => setOpen({ date: game.date, form: 'move' })}
+                      className={adminButtonClass('sm')}
+                      style={adminButtonStyle()}
+                    >
+                      Siirrä
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOpen({ date: game.date, form: 'edit' })}
                       className={adminButtonClass('sm')}
                       style={adminButtonStyle()}
                     >
@@ -228,7 +348,7 @@ export function QuickGames({ csrfToken }: { csrfToken: string | null }): React.J
                     </button>
                     <button
                       type="button"
-                      disabled={redraw.isPending}
+                      disabled={isBusy}
                       onClick={() => redraw.mutate(game.date)}
                       className={adminButtonClass('sm')}
                       style={adminButtonStyle()}
@@ -246,13 +366,22 @@ export function QuickGames({ csrfToken }: { csrfToken: string | null }): React.J
                   {concerns.join(' · ')}
                 </p>
               )}
-              {editing === game.date && csrfToken && (
+              {open?.date === game.date && open.form === 'move' && (
+                <GameMover
+                  game={game}
+                  range={{ first: editable[0]!.date, last: editable.at(-1)!.date }}
+                  isPending={move.isPending}
+                  onCancel={() => setOpen(null)}
+                  onMove={(payload) => move.mutate({ date: game.date, ...payload })}
+                />
+              )}
+              {open?.date === game.date && open.form === 'edit' && csrfToken && (
                 <GameEditor
                   game={game}
                   csrfToken={csrfToken}
-                  onCancel={() => setEditing(null)}
+                  onCancel={() => setOpen(null)}
                   onSaved={() => {
-                    setEditing(null);
+                    setOpen(null);
                     void refresh();
                   }}
                 />
@@ -267,11 +396,11 @@ export function QuickGames({ csrfToken }: { csrfToken: string | null }): React.J
           );
         })}
       </ul>
-      {redraw.error && (
+      {failed?.error && (
         <AdminStatus
           variant="error"
-          message={redraw.error.message}
-          onDismiss={() => redraw.reset()}
+          message={failed.error.message}
+          onDismiss={() => failed.reset()}
         />
       )}
     </div>

@@ -59,7 +59,6 @@ describe('Days of Pikakenno (Specs 109 and 115)', () => {
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
-    vi.stubEnv('QUICK_GAME_OPEN', 'true');
     vi.stubEnv('APP_ENV', '');
     loadWordlist();
     harness = await createTestHarness();

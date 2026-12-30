@@ -111,16 +111,16 @@ describe('Cloud Run Edge Middleware & Static Serving', () => {
     expect(csp).toContain("base-uri 'self'");
   });
 
-  it('serves Pikakenno at its two addresses only while it is open', async () => {
+  it('serves Pikakenno at its two addresses unless it is closed', async () => {
     for (const pathname of ['/pikakenno', '/pika']) {
       const url = `https://sanakenno.fi${pathname}`;
+      vi.stubEnv('QUICK_GAME_OPEN', 'false');
       const closed = await app.request(url, { headers: { Host: 'sanakenno.fi' } });
+      vi.unstubAllEnvs();
       expect(closed.status).toBe(302);
       expect(closed.headers.get('location')).toBe('/');
 
-      vi.stubEnv('QUICK_GAME_OPEN', 'true');
       const opened = await app.request(url, { headers: { Host: 'sanakenno.fi' } });
-      vi.unstubAllEnvs();
       expect(opened.status).toBe(200);
       expect(opened.headers.get('cache-control')).toBe('no-cache');
       expect(await opened.text()).toContain('<title>Pikakenno</title>');

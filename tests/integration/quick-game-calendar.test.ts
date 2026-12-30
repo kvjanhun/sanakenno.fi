@@ -5,6 +5,8 @@ import {
   loadWordlist,
   setWordlist,
 } from '../../packages/server/src/features/puzzle/wordlist.js';
+import { BASE_QUICK_GAMES } from '../../packages/server/src/features/quick-game/quick-game-base.js';
+import { isSuitable } from '../../packages/server/src/features/quick-game/quick-game-generator.js';
 import { getMainLettersByDate } from '../../packages/server/src/features/quick-game/quick-game.queries.js';
 import { createTestHarness, type TestHarness } from '../../packages/server/src/testing.js';
 import { signInAdmin } from './admin-session-helper.js';
@@ -33,7 +35,6 @@ describe('Daily Pikakenno calendar (Spec 107)', () => {
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     at('2027-01-10');
-    vi.stubEnv('QUICK_GAME_OPEN', 'true');
     vi.stubEnv('APP_ENV', '');
     loadWordlist();
     harness = await createTestHarness();
@@ -112,7 +113,7 @@ describe('Daily Pikakenno calendar (Spec 107)', () => {
     expect((await play('2027-01-11')).status).toBe(403);
     expect((await play('2027-01-09')).status).toBe(404);
     expect((await play('huomenna')).status).toBe(400);
-    vi.stubEnv('QUICK_GAME_OPEN', '');
+    vi.stubEnv('QUICK_GAME_OPEN', 'false');
     expect((await play()).status).toBe(403);
     expect(await (await admin()).json()).toEqual({ open: false, games: [] });
   });
@@ -144,7 +145,71 @@ describe('Daily Pikakenno calendar (Spec 107)', () => {
     expect(redrawn!.letters.join('')).not.toBe('aikls');
   });
 
-  it('fills 30 days ahead, and never more than 60', async () => {
+  it('uses the curated games first, in their order, and draws the rest', async () => {
+    const free = {
+      blockedWords: [],
+      extraWords: [],
+      mainLetters: [],
+      usedLetters: new Set<string>(),
+    };
+    expect(BASE_QUICK_GAMES).toHaveLength(60);
+    expect(new Set(BASE_QUICK_GAMES.map((game) => game.letters)).size).toBe(60);
+    for (const game of BASE_QUICK_GAMES) {
+      expect(game.letters.split(',')).toContain(game.center);
+      expect(isSuitable(game, free)).toBe(true);
+    }
+
+    const mainLetters = await getMainLettersByDate(harness.db);
+    const left = [...BASE_QUICK_GAMES];
+    for (const day of await listDays(60)) {
+      const next = left.findIndex((game) =>
+        isSuitable(game, { ...free, mainLetters: mainLetters(day.date) }),
+      );
+      const letters = day.letters.join(',');
+      if (next < 0) expect(left.map((game) => game.letters)).not.toContain(letters);
+      else expect({ letters, center: day.center }).toEqual(left.splice(next, 1)[0]);
+    }
+  });
+
+  it('skips a curated game that blocked words have made too small', async () => {
+    const [first] = await listDays(1);
+    await harness.db.deleteFrom('quick_games').execute();
+    const words = first!.words.slice(0, first!.words.length - 19).map((word) => ({ word }));
+    await harness.db.insertInto('blocked_words').values(words).execute();
+    expect((await listDays(1))[0]!.letters).not.toEqual(first!.letters);
+  });
+
+  it('sends a game to another day, by trading places or by moving the days between', async () => {
+    const order = async () =>
+      (await listDays(6)).map((game) => game.letters.join('') + game.center);
+    const move = (date: string, to: string, mode: string) =>
+      admin(`/${date}/move`, 'POST', { to, mode });
+    const [a, b, c, d, e, f] = await order();
+
+    expect((await move('2027-01-12', '2027-01-15', 'swap')).status).toBe(200);
+    expect(await order()).toEqual([a, b, f, d, e, c]);
+    expect((await move('2027-01-15', '2027-01-12', 'swap')).status).toBe(200);
+    expect((await move('2027-01-11', '2027-01-14', 'insert')).status).toBe(200);
+    expect(await order()).toEqual([a, c, d, e, b, f]);
+    expect((await move('2027-01-14', '2027-01-11', 'insert')).status).toBe(200);
+    expect(await order()).toEqual([a, b, c, d, e, f]);
+
+    // Today's game stays, and a day has to be in the calendar
+    expect((await move('2027-01-12', '2027-01-10', 'insert')).status).toBe(409);
+    expect((await move('2027-01-10', '2027-01-12', 'swap')).status).toBe(409);
+    expect((await move('2027-01-12', '2028-01-01', 'insert')).status).toBe(404);
+    expect((await move('2027-01-12', '2027-01-12', 'swap')).status).toBe(404);
+    expect((await move('2027-01-12', '2027-01-13', 'toss')).status).toBe(400);
+    expect(await order()).toEqual([a, b, c, d, e, f]);
+
+    // The moved game is what players get when its day arrives
+    await move('2027-01-15', '2027-01-11', 'swap');
+    at('2027-01-11');
+    const game = (await (await play()).json()) as DailyQuickGame;
+    expect([...game.letters].sort().join('') + game.center).toBe(f);
+  });
+
+  it('fills 50 days ahead, and never more than 60', async () => {
     const lastDate = async () =>
       (
         await harness.db
@@ -153,7 +218,7 @@ describe('Daily Pikakenno calendar (Spec 107)', () => {
           .executeTakeFirstOrThrow()
       ).last;
     await listDays(14);
-    expect(await lastDate()).toBe('2027-02-09');
+    expect(await lastDate()).toBe('2027-03-01');
     expect(await listDays(14, '2099-01-01')).toEqual([]);
     expect(await lastDate()).toBe('2027-03-11');
   });
@@ -162,5 +227,7 @@ describe('Daily Pikakenno calendar (Spec 107)', () => {
     expect((await harness.app.request('/api/admin/quick-games')).status).toBe(401);
     delete headers['X-CSRF-Token'];
     expect((await admin('/2027-01-12/redraw', 'POST')).status).toBe(403);
+    const move = { to: '2027-01-13', mode: 'swap' };
+    expect((await admin('/2027-01-12/move', 'POST', move)).status).toBe(403);
   });
 });

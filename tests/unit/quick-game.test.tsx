@@ -20,7 +20,7 @@ const GAME: DailyQuickGame = {
   max_score: 16,
 };
 const server = vi.hoisted(() => ({
-  open: true,
+  open: true as boolean | null,
   puzzle: null as PuzzleResponse | null,
   telemetry: vi.fn(),
 }));
@@ -41,11 +41,10 @@ vi.mock('../../packages/web/src/api/client.js', async (importOriginal) => ({
       player: { auth: { init: { $post: async () => ({ ok: false, status: 400 }) } } },
     },
   },
-  fetchSupporterStatus: async () => ({
-    unlocked: false,
-    quick_game: server.open,
-    themes_locked: false,
-  }),
+  fetchSupporterStatus: async () => {
+    if (server.open === null) throw new Error('offline');
+    return { unlocked: false, quick_game: server.open, themes_locked: false };
+  },
   fetchBonusWords: async () => ({ puzzle_number: 1, word_hashes: [] }),
   fetchQuickGame,
   fetchPlayerSync: async () => null,
@@ -99,6 +98,12 @@ describe('Pikakenno (Spec 108)', () => {
     queryCache.clear();
     vi.useRealTimers();
     window.history.replaceState(null, '', '/');
+  });
+
+  it('opens also when the server has never told what is open', async () => {
+    server.open = null;
+    open('/pikakenno');
+    expect(await screen.findByRole('button', { name: 'Aloita' }, SLOW)).toBeInTheDocument();
   });
 
   it('adds points and time for words, and ends with the missed words when time runs out', async () => {

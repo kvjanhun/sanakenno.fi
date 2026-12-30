@@ -32,6 +32,15 @@ export const AdminQuickGameSavePayloadSchema = z.object({
   force: z.boolean().optional(),
 });
 
+export const AdminQuickGameMovePayloadSchema = z.object({
+  /** The day that gets the game. */
+  to: isoDate,
+  /** Trade games with that day, or go in there and move the days between by one. */
+  mode: z.enum(['swap', 'insert']),
+});
+
+export type AdminQuickGameMovePayload = z.infer<typeof AdminQuickGameMovePayloadSchema>;
+
 export const AdminQuickStatsQuerySchema = z.object({
   days: z.coerce.number().int().min(1).max(365).optional(),
 });

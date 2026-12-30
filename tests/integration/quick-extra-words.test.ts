@@ -21,7 +21,6 @@ describe('Extra words of Pikakenno (Spec 113)', () => {
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     at('2027-01-10');
-    vi.stubEnv('QUICK_GAME_OPEN', 'true');
     vi.stubEnv('SUPPORTER_PREVIEW', 'true');
     vi.stubEnv('APP_ENV', '');
     loadWordlist();
@@ -78,7 +77,7 @@ describe('Extra words of Pikakenno (Spec 113)', () => {
     expect((await hashes('1x')).status).toBe(400);
     at('2027-01-11');
     expect((await hashes(2)).status).toBe(200);
-    vi.stubEnv('QUICK_GAME_OPEN', '');
+    vi.stubEnv('QUICK_GAME_OPEN', 'false');
     expect((await hashes(1)).status).toBe(403);
     vi.stubEnv('QUICK_GAME_OPEN', 'true');
     vi.stubEnv('SUPPORTER_PREVIEW', '');
@@ -96,7 +95,7 @@ describe('Extra words of Pikakenno (Spec 113)', () => {
       ]),
     ).toEqual([day]);
 
-    vi.stubEnv('QUICK_GAME_OPEN', '');
+    vi.stubEnv('QUICK_GAME_OPEN', 'false');
     const other = await newPlayer();
     expect(await other([day])).toEqual([]);
     const rows = await harness.db.selectFrom('player_extra_words').select('game').execute();

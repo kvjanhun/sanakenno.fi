@@ -1,7 +1,7 @@
 /**
- * Whether Pikakenno is open. It is free, so it does not depend on the supporter features. It is
- * open on staging and where `QUICK_GAME_OPEN=true` is set.
+ * Whether Pikakenno is open. It is free and open to everyone. `QUICK_GAME_OPEN=false` closes it if
+ * something goes wrong.
  */
 export function isQuickGameOpen(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.APP_ENV === 'staging' || env.QUICK_GAME_OPEN === 'true';
+  return env.QUICK_GAME_OPEN !== 'false';
 }

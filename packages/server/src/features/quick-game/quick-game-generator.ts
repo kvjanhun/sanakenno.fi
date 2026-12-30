@@ -49,27 +49,30 @@ export function sharedLetters(letters: string, mainLetters: readonly string[]): 
   return letters.split(',').filter((letter) => mainLetters.includes(letter));
 }
 
-/** Draw a day's game: a suitable number of words, a pangram, and letters unlike that day's Sanakenno. */
+/** Whether a game has a suitable number of words, a pangram, and letters unlike that day's Sanakenno. */
+export function isSuitable({ letters, center }: QuickGameLetters, rules: QuickGameRules): boolean {
+  if (sharedLetters(letters, rules.mainLetters).length > QUICK_GAME_MAX_SHARED_LETTERS)
+    return false;
+  const list = letters.split(',');
+  const words = puzzleWords(list, center, rules.blockedWords, {}, rules.extraWords);
+  return (
+    words.length >= QUICK_GAME_MIN_WORDS &&
+    words.length <= QUICK_GAME_MAX_WORDS &&
+    words.some((word) => isPangram(word, list))
+  );
+}
+
+/** Draw a suitable game for a day. */
 export function drawQuickGame(rules: QuickGameRules): QuickGameLetters | null {
   const sets = getLetterSets();
   if (sets.length === 0) return null;
 
   for (let i = 0; i < MAX_TRIES * 2; i += 1) {
     const letters = pick(sets);
-    if (sharedLetters(letters, rules.mainLetters).length > QUICK_GAME_MAX_SHARED_LETTERS) continue;
     // A letter set may come back only when no unused one is found
     if (i < MAX_TRIES && rules.usedLetters.has(letters)) continue;
-
-    const list = letters.split(',');
-    const center = pick(list);
-    const words = puzzleWords(list, center, rules.blockedWords, {}, rules.extraWords);
-    if (
-      words.length >= QUICK_GAME_MIN_WORDS &&
-      words.length <= QUICK_GAME_MAX_WORDS &&
-      words.some((word) => isPangram(word, list))
-    ) {
-      return { letters, center };
-    }
+    const game = { letters, center: pick(letters.split(',')) };
+    if (isSuitable(game, rules)) return game;
   }
   return null;
 }
