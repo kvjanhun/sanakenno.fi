@@ -40,6 +40,8 @@ export interface SettingsModalProps {
   syncSlot?: ReactNode;
   /** Pikakenno has a setting of its own, shown while it is open. */
   quickGameOpen?: boolean;
+  /** Opened in Pikakenno, whose keys have settings of their own. */
+  inQuickGame?: boolean;
 }
 
 const THEME_CHOICES: readonly {
@@ -66,6 +68,7 @@ export function SettingsModal({
   sessionCount = 1,
   syncSlot,
   quickGameOpen = false,
+  inQuickGame = false,
 }: SettingsModalProps): React.JSX.Element {
   const themeId = usePaletteStore((s) => s.themeId);
   const setThemeId = usePaletteStore((s) => s.setThemeId);
@@ -197,7 +200,7 @@ export function SettingsModal({
             className="p-2.5 rounded-xl"
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
-            <ControlLayoutChoices />
+            <ControlLayoutChoices inQuickGame={inQuickGame} />
           </div>
         </div>
 

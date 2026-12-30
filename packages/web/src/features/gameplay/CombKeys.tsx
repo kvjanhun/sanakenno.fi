@@ -30,6 +30,8 @@ export function CombKeys({
   children: ReactNode;
 }): React.JSX.Element {
   const mirrored = useDisplaySettingsStore((s) => s.leftHanded);
+  const acceptBorder = useDisplaySettingsStore((s) => s.acceptBorder);
+  const deleteBorder = useDisplaySettingsStore((s) => s.deleteBorder);
   const { left, right, lowerLeft, lowerRight } = COMB_KEY_CENTERS;
   return (
     <div className="relative mx-auto h-[264px] w-[264px]" data-testid="comb-keys">
@@ -38,6 +40,7 @@ export function CombKeys({
         label="Poista"
         shape="cell"
         look="quiet"
+        border={deleteBorder && 'var(--color-time-red-fill)'}
         mirrored={mirrored}
         Icon={DeleteIcon}
         iconSize={26}
@@ -49,7 +52,8 @@ export function CombKeys({
       <SideKey
         label="OK"
         shape="cell"
-        look="edged"
+        look="quiet"
+        border={acceptBorder && 'var(--color-time-green-fill)'}
         mirrored={mirrored}
         Icon={CheckIcon}
         iconSize={28}

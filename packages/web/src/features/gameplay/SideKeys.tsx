@@ -18,8 +18,10 @@ interface SideKeyProps extends PressAction {
   shape: keyof typeof SIDE_KEY_SHAPES;
   Icon: ComponentType<IconProps>;
   iconSize: number;
-  /** Like a letter, like the center, or plain among the letters, also with an accent edge. */
-  look?: 'cell' | 'accent' | 'quiet' | 'edged';
+  /** Like a letter, like the center, or a tone apart from the letters. */
+  look?: 'cell' | 'accent' | 'quiet';
+  /** The color of a wide border, only for a quiet key. */
+  border?: string | false;
   /** Drawn the other way round, for the left hand. */
   mirrored: boolean;
   style: CSSProperties;
@@ -32,6 +34,7 @@ export function SideKey({
   Icon,
   iconSize,
   look = 'cell',
+  border = false,
   mirrored,
   style,
   ...action
@@ -41,7 +44,6 @@ export function SideKey({
   const { width, height, path, iconX } = SIDE_KEY_SHAPES[shape];
   const accent = look === 'accent';
   const plainFill = look === 'cell' ? 'url(#hex-outer-grad)' : 'var(--color-bg-secondary)';
-  const plainStroke = look === 'edged' ? 'var(--color-key)' : 'var(--color-hex-stroke)';
   return (
     <button
       ref={ref}
@@ -74,17 +76,17 @@ export function SideKey({
           style={{
             cursor: press.disabled ? 'default' : 'pointer',
             fill: accent ? 'var(--color-key)' : plainFill,
-            stroke: accent ? 'var(--color-key)' : plainStroke,
-            strokeWidth: look === 'edged' ? 3 : 'var(--border-width)',
+            stroke: accent ? 'var(--color-key)' : 'var(--color-hex-stroke)',
+            strokeWidth: 'var(--border-width)',
           }}
         />
-        {(look === 'quiet' || look === 'edged') && (
+        {look === 'quiet' && (
           <path
             d={path}
             style={{
               fill: 'url(#hex-outer-grad)',
               fillOpacity: 0.55,
-              stroke: look === 'edged' ? plainStroke : 'none',
+              stroke: border || 'none',
               strokeWidth: 3,
               pointerEvents: 'none',
             }}

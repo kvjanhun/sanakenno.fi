@@ -4,8 +4,14 @@ import { SyncModal } from '../player-sync/SyncModal.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useUiStore } from './useUiStore.js';
 
-/** Settings and the modals that open from them, the same in both games. */
-export function SharedModals({ quickGameOpen }: { quickGameOpen: boolean }): React.JSX.Element {
+/** Settings and the modals that open from them. Only the settings of the game keys differ by game. */
+export function SharedModals({
+  quickGameOpen,
+  inQuickGame = false,
+}: {
+  quickGameOpen: boolean;
+  inQuickGame?: boolean;
+}): React.JSX.Element {
   const showSettings = useUiStore((s) => s.showSettings);
   const showVersionHistory = useUiStore((s) => s.showVersionHistory);
   const showAuth = useUiStore((s) => s.showAuth);
@@ -26,6 +32,7 @@ export function SharedModals({ quickGameOpen }: { quickGameOpen: boolean }): Rea
           }}
           sessionCount={sessionCount}
           quickGameOpen={quickGameOpen}
+          inQuickGame={inQuickGame}
         />
       )}
       {showVersionHistory && (

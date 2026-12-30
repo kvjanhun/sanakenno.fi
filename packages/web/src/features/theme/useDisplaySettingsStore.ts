@@ -20,6 +20,8 @@ export const CONTROL_LAYOUT_STORAGE_KEY = 'sanakenno_control_layout';
 export const COLOR_ICONS_STORAGE_KEY = 'sanakenno_color_icons';
 export const LEFT_HANDED_STORAGE_KEY = 'sanakenno_left_handed';
 export const LAST_SECONDS_GLOW_STORAGE_KEY = 'sanakenno_last_seconds_glow';
+export const ACCEPT_BORDER_STORAGE_KEY = 'sanakenno_accept_border';
+export const DELETE_BORDER_STORAGE_KEY = 'sanakenno_delete_border';
 export const DISPLAY_CHOSEN_AT_STORAGE_KEY = 'sanakenno_display_chosen_at';
 /** The last own color stays on the device. */
 export const OWN_COLOR_STORAGE_KEY = 'sanakenno_own_color';
@@ -35,6 +37,9 @@ export interface DisplaySettingsState {
   leftHanded: boolean;
   /** The letters of Pikakenno glow red when the time is about to end. */
   lastSecondsGlow: boolean;
+  /** The green border of accept and the red one of delete in Pikakenno. */
+  acceptBorder: boolean;
+  deleteBorder: boolean;
   /** The color that "Oma väri" brings back. */
   ownColor: AccentThemeId;
   setRankBar: (on: boolean) => void;
@@ -42,6 +47,8 @@ export interface DisplaySettingsState {
   setControlLayout: (layout: ControlLayout) => void;
   setLeftHanded: (on: boolean) => void;
   setLastSecondsGlow: (on: boolean) => void;
+  setAcceptBorder: (on: boolean) => void;
+  setDeleteBorder: (on: boolean) => void;
   /**
    * Set without pushing to the server, for choices that came from it.
    * A layout this version does not know (saved by a newer one) changes nothing.
@@ -86,6 +93,14 @@ export function readDisplayChoices(): DisplaySettings | undefined {
   if (typeof lastSecondsGlow === 'boolean') {
     choices.lastSecondsGlow = { value: lastSecondsGlow, chosenAt: chosenAt('lastSecondsGlow') };
   }
+  const acceptBorder = loadFromStorage<boolean>(ACCEPT_BORDER_STORAGE_KEY);
+  if (typeof acceptBorder === 'boolean') {
+    choices.acceptBorder = { value: acceptBorder, chosenAt: chosenAt('acceptBorder') };
+  }
+  const deleteBorder = loadFromStorage<boolean>(DELETE_BORDER_STORAGE_KEY);
+  if (typeof deleteBorder === 'boolean') {
+    choices.deleteBorder = { value: deleteBorder, chosenAt: chosenAt('deleteBorder') };
+  }
   return Object.keys(choices).length > 0 ? choices : undefined;
 }
 
@@ -95,6 +110,8 @@ function storeChoices({
   rankBar,
   leftHanded,
   lastSecondsGlow,
+  acceptBorder,
+  deleteBorder,
 }: DisplaySettings): void {
   const times = loadFromStorage<ChosenTimes>(DISPLAY_CHOSEN_AT_STORAGE_KEY) ?? {};
   if (controlLayout) {
@@ -117,12 +134,26 @@ function storeChoices({
     saveToStorage(LAST_SECONDS_GLOW_STORAGE_KEY, lastSecondsGlow.value);
     times.lastSecondsGlow = lastSecondsGlow.chosenAt;
   }
+  if (acceptBorder) {
+    saveToStorage(ACCEPT_BORDER_STORAGE_KEY, acceptBorder.value);
+    times.acceptBorder = acceptBorder.chosenAt;
+  }
+  if (deleteBorder) {
+    saveToStorage(DELETE_BORDER_STORAGE_KEY, deleteBorder.value);
+    times.deleteBorder = deleteBorder.chosenAt;
+  }
   saveToStorage(DISPLAY_CHOSEN_AT_STORAGE_KEY, times);
 }
 
 function shownSettings(): Pick<
   DisplaySettingsState,
-  'rankBar' | 'colorIcons' | 'controlLayout' | 'leftHanded' | 'lastSecondsGlow'
+  | 'rankBar'
+  | 'colorIcons'
+  | 'controlLayout'
+  | 'leftHanded'
+  | 'lastSecondsGlow'
+  | 'acceptBorder'
+  | 'deleteBorder'
 > {
   const choices = readDisplayChoices();
   return {
@@ -131,6 +162,8 @@ function shownSettings(): Pick<
     controlLayout: choices?.controlLayout?.value ?? 'below',
     leftHanded: choices?.leftHanded?.value ?? false,
     lastSecondsGlow: choices?.lastSecondsGlow?.value ?? true,
+    acceptBorder: choices?.acceptBorder?.value ?? true,
+    deleteBorder: choices?.deleteBorder?.value ?? true,
   };
 }
 
@@ -155,6 +188,8 @@ export const useDisplaySettingsStore = create<DisplaySettingsState>()((set, get)
     setControlLayout: (value) => choose({ controlLayout: { value, chosenAt: now() } }),
     setLeftHanded: (value) => choose({ leftHanded: { value, chosenAt: now() } }),
     setLastSecondsGlow: (value) => choose({ lastSecondsGlow: { value, chosenAt: now() } }),
+    setAcceptBorder: (value) => choose({ acceptBorder: { value, chosenAt: now() } }),
+    setDeleteBorder: (value) => choose({ deleteBorder: { value, chosenAt: now() } }),
     setLocal: ({ controlLayout, ...others }) => {
       const choices = isKnownLayout(controlLayout?.value) ? { controlLayout, ...others } : others;
       storeChoices(choices);
@@ -167,6 +202,8 @@ export const useDisplaySettingsStore = create<DisplaySettingsState>()((set, get)
         rankBar: choices.rankBar?.value ?? shown.rankBar,
         leftHanded: choices.leftHanded?.value ?? shown.leftHanded,
         lastSecondsGlow: choices.lastSecondsGlow?.value ?? shown.lastSecondsGlow,
+        acceptBorder: choices.acceptBorder?.value ?? shown.acceptBorder,
+        deleteBorder: choices.deleteBorder?.value ?? shown.deleteBorder,
       }));
     },
     hydrate: () => set({ ...shownSettings(), ownColor: readOwnColor() }),
