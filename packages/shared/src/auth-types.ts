@@ -64,6 +64,8 @@ export interface DisplaySettings {
   controlLayout?: DisplayChoice<ControlLayout>;
   colorIcons?: DisplayChoice<boolean>;
   rankBar?: DisplayChoice<boolean>;
+  /** The game keys are mirrored, so that the ones used most are on the left. */
+  leftHanded?: DisplayChoice<boolean>;
 }
 
 /**

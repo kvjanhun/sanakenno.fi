@@ -352,13 +352,18 @@ describe('Palette and display settings across devices (web stores against the re
   });
 
   describe('display settings (Spec 102)', () => {
-    const DEFAULTS = { controlLayout: 'below', colorIcons: true, rankBar: false };
+    const DEFAULTS = {
+      controlLayout: 'below',
+      colorIcons: true,
+      rankBar: false,
+      leftHanded: false,
+    };
     const shown = async (device: Device) => {
       let result = {};
       await device.open(async ({ auth, display }) => {
         await auth.getState().initialize();
-        const { controlLayout, colorIcons, rankBar } = display.getState();
-        result = { controlLayout, colorIcons, rankBar };
+        const { controlLayout, colorIcons, rankBar, leftHanded } = display.getState();
+        result = { controlLayout, colorIcons, rankBar, leftHanded };
       });
       return result;
     };
@@ -377,6 +382,14 @@ describe('Palette and display settings across devices (web stores against the re
       saves = 0;
       for (const device of [a, b, paired()]) expect(await shown(device)).toEqual(both);
       expect(saves).toBe(0);
+    });
+
+    it('brings the left hand to the other devices, and back to the right again', async () => {
+      const [a, b] = [paired(), paired()];
+      await a.open(({ display }) => display.getState().setLeftHanded(true));
+      expect(await shown(b)).toEqual({ ...DEFAULTS, leftHanded: true });
+      await b.open(({ display }) => display.getState().setLeftHanded(false));
+      expect(await shown(a)).toEqual(DEFAULTS);
     });
 
     it('lets the choice made last win, also when it arrives first', async () => {

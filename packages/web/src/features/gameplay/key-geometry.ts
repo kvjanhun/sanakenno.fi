@@ -78,5 +78,5 @@ export const SIDE_KEY_SHAPES = {
   },
 } as const;
 
-/** The honeycomb is 264 px wide, and its center is 185 px from the outer edge of the right keys. */
-export const COMB_RIGHT_PX = 185 - 264 / 2;
+/** The honeycomb is 264 px wide, and its center is 185 px from the outer edge of the larger keys. */
+export const COMB_LARGE_KEY_SIDE_PX = 185 - 264 / 2;

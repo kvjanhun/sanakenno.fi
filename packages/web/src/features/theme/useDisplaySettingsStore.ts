@@ -18,6 +18,7 @@ import {
 export const RANK_BAR_STORAGE_KEY = 'sanakenno_rank_bar';
 export const CONTROL_LAYOUT_STORAGE_KEY = 'sanakenno_control_layout';
 export const COLOR_ICONS_STORAGE_KEY = 'sanakenno_color_icons';
+export const LEFT_HANDED_STORAGE_KEY = 'sanakenno_left_handed';
 export const DISPLAY_CHOSEN_AT_STORAGE_KEY = 'sanakenno_display_chosen_at';
 /** The last own color stays on the device. */
 export const OWN_COLOR_STORAGE_KEY = 'sanakenno_own_color';
@@ -29,11 +30,14 @@ export interface DisplaySettingsState {
   rankBar: boolean;
   colorIcons: boolean;
   controlLayout: ControlLayout;
+  /** Every layout of the game keys is mirrored. */
+  leftHanded: boolean;
   /** The color that "Oma väri" brings back. */
   ownColor: AccentThemeId;
   setRankBar: (on: boolean) => void;
   setColorIcons: (on: boolean) => void;
   setControlLayout: (layout: ControlLayout) => void;
+  setLeftHanded: (on: boolean) => void;
   /**
    * Set without pushing to the server, for choices that came from it.
    * A layout this version does not know (saved by a newer one) changes nothing.
@@ -70,10 +74,14 @@ export function readDisplayChoices(): DisplaySettings | undefined {
   if (typeof rankBar === 'boolean') {
     choices.rankBar = { value: rankBar, chosenAt: chosenAt('rankBar') };
   }
+  const leftHanded = loadFromStorage<boolean>(LEFT_HANDED_STORAGE_KEY);
+  if (typeof leftHanded === 'boolean') {
+    choices.leftHanded = { value: leftHanded, chosenAt: chosenAt('leftHanded') };
+  }
   return Object.keys(choices).length > 0 ? choices : undefined;
 }
 
-function storeChoices({ controlLayout, colorIcons, rankBar }: DisplaySettings): void {
+function storeChoices({ controlLayout, colorIcons, rankBar, leftHanded }: DisplaySettings): void {
   const times = loadFromStorage<ChosenTimes>(DISPLAY_CHOSEN_AT_STORAGE_KEY) ?? {};
   if (controlLayout) {
     saveToStorage(CONTROL_LAYOUT_STORAGE_KEY, controlLayout.value);
@@ -87,15 +95,23 @@ function storeChoices({ controlLayout, colorIcons, rankBar }: DisplaySettings): 
     saveToStorage(RANK_BAR_STORAGE_KEY, rankBar.value);
     times.rankBar = rankBar.chosenAt;
   }
+  if (leftHanded) {
+    saveToStorage(LEFT_HANDED_STORAGE_KEY, leftHanded.value);
+    times.leftHanded = leftHanded.chosenAt;
+  }
   saveToStorage(DISPLAY_CHOSEN_AT_STORAGE_KEY, times);
 }
 
-function shownSettings(): Pick<DisplaySettingsState, 'rankBar' | 'colorIcons' | 'controlLayout'> {
+function shownSettings(): Pick<
+  DisplaySettingsState,
+  'rankBar' | 'colorIcons' | 'controlLayout' | 'leftHanded'
+> {
   const choices = readDisplayChoices();
   return {
     rankBar: choices?.rankBar?.value ?? false,
     colorIcons: choices?.colorIcons?.value ?? true,
     controlLayout: choices?.controlLayout?.value ?? 'below',
+    leftHanded: choices?.leftHanded?.value ?? false,
   };
 }
 
@@ -118,6 +134,7 @@ export const useDisplaySettingsStore = create<DisplaySettingsState>()((set, get)
     setRankBar: (value) => choose({ rankBar: { value, chosenAt: now() } }),
     setColorIcons: (value) => choose({ colorIcons: { value, chosenAt: now() } }),
     setControlLayout: (value) => choose({ controlLayout: { value, chosenAt: now() } }),
+    setLeftHanded: (value) => choose({ leftHanded: { value, chosenAt: now() } }),
     setLocal: ({ controlLayout, ...others }) => {
       const choices = isKnownLayout(controlLayout?.value) ? { controlLayout, ...others } : others;
       storeChoices(choices);
@@ -128,6 +145,7 @@ export const useDisplaySettingsStore = create<DisplaySettingsState>()((set, get)
           : shown.controlLayout,
         colorIcons: choices.colorIcons?.value ?? shown.colorIcons,
         rankBar: choices.rankBar?.value ?? shown.rankBar,
+        leftHanded: choices.leftHanded?.value ?? shown.leftHanded,
       }));
     },
     hydrate: () => set({ ...shownSettings(), ownColor: readOwnColor() }),

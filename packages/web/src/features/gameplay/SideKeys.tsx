@@ -1,4 +1,5 @@
 import type { ComponentType, CSSProperties, ReactNode } from 'react';
+import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import type { GameControlsProps } from './GameControls.js';
 import {
   CheckIcon,
@@ -8,7 +9,7 @@ import {
   UndoIcon,
   type IconProps,
 } from './icons.js';
-import { COMB_RIGHT_PX, SIDE_KEY_SHAPES } from './key-geometry.js';
+import { COMB_LARGE_KEY_SIDE_PX, SIDE_KEY_SHAPES } from './key-geometry.js';
 import { ShareCopied } from './ShareCopied.js';
 import { usePreventTouch, usePressAction, type PressAction } from './usePressAction.js';
 
@@ -18,6 +19,8 @@ interface SideKeyProps extends PressAction {
   Icon: ComponentType<IconProps>;
   iconSize: number;
   accent?: boolean;
+  /** Drawn the other way round, for the left hand. */
+  mirrored: boolean;
   style: CSSProperties;
 }
 
@@ -28,6 +31,7 @@ function SideKey({
   Icon,
   iconSize,
   accent = false,
+  mirrored,
   style,
   ...action
 }: SideKeyProps): React.JSX.Element {
@@ -58,6 +62,7 @@ function SideKey({
         width={width}
         height={height}
         className="absolute inset-0 overflow-visible"
+        style={{ transform: mirrored ? 'scaleX(-1)' : undefined }}
       >
         <path
           d={path}
@@ -73,7 +78,10 @@ function SideKey({
           <path d={path} style={{ fill: 'url(#hex-center-overlay)', pointerEvents: 'none' }} />
         )}
       </svg>
-      <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: iconX }}>
+      <span
+        className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
+        style={{ left: mirrored ? width - iconX : iconX }}
+      >
         <Icon size={iconSize} strokeWidth={2.2} />
       </span>
     </button>
@@ -90,7 +98,8 @@ export interface SideKeysProps extends GameControlsProps {
 
 /**
  * The keys beside the honeycomb ("Kennon vieressä"). On a phone narrower than 390 px the honeycomb
- * moves left, because its place is measured from the right, where the larger keys are.
+ * moves away from the larger keys, because its place is measured from their side. They are on the
+ * right, or on the left for the left hand.
  */
 export function SideKeys({
   onDelete,
@@ -104,29 +113,34 @@ export function SideKeys({
   canRecall,
   children,
 }: SideKeysProps): React.JSX.Element {
+  const mirrored = useDisplaySettingsStore((s) => s.leftHanded);
+  const largeSide = mirrored ? 'left' : 'right';
+  const smallSide = mirrored ? 'right' : 'left';
   return (
     <div
       className="side-keys relative left-1/2 h-[264px] w-[min(100%+8px,370px)] -translate-x-1/2"
       data-testid="side-keys"
     >
-      <div className="absolute top-0" style={{ right: COMB_RIGHT_PX }}>
+      <div className="absolute top-0" style={{ [largeSide]: COMB_LARGE_KEY_SIDE_PX }}>
         {children}
       </div>
       <SideKey
         label="Palauta viimeisin sana"
         shape="small"
+        mirrored={mirrored}
         Icon={UndoIcon}
         iconSize={20}
-        style={{ left: 0, top: 19 }}
+        style={{ [smallSide]: 0, top: 19 }}
         onAction={onRecall}
         disabled={disabled || !canRecall}
       />
       <SideKey
         label="Poista"
         shape="hexagon"
+        mirrored={mirrored}
         Icon={DeleteIcon}
         iconSize={24}
-        style={{ right: 0, top: 19 }}
+        style={{ [largeSide]: 0, top: 19 }}
         onAction={onDelete}
         onLongPress={onClear}
         disabled={disabled}
@@ -134,32 +148,35 @@ export function SideKeys({
       <SideKey
         label="Sekoita"
         shape="narrow"
+        mirrored={mirrored}
         Icon={ShuffleIcon}
         iconSize={20}
-        style={{ right: 0, top: 109 }}
+        style={{ [largeSide]: 0, top: 109 }}
         onAction={onShuffle}
         disabled={disabled}
       />
       {onShare && (
-        <div className="absolute" style={{ left: 0, top: 201, width: 48, height: 44 }}>
+        <div className="absolute" style={{ [smallSide]: 0, top: 201, width: 48, height: 44 }}>
           <SideKey
             label="Jaa"
             shape="small"
+            mirrored={mirrored}
             Icon={ShareIcon}
             iconSize={20}
             style={{ left: 0, top: 0 }}
             onAction={onShare}
           />
-          <ShareCopied show={shareCopied} alignLeft />
+          <ShareCopied show={shareCopied} align={smallSide} />
         </div>
       )}
       <SideKey
         label="OK"
         shape="hexagon"
+        mirrored={mirrored}
         Icon={CheckIcon}
         iconSize={26}
         accent
-        style={{ right: 0, top: 169 }}
+        style={{ [largeSide]: 0, top: 169 }}
         onAction={onSubmit}
         disabled={disabled}
       />

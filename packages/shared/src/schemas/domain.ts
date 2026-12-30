@@ -68,6 +68,7 @@ const DisplaySettingsSchema = z.object({
   controlLayout: displayChoice(z.enum(CONTROL_LAYOUTS)),
   colorIcons: displayChoice(z.boolean()),
   rankBar: displayChoice(z.boolean()),
+  leftHanded: displayChoice(z.boolean()),
 });
 
 export const PlayerPreferencesSchema = z.object({
