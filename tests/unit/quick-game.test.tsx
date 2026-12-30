@@ -296,6 +296,9 @@ describe('Pikakenno (Spec 108)', () => {
       const spins = screen.getByTestId('outer-hex-group');
       press(key('Sekoita'));
       expect(screen.getByTestId('outer-hex-group')).not.toBe(spins);
+      // A turn would put four cells where there are none
+      expect(screen.getByTestId('outer-hex-group').style.animation).toContain('spread');
+      expect(screen.getByTestId('outer-hex-group').innerHTML).not.toContain('spin');
     }
     spell('aika');
     press(key('OK'));

@@ -998,6 +998,16 @@ details[open] > .collapsible-content {
   }
 }
 
+/* The four outer cells of Pikakenno */
+@keyframes hex-shuffle-spread {
+  0% {
+    transform: scale(0.55);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @keyframes letter-counter-spin {
   0% {
     transform: rotate(0deg);
