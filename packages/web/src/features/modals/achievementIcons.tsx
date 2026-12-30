@@ -46,6 +46,7 @@ const ACHIEVEMENT_ICONS: Record<string, AchievementIconPair> = {
   full_board: { line: CrownIcon, flat: 'approval' },
   unassisted_master: { line: FeatherIcon, flat: 'diploma-2' },
   extra_words: { line: PuzzleIcon, flat: 'puzzle' },
+  quick_extra_words: { line: PuzzleIcon, flat: 'puzzle' },
 };
 const FALLBACK_ICON: AchievementIconPair = { line: TrophyIcon, flat: 'rating' };
 

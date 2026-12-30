@@ -1,19 +1,35 @@
-import { EXTRA_WORDS_ACHIEVEMENT, scoreWord } from '@sanakenno/shared';
+import {
+  EXTRA_WORDS_ACHIEVEMENT,
+  QUICK_EXTRA_WORDS_ACHIEVEMENT,
+  scoreWord,
+  type AchievementDefinition,
+  type ExtraWordsGame,
+} from '@sanakenno/shared';
 import { achievementUnlocked } from '../gameplay/announcements.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
-import { countFoundBonusWords } from './bonus-storage.js';
+import { countFoundBonusWords, type BonusPuzzle } from './bonus-storage.js';
 import { queueBonusWordsSync } from './bonus-sync.js';
 
+const ACHIEVEMENTS: Record<ExtraWordsGame, AchievementDefinition> = {
+  sanakenno: EXTRA_WORDS_ACHIEVEMENT,
+  pikakenno: QUICK_EXTRA_WORDS_ACHIEVEMENT,
+};
+
 /** Show the points of a bonus word that was just found, announce a new tier and send the word. */
-export function handleBonusWordFound(slot: number, word: string, allLetters: Set<string>): void {
+export function handleBonusWordFound(
+  puzzle: BonusPuzzle,
+  word: string,
+  allLetters: Set<string>,
+): void {
   const ui = useUiStore.getState();
   ui.clearWordRejection();
   ui.resetGuessNudge();
   ui.showToast(`+${scoreWord(word, allLetters)}`, 'ok', 2500, 'Lisäsana!');
 
-  const count = countFoundBonusWords();
-  const reached = EXTRA_WORDS_ACHIEVEMENT.tiers.find((tier) => tier.target === count);
-  if (reached) ui.enqueueAnnouncement(achievementUnlocked(EXTRA_WORDS_ACHIEVEMENT, reached));
+  const count = countFoundBonusWords(puzzle.game);
+  const achievement = ACHIEVEMENTS[puzzle.game];
+  const reached = achievement.tiers.find((tier) => tier.target === count);
+  if (reached) ui.enqueueAnnouncement(achievementUnlocked(achievement, reached));
 
-  queueBonusWordsSync(slot);
+  queueBonusWordsSync(puzzle);
 }

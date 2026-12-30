@@ -42,6 +42,7 @@ vi.mock('../../packages/web/src/api/client.js', async (importOriginal) => ({
   postWordFind: vi.fn(),
 }));
 
+const puzzleOf = (number: number) => ({ game: 'sanakenno' as const, number });
 const entry = (slot: number, words: string[]) => ({
   game: 'sanakenno' as const,
   puzzle_number: slot,
@@ -107,7 +108,7 @@ describe('Extra words on several devices (Spec 110)', () => {
   });
 
   it('sends a find when the page is hidden, and everything at the start', async () => {
-    saveFoundBonusWords(3, ['sana']);
+    saveFoundBonusWords(puzzleOf(3), ['sana']);
     await openUnlocked();
     expect(postSyncExtraWords.mock.calls[0]).toEqual([
       'token',
@@ -167,11 +168,11 @@ describe('Extra words on several devices (Spec 110)', () => {
   });
 
   it('shows words from another device and counts them in the achievement', async () => {
-    saveFoundBonusWords(SLOT, ['alasi']);
+    saveFoundBonusWords(puzzleOf(SLOT), ['alasi']);
     saved = [entry(SLOT, ['kansaliike']), entry(2, ['eka', 'toka', 'kolmas', 'neljäs'])];
     await openUnlocked();
     expect(await screen.findByText('alasi, kansaliike')).toBeInTheDocument();
-    expect(readFoundBonusWords(SLOT)).toEqual(['alasi', 'kansaliike']);
+    expect(readFoundBonusWords(puzzleOf(SLOT))).toEqual(['alasi', 'kansaliike']);
 
     await openAchievements();
     const card = within(await screen.findByTestId('achievement-card-extra_words'));
@@ -186,7 +187,7 @@ describe('Extra words on several devices (Spec 110)', () => {
     await openUnlocked();
     act(() => clearAllLocalProgress());
     await act(async () => answer({ puzzles: [entry(SLOT, ['alasi'])] }));
-    expect(readFoundBonusWords(SLOT)).toEqual([]);
+    expect(readFoundBonusWords(puzzleOf(SLOT))).toEqual([]);
   });
 
   it('takes no words of the earlier player after pairing with another', async () => {
@@ -198,11 +199,11 @@ describe('Extra words on several devices (Spec 110)', () => {
     await waitFor(() => expect(postSyncExtraWords).toHaveBeenCalledTimes(2));
     expect(postSyncExtraWords.mock.calls[1]![0]).toBe('other');
     await act(async () => answer({ puzzles: [entry(SLOT, ['alasi'])] }));
-    expect(readFoundBonusWords(SLOT)).toEqual([]);
+    expect(readFoundBonusWords(puzzleOf(SLOT))).toEqual([]);
   });
 
   it('announces a tier when its limit is reached', async () => {
-    saveFoundBonusWords(2, ['eka', 'toka', 'kolmas']);
+    saveFoundBonusWords(puzzleOf(2), ['eka', 'toka', 'kolmas']);
     await openUnlocked();
     const enqueue = vi.spyOn(useUiStore.getState(), 'enqueueAnnouncement');
     await submit('alasi');
@@ -219,7 +220,7 @@ describe('Extra words on several devices (Spec 110)', () => {
 
   it('sends nothing and shows no achievement to a player without the feature', async () => {
     unlocked = false;
-    saveFoundBonusWords(SLOT, ['alasi']);
+    saveFoundBonusWords(puzzleOf(SLOT), ['alasi']);
     await open();
     await openAchievements();
     expect(await screen.findByTestId('achievement-card-streak')).toBeInTheDocument();

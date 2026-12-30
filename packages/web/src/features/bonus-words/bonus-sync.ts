@@ -6,26 +6,29 @@ import { loadStoredToken } from '../gameplay/storage.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { FOREGROUND_SYNC_MIN_INTERVAL_MS } from '../player-sync/useForegroundSync.js';
 import {
+  bonusStateKey,
   readAllFoundBonusWords,
   readFoundBonusWords,
   saveFoundBonusWords,
+  type BonusPuzzle,
 } from './bonus-storage.js';
-import { useBonusWordsStore } from './useBonusWordsStore.js';
+import { isSamePuzzle, useBonusWordsStore } from './useBonusWordsStore.js';
 
 const SEND_DELAY_MS = 1500;
 
-const pendingSlots = new Set<number>();
+/** Puzzles with unsent finds, by their storage key. */
+const pending = new Map<string, BonusPuzzle>();
 let sendTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** Add the words saved on the server to this device. Words are only ever added. */
 function mergeSavedWords(saved: ExtraWordsSync): boolean {
   let changed = false;
-  for (const { game, puzzle_number: slot, words } of saved.puzzles) {
-    if (game !== 'sanakenno') continue;
-    const local = readFoundBonusWords(slot);
+  for (const { game, puzzle_number: number, words } of saved.puzzles) {
+    const puzzle = { game, number };
+    const local = readFoundBonusWords(puzzle);
     const merged = [...new Set([...local, ...words])];
     if (merged.length > local.length) {
-      saveFoundBonusWords(slot, merged);
+      saveFoundBonusWords(puzzle, merged);
       changed = true;
     }
   }
@@ -34,10 +37,12 @@ function mergeSavedWords(saved: ExtraWordsSync): boolean {
 
 /**
  * Send found bonus words and take in the ones that the player's other devices have found. Without
- * `slots` it sends every puzzle. A failure needs no retry here, since the next full sync sends all.
+ * `only` it sends every puzzle. A failure needs no retry here, since the next full sync sends all.
  */
-export async function syncBonusWords(slots?: readonly number[]): Promise<void> {
-  const found = readAllFoundBonusWords().filter((p) => !slots || slots.includes(p.slot));
+export async function syncBonusWords(only?: readonly BonusPuzzle[]): Promise<void> {
+  const found = readAllFoundBonusWords().filter(
+    (puzzle) => !only || only.some((p) => isSamePuzzle(p, puzzle)),
+  );
   const marker = readClearMarker();
   let token = loadStoredToken(AUTH_TOKEN_STORAGE_KEY);
   if (!token && found.length > 0) {
@@ -45,13 +50,9 @@ export async function syncBonusWords(slots?: readonly number[]): Promise<void> {
   }
   if (!token || readClearMarker() !== marker) return;
 
-  const puzzles = found.map(({ slot, words }) => ({
-    game: 'sanakenno' as const,
-    puzzle_number: slot,
-    words,
-  }));
+  const puzzles = found.map(({ game, number, words }) => ({ game, puzzle_number: number, words }));
   try {
-    const saved = await postSyncExtraWords(token, { puzzles }, slots !== undefined);
+    const saved = await postSyncExtraWords(token, { puzzles }, only !== undefined);
     // Deleted progress must not come back, and another player's words do not belong here
     if (readClearMarker() !== marker || loadStoredToken(AUTH_TOKEN_STORAGE_KEY) !== token) return;
     if (mergeSavedWords(saved)) {
@@ -66,15 +67,15 @@ export async function syncBonusWords(slots?: readonly number[]): Promise<void> {
 function sendPending(): void {
   if (sendTimer) clearTimeout(sendTimer);
   sendTimer = null;
-  if (pendingSlots.size === 0) return;
-  const slots = [...pendingSlots];
-  pendingSlots.clear();
-  void syncBonusWords(slots);
+  if (pending.size === 0) return;
+  const puzzles = [...pending.values()];
+  pending.clear();
+  void syncBonusWords(puzzles);
 }
 
 /** Send a puzzle's bonus words soon, together with others found right after. */
-export function queueBonusWordsSync(slot: number): void {
-  pendingSlots.add(slot);
+export function queueBonusWordsSync(puzzle: BonusPuzzle): void {
+  pending.set(bonusStateKey(puzzle), puzzle);
   if (sendTimer) clearTimeout(sendTimer);
   sendTimer = setTimeout(sendPending, SEND_DELAY_MS);
 }

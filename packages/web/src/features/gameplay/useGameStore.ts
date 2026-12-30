@@ -225,15 +225,15 @@ export const useGameStore = create<GameState>()((set, get) => ({
     }
 
     if (!isValid) {
-      const slot = fresh.puzzle.puzzle_number;
-      const bonus = useBonusWordsStore.getState().submit(slot, normalized, wordHash);
+      const bonusPuzzle = { game: 'sanakenno' as const, number: fresh.puzzle.puzzle_number };
+      const bonus = useBonusWordsStore.getState().submit(bonusPuzzle, normalized, wordHash);
       if (bonus === 'repeat') {
         // A double Enter submits the same word twice, as above.
         if (fresh.currentWord === currentWord) rejectWord('Löysit jo tämän!', 'notice');
         return;
       }
       if (bonus === 'found') {
-        handleBonusWordFound(slot, normalized, fresh.allLetters());
+        handleBonusWordFound(bonusPuzzle, normalized, fresh.allLetters());
         set({ currentWord: '' });
         return;
       }

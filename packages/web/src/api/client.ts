@@ -6,6 +6,7 @@ import {
   type BonusWordsResponse,
   type DailyQuickGame,
   type DeviceKeyResponse,
+  type ExtraWordsGame,
   type ExtraWordsSync,
   type FailedGuessPayload,
   type PlayerAuthInitResponse,
@@ -77,11 +78,16 @@ export async function fetchSupporterStatus(): Promise<SupporterStatusResponse> {
   );
 }
 
-export async function fetchBonusWords(puzzleNumber: number): Promise<BonusWordsResponse> {
+export async function fetchBonusWords(
+  puzzleNumber: number,
+  game: ExtraWordsGame = 'sanakenno',
+): Promise<BonusWordsResponse> {
+  const param = { number: String(puzzleNumber) };
+  const { supporter } = apiClient.api;
   return unwrapJson<BonusWordsResponse>(
-    await apiClient.api.supporter['bonus-words'][':number'].$get({
-      param: { number: String(puzzleNumber) },
-    }),
+    game === 'pikakenno'
+      ? await supporter['quick-bonus-words'][':number'].$get({ param })
+      : await supporter['bonus-words'][':number'].$get({ param }),
     'Lisäsanojen haku epäonnistui',
   );
 }

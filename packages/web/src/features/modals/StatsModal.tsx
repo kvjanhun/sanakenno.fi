@@ -121,7 +121,7 @@ export function StatsModal({
     if (!show || syncRevision < 0) return;
     const loaded = loadFromStorage<PlayerStats>(STATS_STORAGE_KEY);
     setStats(loaded ?? emptyStats());
-    setExtraWords(countFoundBonusWords());
+    setExtraWords(countFoundBonusWords('sanakenno'));
   }, [show, syncRevision]);
 
   const { records } = stats;

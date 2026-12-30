@@ -315,7 +315,7 @@ export function GameplayView(): React.JSX.Element {
                     )
                   }
                 />
-                <BonusWords slot={board.puzzle_number} allLetters={allLetters} />
+                <BonusWords number={board.puzzle_number} allLetters={allLetters} />
               </div>
             </>
           )}

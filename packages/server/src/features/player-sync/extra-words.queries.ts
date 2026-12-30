@@ -5,6 +5,8 @@ import type { Database } from '../../db/schema.js';
 import { getBlockedWords, getBonusWords } from '../puzzle/custom-words.queries.js';
 import { resolveSlotScheduleInfo } from '../puzzle/puzzle-rotation.js';
 import { getEpochDate, getPuzzleForSync } from '../puzzle/puzzle.queries.js';
+import { isQuickGameOpen } from '../quick-game/quick-game-access.js';
+import { getReachedQuickGameByNumber } from '../quick-game/quick-game.queries.js';
 import { pickBonusWords, type BonusWordsPuzzle } from '../supporter/puzzle-bonus-words.js';
 
 const PUZZLE_CHUNK_SIZE = 10;
@@ -57,8 +59,19 @@ async function sanakennoLoader(db: Kysely<Database>): Promise<PuzzleLoader> {
   };
 }
 
+/** Load Pikakenno's games by number, leaving out the days that have not arrived. */
+async function pikakennoLoader(db: Kysely<Database>): Promise<PuzzleLoader> {
+  if (!isQuickGameOpen()) return async () => null;
+  const today = getHelsinkiDateString();
+  return async (number) => {
+    const day = await getReachedQuickGameByNumber(db, number, today);
+    return day && { words: day.data.words, all_letters: day.letters, center: day.center };
+  };
+}
+
 const PUZZLE_LOADERS: Record<ExtraWordsGame, (db: Kysely<Database>) => Promise<PuzzleLoader>> = {
   sanakenno: sanakennoLoader,
+  pikakenno: pikakennoLoader,
 };
 
 /** The words sent by the device that are not saved yet, by game and puzzle. */

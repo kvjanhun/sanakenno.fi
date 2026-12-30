@@ -245,6 +245,7 @@ export {
   ACHIEVEMENT_DEFINITIONS,
   ACHIEVEMENT_TIER_NAMES,
   EXTRA_WORDS_ACHIEVEMENT,
+  QUICK_EXTRA_WORDS_ACHIEVEMENT,
   evaluateAchievement,
   evaluateAchievements,
   type AchievementId,
