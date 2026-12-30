@@ -36,6 +36,8 @@ export interface SettingsModalProps {
   onOpenVersionHistory?: () => void;
   sessionCount?: number;
   syncSlot?: ReactNode;
+  /** Pikakenno has a setting of its own, shown while it is open. */
+  quickGameOpen?: boolean;
 }
 
 const THEME_CHOICES: readonly {
@@ -61,6 +63,7 @@ export function SettingsModal({
   onOpenVersionHistory,
   sessionCount = 1,
   syncSlot,
+  quickGameOpen = false,
 }: SettingsModalProps): React.JSX.Element {
   const themeId = usePaletteStore((s) => s.themeId);
   const setThemeId = usePaletteStore((s) => s.setThemeId);
@@ -71,6 +74,9 @@ export function SettingsModal({
   const colorIcons = useColorIcons();
   const setColorIcons = useDisplaySettingsStore((s) => s.setColorIcons);
   const setRankBar = useDisplaySettingsStore((s) => s.setRankBar);
+
+  const lastSecondsGlow = useDisplaySettingsStore((s) => s.lastSecondsGlow);
+  const setLastSecondsGlow = useDisplaySettingsStore((s) => s.setLastSecondsGlow);
 
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const [isOnline, setIsOnline] = useState<boolean>(() => navigator.onLine);
@@ -167,6 +173,15 @@ export function SettingsModal({
                 description="Palkki vaihtaa väriä pelin edetessä."
                 checked={rankBar}
                 onChange={setRankBar}
+              />
+            )}
+
+            {quickGameOpen && (
+              <SettingSwitch
+                label="Punainen hehku lopussa"
+                description="Kirjaimet hehkuvat Pikakennon viimeiset 5 sekuntia."
+                checked={lastSecondsGlow}
+                onChange={setLastSecondsGlow}
               />
             )}
           </div>

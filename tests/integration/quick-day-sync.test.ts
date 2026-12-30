@@ -17,7 +17,7 @@ import { signInAdmin } from './admin-session-helper.js';
 
 const NOW = Date.parse('2027-01-10T10:00:00Z');
 
-describe('First tries of Pikakenno (Spec 109)', () => {
+describe('Days of Pikakenno (Specs 109 and 115)', () => {
   let harness: TestHarness;
   let game: DailyQuickGame;
 
@@ -50,6 +50,8 @@ describe('First tries of Pikakenno (Spec 109)', () => {
       elapsed_ms: 20_000,
       played_on: game.date,
       finished_at: null,
+      tries: 1,
+      revealed_at: null,
       ...over,
     };
   };
@@ -71,28 +73,33 @@ describe('First tries of Pikakenno (Spec 109)', () => {
     await harness.destroy();
   });
 
-  it('keeps the try that ended first, in whichever order the tries arrive', async () => {
-    const early = attempt(1, { finished_at: NOW - 5000 });
-    const late = attempt(5, { finished_at: NOW - 1000 });
+  it('combines tries, the best run and the reveal in whichever order they arrive', async () => {
+    const small = attempt(1, { finished_at: NOW - 5000, tries: 3 });
+    const revealed = { ...small, revealed_at: NOW - 3000 };
+    const best = attempt(5, { finished_at: NOW - 1000, tries: 2 });
+    const other = attempt(3, { finished_at: NOW - 2000, tries: 4 });
     for (const order of [
-      [early, late],
-      [late, early],
+      [small, revealed, best, other],
+      [best, other, revealed, small],
+      [other, best, small, revealed],
+      [revealed, small, other, best],
     ]) {
       const { token } = await createPlayer();
-      expect((await send(token, attempt(3, { elapsed_ms: 50_000 }))).json.day.found).toHaveLength(
-        3,
-      );
-      await send(token, order[0]!);
-      expect((await send(token, order[1]!)).json.day).toEqual(early);
-      expect(await saved(token)).toEqual([early]);
+      for (const day of order) await send(token, day);
+      expect(await saved(token)).toEqual([{ ...best, tries: 4, revealed_at: NOW - 3000 }]);
     }
   });
 
-  it('continues an unfinished try from its longest copy', async () => {
+  it('keeps a reveal older than the best run, so that the device does not send it again', async () => {
     const { token } = await createPlayer();
-    const longer = attempt(4, { elapsed_ms: 40_000 });
-    await send(token, longer);
-    expect((await send(token, attempt(1, { elapsed_ms: 10_000 }))).json.day).toEqual(longer);
+    const day = attempt(5, { finished_at: NOW - 1000, revealed_at: NOW - 3000 });
+    expect((await send(token, day)).json.day).toEqual(day);
+  });
+
+  it('knows a day whose first try is running, and no reveal before a run has ended', async () => {
+    const { token } = await createPlayer();
+    const { json } = await send(token, attempt(4, { revealed_at: NOW }));
+    expect(json.day).toEqual(attempt(0, { elapsed_ms: 0 }));
   });
 
   it('corrects words, points, time and dates that can not be true', async () => {
@@ -108,14 +115,19 @@ describe('First tries of Pikakenno (Spec 109)', () => {
         elapsed_ms: 9_999_999,
         played_on: '2020-01-01',
         finished_at: NOW + 1_000_000,
+        revealed_at: NOW - 1_000_000,
       }),
     );
     expect(json.day).toEqual(
       attempt(2, {
         elapsed_ms: quickGameTotalMs(game.words.slice(0, 2), game.letters),
         finished_at: NOW,
+        revealed_at: NOW - 1_000_000,
       }),
     );
+    const other = await createPlayer();
+    const future = attempt(2, { finished_at: NOW - 1000, revealed_at: NOW + 1_000_000 });
+    expect((await send(other.token, future)).json.day.revealed_at).toBe(NOW);
   });
 
   it('refuses days without a game, and a request without a session', async () => {
@@ -136,7 +148,7 @@ describe('First tries of Pikakenno (Spec 109)', () => {
         ...body,
       });
     const paired = await pair({
-      quick_days: [attempt(6, { finished_at: NOW - 1000 }), attempt(1, { date: '2026-12-01' })],
+      quick_days: [attempt(0, { finished_at: NOW - 1000 }), attempt(1, { date: '2026-12-01' })],
     });
     expect(paired.status).toBe(200);
     expect(paired.json.quick_days).toEqual([first]);
@@ -146,7 +158,7 @@ describe('First tries of Pikakenno (Spec 109)', () => {
   it('gives the admin the numbers of each day', async () => {
     const all = game.words.length;
     for (const day of [
-      attempt(all, { finished_at: NOW, elapsed_ms: 60_000 }),
+      attempt(all, { finished_at: NOW, elapsed_ms: 60_000, tries: 4 }),
       attempt(0, { finished_at: NOW, elapsed_ms: 60_000 }),
       attempt(3),
     ]) {
@@ -166,6 +178,7 @@ describe('First tries of Pikakenno (Spec 109)', () => {
         average_result: 50,
         average_words: all / 2,
         average_ms: 60_000,
+        average_tries: 2.5,
       },
     ]);
   });

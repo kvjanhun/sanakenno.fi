@@ -4,7 +4,7 @@ import { useQuickGameStore } from './useQuickGameStore.js';
 /** Before the clock starts. The letters are shown only once it runs. */
 export function QuickGameStart(): React.JSX.Element {
   const start = useQuickGameStore((s) => s.start);
-  const unfinished = useQuickGameStore((s) => s.day !== null);
+  const unfinished = useQuickGameStore((s) => s.isUnfinished);
   const seconds = useQuickGameStore((s) => s.remainingSeconds);
   return (
     <div
@@ -25,7 +25,7 @@ export function QuickGameStart(): React.JSX.Element {
         <p className="m-0 mx-auto mt-1 max-w-[300px] text-sm">
           {unfinished
             ? 'Kello jatkaa siitä, mihin jäit.'
-            : 'Jokainen sana antaa lisäaikaa. Vain ensimmäinen yritys lasketaan päivän tulokseksi.'}
+            : 'Jokainen sana antaa lisäaikaa. Yritä niin monta kertaa kuin haluat, paras yritys jää voimaan.'}
         </p>
       </div>
       <button

@@ -66,6 +66,8 @@ export interface DisplaySettings {
   rankBar?: DisplayChoice<boolean>;
   /** The game keys are mirrored, so that the ones used most are on the left. */
   leftHanded?: DisplayChoice<boolean>;
+  /** The letters of Pikakenno glow red when the time is about to end. */
+  lastSecondsGlow?: DisplayChoice<boolean>;
 }
 
 /**
@@ -85,7 +87,7 @@ export interface PlayerPreferences {
 
 /** Full sync payload returned by GET /api/player/sync and POST /api/player/auth/transfer/use. */
 export interface SyncPayload {
-  /** First tries of Pikakenno. */
+  /** The played days of Pikakenno. */
   quick_days?: QuickDay[];
   stats: PlayerStats;
   puzzle_states: SyncPuzzleState[];

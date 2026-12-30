@@ -132,7 +132,7 @@ export function QuickGameView(): React.JSX.Element {
           onClose={() => useUiStore.getState().setShowStats(false)}
         />
       )}
-      <SharedModals />
+      <SharedModals quickGameOpen />
 
       <main
         ref={scrollRef}

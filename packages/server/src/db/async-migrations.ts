@@ -328,7 +328,7 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
   },
   {
     version: '0019-player-quick-days',
-    description: 'Create player_quick_days, the first tries of Pikakenno',
+    description: 'Create player_quick_days, the best run and tries of each Pikakenno day',
     async up(db) {
       await sql`
         CREATE TABLE IF NOT EXISTS player_quick_days (
@@ -341,6 +341,8 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
           elapsed_ms  INTEGER NOT NULL DEFAULT 0,
           played_on   TEXT NOT NULL,
           finished_at INTEGER DEFAULT NULL,
+          tries       INTEGER NOT NULL DEFAULT 1,
+          revealed_at INTEGER DEFAULT NULL,
           updated_at  TEXT NOT NULL DEFAULT (datetime('now')),
           PRIMARY KEY (player_id, date)
         )

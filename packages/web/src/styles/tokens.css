@@ -941,6 +941,29 @@ details[open] > .collapsible-content {
   }
 }
 
+/* The last seconds of Pikakenno. A filter follows the outline of the letters. */
+@keyframes last-seconds-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px var(--color-time-red-fill));
+  }
+  50% {
+    filter: drop-shadow(0 0 7px var(--color-time-red-fill))
+      drop-shadow(0 0 14px var(--color-time-red-fill));
+  }
+}
+
+[data-last-seconds] .honeycomb {
+  filter: drop-shadow(0 0 7px var(--color-time-red-fill));
+  animation: last-seconds-glow 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-last-seconds] .honeycomb {
+    animation: none;
+  }
+}
+
 @keyframes hex-shuffle-spin {
   0% {
     transform: rotate(0deg);

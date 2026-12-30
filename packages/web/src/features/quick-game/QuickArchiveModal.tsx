@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   formatClock,
+  formatTries,
   getHelsinkiDateString,
   quickRankForScore,
   type DailyQuickGame,
@@ -11,7 +12,7 @@ import { formatFinnishDate, type ArchivePlayStatus } from '../modals/archiveStat
 import { ModalShell } from '../modals/ModalShell.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { RankDot } from '../theme/RankDot.js';
-import { readAllQuickDays } from './quick-storage.js';
+import { readAllQuickDays, readQuickRun } from './quick-storage.js';
 
 const DAY_MS = 86_400_000;
 
@@ -39,7 +40,7 @@ function statusOf(day: QuickDay | undefined): ArchivePlayStatus {
     rank: played ? quickRankForScore(day.score, day.max_score) : null,
     wordsFound: day?.found.length ?? 0,
     isFullBoard: played && day.found.length >= day.word_count,
-    isRevealed: false,
+    isRevealed: day !== undefined && day.revealed_at !== null,
   };
 }
 
@@ -81,6 +82,8 @@ export function QuickArchiveModal({
   const nextUnplayed = entries.findLast((entry) => !entry.is_today && !isPlayed(entry));
   const day = selected ? tries.get(selected.date) : undefined;
   const status = statusOf(day);
+  const isUnfinished =
+    !status.isRevealed && selected !== null && readQuickRun(selected.date) !== null;
 
   return (
     <ModalShell show title="Pikakennon arkisto" titleId="quick-archive-title" onClose={onClose}>
@@ -138,7 +141,7 @@ export function QuickArchiveModal({
                     {status.rank}
                   </span>
                   {day.score} p. · {status.wordsFound}/{day.word_count} sanaa ·{' '}
-                  {formatClock(Math.round(day.elapsed_ms / 1000))}
+                  {formatClock(Math.round(day.elapsed_ms / 1000))} · {formatTries(day.tries)}
                 </span>
               ) : (
                 <span style={{ color: 'var(--color-text-tertiary)' }}>
@@ -155,7 +158,7 @@ export function QuickArchiveModal({
               className="h-8 cursor-pointer rounded-lg border-none text-xs font-semibold"
               style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
             >
-              {status.played ? 'Näytä tulos' : day ? 'Jatka peliä' : 'Avaa'}
+              {isUnfinished ? 'Jatka peliä' : status.played ? 'Näytä tulos' : 'Avaa'}
             </button>
           </div>
         </div>

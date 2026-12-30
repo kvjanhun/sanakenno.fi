@@ -1,4 +1,11 @@
-import { ListChecksIcon, RepeatIcon, ShareIcon, TrophyIcon, ZapIcon } from '../gameplay/icons.js';
+import {
+  EyeIcon,
+  ListChecksIcon,
+  RepeatIcon,
+  ShareIcon,
+  TrophyIcon,
+  ZapIcon,
+} from '../gameplay/icons.js';
 import { ModalShell } from '../modals/ModalShell.js';
 import { NextPuzzleCountdown } from '../modals/NextPuzzleCountdown.js';
 import {
@@ -56,10 +63,14 @@ export function QuickRulesModal({
               Uusi Pikakenno ilmestyy <Strong>joka päivä</Strong> keskiyöllä.
             </RuleRow>
             <RuleRow icon={RepeatIcon}>
-              Vain <Strong>ensimmäinen yritys</Strong> lasketaan. Sen jälkeen voit pelata samaa
-              kennoa uudestaan huviksesi.
+              Yritä <Strong>niin monta kertaa kuin haluat</Strong>. Päivän tulos on paras
+              yrityksesi.
             </RuleRow>
-            <RuleRow icon={ShareIcon}>Jaettava tulos on aina ensimmäisestä yrityksestä.</RuleRow>
+            <RuleRow icon={EyeIcon}>
+              <Strong>Vastausten paljastaminen</Strong> lukitsee päivän tuloksen. Sen jälkeen voit
+              pelata samaa kennoa huviksesi.
+            </RuleRow>
+            <RuleRow icon={ShareIcon}>Jaettavassa tuloksessa näkyy myös yritystesi määrä.</RuleRow>
           </IconRows>
         </RulesCard>
 

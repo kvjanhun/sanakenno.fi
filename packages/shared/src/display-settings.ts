@@ -18,11 +18,13 @@ export function mergeDisplaySettings(
   const colorIcons = latest(stored?.colorIcons, incoming?.colorIcons);
   const rankBar = latest(stored?.rankBar, incoming?.rankBar);
   const leftHanded = latest(stored?.leftHanded, incoming?.leftHanded);
+  const lastSecondsGlow = latest(stored?.lastSecondsGlow, incoming?.lastSecondsGlow);
   return {
     ...(controlLayout ? { controlLayout } : {}),
     ...(colorIcons ? { colorIcons } : {}),
     ...(rankBar ? { rankBar } : {}),
     ...(leftHanded ? { leftHanded } : {}),
+    ...(lastSecondsGlow ? { lastSecondsGlow } : {}),
   };
 }
 
@@ -31,7 +33,9 @@ export function isSameDisplaySettings(
   a: DisplaySettings | null | undefined,
   b: DisplaySettings | null | undefined,
 ): boolean {
-  return (['controlLayout', 'colorIcons', 'rankBar', 'leftHanded'] as const).every(
+  return (
+    ['controlLayout', 'colorIcons', 'rankBar', 'leftHanded', 'lastSecondsGlow'] as const
+  ).every(
     (key) => a?.[key]?.value === b?.[key]?.value && a?.[key]?.chosenAt === b?.[key]?.chosenAt,
   );
 }

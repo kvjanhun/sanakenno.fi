@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
+import { QUICK_GAME_LAST_SECONDS } from '@sanakenno/shared';
 import { BonusWords } from '../bonus-words/BonusWords.js';
 import { AnnouncementBanner } from '../gameplay/AnnouncementBanner.js';
 import { FoundWords } from '../gameplay/FoundWords.js';
 import { PlayAreaLayout } from '../gameplay/PlayArea.js';
 import { useKeyboard } from '../gameplay/useKeyboard.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
+import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { QuickGameClock } from './QuickGameClock.js';
 import { useQuickClock } from './useQuickClock.js';
 import { useQuickGameStore } from './useQuickGameStore.js';
@@ -19,6 +21,8 @@ export function QuickGameBoard({ paused }: { paused: boolean }): React.JSX.Eleme
   const replayExtraWords = useQuickGameStore((s) => s.replayExtraWords);
   const canRecall = useQuickGameStore((s) => s.lastSubmitted !== null);
   const lastResubmittedWord = useUiStore((s) => s.lastResubmittedWord);
+  const glow = useDisplaySettingsStore((s) => s.lastSecondsGlow);
+  const isEnding = useQuickGameStore((s) => s.remainingSeconds <= QUICK_GAME_LAST_SECONDS) && glow;
   const store = useQuickGameStore.getState();
 
   useQuickClock(!paused);
@@ -50,6 +54,7 @@ export function QuickGameBoard({ paused }: { paused: boolean }): React.JSX.Eleme
           style={{ visibility: paused ? 'hidden' : undefined }}
           aria-hidden={paused}
           data-testid="quick-play-area"
+          data-last-seconds={isEnding && !paused ? '' : undefined}
         >
           <PlayAreaLayout
             center={game.center}

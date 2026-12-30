@@ -5,7 +5,7 @@ import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useUiStore } from './useUiStore.js';
 
 /** Settings and the modals that open from them, the same in both games. */
-export function SharedModals(): React.JSX.Element {
+export function SharedModals({ quickGameOpen }: { quickGameOpen: boolean }): React.JSX.Element {
   const showSettings = useUiStore((s) => s.showSettings);
   const showVersionHistory = useUiStore((s) => s.showVersionHistory);
   const showAuth = useUiStore((s) => s.showAuth);
@@ -25,6 +25,7 @@ export function SharedModals(): React.JSX.Element {
             useUiStore.getState().setShowVersionHistory(true);
           }}
           sessionCount={sessionCount}
+          quickGameOpen={quickGameOpen}
         />
       )}
       {showVersionHistory && (

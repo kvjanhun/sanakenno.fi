@@ -357,13 +357,15 @@ describe('Palette and display settings across devices (web stores against the re
       colorIcons: true,
       rankBar: false,
       leftHanded: false,
+      lastSecondsGlow: true,
     };
     const shown = async (device: Device) => {
       let result = {};
       await device.open(async ({ auth, display }) => {
         await auth.getState().initialize();
-        const { controlLayout, colorIcons, rankBar, leftHanded } = display.getState();
-        result = { controlLayout, colorIcons, rankBar, leftHanded };
+        const { controlLayout, colorIcons, rankBar, leftHanded, lastSecondsGlow } =
+          display.getState();
+        result = { controlLayout, colorIcons, rankBar, leftHanded, lastSecondsGlow };
       });
       return result;
     };
@@ -390,6 +392,12 @@ describe('Palette and display settings across devices (web stores against the re
       expect(await shown(b)).toEqual({ ...DEFAULTS, leftHanded: true });
       await b.open(({ display }) => display.getState().setLeftHanded(false));
       expect(await shown(a)).toEqual(DEFAULTS);
+    });
+
+    it('brings the glow of the last seconds that was turned off to the other devices', async () => {
+      const [a, b] = [paired(), paired()];
+      await a.open(({ display }) => display.getState().setLastSecondsGlow(false));
+      expect(await shown(b)).toEqual({ ...DEFAULTS, lastSecondsGlow: false });
     });
 
     it('lets the choice made last win, also when it arrives first', async () => {

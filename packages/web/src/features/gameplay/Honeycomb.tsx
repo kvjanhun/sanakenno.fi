@@ -133,6 +133,7 @@ export function Honeycomb({
       width="264"
       height="264"
       role="group"
+      className="honeycomb"
       aria-label={ariaLabel}
       style={{ touchAction: 'none' }}
     >

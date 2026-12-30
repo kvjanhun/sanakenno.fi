@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import type { AchievementTierKey } from '@sanakenno/shared';
 import { BookOpen, Crown, Feather, Flame, Puzzle, Ruler, Timer, Trophy } from 'lucide-react';
-import { SparklesIcon, type IconProps } from '../gameplay/icons.js';
+import { RepeatIcon, SparklesIcon, type IconProps } from '../gameplay/icons.js';
 import { ColorIcon, type FlatIconName } from '../theme/ColorIcon.js';
 import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 
@@ -55,6 +55,7 @@ const ACHIEVEMENT_ICONS: Record<string, AchievementIconPair> = {
   quick_pangrams: { line: SparklesIcon, flat: 'flash-on' },
   quick_full: { line: CrownIcon, flat: 'approval' },
   quick_time: { line: TimerIcon, flat: 'clock' },
+  quick_tries: { line: RepeatIcon, flat: 'keyboard' },
   quick_extra_words: { line: PuzzleIcon, flat: 'puzzle' },
 };
 const FALLBACK_ICON: AchievementIconPair = { line: TrophyIcon, flat: 'rating' };

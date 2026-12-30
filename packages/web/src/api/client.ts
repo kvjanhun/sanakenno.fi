@@ -204,7 +204,7 @@ export async function postSyncProgress(
   );
 }
 
-/** Save the first try of a Pikakenno day. The answer is the try that counts. */
+/** Save a Pikakenno day. The answer combines it with what the server had. */
 export async function postSyncQuickDay(token: string, day: QuickDay): Promise<QuickDay> {
   const { day: winner } = await unwrapJson<SyncQuickDayResponse>(
     await apiClient.api.player.sync['quick-day'].$post(

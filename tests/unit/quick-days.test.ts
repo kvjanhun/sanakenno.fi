@@ -18,19 +18,58 @@ describe('mergeQuickDays', () => {
     elapsed_ms: 1000,
     played_on: '2027-01-10',
     finished_at: null,
+    tries: 1,
+    revealed_at: null,
     ...over,
   });
-  it.each([
-    ['a finished try over a longer unfinished one', { finished_at: 5 }, { elapsed_ms: 9000 }],
-    [
-      'the try that ended first, even with fewer points',
-      { finished_at: 5 },
-      { finished_at: 6, score: 9 },
-    ],
-    ['the longer of two unfinished tries', { elapsed_ms: 2000 }, { score: 9 }],
-  ])('keeps %s', (_, winner, loser) => {
-    expect(mergeQuickDays(day(winner), day(loser))).toEqual(day(winner));
-    expect(mergeQuickDays(day(loser), day(winner))).toEqual(day(winner));
+  const both = (a: Partial<QuickDay>, b: Partial<QuickDay>) => {
+    const merged = mergeQuickDays(day(a), day(b));
+    expect(mergeQuickDays(day(b), day(a))).toEqual(merged);
+    expect(mergeQuickDays(merged, day(a))).toEqual(merged);
+    return merged;
+  };
+
+  it('keeps the run with the most points as a whole, and the larger number of tries', () => {
+    const best = { score: 9, elapsed_ms: 60_000, found: ['sakila'], finished_at: 8 };
+    const longer = { score: 2, elapsed_ms: 90_000, found: ['aika', 'kala'], finished_at: 5 };
+    expect(both({ ...best, tries: 2 }, { ...longer, tries: 5 })).toEqual(
+      day({ ...best, tries: 5 }),
+    );
+    // The first of equal ones stays, and an unfinished day has no run to offer
+    expect(both({ ...best, finished_at: 3 }, best).finished_at).toBe(3);
+    expect(both(best, { tries: 3 })).toEqual(day({ ...best, tries: 3 }));
+  });
+
+  it('keeps the first reveal and every run that ended before its device heard of it', () => {
+    const first = { score: 1, finished_at: 5, revealed_at: 6 };
+    const later = { score: 9, finished_at: 7, tries: 2 };
+    expect(both(first, later)).toEqual(day({ ...later, revealed_at: 6 }));
+    expect(both(first, { ...first, revealed_at: 9 }).revealed_at).toBe(6);
+  });
+
+  it('gives the same day in every order of arrival', () => {
+    const copies = [
+      day({ score: 1, finished_at: 5, tries: 3 }),
+      day({ score: 1, finished_at: 5, tries: 3, revealed_at: 6 }),
+      day({ score: 9, finished_at: 8, tries: 2 }),
+      day({ score: 4, finished_at: 7, tries: 4 }),
+    ];
+    const orders = (rest: QuickDay[]): QuickDay[][] =>
+      rest.length === 0
+        ? [[]]
+        : rest.flatMap((first) =>
+            orders(rest.filter((copy) => copy !== first)).map((tail) => [first, ...tail]),
+          );
+    expect(orders(copies)).toHaveLength(24);
+    for (const order of orders(copies)) {
+      expect(order.reduce(mergeQuickDays)).toEqual(
+        day({ score: 9, finished_at: 8, tries: 4, revealed_at: 6 }),
+      );
+    }
+  });
+
+  it('keeps the first day of playing', () => {
+    expect(both({ played_on: '2027-01-12' }, {}).played_on).toBe('2027-01-10');
   });
 });
 
@@ -45,12 +84,14 @@ describe('computeQuickStats', () => {
     elapsed_ms: 1000,
     played_on: date,
     finished_at: 1,
+    tries: 1,
+    revealed_at: null,
     ...over,
   });
   it('counts finished tries, and the streak only from games of their own day', () => {
     const stats = computeQuickStats(
       [
-        day('2027-01-05'),
+        day('2027-01-05', { tries: 3 }),
         day('2027-01-06', { found: [], score: 0 }),
         day('2027-01-07', { played_on: '2027-01-09' }),
         day('2027-01-09', {
@@ -59,12 +100,13 @@ describe('computeQuickStats', () => {
           word_count: 2,
           elapsed_ms: 9000,
         }),
-        day('2027-01-10', { finished_at: null, elapsed_ms: 99_000 }),
+        day('2027-01-10', { finished_at: null, elapsed_ms: 99_000, tries: 7 }),
       ],
       '2027-01-10',
     );
     expect(stats).toMatchObject({
       games: 4,
+      tries: 6,
       fullGames: 1,
       currentStreak: 1,
       bestStreak: 2,
@@ -93,15 +135,24 @@ describe('evaluateQuickAchievements', () => {
       quick_pangrams: 0,
       quick_full: 0,
       quick_time: 0,
+      quick_tries: 0,
     });
     expect(
-      tiers({ bestStreak: 7, words: 250, pangrams: 50, fullGames: 25, longestMs: 240_000 }),
+      tiers({
+        bestStreak: 7,
+        words: 250,
+        pangrams: 50,
+        fullGames: 25,
+        longestMs: 240_000,
+        tries: 150,
+      }),
     ).toEqual({
       quick_streak: 1,
       quick_words: 2,
       quick_pangrams: 3,
       quick_full: 4,
       quick_time: 5,
+      quick_tries: 3,
     });
     // The clock has not reached a second before it is full
     expect(tiers({ longestMs: 89_999 }).quick_time).toBe(0);

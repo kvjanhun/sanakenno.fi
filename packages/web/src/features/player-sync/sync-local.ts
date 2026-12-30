@@ -156,7 +156,9 @@ export function clearAllLocalProgress(): void {
       const key = window.localStorage.key(i);
       if (
         key &&
-        /^(sanakenno_state_|revealed_|sanakenno_bonus_\d|sanakenno_quick_(bonus_)?\d)/.test(key)
+        /^(sanakenno_state_|revealed_|sanakenno_bonus_\d|sanakenno_quick_(bonus_|run_)?\d)/.test(
+          key,
+        )
       ) {
         keysToRemove.push(key);
       }

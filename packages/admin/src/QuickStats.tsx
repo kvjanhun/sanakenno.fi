@@ -19,10 +19,11 @@ const COLUMNS: ReadonlyArray<{ label: string; value: (day: AdminQuickStatsDay) =
   { label: 'Tulos', value: (day) => `${Math.round(day.average_result)} %` },
   { label: 'Aika', value: (day) => formatClock(Math.round(day.average_ms / 1000)) },
   { label: 'Sanoja', value: (day) => day.average_words.toFixed(1).replace('.', ',') },
+  { label: 'Yrityksiä', value: (day) => day.average_tries.toFixed(1).replace('.', ',') },
   { label: 'Täysiä', value: (day) => String(day.full) },
 ];
 
-/** How the first tries of Pikakenno went, day by day. */
+/** How the players of Pikakenno did, day by day. */
 export function QuickStats(): React.JSX.Element {
   const [days, setDays] = useState(7);
   const { data, error } = useQuery({
@@ -33,7 +34,7 @@ export function QuickStats(): React.JSX.Element {
     <div className="space-y-6 text-sm" style={{ color: 'var(--color-text-primary)' }}>
       <AdminPageHeader
         title="Pikakennon tilastot"
-        subtitle="Pelaajien ensimmäiset yritykset. Tulos, aika ja sanat ovat loppuun pelattujen keskiarvoja."
+        subtitle="Pelaajien parhaat yritykset. Tulos, aika, sanat ja yritysten määrä ovat keskiarvoja niistä, jotka ovat pelanneet loppuun."
         actions={
           <SegmentedControl
             ariaLabel="Aikaväli"

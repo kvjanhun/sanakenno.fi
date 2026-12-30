@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DailyQuickGame, QuickDay } from '@sanakenno/shared';
 import { App, queryClient } from '../../packages/web/src/App.js';
+import { useQuickGameStore } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 
 const GAME: DailyQuickGame = {
@@ -64,7 +65,7 @@ describe('Achievements of Pikakenno (Spec 112)', () => {
     expect(screen.queryByText(/Ei vielä tilastoja/)).toBeNull();
   });
 
-  it('announces a new tier once when a first try ends', async () => {
+  it('announces a new tier once when a run ends', async () => {
     await press('Aloita');
     GAME.words.slice(1).forEach(type);
     expect(banner()).toBeNull();
@@ -83,12 +84,13 @@ describe('Achievements of Pikakenno (Spec 112)', () => {
     expect(screen.queryByTestId('achievement-card-streak')).toBeNull();
   });
 
-  it('neither announces nor counts a replay', async () => {
+  it('neither announces nor counts a run after the reveal', async () => {
     await press('Aloita');
     type('kala');
     pass(66_000);
     expect(await screen.findByText('Aika loppui!')).toBeInTheDocument();
-    await press('Pelaa uudestaan');
+    act(() => useQuickGameStore.getState().reveal());
+    await press('Pelaa huviksesi');
     GAME.words.forEach(type);
     expect(await screen.findByText('Harjoitus: Kaikki sanat löydetty!')).toBeInTheDocument();
     expect(banner()).toBeNull();
@@ -97,18 +99,12 @@ describe('Achievements of Pikakenno (Spec 112)', () => {
     expect(within(card('words')!).getByText('1 / 50')).toBeInTheDocument();
   });
 
-  it('announces nothing when another tab has already finished the first try', async () => {
+  it('announces the tries when a new one begins', async () => {
     await press('Aloita');
-    GAME.words.slice(1).forEach(type);
-    const other = {
-      ...(JSON.parse(window.localStorage.getItem(DAY_KEY)!) as QuickDay),
-      found: [],
-      score: 0,
-      finished_at: 1,
-    };
-    window.localStorage.setItem(DAY_KEY, JSON.stringify(other));
-    type('aika');
-    expect(await screen.findByText('Aika loppui!')).toBeInTheDocument();
-    expect(banner()).toBeNull();
+    pass(61_000);
+    const day = JSON.parse(window.localStorage.getItem(DAY_KEY)!) as QuickDay;
+    window.localStorage.setItem(DAY_KEY, JSON.stringify({ ...day, tries: 9 }));
+    await press('Yritä uudestaan');
+    expect(banner()).toHaveTextContent('Sisupussi');
   });
 });

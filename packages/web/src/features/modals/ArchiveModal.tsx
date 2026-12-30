@@ -6,8 +6,8 @@ import { ArchiveCalendar, toYearMonth, type YearMonth } from './ArchiveCalendar.
 import { ArchiveDayPanel } from './ArchiveDayPanel.js';
 import { loadArchivePlayerStats, summarizeArchiveProgress } from './archiveStatus.js';
 import { ModalShell } from './ModalShell.js';
+import { RevealDialog } from './RevealDialog.js';
 import { useArchiveQuery } from './useArchiveQuery.js';
-import { useModalDialog } from './useModalDialog.js';
 
 export interface ArchiveModalProps {
   show: boolean;
@@ -82,11 +82,6 @@ export function ArchiveModal({
       setYearMonth(toYearMonth(initial.date));
     }
   }, [show, entries, currentPuzzleNumber, todayEntry]);
-
-  const { dialogRef: confirmDialogRef, backdropProps: confirmBackdropProps } = useModalDialog(
-    confirmEntry,
-    () => setConfirmEntry(null),
-  );
 
   const selectedEntry = useMemo(() => {
     if (!selectedDate) return null;
@@ -269,72 +264,13 @@ export function ArchiveModal({
         )}
       </ModalShell>
 
-      {/* Top-layer native confirmation dialog for unrevealed puzzle answer reveal */}
-      {confirmEntry && (
-        <dialog
-          ref={confirmDialogRef}
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby="confirm-reveal-title"
-          aria-describedby="confirm-reveal-desc"
-          tabIndex={-1}
-          className="m-auto w-[calc(100%-2rem)] max-w-xs rounded-xl p-4 open:flex flex-col gap-3 shadow-xl outline-none backdrop:bg-black/50"
-          style={{
-            backgroundColor: 'var(--color-bg-primary)',
-            border: 'var(--border-width) solid var(--color-outline)',
-            color: 'var(--color-text-primary)',
-          }}
-          onCancel={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setConfirmEntry(null);
-          }}
-          {...confirmBackdropProps}
-        >
-          <div className="flex flex-col gap-1 text-center">
-            <h3
-              id="confirm-reveal-title"
-              className="text-sm font-semibold m-0"
-              style={{ color: 'var(--color-text-primary)' }}
-            >
-              Paljastetaanko vastaukset?
-            </h3>
-            <p
-              id="confirm-reveal-desc"
-              className="text-xs leading-relaxed m-0"
-              style={{ color: 'var(--color-text-primary)' }}
-            >
-              Vastauksien paljastamisen jälkeen tästä kennosta ei enää kerry tilastoja.
-            </p>
-          </div>
-
-          <div className="flex gap-2 mt-1">
-            <button
-              type="button"
-              onClick={() => setConfirmEntry(null)}
-              className="flex-1 h-8 rounded-lg font-medium text-xs cursor-pointer border flex items-center justify-center transition-colors"
-              style={{
-                backgroundColor: 'var(--color-button-plain)',
-                borderColor: 'var(--color-outline)',
-                color: 'var(--color-text-primary)',
-              }}
-            >
-              Takaisin
-            </button>
-            <button
-              type="button"
-              onClick={handleConfirmReveal}
-              className="flex-1 h-8 rounded-lg font-semibold text-xs cursor-pointer border-none flex items-center justify-center transition-opacity hover:opacity-90"
-              style={{
-                backgroundColor: 'var(--color-action)',
-                color: 'var(--color-on-action)',
-              }}
-            >
-              Paljasta vastaukset
-            </button>
-          </div>
-        </dialog>
-      )}
+      <RevealDialog
+        open={confirmEntry}
+        onClose={() => setConfirmEntry(null)}
+        onReveal={handleConfirmReveal}
+      >
+        Vastauksien paljastamisen jälkeen tästä kennosta ei enää kerry tilastoja.
+      </RevealDialog>
     </>
   );
 }

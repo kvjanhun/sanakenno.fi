@@ -19,6 +19,7 @@ export interface RevealPuzzleTarget {
 export interface GameplayModalsProps {
   currentPuzzleNumber: number | null;
   supporterUnlocked?: boolean;
+  quickGameOpen?: boolean;
   connectToken: string | null;
   onClearConnectToken: () => void;
   revealPuzzle: RevealPuzzleTarget | null;
@@ -28,6 +29,7 @@ export interface GameplayModalsProps {
 export function GameplayModals({
   currentPuzzleNumber,
   supporterUnlocked = false,
+  quickGameOpen = false,
   connectToken,
   onClearConnectToken,
   revealPuzzle,
@@ -68,7 +70,7 @@ export function GameplayModals({
       {showRules && (
         <RulesModal show={showRules} onClose={() => useUiStore.getState().setShowRules(false)} />
       )}
-      <SharedModals />
+      <SharedModals quickGameOpen={quickGameOpen} />
       {/* Stays mounted behind the answer list so that going back keeps the selected day. */}
       {(showArchive || revealPuzzle !== null) && (
         <ArchiveModal

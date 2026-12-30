@@ -9,6 +9,7 @@ import {
 import {
   quickDayKey,
   readQuickDay,
+  readQuickRun,
 } from '../../packages/web/src/features/quick-game/quick-storage.js';
 import { useQuickGameStore } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
 
@@ -32,6 +33,8 @@ const day = (date: string, over: Partial<QuickDay> = {}): QuickDay => ({
   elapsed_ms: 20_000,
   played_on: date,
   finished_at: null,
+  tries: 1,
+  revealed_at: null,
   ...over,
 });
 const store = (value: QuickDay) =>
@@ -44,7 +47,7 @@ const payload = (quick_days?: QuickDay[]): SyncPayload => ({
 });
 const sent = () => api.postSyncQuickDay.mock.calls.map(([, value]) => value as QuickDay);
 
-describe('Syncing the first tries of Pikakenno (Spec 109)', () => {
+describe('Syncing the days of Pikakenno (Specs 109 and 115)', () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.localStorage.setItem('sanakenno_auth_token', JSON.stringify('token'));
@@ -54,35 +57,26 @@ describe('Syncing the first tries of Pikakenno (Spec 109)', () => {
       .mockImplementation(async (_: string, value: QuickDay) => value);
   });
 
-  it('takes the tries that count from the server and sends the ones it lacks', async () => {
-    const finishedElsewhere = day('2027-01-01', { finished_at: 5, found: ['kala'] });
-    const furtherElsewhere = day('2027-01-02', { elapsed_ms: 50_000 });
-    const unsent = day('2027-01-03', { finished_at: 7 });
-    const endedFirstHere = day('2027-01-04', { finished_at: 1 });
-    const same = day('2027-01-05', { finished_at: 3 });
-    [
-      day('2027-01-01', { elapsed_ms: 60_000 }),
-      day('2027-01-02'),
-      unsent,
-      endedFirstHere,
-      same,
-    ].forEach(store);
+  it('combines the days with those of the server and sends what it lacks', async () => {
+    const better = day('2027-01-01', { finished_at: 5, score: 9, found: ['sakila'] });
+    const unsent = day('2027-01-02', { finished_at: 7 });
+    const revealedHere = day('2027-01-03', { finished_at: 1, revealed_at: 2 });
+    const same = day('2027-01-04', { finished_at: 3 });
+    [day('2027-01-01', { finished_at: 4, tries: 4 }), unsent, revealedHere, same].forEach(store);
     api.fetchPlayerSync.mockResolvedValue(
       payload([
-        finishedElsewhere,
-        furtherElsewhere,
-        day('2027-01-04', { finished_at: 2, score: 9 }),
+        better,
+        day('2027-01-03', { finished_at: 9, score: 9, tries: 2 }),
         same,
-        day('2027-01-06'),
+        day('2027-01-05'),
       ]),
     );
 
     expect(await useAuthStore.getState().pullAndMerge()).toBe(true);
-    expect(readQuickDay('2027-01-01')).toEqual(finishedElsewhere);
-    expect(readQuickDay('2027-01-02')).toEqual(furtherElsewhere);
-    expect(readQuickDay('2027-01-04')).toEqual(endedFirstHere);
-    expect(readQuickDay('2027-01-06')).toEqual(day('2027-01-06'));
-    expect(sent()).toEqual([unsent, endedFirstHere]);
+    expect(readQuickDay('2027-01-01')).toEqual({ ...better, tries: 4 });
+    expect(readQuickDay('2027-01-03')).toMatchObject({ score: 9, tries: 2, revealed_at: 2 });
+    expect(readQuickDay('2027-01-05')).toEqual(day('2027-01-05'));
+    expect(sent().map(({ date }) => date)).toEqual(['2027-01-01', '2027-01-02', '2027-01-03']);
   });
 
   it('works with a server that does not know Pikakenno', async () => {
@@ -122,7 +116,7 @@ describe('Syncing the first tries of Pikakenno (Spec 109)', () => {
     expect(readQuickDay('2027-01-01')).toBeNull();
   });
 
-  it('sends the time of a running try at once when the page is left', async () => {
+  it('sends a try at once when the page is left, and keeps the running one here', async () => {
     const game: DailyQuickGame = {
       number: 1,
       date: '2027-01-01',
@@ -134,12 +128,13 @@ describe('Syncing the first tries of Pikakenno (Spec 109)', () => {
     };
     useQuickGameStore.getState().load(game);
     useQuickGameStore.getState().start();
-    await flushQuickDays();
-    api.postSyncQuickDay.mockClear();
     for (let i = 0; i < 25; i++) useQuickGameStore.getState().tick(2_000);
     window.dispatchEvent(new Event('pagehide'));
     await vi.waitFor(() => expect(sent()).toHaveLength(1));
-    expect(sent()[0]).toMatchObject({ elapsed_ms: 50_000, finished_at: null });
+    expect(sent()[0]).toMatchObject({ tries: 1, elapsed_ms: 0, finished_at: null });
+    expect(readQuickRun('2027-01-01')).toMatchObject({ found: [], elapsed_ms: 50_000 });
     useQuickGameStore.getState().reset();
+    clearAllLocalProgress();
+    expect(readQuickRun('2027-01-01')).toBeNull();
   });
 });

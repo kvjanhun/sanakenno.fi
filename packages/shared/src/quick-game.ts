@@ -8,6 +8,8 @@ export const QUICK_GAME_MAX_WORDS = 45;
 /** How many letters the day's Pikakenno and Sanakenno may share. */
 export const QUICK_GAME_MAX_SHARED_LETTERS = 2;
 export const QUICK_GAME_START_MS = 60_000;
+/** From how many seconds left the letters glow red. */
+export const QUICK_GAME_LAST_SECONDS = 5;
 
 /** Percentages of the maximum score for the ranks, in the order of `RANK_NAMES`. */
 const RANK_PERCENTAGES = [0, 5, 10, 20, 30, 40, 50, 100] as const;
@@ -29,37 +31,59 @@ export function quickRankForScore(score: number, maxScore: number): RankName {
   return RANK_NAMES[Math.max(1, reached) - 1]!;
 }
 
-/** The first try of a day, the only one that counts. */
+/**
+ * What counts of a day: its best finished run as a whole, the number of tries, and whether the
+ * answers have been revealed, which ends the day.
+ */
 export interface QuickDay {
   /** The day of the game, `YYYY-MM-DD`. */
   date: string;
   number: number;
-  /** Found words in the order they were found. */
+  /** Tries that have begun before the answers were revealed. */
+  tries: number;
+  /** Words of the best run in the order they were found. */
   found: string[];
   score: number;
   max_score: number;
   word_count: number;
-  /** Time played, which is how long the player survived once the try is finished. */
+  /** How long the best run lasted. */
   elapsed_ms: number;
-  /** The Helsinki date on which the try began. The streak counts only games of the same day. */
+  /** The Helsinki date on which the first try began. The streak counts only games of the same day. */
   played_on: string;
-  /** When the try ended, in milliseconds, or null while it is unfinished. */
+  /** When the best run ended, in milliseconds, or null before any run has ended. */
   finished_at: number | null;
+  /** When the answers were revealed, in milliseconds. */
+  revealed_at: number | null;
 }
 
-/** Which of two copies of the same day counts as the first try. */
+/**
+ * Combine two copies of the same day. A device starts no counted runs once it knows of a reveal,
+ * so every finished run in a copy counts, whichever copy arrives first.
+ */
 export function mergeQuickDays(a: QuickDay, b: QuickDay): QuickDay {
-  if (a.finished_at !== null && b.finished_at !== null) {
-    return b.finished_at < a.finished_at ? b : a;
-  }
-  if (a.finished_at !== null) return a;
-  if (b.finished_at !== null) return b;
-  return b.elapsed_ms > a.elapsed_ms ? b : a;
+  const reveals = [a, b].flatMap((day) => day.revealed_at ?? []);
+  const [best] = [a, b]
+    .filter((day) => day.finished_at !== null)
+    .sort((x, y) => y.score - x.score || x.finished_at! - y.finished_at!);
+  return {
+    ...(best ?? a),
+    tries: Math.max(a.tries, b.tries),
+    played_on: a.played_on < b.played_on ? a.played_on : b.played_on,
+    revealed_at: reveals.length > 0 ? Math.min(...reveals) : null,
+  };
+}
+
+export function isSameQuickDay(a: QuickDay, b: QuickDay): boolean {
+  return (Object.keys(a) as Array<keyof QuickDay>).every(
+    (key) => String(a[key]) === String(b[key]),
+  );
 }
 
 export interface QuickStats {
   games: number;
-  /** Tries with every word found. */
+  /** Tries on all the days together. */
+  tries: number;
+  /** Days with every word found. */
   fullGames: number;
   currentStreak: number;
   bestStreak: number;
@@ -72,7 +96,7 @@ export interface QuickStats {
   ranks: Record<RankName, number>;
 }
 
-/** Numbers of the finished first tries. The streak counts those that began on the game's day. */
+/** Numbers of the best runs. The streak counts days whose first try began on the game's day. */
 export function computeQuickStats(days: readonly QuickDay[], today?: string): QuickStats {
   const played = days.filter((day) => day.finished_at !== null);
   const words = played.flatMap((day) => day.found);
@@ -85,6 +109,7 @@ export function computeQuickStats(days: readonly QuickDay[], today?: string): Qu
   const percent = (day: QuickDay) => (day.max_score > 0 ? (day.score / day.max_score) * 100 : 0);
   return {
     games: played.length,
+    tries: played.reduce((sum, day) => sum + day.tries, 0),
     fullGames: played.filter((day) => day.word_count > 0 && day.found.length >= day.word_count)
       .length,
     currentStreak: streak.current,
@@ -105,14 +130,18 @@ export function formatClock(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-/** The text that shares the first try of a day. */
+/** `1 yritys`, `3 yritystä`. */
+export const formatTries = (tries: number): string =>
+  `${tries} ${tries === 1 ? 'yritys' : 'yritystä'}`;
+
+/** The text that shares the best run of a day and the number of tries. */
 export function buildQuickShareText(day: QuickDay): string {
   const rank = quickRankForScore(day.score, day.max_score);
   const trophy = rank === 'Ällistyttävä' || rank === 'Täysi kenno' ? '\u{1F3C6} ' : '';
   return [
     `Pikakenno #${day.number}`,
     `${trophy}${rank} \u00B7 ${day.score} p.`,
-    `\u26A1 ${day.found.length} ${day.found.length === 1 ? 'sana' : 'sanaa'} \u00B7 ${formatClock(Math.round(day.elapsed_ms / 1000))}`,
+    `\u26A1 ${day.found.length} ${day.found.length === 1 ? 'sana' : 'sanaa'} \u00B7 ${formatClock(Math.round(day.elapsed_ms / 1000))} \u00B7 ${formatTries(day.tries)}`,
     'sanakenno.fi/pikakenno',
   ].join('\n');
 }

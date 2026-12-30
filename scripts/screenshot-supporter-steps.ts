@@ -56,7 +56,10 @@ export function supporterSteps(action: string): TargetEvalStep[] {
         (await import('/src/features/quick-game/quick-game-route.ts')).openPath('/pikakenno');
         await waitFor('[data-testid="quick-start"]');
         ${/start/.test(action) ? '' : play}
-        ${/result|archive|stats|unlock/.test(action) ? finish : ''}
+        ${/result|archive|stats|unlock|revealed|ask/.test(action) ? finish : ''}
+        ${action.includes('revealed') ? 'useQuickGameStore.getState().reveal();' : ''}
+        ${action.includes('ask') ? `await waitFor('[data-testid="quick-reveal"]'); document.querySelector('[data-testid="quick-reveal"]').click();` : ''}
+        ${action.includes('glow') ? 'useQuickGameStore.setState({ typed: "" }); useQuickGameStore.getState().tick(2000); { const { game, found } = useQuickGameStore.getState(); const { quickGameTotalMs } = await import("/@fs/" + "' + process.cwd() + '/packages/shared/src/quick-game.ts"); useQuickGameStore.setState({ elapsedMs: quickGameTotalMs(found, game.letters) - 4900, remainingSeconds: 5 }); }' : ''}
         ${action.includes('archive') ? open('Arkisto') : action.includes('stats') ? open('Tilastot') : ''}
         ${action.includes('achievements') ? `await waitFor('[role="tab"]'); document.querySelectorAll('[role="tab"]')[1].click();` : ''}
         ${action.includes('announcement') ? announce : ''}

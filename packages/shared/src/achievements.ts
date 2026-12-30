@@ -18,6 +18,7 @@ export type AchievementId =
   | 'quick_pangrams'
   | 'quick_full'
   | 'quick_time'
+  | 'quick_tries'
   | 'quick_extra_words';
 
 export const ACHIEVEMENT_TIER_KEYS = ['bronze', 'silver', 'gold', 'diamond', 'master'] as const;
@@ -125,7 +126,7 @@ export const QUICK_EXTRA_WORDS_ACHIEVEMENT: AchievementDefinition = {
   tiers: makeTiers([3, 15, 50, 125, 300]),
 };
 
-/** Pikakenno's own achievements, which count finished first tries. */
+/** Pikakenno's own achievements, which count the best run of each day. */
 export const QUICK_ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'quick_streak',
@@ -166,6 +167,14 @@ export const QUICK_ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     description: 'Pidä yksi peli käynnissä mahdollisimman pitkään',
     unit: 'sekuntia',
     tiers: makeTiers([90, 120, 150, 180, 240]),
+  },
+  {
+    id: 'quick_tries',
+    category: 'Yritykset',
+    title: 'Sisupussi',
+    description: 'Yritä Pikakennoja yhä uudestaan',
+    unit: 'yritystä',
+    tiers: makeTiers([10, 50, 150, 400, 1000]),
   },
 ];
 
@@ -280,7 +289,7 @@ export function evaluateAchievements(
     : [...progress, evaluateAchievement(EXTRA_WORDS_ACHIEVEMENT, extraWords)];
 }
 
-/** The same for Pikakenno, from the numbers of its finished first tries. */
+/** The same for Pikakenno, from the numbers of its best runs. */
 export function evaluateQuickAchievements(
   stats: QuickStats,
   extraWords?: number,
@@ -290,6 +299,7 @@ export function evaluateQuickAchievements(
     quick_words: stats.words,
     quick_pangrams: stats.pangrams,
     quick_full: stats.fullGames,
+    quick_tries: stats.tries,
     quick_time: Math.floor(stats.longestMs / 1000),
   };
   const progress = QUICK_ACHIEVEMENT_DEFINITIONS.map((def) =>

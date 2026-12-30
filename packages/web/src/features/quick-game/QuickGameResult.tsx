@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import {
   formatClock,
+  formatTries,
   getCanonicalLemma,
   isPangram,
   quickRankForScore,
@@ -8,9 +10,10 @@ import {
 import { BonusWords } from '../bonus-words/BonusWords.js';
 import { AnnouncementBanner } from '../gameplay/AnnouncementBanner.js';
 import { DictionaryWord } from '../gameplay/DictionaryWord.js';
-import { ShareIcon } from '../gameplay/icons.js';
+import { EyeIcon, ShareIcon } from '../gameplay/icons.js';
 import { ShareCopied } from '../gameplay/ShareCopied.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
+import { RevealDialog } from '../modals/RevealDialog.js';
 import { useQuickGameStore } from './useQuickGameStore.js';
 
 function WordSection({
@@ -72,17 +75,19 @@ function Figure({ value, label }: { value: string; label: string }): React.JSX.E
   );
 }
 
-/** The result of the try on screen, its words, and sharing the first try of the day. */
+/** The result of the run on screen, its words, sharing the day, and revealing the answers. */
 export function QuickGameResult({
   onNext,
 }: {
   /** Opens the new day's game when one has arrived while this result is on screen. */
   onNext?: () => void;
 }): React.JSX.Element | null {
-  const { game, day, found, score, elapsedMs, isReplay, replayExtraWords, start, share } =
+  const { game, day, found, score, elapsedMs, isReplay, replayExtraWords, start, share, reveal } =
     useQuickGameStore();
   const shareCopied = useUiStore((s) => s.shareCopied);
+  const [asking, setAsking] = useState(false);
   if (!game) return null;
+  const revealed = day !== null && day.revealed_at !== null;
   const missed = game.words.filter((word) => !found.includes(word));
   return (
     <div className="space-y-2.5 pb-2" style={{ color: 'var(--color-text-primary)' }}>
@@ -101,8 +106,10 @@ export function QuickGameResult({
         <p className="m-0 mt-1 text-lg font-bold" style={{ color: 'var(--color-link)' }}>
           {quickRankForScore(score, game.max_score)}
         </p>
-        {isReplay && day && (
-          <p className="m-0 mt-1 text-sm">Päivän tulos on ensimmäinen yritys: {day.score} p.</p>
+        {day && (
+          <p className="m-0 mt-1 text-sm">
+            Päivän paras: {day.score} p. · {formatTries(day.tries)}
+          </p>
         )}
       </div>
 
@@ -139,9 +146,31 @@ export function QuickGameResult({
           className="h-11 flex-1 cursor-pointer rounded-xl border-none font-semibold"
           style={{ backgroundColor: 'var(--color-chip)', color: 'var(--color-text-primary)' }}
         >
-          Pelaa uudestaan
+          {revealed ? 'Pelaa huviksesi' : 'Yritä uudestaan'}
         </button>
       </div>
+      {!revealed && (
+        <button
+          type="button"
+          onClick={() => setAsking(true)}
+          data-testid="quick-reveal"
+          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-none font-semibold"
+          style={{ backgroundColor: 'var(--color-chip)', color: 'var(--color-text-primary)' }}
+        >
+          <EyeIcon size={18} />
+          Paljasta vastaukset
+        </button>
+      )}
+      <RevealDialog
+        open={asking}
+        onClose={() => setAsking(false)}
+        onReveal={() => {
+          setAsking(false);
+          reveal();
+        }}
+      >
+        Paljastaminen lukitsee päivän tuloksen. Sen jälkeen voit pelata tätä kennoa vain huviksesi.
+      </RevealDialog>
 
       {/* Over the word lists, so that it hides neither the result nor the buttons */}
       <div className="relative z-10">
@@ -158,7 +187,7 @@ export function QuickGameResult({
         allLetters={new Set(game.letters)}
         unsaved={isReplay ? replayExtraWords : undefined}
       />
-      <WordSection title="Jäi löytämättä" words={missed} game={game} muted />
+      {revealed && <WordSection title="Jäi löytämättä" words={missed} game={game} muted />}
     </div>
   );
 }

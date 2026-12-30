@@ -5,6 +5,7 @@ import {
   evaluateQuickAchievements,
   getHelsinkiDateString,
   isPangram,
+  isSameQuickDay,
   MIN_WORD_LENGTH,
   newlyReachedTiers,
   normalizeWord,
@@ -26,7 +27,16 @@ import { shareText } from '../gameplay/storage.js';
 import { fisherYatesShuffle } from '../gameplay/useGameStore.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { onLeavingPage, queueQuickDay } from './quick-day-sync.js';
-import { quickDayKey, readAllQuickDays, readQuickDay, saveQuickDay } from './quick-storage.js';
+import {
+  clearQuickRun,
+  quickDayKey,
+  readAllQuickDays,
+  readQuickDay,
+  readQuickRun,
+  saveQuickDay,
+  saveQuickRun,
+  type QuickRun,
+} from './quick-storage.js';
 
 const MAX_TYPED_LETTERS = 30;
 /** A longer pause between two ticks means that the device slept, so it is not play time. */
@@ -35,10 +45,12 @@ const MAX_TICK_MS = 2_000;
 export interface QuickGameState {
   phase: 'start' | 'playing' | 'over';
   game: DailyQuickGame | null;
-  /** The first try of the day, or null before it has begun. */
+  /** The best run and the tries of the day, or null before the first try. */
   day: QuickDay | null;
-  /** Whether the game on screen is played again for fun, which is never saved. */
+  /** Whether the run on screen is for fun after the answers were revealed, and never saved. */
   isReplay: boolean;
+  /** Whether a try has begun on this device and not ended. */
+  isUnfinished: boolean;
   /** Whether the game on screen ended here, so that its result stays when the day changes. */
   justFinished: boolean;
   outerLetters: string[];
@@ -46,21 +58,23 @@ export interface QuickGameState {
   lastSubmitted: string | null;
   /** Found words in the order they were found. */
   found: string[];
-  /** Extra words of a replay, which are never saved. The first try has its own in the bonus store. */
+  /** Extra words of a replay, which are never saved. Those of the day are in the bonus store. */
   replayExtraWords: string[];
   score: number;
   elapsedMs: number;
   /** Whole seconds left, updated once a second. */
   remainingSeconds: number;
-  /** Put a day on screen, as its first try was left. */
+  /** Put a day on screen, as it was left. */
   load: (game: DailyQuickGame) => void;
-  /** Start or continue the first try, or play a finished day again. */
+  /** Start a new try, continue an unfinished one, or play a revealed day for fun. */
   start: () => void;
   /** Add time played. */
   tick: (ms: number) => void;
-  /** Save the try when the clock stops for a while. */
+  /** Save the run when the clock stops for a while. */
   pause: () => void;
   finish: () => void;
+  /** Show the answers, which ends the day with its best run. */
+  reveal: () => void;
   reset: () => void;
   addLetter: (letter: string) => void;
   deleteLetter: () => void;
@@ -68,7 +82,7 @@ export interface QuickGameState {
   recallWord: () => void;
   shuffle: () => void;
   submit: () => void;
-  /** Share the first try, whatever is on screen. */
+  /** Share the best run and the tries, whatever is on screen. */
   share: () => Promise<void>;
 }
 
@@ -85,13 +99,15 @@ const EMPTY_TRY = {
   remainingSeconds: QUICK_GAME_START_MS / 1000,
 };
 
-/** A stored try for the screen, with only the words that the game has. */
-function tryFromDay(game: DailyQuickGame, day: QuickDay | null) {
-  const found = day ? [...new Set(day.found)].filter((word) => game.words.includes(word)) : [];
-  const elapsedMs = day?.elapsed_ms ?? 0;
+/** The id of the try on screen, or null when the browser refuses to store it. */
+let runId: string | null = null;
+
+/** A stored run for the screen, with only the words that the game has. */
+function showRun(game: DailyQuickGame, run: Pick<QuickRun, 'found' | 'elapsed_ms'> | null) {
+  const found = run ? [...new Set(run.found)].filter((word) => game.words.includes(word)) : [];
+  const elapsedMs = run?.elapsed_ms ?? 0;
   return {
     ...EMPTY_TRY,
-    day,
     found,
     score: recalcScore(found, game.letters),
     elapsedMs,
@@ -99,9 +115,11 @@ function tryFromDay(game: DailyQuickGame, day: QuickDay | null) {
   };
 }
 
+const isRevealed = (day: QuickDay | null): boolean => day !== null && day.revealed_at !== null;
+
 const readAchievements = () => evaluateQuickAchievements(computeQuickStats(readAllQuickDays()));
 
-/** The clear marker when the try on screen was read. Another value means that it was deleted. */
+/** The clear marker when the day on screen was read. Another value means that it was deleted. */
 let marker: string | null = null;
 
 export const useQuickGameStore = create<QuickGameState>()((set, get) => {
@@ -129,7 +147,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
   };
   /** A word that the game does not have may still be an extra word of a supporter. */
   const submitUnknown = async (word: string) => {
-    const { game, typed, isReplay } = get();
+    const { game, day, typed, isReplay } = get();
     const bonus = useBonusWordsStore.getState();
     const puzzle = game && { game: 'pikakenno' as const, number: game.number };
     if (!game || !isSamePuzzle(bonus.puzzle, puzzle)) return reject('Ei sanakirjassa', 'notice');
@@ -137,6 +155,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     const wordHash = await hashWord(word);
     const now = get();
     if (now.phase !== 'playing' || now.game !== game || now.isReplay !== isReplay) return;
+    if (now.day?.tries !== day?.tries) return;
     let result = bonus.has(puzzle!, wordHash) ? 'found' : 'unknown';
     if (!isReplay) result = bonus.submit(puzzle!, word, wordHash);
     else if (now.replayExtraWords.includes(word)) result = 'repeat';
@@ -156,31 +175,40 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     if (result === 'repeat') reject('Löysit jo tämän!', 'notice');
     else reject('Ei sanakirjassa', 'notice');
   };
-  const readTry = (game: DailyQuickGame) => tryFromDay(game, readQuickDay(game.date));
-  /** Save the first try as it is now, and `send` it to the player's other devices too. */
-  const save = (send = true, finishedAt: number | null = null) => {
-    const { game, day, isReplay, found, score, elapsedMs } = get();
-    if (!game || !day || isReplay || readClearMarker() !== marker) return;
-    const stored = readQuickDay(game.date);
-    // Another tab has played further, so the try goes on from there, even if it ended here
-    if (stored && stored.finished_at === null && stored.elapsed_ms > Math.round(elapsedMs)) {
-      set({ ...readTry(game), phase: 'playing', justFinished: false });
-      return;
-    }
-    const saved = saveQuickDay({
-      ...day,
-      found,
-      score,
-      elapsed_ms: Math.round(elapsedMs),
-      finished_at: finishedAt,
-    });
+  /** Whether the run on screen may still be saved. */
+  const isSaved = () => {
+    const { game, isReplay } = get();
+    return game !== null && !isReplay && readClearMarker() === marker;
+  };
+  /**
+   * Whether the try on screen is as far as its stored copy. If another tab has played it further,
+   * it goes on from there, and if another tab has ended it, the day is shown as it is now.
+   */
+  const isUpToDate = (game: DailyQuickGame) => {
+    if (runId === null) return true;
+    const stored = readQuickRun(game.date);
+    if (stored?.id !== runId) get().load(game);
+    else if (stored.elapsed_ms > Math.round(get().elapsedMs)) set(showRun(game, stored));
+    else return true;
+    return false;
+  };
+  const saveRun = () => {
+    const { game, phase } = get();
+    if (!game || phase !== 'playing' || !isSaved() || !isUpToDate(game)) return;
+    const { found, elapsedMs } = get();
+    if (runId === null) return;
+    saveQuickRun(game.date, { id: runId, found, elapsed_ms: Math.round(elapsedMs) });
+  };
+  /** Save the day, send it to the player's other devices and announce new achievements. */
+  const saveDay = (day: QuickDay) => {
+    const before = readAchievements();
+    const saved = saveQuickDay(day);
     set({ day: saved });
-    if (send) queueQuickDay(game.date);
-    // Another tab has already finished the first try of this day
-    if (saved.finished_at !== null && saved.finished_at !== finishedAt) {
-      leaveBoard();
-      set({ ...readTry(game), phase: 'over' });
+    queueQuickDay(day.date);
+    for (const reached of newlyReachedTiers(before, readAchievements())) {
+      useUiStore.getState().enqueueAnnouncement(achievementUnlocked(reached, reached.currentTier));
     }
+    return saved;
   };
 
   return {
@@ -188,6 +216,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     game: null,
     day: null,
     isReplay: false,
+    isUnfinished: false,
     justFinished: false,
     outerLetters: [],
     ...EMPTY_TRY,
@@ -195,12 +224,16 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     load: (game) => {
       leaveBoard();
       marker = readClearMarker();
-      const loaded = readTry(game);
+      const day = readQuickDay(game.date);
+      const run = isRevealed(day) ? null : readQuickRun(game.date);
+      const hasResult = run === null && day !== null && day.finished_at !== null;
       set({
-        ...loaded,
+        ...showRun(game, run ?? (hasResult ? day : null)),
         game,
-        phase: loaded.day?.finished_at != null ? 'over' : 'start',
+        day,
+        phase: hasResult ? 'over' : 'start',
         isReplay: false,
+        isUnfinished: run !== null,
         justFinished: false,
         outerLetters: fisherYatesShuffle(game.letters.filter((l) => l !== game.center)),
       });
@@ -211,25 +244,38 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
       if (!game) return;
       leaveBoard();
       marker = readClearMarker();
-      const stored = readTry(game);
-      const isReplay = stored.day?.finished_at != null;
-      if (isReplay) {
-        set({ ...EMPTY_TRY, day: stored.day, isReplay, justFinished: false, phase: 'playing' });
-        return;
-      }
-      const day = stored.day ?? {
-        date: game.date,
-        number: game.number,
-        found: [],
-        score: 0,
-        max_score: game.max_score,
-        word_count: game.words.length,
-        elapsed_ms: 0,
-        played_on: getHelsinkiDateString(),
-        finished_at: null,
-      };
-      set({ ...stored, day, isReplay, justFinished: false, phase: 'playing' });
-      save();
+      const day = readQuickDay(game.date);
+      const isReplay = isRevealed(day);
+      const run = isReplay ? null : readQuickRun(game.date);
+      set({
+        ...showRun(game, run),
+        day,
+        isReplay,
+        isUnfinished: false,
+        justFinished: false,
+        phase: 'playing',
+      });
+      if (isReplay) return;
+      runId = run?.id ?? null;
+      if (run) return;
+      const id = `${Date.now()}-${Math.random()}`;
+      saveQuickRun(game.date, { id, found: [], elapsed_ms: 0 });
+      if (readQuickRun(game.date)?.id === id) runId = id;
+      saveDay({
+        ...(day ?? {
+          date: game.date,
+          number: game.number,
+          found: [],
+          score: 0,
+          max_score: game.max_score,
+          word_count: game.words.length,
+          elapsed_ms: 0,
+          played_on: getHelsinkiDateString(),
+          finished_at: null,
+          revealed_at: null,
+        }),
+        tries: (day?.tries ?? 0) + 1,
+      });
     },
 
     tick: (ms) => {
@@ -242,17 +288,19 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
       if (elapsed >= total) get().finish();
       else if (seconds !== remainingSeconds) {
         set({ remainingSeconds: seconds });
-        save(false);
+        saveRun();
       }
     },
 
-    pause: () => {
-      if (get().phase === 'playing') save();
-    },
+    pause: saveRun,
 
     finish: () => {
-      const { phase, game, found, elapsedMs } = get();
+      const { phase, game, day, found, score, elapsedMs } = get();
       if (phase !== 'playing' || !game) return;
+      const saves = isSaved();
+      const stored = readQuickDay(game.date);
+      const isLate = saves && isRevealed(stored);
+      if (saves && !isLate && !isUpToDate(game)) return;
       leaveBoard();
       set({
         phase: 'over',
@@ -260,17 +308,34 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
         typed: '',
         remainingSeconds: secondsLeft(found, game.letters, elapsedMs),
       });
-      const before = readAchievements();
-      save(true, Date.now());
-      for (const reached of newlyReachedTiers(before, readAchievements())) {
-        useUiStore
-          .getState()
-          .enqueueAnnouncement(achievementUnlocked(reached, reached.currentTier));
+      if (!saves || !day) return;
+      clearQuickRun(game.date);
+      if (isLate) {
+        set({ day: stored, isReplay: true });
+        return;
       }
+      const now = Date.now();
+      saveDay({
+        ...day,
+        found,
+        score,
+        elapsed_ms: Math.round(elapsedMs),
+        finished_at: now,
+        // Nothing is left to reveal
+        revealed_at: found.length === game.words.length ? now : null,
+      });
+    },
+
+    reveal: () => {
+      const { phase, game, day } = get();
+      if (phase !== 'over' || !game || day?.finished_at == null || !isSaved()) return;
+      clearQuickRun(game.date);
+      const saved = saveDay({ ...day, revealed_at: Date.now() });
+      set(showRun(game, saved));
     },
 
     reset: () => {
-      if (get().phase === 'playing') save();
+      saveRun();
       leaveBoard();
       set({
         ...EMPTY_TRY,
@@ -278,6 +343,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
         game: null,
         day: null,
         isReplay: false,
+        isUnfinished: false,
         justFinished: false,
       });
     },
@@ -341,7 +407,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
         remainingSeconds: secondsLeft(nowFound, game.letters, elapsedMs),
       });
       if (nowFound.length === game.words.length) get().finish();
-      else save();
+      else saveRun();
     },
 
     share: async () => {
@@ -357,19 +423,24 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
 
 onLeavingPage(() => useQuickGameStore.getState().pause());
 
-/** Take the stored first try into use again after another tab or a sync has changed it. */
+/** Take the stored day into use after another tab or a sync has changed it. */
 export function refreshQuickDay(): void {
-  const { game, day, phase, isReplay, elapsedMs } = useQuickGameStore.getState();
+  const { game, day, phase, isReplay, justFinished, load, pause } = useQuickGameStore.getState();
   if (!game) return;
   const stored = readQuickDay(game.date);
-  if (readClearMarker() === marker) {
-    if (!stored || (phase === 'playing' && isReplay)) return;
-    if (phase === 'playing' && stored.finished_at === null) {
-      if (stored.elapsed_ms > elapsedMs) useQuickGameStore.setState(tryFromDay(game, stored));
-      return;
-    }
+  if (stored && day ? isSameQuickDay(stored, day) : stored === day) return;
+  const wasDeleted = readClearMarker() !== marker;
+  if (!stored && !wasDeleted) return;
+  if (wasDeleted || (phase !== 'playing' && !justFinished)) {
+    load(game);
+    return;
   }
-  if (JSON.stringify(stored) !== JSON.stringify(day)) useQuickGameStore.getState().load(game);
+  // The run on screen stays, but one that goes on after the reveal is only for fun
+  const lateRun = phase === 'playing' && !isReplay && isRevealed(stored);
+  if (lateRun) clearQuickRun(game.date);
+  useQuickGameStore.setState(lateRun ? { day: stored, isReplay: true } : { day: stored });
+  // Another tab may have ended the same try
+  pause();
 }
 
 watchOtherTabs(() => {

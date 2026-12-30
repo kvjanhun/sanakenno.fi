@@ -14,7 +14,7 @@ import { dayNumber, getFirstQuickGameDate, getReachedQuickGame } from './quick-g
 const UPSERT_CHUNK_SIZE = 50;
 const DATE_CHUNK_SIZE = 500;
 
-/** What is needed to check a try of a day. */
+/** What is needed to check a run of a day. */
 export interface QuickGameFacts {
   letters: string[];
   words: Set<string>;
@@ -55,19 +55,25 @@ export async function loadQuickGameFacts(
   return facts;
 }
 
-/** A try as the server accepts it: real words, their score, and no more time than they give. */
+/** A day as the server accepts it: real words, their score, and no more time than they give. */
 function sanitizeQuickDay(day: QuickDay, facts: QuickGameFacts, nowMs: number): QuickDay {
-  const found = [...new Set(day.found)].filter((word) => facts.words.has(word));
+  const finishedAt = day.finished_at === null ? null : Math.min(day.finished_at, nowMs);
+  const found =
+    finishedAt === null ? [] : [...new Set(day.found)].filter((word) => facts.words.has(word));
   return {
     ...day,
     found,
     score: recalcScore(found, facts.letters),
     max_score: facts.maxScore,
     word_count: facts.words.size,
-    elapsed_ms: Math.min(day.elapsed_ms, quickGameTotalMs(found, facts.letters)),
+    elapsed_ms:
+      finishedAt === null ? 0 : Math.min(day.elapsed_ms, quickGameTotalMs(found, facts.letters)),
     // A game can't be played before its day
     played_on: day.played_on < day.date ? day.date : day.played_on,
-    finished_at: day.finished_at === null ? null : Math.min(day.finished_at, nowMs),
+    finished_at: finishedAt,
+    // Needs a finished run, but another device may have ended the best one after the reveal
+    revealed_at:
+      finishedAt === null || day.revealed_at === null ? null : Math.min(day.revealed_at, nowMs),
   };
 }
 
@@ -81,6 +87,8 @@ type QuickDayRow = Pick<
   | 'elapsed_ms'
   | 'played_on'
   | 'finished_at'
+  | 'tries'
+  | 'revealed_at'
 >;
 
 const toQuickDay = (row: QuickDayRow, first: string | null): QuickDay => ({
@@ -93,9 +101,11 @@ const toQuickDay = (row: QuickDayRow, first: string | null): QuickDay => ({
   elapsed_ms: Number(row.elapsed_ms),
   played_on: row.played_on,
   finished_at: row.finished_at === null ? null : Number(row.finished_at),
+  tries: Number(row.tries),
+  revealed_at: row.revealed_at === null ? null : Number(row.revealed_at),
 });
 
-/** All the first tries of a player. */
+/** All the played days of a player. */
 export async function fetchQuickDays(db: Kysely<Database>, playerId: number): Promise<QuickDay[]> {
   const rows = await db
     .selectFrom('player_quick_days')
@@ -108,7 +118,7 @@ export async function fetchQuickDays(db: Kysely<Database>, playerId: number): Pr
   return rows.map((row) => toQuickDay(row, first));
 }
 
-/** Merge tries into the player's saved ones. Days without a game are left out. */
+/** Merge days into the player's saved ones. Days without a game are left out. */
 export async function mergePlayerQuickDays(
   db: Kysely<Database>,
   playerId: number,
@@ -145,6 +155,8 @@ export async function mergePlayerQuickDays(
           elapsed_ms: day.elapsed_ms,
           played_on: day.played_on,
           finished_at: day.finished_at,
+          tries: day.tries,
+          revealed_at: day.revealed_at,
         })),
       )
       .onConflict((oc) =>
@@ -156,6 +168,8 @@ export async function mergePlayerQuickDays(
           elapsed_ms: eb.ref('excluded.elapsed_ms'),
           played_on: eb.ref('excluded.played_on'),
           finished_at: eb.ref('excluded.finished_at'),
+          tries: eb.ref('excluded.tries'),
+          revealed_at: eb.ref('excluded.revealed_at'),
           updated_at: sql<string>`datetime('now')`,
         })),
       )
@@ -164,7 +178,7 @@ export async function mergePlayerQuickDays(
   return [...merged.values()];
 }
 
-/** How the first tries of each day from `start` on went, the latest day first. */
+/** How the players did on each day from `start` on, the latest day first. */
 export async function getQuickGameStats(
   db: Kysely<Database>,
   start: string,
@@ -183,6 +197,7 @@ export async function getQuickGameStats(
         sql<number | null>`AVG(CASE WHEN ${finished}
           THEN json_array_length(found_words) END)`.as('average_words'),
         sql<number | null>`AVG(CASE WHEN ${finished} THEN elapsed_ms END)`.as('average_ms'),
+        sql<number | null>`AVG(CASE WHEN ${finished} THEN tries END)`.as('average_tries'),
       ])
       .where('date', '>=', start)
       .groupBy('date')
@@ -199,5 +214,6 @@ export async function getQuickGameStats(
     average_result: Number(row.average_result ?? 0),
     average_words: Number(row.average_words ?? 0),
     average_ms: Number(row.average_ms ?? 0),
+    average_tries: Number(row.average_tries ?? 0),
   }));
 }

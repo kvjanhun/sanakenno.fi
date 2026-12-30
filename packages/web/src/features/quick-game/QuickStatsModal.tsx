@@ -22,7 +22,7 @@ import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 import { readAllQuickDays } from './quick-storage.js';
 
-/** Statistics and achievements from the finished first tries of Pikakenno. */
+/** Statistics and achievements from the best runs of Pikakenno. */
 export function QuickStatsModal({
   supporterUnlocked,
   onClose,
@@ -119,13 +119,24 @@ export function QuickStatsModal({
                 label="Pangrammeja"
                 value={formatFinnishNumber(stats.pangrams)}
               />
+              <Stat
+                icon="keyboard"
+                label="Yrityksiä"
+                value={formatFinnishNumber(stats.tries)}
+                divider
+              />
+              <Stat
+                icon="positive-dynamic"
+                label="Yrityksiä päivässä"
+                value={(stats.tries / stats.games).toFixed(1).replace('.', ',')}
+              />
             </div>
             <LongestWord word={stats.longestWord} />
           </div>
 
           <RankCounts counts={stats.ranks} />
           <p className="m-0 px-1 text-[11px]">
-            Vain päivän ensimmäinen yritys lasketaan. Putkeen kuuluvat omana päivänään pelatut
+            Jokaisesta päivästä lasketaan paras yritys. Putkeen kuuluvat omana päivänään pelatut
             pelit.
           </p>
         </div>

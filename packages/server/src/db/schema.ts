@@ -189,6 +189,8 @@ export interface PlayerQuickDaysTable {
   elapsed_ms: number;
   played_on: string;
   finished_at: number | null;
+  tries: number;
+  revealed_at: number | null;
   updated_at: Generated<string>;
 }
 

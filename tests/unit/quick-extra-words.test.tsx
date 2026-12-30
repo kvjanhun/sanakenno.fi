@@ -121,7 +121,7 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     expect(extraWords()).toBe('Lisäsanat+14 palas, sakila');
   });
 
-  it('keeps and sends the words of the first try, apart from those of Sanakenno', async () => {
+  it('keeps and sends the words of the day, apart from those of Sanakenno', async () => {
     saveFoundBonusWords({ game: 'sanakenno', number: 12 }, ['sana', 'sanat', 'sanan']);
     await open('Aloita');
     await waitFor(() => expect(server.postSyncExtraWords).toHaveBeenCalled());
@@ -157,7 +157,8 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     await open('Aloita');
     await type('alas');
     await pass(61_000);
-    await press('Pelaa uudestaan');
+    act(() => useQuickGameStore.getState().reveal());
+    await press('Pelaa huviksesi');
     server.postSyncExtraWords.mockClear();
     expect(extraWords()).toBeNull();
 
@@ -172,8 +173,8 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     expect(readFoundBonusWords(TODAY)).toEqual(['alas']);
     expect(server.postSyncExtraWords).not.toHaveBeenCalled();
 
-    // The next replay starts from nothing, and the first try still has its own
-    await press('Pelaa uudestaan');
+    // The next replay starts from nothing, and the day still has its own
+    await press('Pelaa huviksesi');
     expect(extraWords()).toBeNull();
     close();
     window.history.replaceState(null, '', '/pikakenno');
@@ -194,7 +195,7 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     expect(screen.queryByText('Löysit jo tämän!')).toBeNull();
   });
 
-  it('does not take a word whose check ends after the time has run out or in a replay', async () => {
+  it('does not take a word whose check ends after the time has run out or in the next try', async () => {
     await open('Aloita');
     const store = useQuickGameStore.getState;
     await act(async () => {
@@ -217,7 +218,7 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
       await hashWord('alas');
       await hashWord('alas');
     });
-    expect(store()).toMatchObject({ phase: 'playing', isReplay: true, replayExtraWords: [] });
+    expect(store()).toMatchObject({ phase: 'playing', isReplay: false, replayExtraWords: [] });
     expect(readFoundBonusWords(TODAY)).toEqual([]);
   });
 

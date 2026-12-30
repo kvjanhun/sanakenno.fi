@@ -69,6 +69,7 @@ const DisplaySettingsSchema = z.object({
   colorIcons: displayChoice(z.boolean()),
   rankBar: displayChoice(z.boolean()),
   leftHanded: displayChoice(z.boolean()),
+  lastSecondsGlow: displayChoice(z.boolean()),
 });
 
 export const PlayerPreferencesSchema = z.object({
@@ -81,10 +82,11 @@ export const PlayerPreferencesSchema = z.object({
   updated_at: z.string().min(1).refine(isDate, 'Virheellinen aikaleima'),
 });
 
-/** The first try of a Pikakenno day. */
+/** What counts of a Pikakenno day. */
 export const QuickDaySchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   number: z.number().int().nonnegative(),
+  tries: z.number().int().min(1).max(10_000),
   found: z.array(z.string().max(MAX_WORD_LENGTH)).max(200),
   score: z.number().int().nonnegative(),
   max_score: z.number().int().nonnegative(),
@@ -92,6 +94,7 @@ export const QuickDaySchema = z.object({
   elapsed_ms: z.number().int().nonnegative(),
   played_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   finished_at: z.number().int().positive().nullable(),
+  revealed_at: z.number().int().positive().nullable(),
 });
 
 export const SyncPayloadSchema = z.object({

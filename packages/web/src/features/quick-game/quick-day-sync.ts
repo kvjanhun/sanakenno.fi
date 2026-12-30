@@ -5,18 +5,18 @@ import { readQuickDay } from './quick-storage.js';
 
 const DELAY_MS = 1_500;
 
-/** Days whose stored try has changed since it was last sent. */
+/** Days that have changed since they were last sent. */
 const pending = new Set<string>();
 let timer: ReturnType<typeof setTimeout> | null = null;
 let marker: string | null = null;
 
 let saveRunning: () => void = () => undefined;
-/** Set what saves and queues a running try, called while the page is being left. */
+/** Set what saves a running try, called while the page is being left. */
 export function onLeavingPage(save: () => void): void {
   saveRunning = save;
 }
 
-/** Send the stored first try of a day soon, or at once when the page is left. */
+/** Send a stored day soon, or at once when the page is left. */
 export function queueQuickDay(date: string): void {
   if (readClearMarker() !== marker) pending.clear();
   marker = readClearMarker();
@@ -25,7 +25,7 @@ export function queueQuickDay(date: string): void {
   timer = setTimeout(() => void flushQuickDays(), DELAY_MS);
 }
 
-/** A try that can't be sent now goes with the next pull, which compares every day. */
+/** A day that can't be sent now goes with the next pull, which compares every day. */
 export async function flushQuickDays(): Promise<void> {
   if (timer) clearTimeout(timer);
   timer = null;
