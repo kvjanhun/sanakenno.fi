@@ -264,25 +264,53 @@ describe('Pikakenno (Spec 108)', () => {
     expect(useUiStore.getState().pressedHexIndex).toBeNull();
   });
 
-  it('has the keys of every layout, without a share key during the game', async () => {
+  it('has its keys in the comb whatever the layout of Sanakenno is', async () => {
     open('/pikakenno');
     await startGame('Aloita');
+    const typed = () => useQuickGameStore.getState().typed;
+    const key = (name: string) => screen.getByRole('button', { name });
+    const press = (target: HTMLElement) => fireEvent.pointerDown(target, { button: 0 });
+    const spell = (word: string) => {
+      for (const letter of word) press(screen.getByTestId(`hex-cell-${letter}`));
+    };
     for (const layout of ['below', 'side', 'word'] as const) {
       act(() => useDisplaySettingsStore.setState({ controlLayout: layout }));
-      for (const letter of 'aika') {
-        fireEvent.pointerDown(screen.getByTestId(`hex-cell-${letter}`), { button: 0 });
-        fireEvent.pointerUp(screen.getByTestId(`hex-cell-${letter}`), { button: 0 });
-      }
-      expect(useQuickGameStore.getState().typed).toBe('aika');
-      fireEvent.pointerDown(screen.getByRole('button', { name: 'OK' }), { button: 0 });
-      expect(useQuickGameStore.getState().typed === '' || useUiStore.getState().wordRejected).toBe(
-        true,
-      );
-      act(() => useQuickGameStore.getState().clearWord());
+      const keys = within(screen.getByTestId('comb-keys'))
+        .getAllByRole('button')
+        .filter((button) => button.tagName === 'BUTTON');
+      expect(keys).toHaveLength(3);
       expect(screen.queryByRole('button', { name: 'Jaa' })).toBeNull();
+
+      spell('kala');
+      press(key('Poista'));
+      expect(typed()).toBe('kal');
+      fireEvent.pointerUp(key('Poista'));
+      fireEvent.click(key('Poista')); // The click that follows the press
+      expect(typed()).toBe('kal');
+      fireEvent.click(key('Poista')); // From the keyboard
+      expect(typed()).toBe('ka');
+      press(key('Poista'));
+      pass(500);
+      expect(typed()).toBe('');
+
+      const spins = screen.getByTestId('outer-hex-group');
+      press(key('Sekoita'));
+      expect(screen.getByTestId('outer-hex-group')).not.toBe(spins);
     }
+    spell('aika');
+    press(key('OK'));
     expect(useQuickGameStore.getState().found).toEqual(['aika']);
     act(() => useDisplaySettingsStore.setState({ controlLayout: 'below' }));
+  });
+
+  it('swaps delete and accept in the comb for the left hand', async () => {
+    open('/pikakenno');
+    await startGame('Aloita');
+    const left = (name: string) => parseFloat(screen.getByRole('button', { name }).style.left);
+    expect(left('Poista')).toBeLessThan(left('OK'));
+    act(() => useDisplaySettingsStore.setState({ leftHanded: true }));
+    expect(left('OK')).toBeLessThan(left('Poista'));
+    act(() => useDisplaySettingsStore.setState({ leftHanded: false }));
   });
 
   it('moves between the games from the top bars, and leaves the daily board alone', async () => {

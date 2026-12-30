@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { usePaletteStore } from '../theme/usePaletteStore.js';
 import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
+import { CombKeys } from './CombKeys.js';
 import { GameControls, type GameControlsProps } from './GameControls.js';
 import { Honeycomb } from './Honeycomb.js';
 import { MessageBar } from './MessageBar.js';
@@ -23,11 +24,13 @@ export interface PlayAreaLayoutProps {
   onLetter: (letter: string) => void;
   onRecall: () => void;
   controls: Omit<GameControlsProps, 'shareCopied' | 'disabled'>;
+  /** Puts the keys in the honeycomb of five letters, whatever layout the player has chosen. */
+  keysInComb?: boolean;
 }
 
 /**
- * The typed word, its message, the honeycomb and the keys, in the layout the player has chosen.
- * Both games use it.
+ * The typed word, its message, the honeycomb and the keys, in the layout the player has chosen
+ * or in the honeycomb. Both games use it.
  */
 export function PlayAreaLayout({
   center,
@@ -40,8 +43,10 @@ export function PlayAreaLayout({
   onLetter,
   onRecall,
   controls: actions,
+  keysInComb = false,
 }: PlayAreaLayoutProps): React.JSX.Element {
-  const layout = useDisplaySettingsStore((s) => s.controlLayout);
+  const chosenLayout = useDisplaySettingsStore((s) => s.controlLayout);
+  const layout = keysInComb ? 'comb' : chosenLayout;
   const themeId = usePaletteStore((s) => s.themeId);
   const scheme = useThemePreferenceStore((s) => s.resolvedScheme);
 
@@ -101,13 +106,13 @@ export function PlayAreaLayout({
       )}
 
       <div className="mb-3">
-        {layout === 'side' ? (
+        {layout === 'comb' && <CombKeys {...controls}>{honeycomb}</CombKeys>}
+        {layout === 'side' && (
           <SideKeys {...controls} onRecall={onRecall} canRecall={canRecall}>
             {honeycomb}
           </SideKeys>
-        ) : (
-          honeycomb
         )}
+        {(layout === 'below' || layout === 'word') && honeycomb}
       </div>
 
       {layout === 'below' && (

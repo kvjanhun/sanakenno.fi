@@ -76,6 +76,16 @@ export const SIDE_KEY_SHAPES = {
     path: 'M12 0H36Q48 0 48 12V32Q48 44 36 44H12Q0 44 0 32V12Q0 0 12 0Z',
     iconX: 24,
   },
+  // As large as a letter
+  cell: { width: 80, height: 92, path: hexPath(40, 46, 46), iconX: 40 },
+  smallCell: { width: 50, height: 56, path: hexPath(25, 28, 28), iconX: 25 },
+} as const;
+
+/** Places of the keys in the honeycomb of five letters, in px from its corner. */
+export const COMB_KEY_CENTERS = {
+  left: { x: 45.4, y: 132 },
+  right: { x: 218.6, y: 132 },
+  below: { x: 132, y: 271 },
 } as const;
 
 /** The honeycomb is 264 px wide, and its center is 185 px from the outer edge of the larger keys. */
