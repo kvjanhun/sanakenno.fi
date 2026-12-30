@@ -6,6 +6,7 @@ import {
   computeRankDistribution,
   computeStreak,
   emptyStats,
+  evaluateAchievements,
   formatFinnishNumber,
   STATS_STORAGE_KEY,
   type PlayerStats,
@@ -86,9 +87,11 @@ export function StatsModal({
     >
       {activeTab === 'achievements' ? (
         <AchievementsList
-          stats={stats}
-          streak={{ current: currentStreak, best: bestStreak }}
-          extraWords={supporterUnlocked ? extraWords : undefined}
+          achievements={evaluateAchievements(
+            stats,
+            { current: currentStreak, best: bestStreak },
+            supporterUnlocked ? extraWords : undefined,
+          )}
         />
       ) : records.length === 0 ? (
         <div className="text-sm py-4 text-center" style={{ color: 'var(--color-text-primary)' }}>

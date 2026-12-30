@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import type { AchievementTierKey } from '@sanakenno/shared';
-import { BookOpen, Crown, Feather, Flame, Puzzle, Ruler, Trophy } from 'lucide-react';
+import { BookOpen, Crown, Feather, Flame, Puzzle, Ruler, Timer, Trophy } from 'lucide-react';
 import { SparklesIcon, type IconProps } from '../gameplay/icons.js';
 import { ColorIcon, type FlatIconName } from '../theme/ColorIcon.js';
 import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
@@ -33,6 +33,10 @@ export function PuzzleIcon(props: IconProps): React.JSX.Element {
   return <Puzzle size={20} strokeWidth={2.2} aria-hidden="true" {...props} />;
 }
 
+export function TimerIcon(props: IconProps): React.JSX.Element {
+  return <Timer size={20} strokeWidth={2.2} aria-hidden="true" {...props} />;
+}
+
 interface AchievementIconPair {
   line: ComponentType<IconProps>;
   flat: FlatIconName;
@@ -46,6 +50,11 @@ const ACHIEVEMENT_ICONS: Record<string, AchievementIconPair> = {
   full_board: { line: CrownIcon, flat: 'approval' },
   unassisted_master: { line: FeatherIcon, flat: 'diploma-2' },
   extra_words: { line: PuzzleIcon, flat: 'puzzle' },
+  quick_streak: { line: FlameIcon, flat: 'planner' },
+  quick_words: { line: BookOpenIcon, flat: 'alphabetical-sorting-az' },
+  quick_pangrams: { line: SparklesIcon, flat: 'flash-on' },
+  quick_full: { line: CrownIcon, flat: 'approval' },
+  quick_time: { line: TimerIcon, flat: 'clock' },
   quick_extra_words: { line: PuzzleIcon, flat: 'puzzle' },
 };
 const FALLBACK_ICON: AchievementIconPair = { line: TrophyIcon, flat: 'rating' };

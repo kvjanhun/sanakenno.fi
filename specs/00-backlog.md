@@ -116,6 +116,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 109 | [Pikakenno: Saved Progress, Archive & Statistics](archive/109-pikakenno-progress.md) | `shipped` | Keep first tries on all of the player's devices, and add Pikakenno's own archive, statistics and the curator's daily numbers. |
 | 110 | [Extra Words Sync & Achievement](archive/110-extra-words-progress.md) | `shipped` | Sync the extra words a supporter finds between devices and add an achievement for them, locked in production until buying exists. |
 | 111 | [Color from the Time Left and the Theme Lock](archive/111-time-color-and-theme-lock.md) | `shipped` | Let Pikakenno's automatic color follow the time left, and build the lock on choosing a color, off until buying exists. |
+| 112 | [Pikakenno: Achievements](archive/112-pikakenno-achievements.md) | `shipped` | Give Pikakenno achievements of its own from first tries, shown in its statistics and announced on the result. |
 | 113 | [Extra Words in Pikakenno](archive/113-pikakenno-extra-words.md) | `shipped` | Let supporters find extra words in Pikakenno too, with sync and an achievement of its own, locked in production until buying exists. |
 
 ## Future Ideas

@@ -1,28 +1,65 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   computeQuickStats,
+  evaluateQuickAchievements,
   formatClock,
   formatFinnishNumber,
   quickRankForScore,
 } from '@sanakenno/shared';
+import { countFoundBonusWords } from '../bonus-words/bonus-storage.js';
+import { AchievementsList } from '../modals/AchievementsList.js';
 import { ModalShell } from '../modals/ModalShell.js';
-import { AverageBar, LongestWord, RankCounts, Stat, useStatsPanel } from '../modals/StatsParts.js';
+import {
+  AverageBar,
+  LongestWord,
+  RankCounts,
+  Stat,
+  StatsTabs,
+  useStatsPanel,
+  type StatsTab,
+} from '../modals/StatsParts.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 import { readAllQuickDays } from './quick-storage.js';
 
-/** Statistics of the finished first tries of Pikakenno. */
-export function QuickStatsModal({ onClose }: { onClose: () => void }): React.JSX.Element {
+/** Statistics and achievements from the finished first tries of Pikakenno. */
+export function QuickStatsModal({
+  supporterUnlocked,
+  onClose,
+}: {
+  supporterUnlocked: boolean;
+  onClose: () => void;
+}): React.JSX.Element {
   const syncRevision = useAuthStore((s) => s.syncRevision);
-  const stats = useMemo(
-    () => (syncRevision < 0 ? null : computeQuickStats(readAllQuickDays())),
+  const [activeTab, setActiveTab] = useState<StatsTab>('summary');
+  // A sync can bring tries and extra words from another device
+  const { stats, extraWords } = useMemo(
+    () => ({
+      revision: syncRevision,
+      stats: computeQuickStats(readAllQuickDays()),
+      extraWords: countFoundBonusWords('pikakenno'),
+    }),
     [syncRevision],
   );
   const inColor = useColorIcons();
   const panel = useStatsPanel();
   return (
-    <ModalShell show title="Pikakennon tilastot" titleId="quick-stats-title" onClose={onClose}>
-      {!stats || stats.games === 0 ? (
+    <ModalShell
+      show
+      title="Pikakennon tilastot"
+      titleId="quick-stats-title"
+      onClose={onClose}
+      bodyKey={activeTab}
+      subHeader={<StatsTabs active={activeTab} onChange={setActiveTab} />}
+    >
+      {activeTab === 'achievements' ? (
+        <AchievementsList
+          achievements={evaluateQuickAchievements(
+            stats,
+            supporterUnlocked ? extraWords : undefined,
+          )}
+        />
+      ) : stats.games === 0 ? (
         <p className="m-0 py-4 text-center text-sm">
           Ei vielä tilastoja. Pelaa päivän Pikakenno loppuun!
         </p>

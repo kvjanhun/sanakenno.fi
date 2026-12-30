@@ -1,6 +1,7 @@
 import {
   computeStreak,
   evaluateAchievements,
+  newlyReachedTiers,
   getHelsinkiDateString,
   noHintMilestoneStates,
   rankForScore,
@@ -281,12 +282,8 @@ export function handleAcceptedWordEffects(ctx: AcceptedWordContext): void {
     const prevEvals = evaluateAchievements(statsResult.previous, prevStreak);
     const newEvals = evaluateAchievements(statsResult.updated, newStreak);
 
-    for (const newProg of newEvals) {
-      const oldProg = prevEvals.find((p) => p.id === newProg.id);
-      const oldTier = oldProg?.unlockedTier ?? 0;
-      if (newProg.unlockedTier > oldTier && newProg.currentTier) {
-        ui.enqueueAnnouncement(achievementUnlocked(newProg, newProg.currentTier));
-      }
+    for (const reached of newlyReachedTiers(prevEvals, newEvals)) {
+      ui.enqueueAnnouncement(achievementUnlocked(reached, reached.currentTier));
     }
   }
 

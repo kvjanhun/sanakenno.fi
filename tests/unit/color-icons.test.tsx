@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { evaluateAchievements } from '@sanakenno/shared';
 import { GameplayView } from '../../packages/web/src/features/gameplay/GameplayView.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { AchievementsList } from '../../packages/web/src/features/modals/AchievementsList.js';
@@ -103,7 +104,9 @@ describe('Color icons (Spec 88)', () => {
   it('shows an achievement without any tier in grayscale', () => {
     usePaletteStore.getState().setLocal('moni');
     render(
-      <AchievementsList stats={{ version: 1, records: [] }} streak={{ current: 7, best: 7 }} />,
+      <AchievementsList
+        achievements={evaluateAchievements({ version: 1, records: [] }, { current: 7, best: 7 })}
+      />,
     );
     const icon = (id: string) =>
       within(screen.getByTestId(`achievement-card-${id}`)).getByRole('presentation', {

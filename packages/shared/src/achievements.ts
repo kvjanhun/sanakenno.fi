@@ -2,6 +2,7 @@
  * Player Achievements catalog, tier definitions, and deterministic evaluation.
  */
 
+import type { QuickStats } from './quick-game.js';
 import { bestNoHintScoreForRecord, rankIndex, type PlayerStats } from './stats.js';
 
 export type AchievementId =
@@ -12,6 +13,11 @@ export type AchievementId =
   | 'full_board'
   | 'unassisted_master'
   | 'extra_words'
+  | 'quick_streak'
+  | 'quick_words'
+  | 'quick_pangrams'
+  | 'quick_full'
+  | 'quick_time'
   | 'quick_extra_words';
 
 export const ACHIEVEMENT_TIER_KEYS = ['bronze', 'silver', 'gold', 'diamond', 'master'] as const;
@@ -118,6 +124,50 @@ export const QUICK_EXTRA_WORDS_ACHIEVEMENT: AchievementDefinition = {
   unit: 'sanaa',
   tiers: makeTiers([3, 15, 50, 125, 300]),
 };
+
+/** Pikakenno's own achievements, which count finished first tries. */
+export const QUICK_ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
+  {
+    id: 'quick_streak',
+    category: 'Päiväputki',
+    title: 'Pikainen tapa',
+    description: 'Pelaa päivän Pikakenno peräkkäisinä päivinä',
+    unit: 'päivää',
+    tiers: makeTiers([7, 30, 60, 120, 365]),
+  },
+  {
+    id: 'quick_words',
+    category: 'Sanat',
+    title: 'Sanaryöppy',
+    description: 'Löydä sanoja Pikakennossa',
+    unit: 'sanaa',
+    tiers: makeTiers([50, 250, 1000, 2500, 5000]),
+  },
+  {
+    id: 'quick_pangrams',
+    category: 'Pangrammit',
+    title: 'Täyskäsi',
+    description: 'Löydä sanoja, joissa on kaikki viisi kirjainta',
+    unit: 'pangrammia',
+    tiers: makeTiers([5, 20, 50, 125, 365]),
+  },
+  {
+    id: 'quick_full',
+    category: 'Täydet kennot',
+    title: 'Putipuhdas',
+    description: 'Löydä kaikki sanat ennen kuin aika loppuu',
+    unit: 'kertaa',
+    tiers: makeTiers([1, 3, 10, 25, 50]),
+  },
+  {
+    id: 'quick_time',
+    category: 'Peliaika',
+    title: 'Lisäajalla',
+    description: 'Pidä yksi peli käynnissä mahdollisimman pitkään',
+    unit: 'sekuntia',
+    tiers: makeTiers([90, 120, 150, 180, 240]),
+  },
+];
 
 export interface PlayerAchievementProgress {
   id: AchievementId;
@@ -228,4 +278,36 @@ export function evaluateAchievements(
   return extraWords === undefined
     ? progress
     : [...progress, evaluateAchievement(EXTRA_WORDS_ACHIEVEMENT, extraWords)];
+}
+
+/** The same for Pikakenno, from the numbers of its finished first tries. */
+export function evaluateQuickAchievements(
+  stats: QuickStats,
+  extraWords?: number,
+): PlayerAchievementProgress[] {
+  const values: Partial<Record<AchievementId, number>> = {
+    quick_streak: stats.bestStreak,
+    quick_words: stats.words,
+    quick_pangrams: stats.pangrams,
+    quick_full: stats.fullGames,
+    quick_time: Math.floor(stats.longestMs / 1000),
+  };
+  const progress = QUICK_ACHIEVEMENT_DEFINITIONS.map((def) =>
+    evaluateAchievement(def, values[def.id] ?? 0),
+  );
+  return extraWords === undefined
+    ? progress
+    : [...progress, evaluateAchievement(QUICK_EXTRA_WORDS_ACHIEVEMENT, extraWords)];
+}
+
+/** The achievements whose tier is higher in `after` than in `before`. */
+export function newlyReachedTiers(
+  before: readonly PlayerAchievementProgress[],
+  after: readonly PlayerAchievementProgress[],
+): Array<PlayerAchievementProgress & { currentTier: AchievementTier }> {
+  return after.filter(
+    (item): item is PlayerAchievementProgress & { currentTier: AchievementTier } =>
+      item.currentTier !== null &&
+      item.unlockedTier > (before.find((old) => old.id === item.id)?.unlockedTier ?? 0),
+  );
 }

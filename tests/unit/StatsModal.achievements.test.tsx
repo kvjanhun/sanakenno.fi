@@ -1,6 +1,11 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { STATS_STORAGE_KEY, type PlayerStats, type StatsRecord } from '@sanakenno/shared';
+import {
+  evaluateAchievements,
+  STATS_STORAGE_KEY,
+  type PlayerStats,
+  type StatsRecord,
+} from '@sanakenno/shared';
 import { saveToStorage } from '../../packages/web/src/features/gameplay/storage.js';
 import { AchievementsList } from '../../packages/web/src/features/modals/AchievementsList.js';
 import { StatsModal } from '../../packages/web/src/features/modals/StatsModal.js';
@@ -113,7 +118,9 @@ describe('StatsModal Achievements & Streak UI', () => {
 
   it('shows only the count of an achievement with every tier, and frames its card', () => {
     render(
-      <AchievementsList stats={{ version: 1, records: [] }} streak={{ current: 0, best: 1200 }} />,
+      <AchievementsList
+        achievements={evaluateAchievements({ version: 1, records: [] }, { current: 0, best: 1200 })}
+      />,
     );
     const complete = screen.getByTestId('achievement-card-streak');
     expect(complete).toHaveAttribute('data-frame', 'complete');
@@ -132,7 +139,9 @@ describe('StatsModal Achievements & Streak UI', () => {
           .querySelector('[style*="width"].h-full')! as HTMLElement
       ).style.background;
     const { rerender } = render(
-      <AchievementsList stats={{ version: 1, records: [] }} streak={{ current: 0, best: 1200 }} />,
+      <AchievementsList
+        achievements={evaluateAchievements({ version: 1, records: [] }, { current: 0, best: 1200 })}
+      />,
     );
     expect(overallBar()).toContain('var(--color-meter)');
 
@@ -145,8 +154,10 @@ describe('StatsModal Achievements & Streak UI', () => {
     });
     rerender(
       <AchievementsList
-        stats={{ version: 1, records: Array(1000).fill(perfect) }}
-        streak={{ current: 0, best: 1200 }}
+        achievements={evaluateAchievements(
+          { version: 1, records: Array(1000).fill(perfect) },
+          { current: 0, best: 1200 },
+        )}
       />,
     );
     expect(screen.getByText('Kaikki saavutukset suoritettu!')).toBeInTheDocument();

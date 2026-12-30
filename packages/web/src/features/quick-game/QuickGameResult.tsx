@@ -6,6 +6,7 @@ import {
   type DailyQuickGame,
 } from '@sanakenno/shared';
 import { BonusWords } from '../bonus-words/BonusWords.js';
+import { AnnouncementBanner } from '../gameplay/AnnouncementBanner.js';
 import { DictionaryWord } from '../gameplay/DictionaryWord.js';
 import { ShareIcon } from '../gameplay/icons.js';
 import { ShareCopied } from '../gameplay/ShareCopied.js';
@@ -142,6 +143,10 @@ export function QuickGameResult({
         </button>
       </div>
 
+      {/* Over the word lists, so that it hides neither the result nor the buttons */}
+      <div className="relative z-10">
+        <AnnouncementBanner />
+      </div>
       <WordSection
         title="Löysit"
         words={[...found].sort((a, b) => a.localeCompare(b, 'fi'))}

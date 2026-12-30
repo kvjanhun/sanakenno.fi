@@ -1,9 +1,12 @@
 import { create } from 'zustand';
 import {
   buildQuickShareText,
+  computeQuickStats,
+  evaluateQuickAchievements,
   getHelsinkiDateString,
   isPangram,
   MIN_WORD_LENGTH,
+  newlyReachedTiers,
   normalizeWord,
   QUICK_GAME_START_MS,
   quickGameExtraMs,
@@ -15,6 +18,7 @@ import {
 } from '@sanakenno/shared';
 import { handleBonusWordFound, showBonusWordPoints } from '../bonus-words/bonus-effects.js';
 import { isSamePuzzle, useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
+import { achievementUnlocked } from '../gameplay/announcements.js';
 import { readClearMarker } from '../gameplay/clear-marker.js';
 import { hashWord } from '../gameplay/hash.js';
 import { watchOtherTabs } from '../gameplay/other-tabs.js';
@@ -22,7 +26,7 @@ import { shareText } from '../gameplay/storage.js';
 import { fisherYatesShuffle } from '../gameplay/useGameStore.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { onLeavingPage, queueQuickDay } from './quick-day-sync.js';
-import { quickDayKey, readQuickDay, saveQuickDay } from './quick-storage.js';
+import { quickDayKey, readAllQuickDays, readQuickDay, saveQuickDay } from './quick-storage.js';
 
 const MAX_TYPED_LETTERS = 30;
 /** A longer pause between two ticks means that the device slept, so it is not play time. */
@@ -94,6 +98,8 @@ function tryFromDay(game: DailyQuickGame, day: QuickDay | null) {
     remainingSeconds: secondsLeft(found, game.letters, elapsedMs),
   };
 }
+
+const readAchievements = () => evaluateQuickAchievements(computeQuickStats(readAllQuickDays()));
 
 /** The clear marker when the try on screen was read. Another value means that it was deleted. */
 let marker: string | null = null;
@@ -254,7 +260,13 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
         typed: '',
         remainingSeconds: secondsLeft(found, game.letters, elapsedMs),
       });
+      const before = readAchievements();
       save(true, Date.now());
+      for (const reached of newlyReachedTiers(before, readAchievements())) {
+        useUiStore
+          .getState()
+          .enqueueAnnouncement(achievementUnlocked(reached, reached.currentTier));
+      }
     },
 
     reset: () => {

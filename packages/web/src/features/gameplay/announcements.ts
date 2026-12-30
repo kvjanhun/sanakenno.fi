@@ -1,6 +1,7 @@
 import {
   ACHIEVEMENT_DEFINITIONS,
   EXTRA_WORDS_ACHIEVEMENT,
+  QUICK_ACHIEVEMENT_DEFINITIONS,
   QUICK_EXTRA_WORDS_ACHIEVEMENT,
   type AchievementDefinition,
   type AchievementId,
@@ -93,6 +94,7 @@ function findAchievementDef(idArg: unknown): AchievementDefinition {
   if (typeof idArg === 'string') {
     const match = [
       ...ACHIEVEMENT_DEFINITIONS,
+      ...QUICK_ACHIEVEMENT_DEFINITIONS,
       EXTRA_WORDS_ACHIEVEMENT,
       QUICK_EXTRA_WORDS_ACHIEVEMENT,
     ].find((d) => d.id === idArg);

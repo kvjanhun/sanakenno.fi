@@ -56,8 +56,9 @@ export function supporterSteps(action: string): TargetEvalStep[] {
         (await import('/src/features/quick-game/quick-game-route.ts')).openPath('/pikakenno');
         await waitFor('[data-testid="quick-start"]');
         ${/start/.test(action) ? '' : play}
-        ${/result|archive|stats/.test(action) ? finish : ''}
+        ${/result|archive|stats|unlock/.test(action) ? finish : ''}
         ${action.includes('archive') ? open('Arkisto') : action.includes('stats') ? open('Tilastot') : ''}
+        ${action.includes('achievements') ? `await waitFor('[role="tab"]'); document.querySelectorAll('[role="tab"]')[1].click();` : ''}
         ${action.includes('announcement') ? announce : ''}
       })()`,
       awaitPromise: true,

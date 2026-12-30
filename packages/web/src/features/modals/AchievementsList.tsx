@@ -1,9 +1,4 @@
-import {
-  evaluateAchievements,
-  formatFinnishNumber,
-  type PlayerAchievementProgress,
-  type PlayerStats,
-} from '@sanakenno/shared';
+import { formatFinnishNumber, type PlayerAchievementProgress } from '@sanakenno/shared';
 import { CheckIcon } from '../gameplay/icons.js';
 import { IconTile } from '../theme/ColorIcon.js';
 import { toneStyle } from '../theme/tone.js';
@@ -14,13 +9,6 @@ import {
   HexagonMedallion,
   TrophyIcon,
 } from './achievementIcons.js';
-
-export interface AchievementsListProps {
-  stats: PlayerStats;
-  streak: { current: number; best: number };
-  /** Number of found extra words, given only for players who have them. */
-  extraWords?: number;
-}
 
 function computeTimelineProgress(item: PlayerAchievementProgress): number {
   if (item.isCompleted || item.unlockedTier >= 5) return 100;
@@ -44,12 +32,11 @@ function computeTimelineProgress(item: PlayerAchievementProgress): number {
 }
 
 export function AchievementsList({
-  stats,
-  streak,
-  extraWords,
-}: AchievementsListProps): React.JSX.Element {
+  achievements,
+}: {
+  achievements: readonly PlayerAchievementProgress[];
+}): React.JSX.Element {
   const inColor = useMultiColor();
-  const achievements = evaluateAchievements(stats, streak, extraWords);
   const totalUnlockedTiers = achievements.reduce((sum, item) => sum + item.unlockedTier, 0);
   const totalPossibleTiers = achievements.reduce((sum, item) => sum + item.tiers.length, 0);
   const completedCount = achievements.filter((item) => item.isCompleted).length;

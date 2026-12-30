@@ -126,7 +126,12 @@ export function QuickGameView(): React.JSX.Element {
           onClose={() => useUiStore.getState().setShowArchive(false)}
         />
       )}
-      {showStats && <QuickStatsModal onClose={() => useUiStore.getState().setShowStats(false)} />}
+      {showStats && (
+        <QuickStatsModal
+          supporterUnlocked={supporterUnlocked}
+          onClose={() => useUiStore.getState().setShowStats(false)}
+        />
+      )}
       <SharedModals />
 
       <main

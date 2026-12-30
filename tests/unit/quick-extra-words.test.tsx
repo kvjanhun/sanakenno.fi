@@ -147,6 +147,10 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     await type('alas');
     expect(screen.getByTestId('announcement-title')).toHaveTextContent('Pikalöytäjä');
     expect(screen.getByTestId('announcement-tier-pill')).toHaveTextContent('Pronssi');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tilastot' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Saavutukset' }));
+    expect(screen.getByTestId('achievement-card-quick_extra_words')).toHaveTextContent('3 / 15');
   });
 
   it('shows the points of a replay but saves, sends and counts nothing', async () => {
