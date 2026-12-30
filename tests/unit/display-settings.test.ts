@@ -10,13 +10,15 @@ describe('mergeDisplaySettings', () => {
     const a: DisplaySettings = {
       controlLayout: { value: 'side', chosenAt: T2 },
       colorIcons: { value: true, chosenAt: T1 },
+      leftHanded: { value: false, chosenAt: T2 },
     };
     const b: DisplaySettings = {
       controlLayout: { value: 'word', chosenAt: T1 },
       colorIcons: { value: false, chosenAt: T2 },
       rankBar: { value: true, chosenAt: T1 },
+      leftHanded: { value: true, chosenAt: T1 },
     };
-    const merged = { ...a, colorIcons: b.colorIcons, rankBar: b.rankBar };
+    const merged = { ...b, controlLayout: a.controlLayout, leftHanded: a.leftHanded };
     expect(mergeDisplaySettings(a, b)).toEqual(merged);
     expect(mergeDisplaySettings(b, a)).toEqual(merged);
   });

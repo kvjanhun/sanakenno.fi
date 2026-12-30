@@ -1,11 +1,11 @@
 export interface ShareCopiedProps {
   show: boolean;
-  /** Start from the left edge of the key, for a key at the edge of the screen. */
-  alignLeft?: boolean;
+  /** The edge of the key to start from, for a key at that edge of the screen. */
+  align?: 'left' | 'center' | 'right';
 }
 
 /** "Kopioitu!" under the share key. The parent must be positioned. */
-export function ShareCopied({ show, alignLeft = false }: ShareCopiedProps): React.JSX.Element {
+export function ShareCopied({ show, align = 'center' }: ShareCopiedProps): React.JSX.Element {
   return (
     <div role="status">
       {show && (
@@ -14,8 +14,9 @@ export function ShareCopied({ show, alignLeft = false }: ShareCopiedProps): Reac
           style={{
             position: 'absolute',
             top: '100%',
-            left: alignLeft ? 0 : '50%',
-            transform: alignLeft ? undefined : 'translateX(-50%)',
+            ...(align === 'center'
+              ? { left: '50%', transform: 'translateX(-50%)' }
+              : { [align]: 0 }),
             marginTop: '0.5rem',
             zIndex: 20,
             background: 'var(--color-bg-primary)',

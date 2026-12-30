@@ -136,6 +136,43 @@ describe('Layouts of the game keys (Spec 100)', () => {
     },
   );
 
+  it.each([
+    ['below', ['Poista', 'Sekoita', 'Jaa', 'OK']],
+    ['word', ['Sekoita', 'Poista', 'OK']],
+  ] as const)('mirrors "%s" for the left hand, also for keyboard focus', async (layout, names) => {
+    await renderGame(layout);
+    const area = within(screen.getByRole('main'));
+    const order = () =>
+      area
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label') ?? '')
+        .filter((name) => (names as readonly string[]).includes(name));
+    expect(order()).toEqual(names);
+    act(() => useDisplaySettingsStore.getState().setLeftHanded(true));
+    expect(order()).toEqual([...names].reverse());
+
+    type('kan');
+    tap('Poista');
+    expect(typed()).toBe('ka');
+  });
+
+  it('swaps the sides of the keys beside the honeycomb for the left hand', async () => {
+    await renderGame('side');
+    const onLeft = (name: string) => key(name).style.left === '0px';
+    const large = ['Poista', 'Sekoita', 'OK'];
+    expect(large.map(onLeft)).toEqual([false, false, false]);
+    expect(onLeft('Palauta viimeisin sana')).toBe(true);
+
+    act(() => useDisplaySettingsStore.getState().setLeftHanded(true));
+    expect(large.map(onLeft)).toEqual([true, true, true]);
+    expect(onLeft('Palauta viimeisin sana')).toBe(false);
+    expect(key('Jaa').parentElement!.style.right).toBe('0px');
+
+    type('kan');
+    tap('Poista');
+    expect(typed()).toBe('ka');
+  });
+
   it('brings back the last submitted word, accepted or not, until the board changes', async () => {
     await renderGame('side');
     expect(recall()).toBeDisabled();
@@ -179,6 +216,15 @@ describe('Layouts of the game keys (Spec 100)', () => {
     fireEvent.click(choice('Sanan vieressä'));
     act(() => useDisplaySettingsStore.setState({ controlLayout: 'below' }));
     act(() => useDisplaySettingsStore.getState().hydrate());
+    expect(choice('Sanan vieressä')).toBeChecked();
+
+    const hand = (name: string) =>
+      within(screen.getByRole('radiogroup', { name: 'Kätisyys' })).getByRole('radio', { name });
+    expect(hand('Oikeakätinen')).toBeChecked();
+    fireEvent.click(hand('Vasenkätinen'));
+    act(() => useDisplaySettingsStore.setState({ leftHanded: false }));
+    act(() => useDisplaySettingsStore.getState().hydrate());
+    expect(hand('Vasenkätinen')).toBeChecked();
     expect(choice('Sanan vieressä')).toBeChecked();
 
     window.localStorage.setItem('sanakenno_control_layout', '"unknown"');
