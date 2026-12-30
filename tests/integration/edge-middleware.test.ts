@@ -27,7 +27,12 @@ describe('Cloud Run Edge Middleware & Static Serving', () => {
     );
     fs.writeFileSync(
       path.join(tempStaticDir, 'index.html'),
-      '<!doctype html><title>Sanakenno</title>',
+      // The tags as they are in the built page
+      `<!doctype html><title>Sanakenno</title>
+      <meta name="apple-mobile-web-app-title" content="Sanakenno" />
+      <meta property="og:title" content="Sanakenno" />
+      <meta name="twitter:title" content="Sanakenno" />
+      <link rel="manifest" href="/manifest.webmanifest">`,
     );
     fs.writeFileSync(
       path.join(tempStaticDir, 'sw.js'),
@@ -125,7 +130,8 @@ describe('Cloud Run Edge Middleware & Static Serving', () => {
       expect(opened.headers.get('cache-control')).toBe('no-cache');
       const html = await opened.text();
       expect(html).toContain('<title>Pikakenno</title>');
-      expect(html).not.toMatch(/:title" content="Sanakenno"/);
+      expect(html).not.toMatch(/title" content="Sanakenno"/);
+      expect(html).toContain('href="/pikakenno.webmanifest"');
     }
   });
 

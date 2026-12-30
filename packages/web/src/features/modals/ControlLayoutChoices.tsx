@@ -135,7 +135,7 @@ function LayoutDrawing({ layout, accent, mirrored }: LayoutDrawingProps) {
   );
 }
 
-function choiceStyle(selected: boolean): CSSProperties {
+export function choiceStyle(selected: boolean): CSSProperties {
   return {
     backgroundColor: selected ? 'var(--color-selected)' : 'var(--color-raised)',
     border: `var(--border-width) solid ${selected ? 'var(--color-selected-border)' : 'var(--color-outline)'}`,

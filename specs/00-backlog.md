@@ -127,6 +127,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 120 | [Balanced Top Bar and a Tip about Pikakenno](archive/120-top-bar-and-pikakenno-tip.md) | `shipped` | Put the game's name back in the middle, and point Sanakenno's players to Pikakenno at most once a day. |
 | 121 | [Pikakenno: Refinements before the Release](archive/121-pikakenno-release-refinements.md) | `shipped` | Make earned achievements permanent, keep replaced games away, and finish the button between the games. |
 | 122 | [Pikakenno: Statistics of Today and of All Games](archive/122-pikakenno-stats-today.md) | `shipped` | Give today's result a tab of its own in Pikakenno's statistics. |
+| 123 | [The Game That the Installed App Opens](archive/123-installed-app-start-game.md) | `shipped` | Open the game that the app was installed from, with a choice in the settings. |
 
 ## Future Ideas
 

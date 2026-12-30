@@ -20,6 +20,7 @@ import { QuickGameStart } from './QuickGameStart.js';
 import { QuickRulesModal } from './QuickRulesModal.js';
 import { QuickStatsModal } from './QuickStatsModal.js';
 import { DAILY_PATH } from './quick-game-route.js';
+import { setInstalledGame } from './start-game.js';
 import { useIsAway } from './useQuickClock.js';
 import { useQuickGameQuery } from './useQuickGameQuery.js';
 import { refreshQuickDay, useQuickGameStore } from './useQuickGameStore.js';
@@ -64,8 +65,10 @@ export function QuickGameView(): React.JSX.Element {
   useLayoutEffect(() => {
     useUiStore.getState().resetUi();
     document.title = 'Pikakenno';
+    setInstalledGame('pikakenno');
     return () => {
       document.title = 'Sanakenno';
+      setInstalledGame('sanakenno');
       useQuickGameStore.getState().reset();
       useUiStore.getState().resetUi();
     };

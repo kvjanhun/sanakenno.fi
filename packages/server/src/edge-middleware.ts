@@ -249,6 +249,12 @@ export function createServerApp(
           'name="twitter:title" content="Sanakenno"',
           'name="twitter:title" content="Pikakenno"',
         )
+        .replace(
+          'name="apple-mobile-web-app-title" content="Sanakenno"',
+          'name="apple-mobile-web-app-title" content="Pikakenno"',
+        )
+        // The app installed from here opens Pikakenno
+        .replace('href="/manifest.webmanifest"', 'href="/pikakenno.webmanifest"')
         .replace('content="https://sanakenno.fi"', 'content="https://sanakenno.fi/pikakenno"');
       app.on('GET', QUICK_GAME_PATHS, (c) => {
         c.header('Cache-Control', 'no-cache');
