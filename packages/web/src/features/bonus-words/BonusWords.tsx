@@ -1,16 +1,22 @@
-import { scoreWord } from '@sanakenno/shared';
-import { useBonusWordsStore } from './useBonusWordsStore.js';
+import { scoreWord, type ExtraWordsGame } from '@sanakenno/shared';
+import { isSamePuzzle, useBonusWordsStore } from './useBonusWordsStore.js';
 
 export interface BonusWordsProps {
-  slot: number;
+  /** The slot of a Sanakenno puzzle, or the number of a Pikakenno game. */
+  number: number;
+  game?: ExtraWordsGame;
   allLetters: Set<string>;
 }
 
 /** The found bonus words with their own points, below the words of the puzzle. */
-export function BonusWords({ slot, allLetters }: BonusWordsProps): React.JSX.Element | null {
+export function BonusWords({
+  number,
+  game = 'sanakenno',
+  allLetters,
+}: BonusWordsProps): React.JSX.Element | null {
   const found = useBonusWordsStore((s) => s.found);
-  const loadedSlot = useBonusWordsStore((s) => s.slot);
-  if (loadedSlot !== slot || found.length === 0) return null;
+  const loaded = useBonusWordsStore((s) => s.puzzle);
+  if (!isSamePuzzle(loaded, { game, number }) || found.length === 0) return null;
 
   const points = found.reduce((sum, word) => sum + scoreWord(word, allLetters), 0);
   return (

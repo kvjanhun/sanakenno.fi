@@ -10,6 +10,7 @@ import { getBlockedWords, getBonusWords } from '../puzzle/custom-words.queries.j
 import { getPuzzleForSync, getSlotScheduleInfo } from '../puzzle/puzzle.queries.js';
 import { hashWord } from '../puzzle/wordlist.js';
 import { isQuickGameOpen } from '../quick-game/quick-game-access.js';
+import { getReachedQuickGameByNumber } from '../quick-game/quick-game.queries.js';
 import { pickBonusWords } from './puzzle-bonus-words.js';
 import { areThemesLocked, isSupporterUnlocked } from './supporter-access.js';
 
@@ -60,6 +61,34 @@ export function createSupporterRoutes(db: Kysely<Database>) {
         BonusWordsResponseSchema.parse({
           puzzle_number: slot,
           word_hashes: words.map((word) => hashWord(word)),
+        }),
+        200,
+      );
+    })
+    .get('/quick-bonus-words/:number', async (c) => {
+      c.header('Cache-Control', 'no-store');
+      const rawNumber = c.req.param('number');
+      if (!/^\d{1,6}$/.test(rawNumber)) {
+        return c.json({ error: 'Invalid game number' }, 400);
+      }
+      if (!isSupporterUnlocked() || !isQuickGameOpen()) {
+        return c.json({ error: 'Supporters only' }, 403);
+      }
+
+      const number = Number.parseInt(rawNumber, 10);
+      const [game, bonusWords, blockedWords] = await Promise.all([
+        getReachedQuickGameByNumber(db, number, getHelsinkiDateString()),
+        getBonusWords(db),
+        getBlockedWords(db),
+      ]);
+      if (!game) {
+        return c.json({ error: 'Game not found' }, 404);
+      }
+      const puzzle = { words: game.data.words, all_letters: game.letters, center: game.center };
+      return c.json(
+        BonusWordsResponseSchema.parse({
+          puzzle_number: number,
+          word_hashes: pickBonusWords(puzzle, bonusWords, blockedWords).map(hashWord),
         }),
         200,
       );

@@ -1,6 +1,7 @@
 import {
   ACHIEVEMENT_DEFINITIONS,
   EXTRA_WORDS_ACHIEVEMENT,
+  QUICK_EXTRA_WORDS_ACHIEVEMENT,
   type AchievementDefinition,
   type AchievementId,
   type AchievementTier,
@@ -90,7 +91,11 @@ export function achievementUnlocked(
 
 function findAchievementDef(idArg: unknown): AchievementDefinition {
   if (typeof idArg === 'string') {
-    const match = [...ACHIEVEMENT_DEFINITIONS, EXTRA_WORDS_ACHIEVEMENT].find((d) => d.id === idArg);
+    const match = [
+      ...ACHIEVEMENT_DEFINITIONS,
+      EXTRA_WORDS_ACHIEVEMENT,
+      QUICK_EXTRA_WORDS_ACHIEVEMENT,
+    ].find((d) => d.id === idArg);
     if (match) return match;
   }
   return ACHIEVEMENT_DEFINITIONS[1]!; // Sanasampo default

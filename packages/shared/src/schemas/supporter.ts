@@ -19,7 +19,7 @@ export const BonusWordsResponseSchema = z.object({
 
 export type BonusWordsResponse = z.infer<typeof BonusWordsResponseSchema>;
 
-export const EXTRA_WORDS_GAMES = ['sanakenno'] as const;
+export const EXTRA_WORDS_GAMES = ['sanakenno', 'pikakenno'] as const;
 
 export type ExtraWordsGame = (typeof EXTRA_WORDS_GAMES)[number];
 

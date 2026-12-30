@@ -11,7 +11,8 @@ export type AchievementId =
   | 'long_word'
   | 'full_board'
   | 'unassisted_master'
-  | 'extra_words';
+  | 'extra_words'
+  | 'quick_extra_words';
 
 export const ACHIEVEMENT_TIER_KEYS = ['bronze', 'silver', 'gold', 'diamond', 'master'] as const;
 
@@ -108,6 +109,16 @@ export const EXTRA_WORDS_ACHIEVEMENT: AchievementDefinition = {
   tiers: makeTiers([5, 25, 75, 200, 500]),
 };
 
+/** The same for Pikakenno, where the clock leaves less time to look for them. */
+export const QUICK_EXTRA_WORDS_ACHIEVEMENT: AchievementDefinition = {
+  id: 'quick_extra_words',
+  category: 'Lisäsanat',
+  title: 'Pikalöytäjä',
+  description: 'Löydä lisäsanoja Pikakennossa',
+  unit: 'sanaa',
+  tiers: makeTiers([3, 15, 50, 125, 300]),
+};
+
 export interface PlayerAchievementProgress {
   id: AchievementId;
   category: string;
@@ -202,18 +213,19 @@ export function evaluateAchievements(
     return reachedThreshold || reachedRank ? sum + 1 : sum;
   }, 0);
 
-  const valueMap: Record<AchievementId, number> = {
+  const valueMap: Partial<Record<AchievementId, number>> = {
     streak: streakValue,
     total_words: totalWords,
     pangrams: totalPangrams,
     long_word: totalLongWords,
     full_board: fullBoards,
     unassisted_master: unassistedMasterCount,
-    extra_words: extraWords ?? 0,
   };
 
-  const progress = ACHIEVEMENT_DEFINITIONS.map((def) => evaluateAchievement(def, valueMap[def.id]));
+  const progress = ACHIEVEMENT_DEFINITIONS.map((def) =>
+    evaluateAchievement(def, valueMap[def.id] ?? 0),
+  );
   return extraWords === undefined
     ? progress
-    : [...progress, evaluateAchievement(EXTRA_WORDS_ACHIEVEMENT, valueMap.extra_words)];
+    : [...progress, evaluateAchievement(EXTRA_WORDS_ACHIEVEMENT, extraWords)];
 }

@@ -13,7 +13,7 @@ export function supporterSteps(action: string): TargetEvalStep[] {
           const { useBonusWordsStore } = await import('/src/features/bonus-words/useBonusWordsStore.ts');
           const { useGameStore } = await import('/src/features/gameplay/useGameStore.ts');
           const slot = useGameStore.getState().puzzle.puzzle_number;
-          useBonusWordsStore.setState({ slot, found: ['rilli', 'dodo', 'giga'] });
+          useBonusWordsStore.setState({ puzzle: { game: 'sanakenno', number: slot }, found: ['rilli', 'dodo', 'giga'] });
         })()`,
         awaitPromise: true,
         delayAfterMs: 300,
