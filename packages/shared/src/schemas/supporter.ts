@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const SupporterStatusResponseSchema = z.object({
   unlocked: z.boolean(),
+  /** Whether Pikakenno, which is free, is open. */
+  quick_game: z.boolean(),
 });
 
 export type SupporterStatusResponse = z.infer<typeof SupporterStatusResponseSchema>;

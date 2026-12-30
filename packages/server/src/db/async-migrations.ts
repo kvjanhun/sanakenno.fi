@@ -310,6 +310,22 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
       `.execute(db);
     },
   },
+  {
+    version: '0018-quick-games',
+    description: 'Create quick_games, the calendar of Pikakenno',
+    async up(db) {
+      await sql`
+        CREATE TABLE IF NOT EXISTS quick_games (
+          date          TEXT PRIMARY KEY,
+          letters       TEXT NOT NULL,
+          center        TEXT NOT NULL,
+          computed_data TEXT DEFAULT NULL,
+          created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+          updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+      `.execute(db);
+    },
+  },
 ];
 
 /**

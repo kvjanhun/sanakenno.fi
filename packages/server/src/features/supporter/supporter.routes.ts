@@ -16,6 +16,7 @@ import { isWordFormableByPuzzle } from '../puzzle/puzzle-freeze.queries.js';
 import { getPuzzleForSync, getSlotScheduleInfo } from '../puzzle/puzzle.queries.js';
 import { hashWord } from '../puzzle/wordlist.js';
 import { getClientIp, SlidingWindowRateLimiter } from '../player-auth/rate-limiter.js';
+import { isQuickGameOpen } from '../quick-game/quick-game-access.js';
 import { createQuickGame } from './quick-game.js';
 import { isSupporterUnlocked } from './supporter-access.js';
 
@@ -26,7 +27,13 @@ export function createSupporterRoutes(db: Kysely<Database>) {
   return new Hono()
     .get('/', (c) => {
       c.header('Cache-Control', 'no-store');
-      return c.json(SupporterStatusResponseSchema.parse({ unlocked: isSupporterUnlocked() }), 200);
+      return c.json(
+        SupporterStatusResponseSchema.parse({
+          unlocked: isSupporterUnlocked(),
+          quick_game: isQuickGameOpen(),
+        }),
+        200,
+      );
     })
     .get('/quick-game', async (c) => {
       c.header('Cache-Control', 'no-store');

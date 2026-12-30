@@ -158,6 +158,17 @@ export interface WordDecisionsTable {
   decided_at: Generated<string>;
 }
 
+/** The calendar of Pikakenno, one game for each `Europe/Helsinki` day. */
+export interface QuickGamesTable {
+  date: string;
+  letters: string;
+  center: string;
+  /** The day's words, stored when the day arrives. */
+  computed_data: string | null;
+  created_at: Generated<string>;
+  updated_at: Generated<string>;
+}
+
 export interface Database {
   puzzles: PuzzlesTable;
   blocked_words: BlockedWordsTable;
@@ -176,5 +187,6 @@ export interface Database {
   player_sessions: PlayerSessionsTable;
   player_transfer_tickets: PlayerTransferTicketsTable;
   player_puzzle_states: PlayerPuzzleStatesTable;
+  quick_games: QuickGamesTable;
   schema_migrations: SchemaMigrationsTable;
 }

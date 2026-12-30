@@ -242,6 +242,7 @@ async function main() {
     await ensureServer(spawned, apiHealthUrl, '@sanakenno/server', true, {
       SEED_ON_BOOT: 'true',
       SUPPORTER_PREVIEW: 'true',
+      QUICK_GAME_OPEN: 'true',
     });
     await ensureServer(spawned, url, '@sanakenno/web', false);
     const conn = await connectCdp(chrome, await getFreePort(), userDataDir);

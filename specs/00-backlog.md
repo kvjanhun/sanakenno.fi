@@ -111,6 +111,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 104 | [Google Sign-In for the Admin](archive/104-admin-google-sign-in.md) | `shipped` | Let only the curator's Google account into the admin, in production and on staging, and remove password login altogether. |
 | 105 | [Supporter Bonus Words](archive/105-supporter-bonus-words.md) | `shipped` | Let the curator mark reviewed words as bonus words that supporters can find for separate points, locked in production until buying exists. |
 | 106 | [Pikakenno](archive/106-pikakenno.md) | `shipped` | Add a five-letter mode of its own against a one-minute clock that grows with every word, locked in production until buying exists. |
+| 107 | [Daily Pikakenno: Calendar & Admin](archive/107-daily-pikakenno-calendar.md) | `shipped` | Give Pikakenno one game per day from a calendar that fills itself, with its own view in the admin, closed in production until launch. |
 
 ## Future Ideas
 

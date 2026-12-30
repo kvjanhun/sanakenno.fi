@@ -372,3 +372,46 @@ export async function adminDeleteWordDecision(csrfToken: string, word: string) {
     'Päätöksen kumoaminen epäonnistui',
   );
 }
+
+export async function adminGetQuickGames(params: { start?: string; days: number }) {
+  return unwrapRpcJson(
+    await adminApiClient.api.admin['quick-games'].$get({
+      query: { days: String(params.days), ...(params.start ? { start: params.start } : {}) },
+    }),
+    'Pikakennojen haku epäonnistui',
+  );
+}
+
+export async function adminPreviewQuickGame(letters: string) {
+  return unwrapRpcJson(
+    await adminApiClient.api.admin['quick-games'].preview.$get({ query: { letters } }),
+    'Kirjainten tarkistus epäonnistui',
+  );
+}
+
+/** Resolves to a question for the curator when the game is unusual and `force` is not set. */
+export async function adminSaveQuickGame(
+  csrfToken: string,
+  date: string,
+  game: { letters: string; center: string; force?: boolean },
+): Promise<{ confirm: string | null }> {
+  const res = await adminApiClient.api.admin['quick-games'][':date'].$put(
+    { param: { date }, json: game },
+    { headers: csrfHeaders(csrfToken) },
+  );
+  if (res.ok) return { confirm: null };
+  reportAuthFailure(res.status);
+  const body = (await res.json().catch(() => ({}))) as { error?: string; requires_force?: boolean };
+  if (body.requires_force && body.error) return { confirm: body.error };
+  throw new Error(body.error ?? 'Pikakennon tallennus epäonnistui');
+}
+
+export async function adminRedrawQuickGame(csrfToken: string, date: string) {
+  return unwrapRpcJson(
+    await adminApiClient.api.admin['quick-games'][':date'].redraw.$post(
+      { param: { date } },
+      { headers: csrfHeaders(csrfToken) },
+    ),
+    'Uuden pelin arvonta epäonnistui',
+  );
+}

@@ -45,11 +45,21 @@ export {
 } from './schemas/admin-word-review.js';
 export {
   QUICK_GAME_LETTERS,
+  QUICK_GAME_MAX_SHARED_LETTERS,
   QUICK_GAME_MAX_WORDS,
   QUICK_GAME_MIN_WORDS,
   QUICK_GAME_START_MS,
   quickGameExtraMs,
 } from './quick-game.js';
+export {
+  AdminQuickGamePreviewQuerySchema,
+  AdminQuickGameSavePayloadSchema,
+  AdminQuickGamesQuerySchema,
+  DailyQuickGameSchema,
+  QuickGameDateQuerySchema,
+  type AdminQuickGame,
+  type DailyQuickGame,
+} from './schemas/quick-game.js';
 export {
   BonusWordsResponseSchema,
   QuickGameSchema,
