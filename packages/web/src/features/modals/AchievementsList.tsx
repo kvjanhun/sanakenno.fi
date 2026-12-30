@@ -18,6 +18,8 @@ import {
 export interface AchievementsListProps {
   stats: PlayerStats;
   streak: { current: number; best: number };
+  /** Number of found extra words, given only for players who have them. */
+  extraWords?: number;
 }
 
 function computeTimelineProgress(item: PlayerAchievementProgress): number {
@@ -41,9 +43,13 @@ function computeTimelineProgress(item: PlayerAchievementProgress): number {
   return basePct + progressInRange * 20;
 }
 
-export function AchievementsList({ stats, streak }: AchievementsListProps): React.JSX.Element {
+export function AchievementsList({
+  stats,
+  streak,
+  extraWords,
+}: AchievementsListProps): React.JSX.Element {
   const inColor = useMultiColor();
-  const achievements = evaluateAchievements(stats, streak);
+  const achievements = evaluateAchievements(stats, streak, extraWords);
   const totalUnlockedTiers = achievements.reduce((sum, item) => sum + item.unlockedTier, 0);
   const totalPossibleTiers = achievements.reduce((sum, item) => sum + item.tiers.length, 0);
   const completedCount = achievements.filter((item) => item.isCompleted).length;

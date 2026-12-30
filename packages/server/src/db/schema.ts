@@ -1,4 +1,5 @@
 import type { Generated } from 'kysely';
+import type { ExtraWordsGame } from '@sanakenno/shared';
 
 export interface PuzzlesTable {
   slot: Generated<number>;
@@ -147,6 +148,15 @@ export interface PlayerPuzzleStatesTable {
   updated_at: Generated<string>;
 }
 
+/** Extra words that a supporter has found, one row for each word of a puzzle. */
+export interface PlayerExtraWordsTable {
+  player_id: number;
+  game: ExtraWordsGame;
+  puzzle_number: number;
+  word: string;
+  found_at: Generated<string>;
+}
+
 export interface SchemaMigrationsTable {
   version: string;
   applied_at: Generated<string>;
@@ -188,5 +198,6 @@ export interface Database {
   player_transfer_tickets: PlayerTransferTicketsTable;
   player_puzzle_states: PlayerPuzzleStatesTable;
   quick_games: QuickGamesTable;
+  player_extra_words: PlayerExtraWordsTable;
   schema_migrations: SchemaMigrationsTable;
 }

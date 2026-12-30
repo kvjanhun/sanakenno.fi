@@ -326,6 +326,22 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
       `.execute(db);
     },
   },
+  {
+    version: '0020-player-extra-words',
+    description: 'Create player_extra_words for the extra words that supporters have found',
+    async up(db) {
+      await sql`
+        CREATE TABLE IF NOT EXISTS player_extra_words (
+          player_id     INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          game          TEXT NOT NULL,
+          puzzle_number INTEGER NOT NULL,
+          word          TEXT NOT NULL,
+          found_at      TEXT NOT NULL DEFAULT (datetime('now')),
+          PRIMARY KEY (player_id, game, puzzle_number, word)
+        )
+      `.execute(db);
+    },
+  },
 ];
 
 /**

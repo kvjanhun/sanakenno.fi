@@ -1,5 +1,9 @@
 import { zValidator } from '@hono/zod-validator';
-import { SyncPreferencesPayloadSchema, SyncProgressPayloadSchema } from '@sanakenno/shared';
+import {
+  ExtraWordsSyncSchema,
+  SyncPreferencesPayloadSchema,
+  SyncProgressPayloadSchema,
+} from '@sanakenno/shared';
 import { Hono } from 'hono';
 import type { Kysely } from 'kysely';
 import { runImmediateTransactionWithRetry } from '../../db/connection.js';
@@ -7,6 +11,8 @@ import type { Database } from '../../db/schema.js';
 import { zodErrorHook } from '../../lib/zod-validator.js';
 import { requirePlayerAuth, type PlayerVariables } from '../player-auth/player-auth.middleware.js';
 import { getPuzzleForSync } from '../puzzle/puzzle.queries.js';
+import { isSupporterUnlocked } from '../supporter/supporter-access.js';
+import { syncExtraWords } from './extra-words.queries.js';
 import {
   fetchPlayerData,
   upsertCanonicalPuzzleProgress,
@@ -46,6 +52,17 @@ export function createPlayerSyncRoutes(db: Kysely<Database>) {
           },
           200,
         );
+      },
+    )
+    .post(
+      '/extra-words',
+      authMiddleware,
+      zValidator('json', ExtraWordsSyncSchema, zodErrorHook('Virheellinen pyyntö')),
+      async (c) => {
+        if (!isSupporterUnlocked()) return c.json({ error: 'Supporters only' }, 403);
+        const player = c.get('player');
+        const saved = await syncExtraWords(db, player.playerId, c.req.valid('json'));
+        return c.json(saved, 200);
       },
     )
     .post(

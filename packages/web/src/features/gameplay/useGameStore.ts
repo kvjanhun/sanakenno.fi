@@ -9,6 +9,7 @@ import {
   type PuzzleResponse,
 } from '@sanakenno/shared';
 import { postFailedGuess } from '../../api/client.js';
+import { handleBonusWordFound } from '../bonus-words/bonus-effects.js';
 import { useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { createBoardStorage, emptyProgress } from './board-storage.js';
@@ -232,10 +233,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
         return;
       }
       if (bonus === 'found') {
-        const ui = useUiStore.getState();
-        ui.clearWordRejection();
-        ui.resetGuessNudge();
-        ui.showToast(`+${scoreWord(normalized, fresh.allLetters())}`, 'ok', 2500, 'Lisäsana!');
+        handleBonusWordFound(slot, normalized, fresh.allLetters());
         set({ currentWord: '' });
         return;
       }

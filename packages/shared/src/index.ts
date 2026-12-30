@@ -68,8 +68,12 @@ export {
 } from './schemas/quick-game.js';
 export {
   BonusWordsResponseSchema,
+  EXTRA_WORDS_GAMES,
+  ExtraWordsSyncSchema,
   SupporterStatusResponseSchema,
   type BonusWordsResponse,
+  type ExtraWordsGame,
+  type ExtraWordsSync,
   type SupporterStatusResponse,
 } from './schemas/supporter.js';
 export { HealthResponseSchema } from './schemas/health.js';
@@ -240,6 +244,8 @@ export {
 export {
   ACHIEVEMENT_DEFINITIONS,
   ACHIEVEMENT_TIER_NAMES,
+  EXTRA_WORDS_ACHIEVEMENT,
+  evaluateAchievement,
   evaluateAchievements,
   type AchievementId,
   type AchievementTier,

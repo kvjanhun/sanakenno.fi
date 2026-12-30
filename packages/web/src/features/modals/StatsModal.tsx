@@ -13,6 +13,7 @@ import {
   STATS_STORAGE_KEY,
   type PlayerStats,
 } from '@sanakenno/shared';
+import { countFoundBonusWords } from '../bonus-words/bonus-storage.js';
 import { ShareIcon } from '../gameplay/icons.js';
 import { loadFromStorage } from '../gameplay/storage.js';
 import { useGameStore } from '../gameplay/useGameStore.js';
@@ -27,6 +28,7 @@ import { ModalShell } from './ModalShell.js';
 
 export interface StatsModalProps {
   show: boolean;
+  supporterUnlocked?: boolean;
   onClose: () => void;
 }
 
@@ -98,8 +100,13 @@ function Stat({
  * Player statistics modal rendering lifetime stats, current/best streak,
  * rank distribution, no-hint milestone stats, and share action.
  */
-export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Element {
+export function StatsModal({
+  show,
+  supporterUnlocked = false,
+  onClose,
+}: StatsModalProps): React.JSX.Element {
   const [stats, setStats] = useState<PlayerStats>(emptyStats());
+  const [extraWords, setExtraWords] = useState(0);
   const [activeTab, setActiveTab] = useState<'summary' | 'achievements'>('summary');
   const shareCopied = useUiStore((s) => s.shareCopied);
   const syncRevision = useAuthStore((s) => s.syncRevision);
@@ -114,6 +121,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
     if (!show || syncRevision < 0) return;
     const loaded = loadFromStorage<PlayerStats>(STATS_STORAGE_KEY);
     setStats(loaded ?? emptyStats());
+    setExtraWords(countFoundBonusWords());
   }, [show, syncRevision]);
 
   const { records } = stats;
@@ -197,7 +205,11 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
       }
     >
       {activeTab === 'achievements' ? (
-        <AchievementsList stats={stats} streak={{ current: currentStreak, best: bestStreak }} />
+        <AchievementsList
+          stats={stats}
+          streak={{ current: currentStreak, best: bestStreak }}
+          extraWords={supporterUnlocked ? extraWords : undefined}
+        />
       ) : records.length === 0 ? (
         <div className="text-sm py-4 text-center" style={{ color: 'var(--color-text-primary)' }}>
           Ei vielä tilastoja. Pelaa kenno!
