@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { BonusWords } from '../bonus-words/BonusWords.js';
+import { useBonusWordsSync } from '../bonus-words/bonus-sync.js';
 import { useBonusWords } from '../bonus-words/useBonusWords.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
@@ -95,6 +96,7 @@ export function GameplayView(): React.JSX.Element {
   const supporterUnlocked = useSupporterStatus();
   const quickGameOpen = useQuickGameOpen() === true;
   useBonusWords(board?.puzzle_number ?? null, supporterUnlocked);
+  useBonusWordsSync(supporterUnlocked);
 
   useMidnightRollover(() => {
     void queryClient.invalidateQueries({ queryKey: ['archive'] });

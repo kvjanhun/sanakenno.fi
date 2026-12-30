@@ -5,6 +5,7 @@ import { PuzzleWordsModal } from '../modals/PuzzleWordsModal.js';
 import { RulesModal } from '../modals/RulesModal.js';
 import { StatsModal } from '../modals/StatsModal.js';
 import { ConnectBanner } from '../player-sync/ConnectBanner.js';
+import { useSupporterStatus } from '../supporter/useSupporterStatus.js';
 import { usePaletteStore } from '../theme/usePaletteStore.js';
 import type { CelebrationOverlayType } from './Celebration.js';
 import { SharedModals } from './SharedModals.js';
@@ -34,6 +35,7 @@ export function GameplayModals({
   const showRules = useUiStore((s) => s.showRules);
   const showArchive = useUiStore((s) => s.showArchive);
   const showStats = useUiStore((s) => s.showStats);
+  const supporterUnlocked = useSupporterStatus();
 
   useEffect(() => {
     const previewCelebration = (
@@ -96,7 +98,11 @@ export function GameplayModals({
         />
       )}
       {showStats && (
-        <StatsModal show={showStats} onClose={() => useUiStore.getState().setShowStats(false)} />
+        <StatsModal
+          show={showStats}
+          supporterUnlocked={supporterUnlocked}
+          onClose={() => useUiStore.getState().setShowStats(false)}
+        />
       )}
       <ConnectBanner token={connectToken} onClose={onClearConnectToken} />
     </>

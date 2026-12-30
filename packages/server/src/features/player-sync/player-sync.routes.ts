@@ -2,6 +2,7 @@ import { zValidator } from '@hono/zod-validator';
 import {
   getHelsinkiDateString,
   QuickDaySchema,
+  ExtraWordsSyncSchema,
   SyncPreferencesPayloadSchema,
   SyncProgressPayloadSchema,
 } from '@sanakenno/shared';
@@ -13,6 +14,8 @@ import { zodErrorHook } from '../../lib/zod-validator.js';
 import { requirePlayerAuth, type PlayerVariables } from '../player-auth/player-auth.middleware.js';
 import { getPuzzleForSync } from '../puzzle/puzzle.queries.js';
 import { loadQuickGameFacts, mergePlayerQuickDays } from '../quick-game/quick-days.queries.js';
+import { isSupporterUnlocked } from '../supporter/supporter-access.js';
+import { syncExtraWords } from './extra-words.queries.js';
 import {
   fetchPlayerData,
   upsertCanonicalPuzzleProgress,
@@ -67,6 +70,17 @@ export function createPlayerSyncRoutes(db: Kysely<Database>) {
         );
         if (!day) return c.json({ error: 'Peliä ei löydy' }, 404);
         return c.json({ status: 'synced' as const, day }, 200);
+      },
+    )
+    .post(
+      '/extra-words',
+      authMiddleware,
+      zValidator('json', ExtraWordsSyncSchema, zodErrorHook('Virheellinen pyyntö')),
+      async (c) => {
+        if (!isSupporterUnlocked()) return c.json({ error: 'Supporters only' }, 403);
+        const player = c.get('player');
+        const saved = await syncExtraWords(db, player.playerId, c.req.valid('json'));
+        return c.json(saved, 200);
       },
     )
     .post(

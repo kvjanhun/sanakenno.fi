@@ -70,6 +70,7 @@ function buildSampleStatsScript(): string {
         words_found: 0, hints_used: 1, elapsed_ms: 60000, is_daily: false, played_at_date: '2026-10-01',
       });
     }
+    window.localStorage.setItem('sanakenno_bonus_1', JSON.stringify(['kana', 'kala', 'talo', 'vene', 'kivi', 'joki', 'metsä']));
     window.localStorage.setItem('sanakenno_player_stats', JSON.stringify({ version: 1, records: sampleRecords }));
   `;
 }

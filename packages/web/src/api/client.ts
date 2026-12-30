@@ -6,6 +6,7 @@ import {
   type BonusWordsResponse,
   type DailyQuickGame,
   type DeviceKeyResponse,
+  type ExtraWordsSync,
   type FailedGuessPayload,
   type PlayerAuthInitResponse,
   type PlayerAuthRotateResponse,
@@ -207,6 +208,21 @@ export async function postSyncQuickDay(token: string, day: QuickDay): Promise<Qu
     'Synkronointi epäonnistui',
   );
   return winner;
+}
+
+/** Send found extra words and get back all that are saved for the player. */
+export async function postSyncExtraWords(
+  token: string,
+  payload: ExtraWordsSync,
+  keepalive = false,
+): Promise<ExtraWordsSync> {
+  return unwrapJson<ExtraWordsSync>(
+    await apiClient.api.player.sync['extra-words'].$post(
+      { json: payload },
+      { headers: authHeaders(token), init: { keepalive } },
+    ),
+    'Synkronointi epäonnistui',
+  );
 }
 
 export async function postSyncPreferences(token: string, prefs: PlayerPreferences): Promise<void> {

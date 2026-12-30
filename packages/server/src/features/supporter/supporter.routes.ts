@@ -7,10 +7,10 @@ import { Hono } from 'hono';
 import type { Kysely } from 'kysely';
 import type { Database } from '../../db/schema.js';
 import { getBlockedWords, getBonusWords } from '../puzzle/custom-words.queries.js';
-import { isWordFormableByPuzzle } from '../puzzle/puzzle-freeze.queries.js';
 import { getPuzzleForSync, getSlotScheduleInfo } from '../puzzle/puzzle.queries.js';
 import { hashWord } from '../puzzle/wordlist.js';
 import { isQuickGameOpen } from '../quick-game/quick-game-access.js';
+import { pickBonusWords } from './puzzle-bonus-words.js';
 import { areThemesLocked, isSupporterUnlocked } from './supporter-access.js';
 
 /** Mount GET /api/supporter and /api/supporter/bonus-words/:number. */
@@ -55,11 +55,7 @@ export function createSupporterRoutes(db: Kysely<Database>) {
         return c.json({ error: 'Puzzle not found' }, 404);
       }
 
-      const taken = new Set([...puzzle.words, ...blockedWords]);
-      const words = bonusWords.filter(
-        (word) =>
-          !taken.has(word) && isWordFormableByPuzzle(word, puzzle.all_letters, puzzle.center),
-      );
+      const words = pickBonusWords(puzzle, bonusWords, blockedWords);
       return c.json(
         BonusWordsResponseSchema.parse({
           puzzle_number: slot,

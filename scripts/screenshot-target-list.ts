@@ -37,6 +37,7 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   desk('desktop-clues-open', 'view-clues-open'),
   desk('desktop-archive', 'view-archive'),
   desk('desktop-stats-achievements', 'view-stats-achievements'),
+  desk('desktop-stats-achievements-bottom', 'view-stats-achievements-bottom'),
   desk('desktop-stats-summary', 'view-stats-summary'),
   desk('desktop-settings', 'view-settings'),
   desk('desktop-version-history', 'view-version-history'),

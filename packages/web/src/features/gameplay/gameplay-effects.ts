@@ -10,7 +10,7 @@ import {
 } from '@sanakenno/shared';
 import { postAchievement, postWordFind } from '../../api/client.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
-import { formatAchievementAmount } from './announcements.js';
+import { achievementUnlocked } from './announcements.js';
 import {
   getOrCreateTelemetrySessionId,
   isPuzzleRevealed,
@@ -285,15 +285,7 @@ export function handleAcceptedWordEffects(ctx: AcceptedWordContext): void {
       const oldProg = prevEvals.find((p) => p.id === newProg.id);
       const oldTier = oldProg?.unlockedTier ?? 0;
       if (newProg.unlockedTier > oldTier && newProg.currentTier) {
-        ui.enqueueAnnouncement({
-          kind: 'achievement',
-          category: 'achievement_unlocked',
-          achievementId: newProg.id,
-          title: newProg.title,
-          subtitle: `Uusi saavutus · ${formatAchievementAmount(newProg.currentTier.target, newProg.unit)}`,
-          tierKey: newProg.currentTier.key,
-          tierName: newProg.currentTier.name,
-        });
+        ui.enqueueAnnouncement(achievementUnlocked(newProg, newProg.currentTier));
       }
     }
   }

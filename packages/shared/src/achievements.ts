@@ -5,7 +5,13 @@
 import { bestNoHintScoreForRecord, rankIndex, type PlayerStats } from './stats.js';
 
 export type AchievementId =
-  'streak' | 'total_words' | 'pangrams' | 'long_word' | 'full_board' | 'unassisted_master';
+  | 'streak'
+  | 'total_words'
+  | 'pangrams'
+  | 'long_word'
+  | 'full_board'
+  | 'unassisted_master'
+  | 'extra_words';
 
 export const ACHIEVEMENT_TIER_KEYS = ['bronze', 'silver', 'gold', 'diamond', 'master'] as const;
 
@@ -92,6 +98,16 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   },
 ] as const;
 
+/** Only for players who have the extra words, so it is not in the catalog that everyone sees. */
+export const EXTRA_WORDS_ACHIEVEMENT: AchievementDefinition = {
+  id: 'extra_words',
+  category: 'Lisäsanat',
+  title: 'Löytöretkeilijä',
+  description: 'Löydä lisäsanoja',
+  unit: 'sanaa',
+  tiers: makeTiers([5, 25, 75, 200, 500]),
+};
+
 export interface PlayerAchievementProgress {
   id: AchievementId;
   category: string;
@@ -108,12 +124,59 @@ export interface PlayerAchievementProgress {
   tiers: readonly AchievementTier[];
 }
 
+/** Progress of one achievement when the player has reached `currentValue` in it. */
+export function evaluateAchievement(
+  def: AchievementDefinition,
+  currentValue: number,
+): PlayerAchievementProgress {
+  let unlockedTier = 0;
+
+  for (let i = 0; i < def.tiers.length; i++) {
+    const tier = def.tiers[i];
+    if (tier && currentValue >= tier.target) {
+      unlockedTier = i + 1;
+    } else {
+      break;
+    }
+  }
+
+  const isCompleted = unlockedTier === def.tiers.length;
+  const currentTier = unlockedTier > 0 ? (def.tiers[unlockedTier - 1] ?? null) : null;
+  const nextTier = !isCompleted ? (def.tiers[unlockedTier] ?? null) : null;
+  const nextTierTarget = nextTier ? nextTier.target : null;
+
+  let progressPct = 0;
+  if (isCompleted) {
+    progressPct = 100;
+  } else if (nextTierTarget !== null && nextTierTarget > 0) {
+    progressPct = Math.min(100, Math.floor((currentValue / nextTierTarget) * 100));
+  }
+
+  return {
+    id: def.id,
+    category: def.category,
+    title: def.title,
+    description: def.description,
+    unit: def.unit,
+    currentValue,
+    unlockedTier,
+    currentTier,
+    nextTier,
+    nextTierTarget,
+    progressPct,
+    isCompleted,
+    tiers: def.tiers,
+  };
+}
+
 /**
  * Pure evaluation function computing player achievement progress across all categories.
+ * `extraWords` is the number of found extra words, given only for players who have them.
  */
 export function evaluateAchievements(
   stats: PlayerStats,
   streak: { current: number; best: number },
+  extraWords?: number,
 ): PlayerAchievementProgress[] {
   const records = stats.records ?? [];
 
@@ -146,47 +209,11 @@ export function evaluateAchievements(
     long_word: totalLongWords,
     full_board: fullBoards,
     unassisted_master: unassistedMasterCount,
+    extra_words: extraWords ?? 0,
   };
 
-  return ACHIEVEMENT_DEFINITIONS.map((def) => {
-    const currentValue = valueMap[def.id] ?? 0;
-    let unlockedTier = 0;
-
-    for (let i = 0; i < def.tiers.length; i++) {
-      const tier = def.tiers[i];
-      if (tier && currentValue >= tier.target) {
-        unlockedTier = i + 1;
-      } else {
-        break;
-      }
-    }
-
-    const isCompleted = unlockedTier === def.tiers.length;
-    const currentTier = unlockedTier > 0 ? (def.tiers[unlockedTier - 1] ?? null) : null;
-    const nextTier = !isCompleted ? (def.tiers[unlockedTier] ?? null) : null;
-    const nextTierTarget = nextTier ? nextTier.target : null;
-
-    let progressPct = 0;
-    if (isCompleted) {
-      progressPct = 100;
-    } else if (nextTierTarget !== null && nextTierTarget > 0) {
-      progressPct = Math.min(100, Math.floor((currentValue / nextTierTarget) * 100));
-    }
-
-    return {
-      id: def.id,
-      category: def.category,
-      title: def.title,
-      description: def.description,
-      unit: def.unit,
-      currentValue,
-      unlockedTier,
-      currentTier,
-      nextTier,
-      nextTierTarget,
-      progressPct,
-      isCompleted,
-      tiers: def.tiers,
-    };
-  });
+  const progress = ACHIEVEMENT_DEFINITIONS.map((def) => evaluateAchievement(def, valueMap[def.id]));
+  return extraWords === undefined
+    ? progress
+    : [...progress, evaluateAchievement(EXTRA_WORDS_ACHIEVEMENT, valueMap.extra_words)];
 }

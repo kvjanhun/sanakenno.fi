@@ -159,6 +159,14 @@ export const BASELINE_STATEMENTS: readonly string[] = [
     decided_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
   `CREATE INDEX IF NOT EXISTS idx_word_decisions_decision ON word_decisions(decision)`,
+  `CREATE TABLE IF NOT EXISTS player_extra_words (
+    player_id     INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    game          TEXT NOT NULL,
+    puzzle_number INTEGER NOT NULL,
+    word          TEXT NOT NULL,
+    found_at      TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (player_id, game, puzzle_number, word)
+  )`,
 ];
 
 export const CURATED_BLOCKED_WORDS: readonly string[] = [

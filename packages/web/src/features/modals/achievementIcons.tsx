@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import type { AchievementTierKey } from '@sanakenno/shared';
-import { BookOpen, Crown, Feather, Flame, Ruler, Trophy } from 'lucide-react';
+import { BookOpen, Crown, Feather, Flame, Puzzle, Ruler, Trophy } from 'lucide-react';
 import { SparklesIcon, type IconProps } from '../gameplay/icons.js';
 import { ColorIcon, type FlatIconName } from '../theme/ColorIcon.js';
 import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
@@ -29,6 +29,10 @@ export function TrophyIcon(props: IconProps): React.JSX.Element {
   return <Trophy size={20} strokeWidth={2.2} aria-hidden="true" {...props} />;
 }
 
+export function PuzzleIcon(props: IconProps): React.JSX.Element {
+  return <Puzzle size={20} strokeWidth={2.2} aria-hidden="true" {...props} />;
+}
+
 interface AchievementIconPair {
   line: ComponentType<IconProps>;
   flat: FlatIconName;
@@ -41,6 +45,7 @@ const ACHIEVEMENT_ICONS: Record<string, AchievementIconPair> = {
   long_word: { line: RulerIcon, flat: 'ruler' },
   full_board: { line: CrownIcon, flat: 'approval' },
   unassisted_master: { line: FeatherIcon, flat: 'diploma-2' },
+  extra_words: { line: PuzzleIcon, flat: 'puzzle' },
 };
 const FALLBACK_ICON: AchievementIconPair = { line: TrophyIcon, flat: 'rating' };
 
