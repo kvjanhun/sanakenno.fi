@@ -5,3 +5,11 @@
 export function isSupporterUnlocked(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.APP_ENV === 'staging' || env.SUPPORTER_PREVIEW === 'true';
 }
+
+/**
+ * Whether choosing a color is only for supporters and closed here. `THEME_LOCK=true` turns the lock
+ * on, which has to wait for buying: until then nobody could get their color back.
+ */
+export function areThemesLocked(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.THEME_LOCK === 'true' && !isSupporterUnlocked(env);
+}

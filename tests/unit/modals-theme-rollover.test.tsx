@@ -131,7 +131,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     const mode = within(screen.getByRole('radiogroup', { name: 'Väri' }));
     const swatches = () => screen.queryByRole('radiogroup', { name: 'Oma väri' });
     const palette = () => document.documentElement.getAttribute('data-palette');
-    const byRank = mode.getByRole('radio', { name: 'Tason mukaan' });
+    const byRank = mode.getByRole('radio', { name: 'Pelin mukaan' });
     const own = mode.getByRole('radio', { name: 'Oma väri' });
     expect(byRank).toBeChecked();
     expect(swatches()).toBeNull();
@@ -159,7 +159,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
     act(() => usePaletteStore.getState().setLocal('meri'));
     window.localStorage.removeItem(OWN_COLOR_STORAGE_KEY);
     render(<SettingsModal show={true} onClose={() => {}} />);
-    fireEvent.click(screen.getByRole('radio', { name: 'Tason mukaan' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Pelin mukaan' }));
     act(() => useDisplaySettingsStore.getState().hydrate()); // as after a reload
     fireEvent.click(screen.getByRole('radio', { name: 'Oma väri' }));
     expect(usePaletteStore.getState().themeId).toBe('meri');
@@ -311,7 +311,7 @@ describe('Theme & Palette Stores, Midnight Rollover, and Settings/Stats/Rules Mo
       </div>,
     );
 
-    expect(screen.getByText('Pelejä')).toBeInTheDocument(); // the default palette is "Tason mukaan"
+    expect(screen.getByText('Pelejä')).toBeInTheDocument(); // the default palette is "Pelin mukaan"
     expect(
       screen
         .getByRole('tablist', { name: 'Tilastojen välilehdet' })

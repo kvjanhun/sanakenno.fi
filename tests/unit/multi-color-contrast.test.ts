@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { RANKS, THEME_IDS } from '@sanakenno/shared';
 import { STRONGEST_SHADE_WORDS } from '../../packages/web/src/features/gameplay/hints.js';
 import { rankColor } from '../../packages/web/src/features/theme/rank-colors.js';
+import { timeShares } from '../../packages/web/src/features/theme/time-color.js';
 import {
   ACCENT_THEME_IDS,
   swatchColor,
@@ -33,7 +34,7 @@ function readTokenRules(): Rule[] {
       const declarations = new Map(
         [...body!.matchAll(/(--color-[\w-]+|--matrix-shade)\s*:\s*([^;]+);/g)].map((m) => [
           m[1]!,
-          m[2]!.trim(),
+          m[2]!.trim().replace(/\s+/g, ' ').replace('( ', '(').replace(' )', ')'),
         ]),
       );
       if (declarations.size > 0) rules.push({ selector: selector!.trim(), media, declarations });
@@ -62,12 +63,18 @@ function tokensFor(
   palette: string,
   theme: 'light' | 'dark' | null,
   systemDark: boolean,
-  { rank, rankColors = palette === 'moni' }: { rank?: number; rankColors?: boolean } = {},
+  {
+    rank,
+    rankColors = palette === 'moni',
+    seconds,
+  }: { rank?: number; rankColors?: boolean; seconds?: number } = {},
 ) {
   const root = document.createElement('html');
   if (rank !== undefined) root.setAttribute('data-rank', String(rank));
   root.toggleAttribute('data-rank-colors', rankColors);
   root.setAttribute('data-palette', palette);
+  const shares = timeShares(seconds ?? 0);
+  root.toggleAttribute('data-time-color', seconds !== undefined);
   if (theme) root.setAttribute('data-theme', theme);
   const matching = RULES.filter(
     (rule) =>
@@ -82,7 +89,12 @@ function tokensFor(
     if (hex) return [0, 2, 4].map((i) => parseInt(hex[1]!.slice(i, i + 2), 16)) as Rgb;
     const ref = /^var\((--color-[\w-]+)\)$/.exec(value);
     if (ref) return resolve(tokens.get(ref[1]!) ?? `undefined token ${ref[1]}`);
-    const mix = /^color-mix\(in srgb, (var\([\w-]+\)) (\d+)%, (var\([\w-]+\))\)$/.exec(value);
+    const mix = /^color-mix\(in srgb, (var\([\w-]+\)) (.+)%, (var\([\w-]+\))\)$/.exec(
+      value.replace(/var\((--time-\w+)\)/, (_, name: string) => {
+        if (!(name in shares)) throw new Error(`Unknown share ${name}`);
+        return shares[name]!;
+      }),
+    );
     if (mix) {
       const [a, b] = [resolve(mix[1]!), resolve(mix[3]!)];
       const share = Number(mix[2]) / 100;
@@ -264,6 +276,55 @@ describe('Multi-color palette contrast (Spec 87)', () => {
     expect(tooLow).toEqual([]);
   });
 
+  it.each([
+    ['light', 'light', false],
+    ['dark', 'dark', false],
+    ['automatic on a dark system', null, true],
+  ] as const)('keeps every second of Pikakenno readable in %s (Spec 111)', (_name, theme, dark) => {
+    // A bar or a key may be faint on white like the honey yellow, but not what is on it
+    const onSurface = new Set(['center', 'progress', 'action']);
+    const pairs = [
+      ...TEXT_PAIRS.map((pair) => ({ pair, min: 4.5 })),
+      ...MARK_PAIRS.filter(([fg]) => theme !== 'light' || !onSurface.has(fg)).map((pair) => ({
+        pair,
+        min: 3,
+      })),
+    ].filter(({ pair: [fg] }) => !(RANK_TOKENS as string[]).includes(fg));
+    const tooLow = Array.from({ length: 61 }, (_, seconds) => {
+      const token = tokensFor('moni', theme, dark, { rank: 40, seconds });
+      return pairs
+        .map(({ pair: [fg, bg], min }) => ({
+          seconds,
+          fg,
+          bg,
+          min,
+          ratio: contrast(token(fg), token(bg)),
+        }))
+        .filter(({ ratio, min }) => ratio < min);
+    }).flat();
+    expect(tooLow).toEqual([]);
+  });
+
+  it('goes from green through yellow to red, and an own color replaces it (Spec 111)', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const center = (seconds: number, palette = 'moni') =>
+        tokensFor(palette, theme, false, { rank: 40, seconds })('center');
+      const byRank = tokensFor('moni', theme, false);
+      expect(center(60)).toEqual(byRank('time-green-fill'));
+      expect(center(90)).toEqual(center(60));
+      expect(center(30)).toEqual(byRank('rank-0-fill'));
+      expect(center(0)).toEqual(byRank('time-red-fill'));
+      const link = (seconds: number) =>
+        tokensFor('moni', theme, false, { rank: 40, seconds })('link');
+      expect(link(60)).toEqual(byRank('rank-20-text'));
+      expect(link(30)).toEqual(byRank('rank-0-text'));
+      expect(link(0)).toEqual(byRank('rank-55-text'));
+      const colors = Array.from({ length: 61 }, (_, seconds) => center(seconds).join());
+      expect(new Set(colors).size).toBe(61);
+      expect(center(0, 'meri')).toEqual(byRank('rank-10-fill'));
+    }
+  });
+
   it('keeps the name of a tier at 4.5:1 on its tinted pill (Spec 92)', () => {
     const share =
       Number(
@@ -299,7 +360,7 @@ describe('Multi-color palette contrast (Spec 87)', () => {
     },
   );
 
-  it('keeps every own color as readable as "Tason mukaan" (Spec 103)', () => {
+  it('keeps every own color as readable as "Pelin mukaan" (Spec 103)', () => {
     const tooLow = THEME_IDS.filter((id) => id !== 'moni').flatMap((palette) =>
       (
         [
@@ -331,7 +392,7 @@ describe('Multi-color palette contrast (Spec 87)', () => {
     expect(tooLow).toEqual([]);
   });
 
-  it('gives each rank an own color with the center it has in "Tason mukaan" (Spec 103)', () => {
+  it('gives each rank an own color with the center it has in "Pelin mukaan" (Spec 103)', () => {
     const choices = ACCENT_THEME_IDS.filter((id) => id !== 'mono');
     for (const [theme, systemDark] of [
       ['light', false],

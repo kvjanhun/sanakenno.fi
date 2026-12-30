@@ -15,6 +15,8 @@ import { rankFill } from './rank-colors.js';
 
 export const PALETTE_STORAGE_KEY = 'sanakenno_palette';
 export const THEME_ID_STORAGE_KEY = 'sanakenno_theme_id';
+/** Whether choosing a color was locked in the last answer of the server. */
+export const THEMES_LOCKED_STORAGE_KEY = 'sanakenno_themes_locked';
 /** Marks the stored palette as the player's own choice. */
 export const THEME_CHOSEN_STORAGE_KEY = 'sanakenno_theme_chosen';
 
@@ -28,10 +30,10 @@ export const PALETTE_LABELS: Record<ThemeId, string> = {
   hehku: 'Oranssi',
   kanerva: 'Violetti',
   mono: 'Hiili',
-  moni: 'Tason mukaan',
+  moni: 'Pelin mukaan',
 };
 
-/** The palette whose color follows the rank on screen. All others have one accent. */
+/** The palette whose color follows the rank on screen, or the time in Pikakenno. All others have one accent. */
 export const RANK_THEME_ID = 'moni' satisfies ThemeId;
 export type AccentThemeId = Exclude<ThemeId, typeof RANK_THEME_ID>;
 
@@ -63,14 +65,20 @@ export function swatchColor(id: AccentThemeId): string {
 }
 
 export interface PaletteState {
-  /** The palette on screen, which is the default while the player has not chosen one. */
+  /**
+   * The palette on screen: the default while the player has not chosen one, and `moni` while
+   * choosing is locked. The stored choice stays, so unlocking brings it back.
+   */
   themeId: ThemeId;
+  /** Whether only supporters can choose a color, and this player is not one. */
+  locked: boolean;
+  setLocked: (locked: boolean) => void;
   /**
    * Set without pushing to the server — used when applying a server value.
    * An id this version does not know (saved by a newer one) changes nothing.
    */
   setLocal: (id: ThemeId, chosen?: boolean, chosenAt?: string) => void;
-  /** Set as the player's choice: persist to localStorage + DOM attribute and sync. */
+  /** Set as the player's choice: persist to localStorage + DOM attribute and sync. Not when locked. */
   setThemeId: (id: ThemeId) => void;
   /** Re-read from localStorage and sync DOM attribute. */
   hydrate: () => void;
@@ -102,7 +110,8 @@ export function readStoredPalette(): PalettePreference {
   return {};
 }
 
-function resolveStoredThemeId(): ThemeId {
+function resolveStoredThemeId(locked: boolean): ThemeId {
+  if (locked) return RANK_THEME_ID;
   const { themeId, themeChosen } = readStoredPalette();
   return resolveThemeId(themeId, themeChosen);
 }
@@ -125,22 +134,34 @@ function applyPaletteToRoot(id: ThemeId): void {
   document.documentElement.setAttribute('data-palette', id);
 }
 
-const initialId = resolveStoredThemeId();
+const readLocked = () => loadFromStorage<boolean>(THEMES_LOCKED_STORAGE_KEY) === true;
+
+const initiallyLocked = readLocked();
+const initialId = resolveStoredThemeId(initiallyLocked);
 applyPaletteToRoot(initialId);
 
-export const usePaletteStore = create<PaletteState>()((set) => ({
+export const usePaletteStore = create<PaletteState>()((set, get) => ({
   themeId: initialId,
+  locked: initiallyLocked,
+
+  setLocked: (locked: boolean) => {
+    saveToStorage(THEMES_LOCKED_STORAGE_KEY, locked);
+    if (locked === get().locked) return;
+    const themeId = resolveStoredThemeId(locked);
+    applyPaletteToRoot(themeId);
+    set({ locked, themeId });
+  },
 
   setLocal: (id: ThemeId, chosen = false, chosenAt?: string) => {
     if (!isValidThemeId(id)) return;
     persistPalette(id, chosen, chosenAt);
-    const resolved = resolveThemeId(id, chosen);
+    const resolved = get().locked ? RANK_THEME_ID : resolveThemeId(id, chosen);
     applyPaletteToRoot(resolved);
     set({ themeId: resolved });
   },
 
   setThemeId: (id: ThemeId) => {
-    if (!isValidThemeId(id)) return;
+    if (!isValidThemeId(id) || get().locked) return;
     const now = new Date().toISOString();
     persistPalette(id, true, now);
     stampPreferencesChanged(now);
@@ -150,13 +171,14 @@ export const usePaletteStore = create<PaletteState>()((set) => ({
   },
 
   hydrate: () => {
-    const resolved = resolveStoredThemeId();
+    const locked = readLocked();
+    const resolved = resolveStoredThemeId(locked);
     applyPaletteToRoot(resolved);
-    set({ themeId: resolved });
+    set({ themeId: resolved, locked });
   },
 }));
 
-/** Whether the color follows the rank, for components that look different in that palette. */
+/** Whether the color follows the rank or the time, for components that look different in that palette. */
 export function useMultiColor(): boolean {
   return usePaletteStore((s) => s.themeId === RANK_THEME_ID);
 }
