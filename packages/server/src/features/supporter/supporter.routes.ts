@@ -14,7 +14,7 @@ import { getReachedQuickGameByNumber } from '../quick-game/quick-game.queries.js
 import { pickBonusWords } from './puzzle-bonus-words.js';
 import { areThemesLocked, isSupporterUnlocked } from './supporter-access.js';
 
-/** Mount GET /api/supporter and /api/supporter/bonus-words/:number. */
+/** Mount GET /api/supporter, /api/supporter/bonus-words/:number and /quick-bonus-words/:number. */
 export function createSupporterRoutes(db: Kysely<Database>) {
   return new Hono()
     .get('/', (c) => {

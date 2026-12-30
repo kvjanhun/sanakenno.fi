@@ -15,21 +15,26 @@ const ACHIEVEMENTS: Record<ExtraWordsGame, AchievementDefinition> = {
   pikakenno: QUICK_EXTRA_WORDS_ACHIEVEMENT,
 };
 
-/** Show the points of a bonus word that was just found, announce a new tier and send the word. */
-export function handleBonusWordFound(
-  puzzle: BonusPuzzle,
-  word: string,
-  allLetters: Set<string>,
-): void {
+/** Show the points of a bonus word that was just found. */
+export function showBonusWordPoints(word: string, allLetters: Set<string> | string[]): void {
   const ui = useUiStore.getState();
   ui.clearWordRejection();
   ui.resetGuessNudge();
   ui.showToast(`+${scoreWord(word, allLetters)}`, 'ok', 2500, 'Lisäsana!');
+}
+
+/** Show the points of a bonus word that was just saved, announce a new tier and send the word. */
+export function handleBonusWordFound(
+  puzzle: BonusPuzzle,
+  word: string,
+  allLetters: Set<string> | string[],
+): void {
+  showBonusWordPoints(word, allLetters);
 
   const count = countFoundBonusWords(puzzle.game);
   const achievement = ACHIEVEMENTS[puzzle.game];
   const reached = achievement.tiers.find((tier) => tier.target === count);
-  if (reached) ui.enqueueAnnouncement(achievementUnlocked(achievement, reached));
+  if (reached) useUiStore.getState().enqueueAnnouncement(achievementUnlocked(achievement, reached));
 
   queueBonusWordsSync(puzzle);
 }

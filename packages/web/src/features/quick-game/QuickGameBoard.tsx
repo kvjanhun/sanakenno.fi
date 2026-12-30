@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { BonusWords } from '../bonus-words/BonusWords.js';
+import { AnnouncementBanner } from '../gameplay/AnnouncementBanner.js';
 import { FoundWords } from '../gameplay/FoundWords.js';
 import { PlayAreaLayout } from '../gameplay/PlayArea.js';
 import { useKeyboard } from '../gameplay/useKeyboard.js';
@@ -13,6 +15,8 @@ export function QuickGameBoard({ paused }: { paused: boolean }): React.JSX.Eleme
   const outerLetters = useQuickGameStore((s) => s.outerLetters);
   const typed = useQuickGameStore((s) => s.typed);
   const found = useQuickGameStore((s) => s.found);
+  const isReplay = useQuickGameStore((s) => s.isReplay);
+  const replayExtraWords = useQuickGameStore((s) => s.replayExtraWords);
   const canRecall = useQuickGameStore((s) => s.lastSubmitted !== null);
   const lastResubmittedWord = useUiStore((s) => s.lastResubmittedWord);
   const store = useQuickGameStore.getState();
@@ -78,12 +82,22 @@ export function QuickGameBoard({ paused }: { paused: boolean }): React.JSX.Eleme
         )}
       </div>
       <div className="min-h-[56px] w-full">
+        {/* Over the found words, so that it hides neither the typed word nor the keys */}
+        <div className="relative -top-1.5 z-10">
+          <AnnouncementBanner />
+        </div>
         <FoundWords
           foundWords={found}
           recentWords={recentWords}
           allLetters={allLetters}
           lastResubmittedWord={lastResubmittedWord}
           customWords={customWords}
+        />
+        <BonusWords
+          number={game.number}
+          game="pikakenno"
+          allLetters={allLetters}
+          unsaved={isReplay ? replayExtraWords : undefined}
         />
       </div>
     </>

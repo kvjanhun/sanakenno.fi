@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useBonusWordsSync } from '../bonus-words/bonus-sync.js';
+import { useBonusWords } from '../bonus-words/useBonusWords.js';
 import { GameHeader } from '../gameplay/GameHeader.js';
 import { HexagonIcon } from '../gameplay/icons.js';
 import { SharedModals } from '../gameplay/SharedModals.js';
@@ -8,6 +10,7 @@ import { useScrollBoundaryGuard } from '../gameplay/useScrollBoundaryGuard.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
+import { useSupporterStatus } from '../supporter/useSupporterStatus.js';
 import { useTimeColor } from '../theme/time-color.js';
 import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { QuickArchiveModal } from './QuickArchiveModal.js';
@@ -69,6 +72,9 @@ export function QuickGameView(): React.JSX.Element {
     void useAuthStore.getState().initialize();
   }, []);
   useForegroundSync();
+  const supporterUnlocked = useSupporterStatus();
+  useBonusWords(game?.number ?? null, supporterUnlocked, 'pikakenno');
+  useBonusWordsSync(supporterUnlocked);
 
   // At midnight a game that is being played, or its result, stays until the player goes on
   const [loadedFor, setLoadedFor] = useState<string | null>(null);

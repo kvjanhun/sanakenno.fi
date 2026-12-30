@@ -13,7 +13,10 @@ import {
   type DailyQuickGame,
   type QuickDay,
 } from '@sanakenno/shared';
+import { handleBonusWordFound, showBonusWordPoints } from '../bonus-words/bonus-effects.js';
+import { isSamePuzzle, useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { readClearMarker } from '../gameplay/clear-marker.js';
+import { hashWord } from '../gameplay/hash.js';
 import { watchOtherTabs } from '../gameplay/other-tabs.js';
 import { shareText } from '../gameplay/storage.js';
 import { fisherYatesShuffle } from '../gameplay/useGameStore.js';
@@ -39,6 +42,8 @@ export interface QuickGameState {
   lastSubmitted: string | null;
   /** Found words in the order they were found. */
   found: string[];
+  /** Extra words of a replay, which are never saved. The first try has its own in the bonus store. */
+  replayExtraWords: string[];
   score: number;
   elapsedMs: number;
   /** Whole seconds left, updated once a second. */
@@ -70,6 +75,7 @@ const EMPTY_TRY = {
   typed: '',
   lastSubmitted: null,
   found: [] as string[],
+  replayExtraWords: [] as string[],
   score: 0,
   elapsedMs: 0,
   remainingSeconds: QUICK_GAME_START_MS / 1000,
@@ -114,6 +120,35 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
   const leaveBoard = () => {
     dropRejected();
     useUiStore.getState().setPressedHexIndex(null);
+  };
+  /** A word that the game does not have may still be an extra word of a supporter. */
+  const submitUnknown = async (word: string) => {
+    const { game, typed, isReplay } = get();
+    const bonus = useBonusWordsStore.getState();
+    const puzzle = game && { game: 'pikakenno' as const, number: game.number };
+    if (!game || !isSamePuzzle(bonus.puzzle, puzzle)) return reject('Ei sanakirjassa', 'notice');
+
+    const wordHash = await hashWord(word);
+    const now = get();
+    if (now.phase !== 'playing' || now.game !== game || now.isReplay !== isReplay) return;
+    let result = bonus.has(puzzle!, wordHash) ? 'found' : 'unknown';
+    if (!isReplay) result = bonus.submit(puzzle!, word, wordHash);
+    else if (now.replayExtraWords.includes(word)) result = 'repeat';
+
+    if (result === 'found') {
+      if (isReplay) {
+        set({ replayExtraWords: [...now.replayExtraWords, word] });
+        showBonusWordPoints(word, game.letters);
+      } else {
+        handleBonusWordFound(puzzle!, word, game.letters);
+      }
+      set({ typed: '' });
+      return;
+    }
+    // A double Enter submits the same word twice, and the first one has emptied the field
+    if (now.typed !== typed) return;
+    if (result === 'repeat') reject('Löysit jo tämän!', 'notice');
+    else reject('Ei sanakirjassa', 'notice');
   };
   const readTry = (game: DailyQuickGame) => tryFromDay(game, readQuickDay(game.date));
   /** Save the first try as it is now, and `send` it to the player's other devices too. */
@@ -272,7 +307,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
         return reject('Käytä vain annettuja kirjaimia!', 'error');
       }
       if (found.includes(word)) return reject('Löysit jo tämän!', 'notice', word);
-      if (!game.words.includes(word)) return reject('Ei sanakirjassa', 'notice');
+      if (!game.words.includes(word)) return void submitUnknown(word);
 
       const points = scoreWord(word, game.letters);
       const pangram = isPangram(word, game.letters);
