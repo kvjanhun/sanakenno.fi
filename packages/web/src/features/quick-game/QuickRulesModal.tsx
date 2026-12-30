@@ -22,9 +22,11 @@ import {
 /** The rules of Pikakenno. What counts as a word is the same as in Sanakenno. */
 export function QuickRulesModal({
   show,
+  hasArchive,
   onClose,
 }: {
   show: boolean;
+  hasArchive: boolean;
   onClose: () => void;
 }): React.JSX.Element {
   return (
@@ -84,7 +86,7 @@ export function QuickRulesModal({
           </dl>
         </RulesCard>
 
-        <GeneralRules />
+        <GeneralRules hasArchive={hasArchive} />
       </div>
     </ModalShell>
   );

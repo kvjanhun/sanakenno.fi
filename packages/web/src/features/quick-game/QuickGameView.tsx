@@ -34,7 +34,10 @@ const SANAKENNO_LINK = {
 /** Pikakenno: five letters against a clock that every found word extends. */
 export function QuickGameView(): React.JSX.Element {
   const queryClient = useQueryClient();
-  const [viewingDate, setViewingDate] = useState<string | null>(null);
+  // The archive waits for buying, so only the supporter features open it
+  const supporterUnlocked = useSupporterStatus();
+  const [archiveDate, setViewingDate] = useState<string | null>(null);
+  const viewingDate = supporterUnlocked ? archiveDate : null;
   const { data, isError, refetch } = useQuickGameQuery(viewingDate);
   const phase = useQuickGameStore((s) => s.phase);
   const game = useQuickGameStore((s) => s.game);
@@ -72,7 +75,6 @@ export function QuickGameView(): React.JSX.Element {
     void useAuthStore.getState().initialize();
   }, []);
   useForegroundSync();
-  const supporterUnlocked = useSupporterStatus();
   useBonusWords(game?.number ?? null, supporterUnlocked, 'pikakenno');
   useBonusWordsSync(supporterUnlocked);
 
@@ -106,7 +108,7 @@ export function QuickGameView(): React.JSX.Element {
     >
       <GameHeader
         gameLink={SANAKENNO_LINK}
-        onArchive={() => useUiStore.getState().setShowArchive(true)}
+        onArchive={supporterUnlocked ? () => useUiStore.getState().setShowArchive(true) : undefined}
         onStats={() => useUiStore.getState().setShowStats(true)}
         viewingDate={viewingDate}
         onBackToToday={() => setViewingDate(null)}
@@ -116,9 +118,13 @@ export function QuickGameView(): React.JSX.Element {
       </GameHeader>
 
       {showRules && (
-        <QuickRulesModal show onClose={() => useUiStore.getState().setShowRules(false)} />
+        <QuickRulesModal
+          show
+          hasArchive={supporterUnlocked}
+          onClose={() => useUiStore.getState().setShowRules(false)}
+        />
       )}
-      {showArchive && (
+      {supporterUnlocked && showArchive && (
         <QuickArchiveModal
           today={today}
           current={game?.date ?? null}

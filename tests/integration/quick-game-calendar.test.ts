@@ -35,6 +35,7 @@ describe('Daily Pikakenno calendar (Spec 107)', () => {
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     at('2027-01-10');
+    vi.stubEnv('SUPPORTER_PREVIEW', 'true');
     vi.stubEnv('APP_ENV', '');
     loadWordlist();
     harness = await createTestHarness();
@@ -116,6 +117,16 @@ describe('Daily Pikakenno calendar (Spec 107)', () => {
     vi.stubEnv('QUICK_GAME_OPEN', 'false');
     expect((await play()).status).toBe(403);
     expect(await (await admin()).json()).toEqual({ open: false, games: [] });
+  });
+
+  it('gives earlier days only with the supporter features', async () => {
+    await play();
+    at('2027-01-11');
+    expect((await play('2027-01-10')).status).toBe(200);
+    vi.stubEnv('SUPPORTER_PREVIEW', '');
+    expect((await play('2027-01-10')).status).toBe(403);
+    expect((await play('2027-01-11')).status).toBe(200);
+    expect((await play()).status).toBe(200);
   });
 
   it('changes only days after today, and asks before saving an unusual game', async () => {

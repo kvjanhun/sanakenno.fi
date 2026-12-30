@@ -302,7 +302,12 @@ export function WordRules(): React.JSX.Element {
 }
 
 /** Installing the app and playing with a keyboard. The same in both games. */
-export function GeneralRules(): React.JSX.Element {
+export function GeneralRules({
+  hasArchive = true,
+}: {
+  /** Whether the game has an archive to mention. */
+  hasArchive?: boolean;
+}): React.JSX.Element {
   return (
     <>
       <RulesCard
@@ -374,8 +379,9 @@ export function GeneralRules(): React.JSX.Element {
           <IconRows>
             <IconRow icon={WifiOffIcon}>
               <span className="block font-bold">Ilman verkkoyhteyttä</span>
-              Voit pelata päivän kennoa, jos olet jo avannut sen. Arkisto, uudet kennot ja
-              synkronointi vaativat yhteyden.
+              Voit pelata päivän kennoa, jos olet jo avannut sen.{' '}
+              {hasArchive ? 'Arkisto, uudet kennot' : 'Uudet kennot'} ja synkronointi vaativat
+              yhteyden.
             </IconRow>
             <IconRow icon={RefreshCwIcon}>
               <span className="block font-bold">Eikö edistymisesi näy sovelluksessa?</span>

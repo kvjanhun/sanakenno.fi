@@ -123,6 +123,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 116 | [Pikakenno: Glow of the Last Seconds](archive/116-pikakenno-last-seconds-glow.md) | `shipped` | Pulse a red glow around the letters for the last five seconds, with a setting to turn it off. |
 | 117 | [Pikakenno: Release for Everyone](archive/117-pikakenno-release.md) | `shipped` | Open Pikakenno to every player in 2026.12.11 and leave out everything that waits for buying. |
 | 118 | [Pikakenno: Curated Games and Their Order](archive/118-pikakenno-base-games.md) | `shipped` | Fill the calendar with 60 curated games first, and let the curator reorder the coming ones. |
+| 119 | [Pikakenno: Archive Waits for Buying](archive/119-pikakenno-archive-hidden.md) | `shipped` | Hide Pikakenno's archive from players and open it with the supporter features. |
 
 ## Future Ideas
 

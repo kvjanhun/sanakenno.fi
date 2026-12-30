@@ -21,6 +21,7 @@ const GAME: DailyQuickGame = {
 };
 const server = vi.hoisted(() => ({
   open: true as boolean | null,
+  unlocked: false,
   puzzle: null as PuzzleResponse | null,
   telemetry: vi.fn(),
 }));
@@ -43,7 +44,7 @@ vi.mock('../../packages/web/src/api/client.js', async (importOriginal) => ({
   },
   fetchSupporterStatus: async () => {
     if (server.open === null) throw new Error('offline');
-    return { unlocked: false, quick_game: server.open, themes_locked: false };
+    return { unlocked: server.unlocked, quick_game: server.open, themes_locked: false };
   },
   fetchBonusWords: async () => ({ puzzle_number: 1, word_hashes: [] }),
   fetchQuickGame,
@@ -88,6 +89,7 @@ describe('Pikakenno (Spec 108)', () => {
     vi.setSystemTime(new Date('2027-01-10T10:00:00Z'));
     window.localStorage.clear();
     server.open = true;
+    server.unlocked = false;
     server.puzzle = null;
     server.telemetry.mockClear();
     fetchQuickGame.mockReset().mockResolvedValue(GAME);
@@ -339,7 +341,23 @@ describe('Pikakenno (Spec 108)', () => {
     expect(await screen.findByTestId('hex-cell-o', undefined, SLOW)).toBeInTheDocument();
   });
 
+  it('has no archive without the supporter features', async () => {
+    open('/pikakenno');
+    await screen.findByRole('button', { name: 'Aloita' }, SLOW);
+    expect(screen.queryByRole('button', { name: 'Arkisto' })).toBeNull();
+    act(() => useUiStore.getState().setShowArchive(true));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    act(() => useUiStore.getState().setShowArchive(false));
+    act(() => useUiStore.getState().setShowRules(true));
+    expect(await screen.findByRole('dialog')).not.toHaveTextContent(/arkisto/i);
+    act(() => useUiStore.getState().setShowRules(false));
+    // Sanakenno keeps its own
+    fireEvent.click(screen.getByRole('link', { name: 'Sanakenno' }));
+    expect(await screen.findByRole('button', { name: 'Arkisto' })).toBeInTheDocument();
+  });
+
   it('opens earlier days from the archive without showing their letters', async () => {
+    server.unlocked = true;
     const earlier = { ...GAME, number: 10, date: '2027-01-08' };
     fetchQuickGame.mockImplementation(async (date: string | null) => (date ? earlier : GAME));
     const played = {
