@@ -106,10 +106,11 @@ export interface QuickStats {
   words: number;
   pangrams: number;
   longestWord: string;
+  /** The longest of all finished runs, best or not. */
   longestMs: number;
   ranks: Record<RankName, number>;
-  /** The same over the most of every day, whichever run had it. These never get smaller. */
-  most: { words: number; pangrams: number; ms: number };
+  /** Words and pangrams over the most of every day, whichever run had it. These never get smaller. */
+  most: { words: number; pangrams: number };
 }
 
 /** Numbers of the best runs. The streak counts days whose first try began on the game's day. */
@@ -135,12 +136,11 @@ export function computeQuickStats(days: readonly QuickDay[], today?: string): Qu
     words: words.length,
     pangrams: countQuickPangrams(words),
     longestWord: words.reduce((best, word) => (word.length > best.length ? word : best), ''),
-    longestMs: Math.max(0, ...played.map((day) => day.elapsed_ms)),
+    longestMs: Math.max(0, ...played.map((day) => day.longest_ms)),
     ranks,
     most: {
       words: played.reduce((sum, day) => sum + day.most_words, 0),
       pangrams: played.reduce((sum, day) => sum + day.most_pangrams, 0),
-      ms: Math.max(0, ...played.map((day) => day.longest_ms)),
     },
   };
 }

@@ -4,6 +4,7 @@ import {
   evaluateQuickAchievements,
   formatClock,
   formatFinnishNumber,
+  getHelsinkiDateString,
   quickRankForScore,
 } from '@sanakenno/shared';
 import { countFoundBonusWords } from '../bonus-words/bonus-storage.js';
@@ -16,13 +17,19 @@ import {
   Stat,
   StatsTabs,
   useStatsPanel,
-  type StatsTab,
 } from '../modals/StatsParts.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 import { readAllQuickDays } from './quick-storage.js';
+import { QuickTodayStats } from './QuickTodayStats.js';
 
-/** Statistics and achievements from the best runs of Pikakenno. */
+const TABS = [
+  { id: 'today', label: 'Tänään' },
+  { id: 'all', label: 'Kaikki pelit' },
+  { id: 'achievements', label: 'Saavutukset' },
+] as const;
+
+/** Pikakenno's statistics of today and of all games, and its achievements. */
 export function QuickStatsModal({
   supporterUnlocked,
   onClose,
@@ -31,15 +38,18 @@ export function QuickStatsModal({
   onClose: () => void;
 }): React.JSX.Element {
   const syncRevision = useAuthStore((s) => s.syncRevision);
-  const [activeTab, setActiveTab] = useState<StatsTab>('summary');
   // A sync can bring tries and extra words from another device
-  const { stats, extraWords } = useMemo(
-    () => ({
+  const { stats, today, extraWords } = useMemo(() => {
+    const days = readAllQuickDays();
+    return {
       revision: syncRevision,
-      stats: computeQuickStats(readAllQuickDays()),
+      stats: computeQuickStats(days),
+      today: days.find((day) => day.date === getHelsinkiDateString()),
       extraWords: countFoundBonusWords('pikakenno'),
-    }),
-    [syncRevision],
+    };
+  }, [syncRevision]);
+  const [activeTab, setActiveTab] = useState<(typeof TABS)[number]['id']>(
+    today && today.finished_at !== null ? 'today' : 'all',
   );
   const inColor = useColorIcons();
   const panel = useStatsPanel();
@@ -50,9 +60,11 @@ export function QuickStatsModal({
       titleId="quick-stats-title"
       onClose={onClose}
       bodyKey={activeTab}
-      subHeader={<StatsTabs active={activeTab} onChange={setActiveTab} />}
+      subHeader={<StatsTabs tabs={TABS} active={activeTab} onChange={setActiveTab} />}
     >
-      {activeTab === 'achievements' ? (
+      {activeTab === 'today' ? (
+        <QuickTodayStats day={today} />
+      ) : activeTab === 'achievements' ? (
         <AchievementsList
           achievements={evaluateQuickAchievements(
             stats,
@@ -136,8 +148,8 @@ export function QuickStatsModal({
 
           <RankCounts counts={stats.ranks} />
           <p className="m-0 px-1 text-[11px]">
-            Jokaisesta päivästä lasketaan paras yritys. Putkeen kuuluvat omana päivänään pelatut
-            pelit.
+            Jokaisesta päivästä lasketaan paras yritys, mutta pisin peliaika on kaikista. Putkeen
+            kuuluvat omana päivänään pelatut pelit.
           </p>
         </div>
       )}

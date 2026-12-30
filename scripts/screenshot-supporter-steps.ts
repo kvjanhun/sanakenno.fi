@@ -65,7 +65,7 @@ export function supporterSteps(action: string): TargetEvalStep[] {
         ${action.includes('ask') ? `await waitFor('[data-testid="quick-reveal"]'); document.querySelector('[data-testid="quick-reveal"]').click();` : ''}
         ${action.includes('glow') ? 'useQuickGameStore.setState({ typed: "" }); useQuickGameStore.getState().tick(2000); { const { game, found } = useQuickGameStore.getState(); const { quickGameTotalMs } = await import("/@fs/" + "' + process.cwd() + '/packages/shared/src/quick-game.ts"); useQuickGameStore.setState({ elapsedMs: quickGameTotalMs(found, game.letters) - 4900, remainingSeconds: 5 }); }' : ''}
         ${action.includes('archive') ? open('Arkisto') : action.includes('stats') ? open('Tilastot') : ''}
-        ${action.includes('achievements') ? `await waitFor('[role="tab"]'); document.querySelectorAll('[role="tab"]')[1].click();` : ''}
+        ${/achievements|stats-all/.test(action) ? `await waitFor('[role="tab"]'); document.querySelectorAll('[role="tab"]')[${action.includes('all') ? 1 : 2}].click();` : ''}
         ${action.includes('announcement') ? announce : ''}
       })()`,
       awaitPromise: true,

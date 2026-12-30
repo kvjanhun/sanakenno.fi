@@ -83,12 +83,19 @@ export function useStatsPanel(): { className: string; style: CSSProperties | und
 
 export type StatsTab = 'summary' | 'achievements';
 
-export function StatsTabs({
+export const STATS_TABS: ReadonlyArray<{ id: StatsTab; label: string }> = [
+  { id: 'summary', label: 'Yhteenveto' },
+  { id: 'achievements', label: 'Saavutukset' },
+];
+
+export function StatsTabs<T extends string>({
   active,
+  tabs,
   onChange,
 }: {
-  active: StatsTab;
-  onChange: (tab: StatsTab) => void;
+  active: T;
+  tabs: ReadonlyArray<{ id: T; label: string }>;
+  onChange: (tab: T) => void;
 }): React.JSX.Element {
   return (
     <div className="px-4 pt-2.5 pb-2.5">
@@ -101,55 +108,42 @@ export function StatsTabs({
         role="tablist"
         aria-label="Tilastojen välilehdet"
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={active === 'summary'}
-          onClick={() => onChange('summary')}
-          className="flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer border-none"
-          style={{
-            background: active === 'summary' ? 'var(--color-raised)' : 'transparent',
-            color:
-              active === 'summary' ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
-            boxShadow: active === 'summary' ? '0 1px 3px var(--color-button-shadow)' : 'none',
-          }}
-        >
-          Yhteenveto
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={active === 'achievements'}
-          onClick={() => onChange('achievements')}
-          className="flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer border-none"
-          style={{
-            background: active === 'achievements' ? 'var(--color-raised)' : 'transparent',
-            color:
-              active === 'achievements'
-                ? 'var(--color-text-primary)'
-                : 'var(--color-text-secondary)',
-            boxShadow: active === 'achievements' ? '0 1px 3px var(--color-button-shadow)' : 'none',
-          }}
-        >
-          Saavutukset
-        </button>
+        {tabs.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={active === id}
+            onClick={() => onChange(id)}
+            className={`flex-1 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer border-none ${tabs.length > 2 ? 'px-1' : 'px-3'}`}
+            style={{
+              background: active === id ? 'var(--color-raised)' : 'transparent',
+              color: active === id ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+              boxShadow: active === id ? '0 1px 3px var(--color-button-shadow)' : 'none',
+            }}
+          >
+            {label}
+          </button>
+        ))}
       </div>
     </div>
   );
 }
 
-/** The average result as a bar. */
+/** A result as a bar, the average one unless `label` says otherwise. */
 export function AverageBar({
   percent,
   rank = rankForScore(percent, 100),
+  label = 'Keskimääräinen tulos',
 }: {
   percent: number;
+  label?: string;
   rank?: string;
 }): React.JSX.Element {
   return (
     <div data-stats-all-average className="flex flex-col gap-1 pt-0.5">
       <div className="flex justify-between items-baseline text-[11px]">
-        <span style={{ color: 'var(--color-text-primary)' }}>Keskimääräinen tulos</span>
+        <span style={{ color: 'var(--color-text-primary)' }}>{label}</span>
         <span className="font-bold tabular-nums" style={{ color: 'var(--color-value)' }}>
           {percent.toFixed(0)} %
         </span>

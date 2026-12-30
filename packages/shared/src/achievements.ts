@@ -300,7 +300,7 @@ export function evaluateQuickAchievements(
     quick_pangrams: stats.most.pangrams,
     quick_full: stats.fullGames,
     quick_tries: stats.tries,
-    quick_time: Math.floor(stats.most.ms / 1000),
+    quick_time: Math.floor(stats.longestMs / 1000),
   };
   const progress = QUICK_ACHIEVEMENT_DEFINITIONS.map((def) =>
     evaluateAchievement(def, values[def.id] ?? 0),

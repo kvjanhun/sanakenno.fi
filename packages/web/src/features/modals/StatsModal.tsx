@@ -27,6 +27,7 @@ import {
   LongestWord,
   RankCounts,
   Stat,
+  STATS_TABS,
   StatsTabs,
   useStatsPanel,
   type StatsTab,
@@ -83,7 +84,7 @@ export function StatsModal({
       titleId="stats-title"
       onClose={onClose}
       bodyKey={activeTab}
-      subHeader={<StatsTabs active={activeTab} onChange={setActiveTab} />}
+      subHeader={<StatsTabs tabs={STATS_TABS} active={activeTab} onChange={setActiveTab} />}
     >
       {activeTab === 'achievements' ? (
         <AchievementsList

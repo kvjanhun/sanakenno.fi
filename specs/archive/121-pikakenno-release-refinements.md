@@ -10,14 +10,14 @@ Make earned achievements permanent and keep replaced games away, and finish the 
 
 ## 2. Invariants & Non-Goals
 
-- The day's result stays the best run as a whole. Only achievements look at the other runs.
+- The day's result stays the best run as a whole. Only achievements and the longest time in the statistics look at the other runs.
 - The daily, reveal and replay rules do not change. Runs for fun still save nothing.
 - Pikakenno is unreleased, so its tables change in the migrations that create them (0018, 0019).
 
 ## 3. Contract & Architecture
 
 - `QuickDay` has `most_words`, `most_pangrams` and `longest_ms`: the most that any finished run of the day has had. `mergeQuickDays` takes the larger ones, and the server limits them to what the whole game has and never below the best run.
-- `computeQuickStats` returns `most`, from which `evaluateQuickAchievements` takes words, words with every letter and time.
+- `computeQuickStats` returns `most`, from which `evaluateQuickAchievements` takes words and words with every letter. `longestMs` is the longest of all finished runs, in the achievement and in the statistics.
 - `quick_games_replaced` holds the letters of games that the admin has replaced by drawing or typing another. The calendar and the drawing leave them out. Moving a game or changing only its center replaces nothing.
 - `GameHeader` puts the link before the name, and `.game-link` in `tokens.css` draws its border.
 

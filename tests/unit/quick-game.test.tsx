@@ -382,7 +382,7 @@ describe('Pikakenno (Spec 108)', () => {
       revealed_at: null,
       most_words: 0,
       most_pangrams: 0,
-      longest_ms: 0,
+      longest_ms: 80_000,
     };
     window.localStorage.setItem('sanakenno_quick_2027-01-09', JSON.stringify(played));
     open('/pikakenno');
@@ -394,6 +394,8 @@ describe('Pikakenno (Spec 108)', () => {
     expect(stats.getByText('1:20')).toBeInTheDocument();
     expect(stats.getByText('88 %')).toBeInTheDocument();
     expect(stats.getByText('sakila')).toBeInTheDocument();
+    fireEvent.click(stats.getByRole('tab', { name: 'Tänään' }));
+    expect(stats.getByText(/Ei vielä tuloksia tältä päivältä/)).toBeInTheDocument();
     act(() => useUiStore.getState().setShowStats(false));
 
     fireEvent.click(screen.getByRole('button', { name: 'Arkisto' }));

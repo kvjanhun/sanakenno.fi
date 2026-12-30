@@ -126,6 +126,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 119 | [Pikakenno: Archive Waits for Buying](archive/119-pikakenno-archive-hidden.md) | `shipped` | Hide Pikakenno's archive from players and open it with the supporter features. |
 | 120 | [Balanced Top Bar and a Tip about Pikakenno](archive/120-top-bar-and-pikakenno-tip.md) | `shipped` | Put the game's name back in the middle, and point Sanakenno's players to Pikakenno at most once a day. |
 | 121 | [Pikakenno: Refinements before the Release](archive/121-pikakenno-release-refinements.md) | `shipped` | Make earned achievements permanent, keep replaced games away, and finish the button between the games. |
+| 122 | [Pikakenno: Statistics of Today and of All Games](archive/122-pikakenno-stats-today.md) | `shipped` | Give today's result a tab of its own in Pikakenno's statistics. |
 
 ## Future Ideas
 

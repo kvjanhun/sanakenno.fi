@@ -108,8 +108,12 @@ describe('Achievements of a day with several runs', () => {
       quick_pangrams: 1,
       quick_time: 100,
     });
-    // Statistics are still those of the best run
-    expect(computeQuickStats([merged])).toMatchObject({ words: 1, pangrams: 0, longestMs: 65_000 });
+    // Statistics are those of the best run, except for the longest time of all
+    expect(computeQuickStats([merged])).toMatchObject({
+      words: 1,
+      pangrams: 0,
+      longestMs: 100_000,
+    });
   });
 });
 
@@ -142,6 +146,7 @@ describe('computeQuickStats', () => {
           score: 10,
           word_count: 2,
           elapsed_ms: 9000,
+          longest_ms: 12_000,
         }),
         day('2027-01-10', { finished_at: null, elapsed_ms: 99_000, tries: 7 }),
       ],
@@ -157,7 +162,7 @@ describe('computeQuickStats', () => {
       words: 4,
       pangrams: 1,
       longestWord: 'sakila',
-      longestMs: 9000,
+      longestMs: 12_000,
     });
     expect(stats.ranks['Täysi kenno']).toBe(1);
   });
@@ -184,7 +189,8 @@ describe('evaluateQuickAchievements', () => {
       tiers({
         bestStreak: 7,
         fullGames: 25,
-        most: { words: 250, pangrams: 50, ms: 240_000 },
+        most: { words: 250, pangrams: 50 },
+        longestMs: 240_000,
         tries: 150,
       }),
     ).toEqual({
@@ -196,8 +202,8 @@ describe('evaluateQuickAchievements', () => {
       quick_tries: 3,
     });
     // The clock has not reached a second before it is full
-    expect(tiers({ most: { words: 0, pangrams: 0, ms: 89_999 } }).quick_time).toBe(0);
-    expect(tiers({ most: { words: 0, pangrams: 0, ms: 90_000 } }).quick_time).toBe(1);
+    expect(tiers({ longestMs: 89_999 }).quick_time).toBe(0);
+    expect(tiers({ longestMs: 90_000 }).quick_time).toBe(1);
   });
 
   it('adds the extra words only when their number is given', () => {
@@ -209,10 +215,10 @@ describe('evaluateQuickAchievements', () => {
 
   it('finds the achievements that reached a new tier', () => {
     const before = evaluateQuickAchievements(
-      stats({ most: { words: 49, pangrams: 0, ms: 0 }, fullGames: 1 }),
+      stats({ most: { words: 49, pangrams: 0 }, fullGames: 1 }),
     );
     const after = evaluateQuickAchievements(
-      stats({ most: { words: 260, pangrams: 0, ms: 0 }, fullGames: 2 }),
+      stats({ most: { words: 260, pangrams: 0 }, fullGames: 2 }),
     );
     expect(newlyReachedTiers(before, after).map((a) => [a.id, a.currentTier.name])).toEqual([
       ['quick_words', 'Hopea'],

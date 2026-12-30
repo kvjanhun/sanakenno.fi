@@ -7,6 +7,7 @@ import {
   refreshQuickDay,
   useQuickGameStore,
 } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
+import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 
 const GAME: DailyQuickGame = {
@@ -98,6 +99,19 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     expect(stored()).toEqual({ ...best, tries: 3, most_words: 3 });
     expect(missed()).toBeNull();
     expect(document.body.textContent).not.toContain('sakila');
+
+    // The best run and the most of any run are apart in today's statistics
+    fireEvent.click(screen.getByRole('button', { name: 'Tilastot' }));
+    const stats = within(await screen.findByRole('dialog'));
+    expect(stats.getByRole('tab', { selected: true })).toHaveTextContent('Tänään');
+    expect(stats.getAllByText('Sanoja').map((label) => label.parentElement!.textContent)).toEqual([
+      'Sanoja1',
+      'Sanoja3',
+    ]);
+    expect(stats.getByText('Taso: Ällistyttävä')).toBeInTheDocument();
+    fireEvent.click(stats.getByRole('tab', { name: 'Kaikki pelit' }));
+    expect(stats.getByText('Yrityksiä päivässä')).toBeInTheDocument();
+    act(() => useUiStore.getState().setShowStats(false));
 
     await act(async () => fireEvent.click(screen.getByRole('button', { name: /Jaa päivän/ })));
     expect(writeText).toHaveBeenCalledWith(
@@ -306,6 +320,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tilastot' }));
     const stats = within(await screen.findByRole('dialog'));
     expect(stats.getByText('Yrityksiä').parentElement).toHaveTextContent('2');
+    fireEvent.click(stats.getByRole('tab', { name: 'Kaikki pelit' }));
     expect(stats.getByText('Yrityksiä päivässä').parentElement).toHaveTextContent('2,0');
   });
 
