@@ -1,8 +1,12 @@
 import { THEME_IDS, type ThemeId } from '../packages/shared/src/auth-types.js';
-import { SCREENSHOT_TARGETS, type ScreenshotTarget } from './screenshot-target-list.js';
+import {
+  BASELINE_TARGET_NAMES,
+  SCREENSHOT_TARGETS,
+  type ScreenshotTarget,
+} from './screenshot-target-list.js';
 import { isSupporterAction, supporterSteps } from './screenshot-supporter-steps.js';
 
-export { SCREENSHOT_TARGETS, type ScreenshotTarget };
+export { BASELINE_TARGET_NAMES, SCREENSHOT_TARGETS, type ScreenshotTarget };
 
 export interface TargetEvalStep {
   expression: string;
