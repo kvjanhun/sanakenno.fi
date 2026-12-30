@@ -15,7 +15,7 @@ Let the curator try Pikakenno with its keys in the honeycomb, so that the comb h
 
 ## 3. Contract & Architecture
 
-- `CombKeys`: `"Poista"` left of the center and `"OK"` right of it, as large as a letter, and `"Sekoita"` smaller between the two lowest letters. `"Vasenkätinen"` swaps the first two.
+- `CombKeys`: `"Poista"` left of the center and `"OK"` right of it, as large as a letter, and `"Sekoita"` smaller in the notch between `"Poista"` and the letter below it. `"Vasenkätinen"` mirrors them.
 - `PlayAreaLayout` has the prop `keysInComb`, which only Pikakenno sets.
 - The keys look different from the letters: all are a tone apart, and `"OK"` has an edge in the accent color.
 

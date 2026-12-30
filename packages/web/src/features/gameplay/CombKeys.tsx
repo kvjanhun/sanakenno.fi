@@ -15,7 +15,8 @@ function centeredAt(
 
 /**
  * The keys as cells of Pikakenno's honeycomb: delete and accept in the two empty places beside the
- * center, the other way round for the left hand, and shuffle between the lowest letters.
+ * center, and a smaller shuffle between delete and the letter below it. The other way round for the
+ * left hand.
  */
 export function CombKeys({
   onDelete,
@@ -29,9 +30,9 @@ export function CombKeys({
   children: ReactNode;
 }): React.JSX.Element {
   const mirrored = useDisplaySettingsStore((s) => s.leftHanded);
-  const { left, right, below } = COMB_KEY_CENTERS;
+  const { left, right, lowerLeft, lowerRight } = COMB_KEY_CENTERS;
   return (
-    <div className="relative mx-auto h-[302px] w-[264px]" data-testid="comb-keys">
+    <div className="relative mx-auto h-[264px] w-[264px]" data-testid="comb-keys">
       {children}
       <SideKey
         label="Poista"
@@ -63,7 +64,7 @@ export function CombKeys({
         mirrored={mirrored}
         Icon={ShuffleIcon}
         iconSize={20}
-        style={centeredAt(below, 'smallCell')}
+        style={centeredAt(mirrored ? lowerRight : lowerLeft, 'smallCell')}
         onAction={onShuffle}
         disabled={disabled}
       />

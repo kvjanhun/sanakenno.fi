@@ -85,7 +85,8 @@ export const SIDE_KEY_SHAPES = {
 export const COMB_KEY_CENTERS = {
   left: { x: 45.4, y: 132 },
   right: { x: 218.6, y: 132 },
-  below: { x: 132, y: 271 },
+  lowerLeft: { x: 11.6, y: 201.5 },
+  lowerRight: { x: 252.4, y: 201.5 },
 } as const;
 
 /** The honeycomb is 264 px wide, and its center is 185 px from the outer edge of the larger keys. */

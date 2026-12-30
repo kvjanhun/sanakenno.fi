@@ -303,13 +303,15 @@ describe('Pikakenno (Spec 108)', () => {
     act(() => useDisplaySettingsStore.setState({ controlLayout: 'below' }));
   });
 
-  it('swaps delete and accept in the comb for the left hand', async () => {
+  it('mirrors the keys in the comb for the left hand', async () => {
     open('/pikakenno');
     await startGame('Aloita');
     const left = (name: string) => parseFloat(screen.getByRole('button', { name }).style.left);
+    expect(left('Sekoita')).toBeLessThan(left('Poista'));
     expect(left('Poista')).toBeLessThan(left('OK'));
     act(() => useDisplaySettingsStore.setState({ leftHanded: true }));
     expect(left('OK')).toBeLessThan(left('Poista'));
+    expect(left('Poista')).toBeLessThan(left('Sekoita'));
     act(() => useDisplaySettingsStore.setState({ leftHanded: false }));
   });
 
