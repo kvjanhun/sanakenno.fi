@@ -17,6 +17,8 @@ Let an app installed from Pikakenno open Pikakenno, and let the player choose th
 ## 3. Contract & Architecture
 
 - `public/pikakenno.webmanifest`: `id` `/pikakenno`, `start_url` `/?app=pikakenno`, otherwise as the main manifest.
+- `public/install-manifest.js`: a script in the head, before the main manifest link, that adds Pikakenno's manifest at its addresses. Safari reads only the first manifest, once per page load, and the service worker serves the same page at every address.
+- `openPath` loads the page in a Safari tab, so that the manifest changes with the game.
 - `start-game.ts`: `openStartGame` before the first render, `readStartGame`, `saveStartGame`, `isInstalledApp`, `setInstalledGame`.
 - `StartGameChoice` in the settings: `"Aloituspeli"`, Sanakenno or Pikakenno.
 

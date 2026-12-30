@@ -131,7 +131,6 @@ describe('Cloud Run Edge Middleware & Static Serving', () => {
       const html = await opened.text();
       expect(html).toContain('<title>Pikakenno</title>');
       expect(html).not.toMatch(/title" content="Sanakenno"/);
-      expect(html).toContain('href="/pikakenno.webmanifest"');
     }
   });
 

@@ -7,6 +7,7 @@ import {
   openStartGame,
   setInstalledGame,
 } from '../../packages/web/src/features/quick-game/start-game.js';
+import { openPath } from '../../packages/web/src/features/quick-game/quick-game-route.js';
 import { pwaOptions } from '../../packages/web/src/pwa.config.js';
 
 const PIKAKENNO_APP = '/?app=pikakenno';
@@ -99,6 +100,34 @@ describe('The game that the installed app opens (Spec 123)', () => {
     setInstalledGame('sanakenno');
     expect(seen()).toEqual(['/manifest.webmanifest', 'Sanakenno']);
     document.head.innerHTML = '';
+  });
+
+  it.each([
+    ['/pikakenno', '/pikakenno.webmanifest'],
+    ['/pika/', '/pikakenno.webmanifest'],
+    ['/', undefined],
+    ['/pikakenno2', undefined],
+  ])('has the manifest of the game first while %s loads', (path, first) => {
+    window.history.replaceState(null, '', path);
+    document.head.innerHTML = '';
+    const page = readFileSync('packages/web/index.html', 'utf8');
+    expect(page.split('</head>')[0]).toContain('<script src="/install-manifest.js"></script>');
+    new Function(readFileSync('packages/web/public/install-manifest.js', 'utf8'))();
+    expect(document.querySelector('link[rel="manifest"]')?.getAttribute('href')).toBe(first);
+    document.head.innerHTML = '';
+  });
+
+  it('loads the page when the game changes in a Safari tab, and only there', () => {
+    const push = vi.spyOn(window.history, 'pushState');
+    const assign = vi.fn();
+    vi.stubGlobal('window', { location: { assign }, history: window.history });
+    vi.stubGlobal('navigator', { standalone: false });
+    openPath('/pikakenno');
+    expect(assign).toHaveBeenCalledWith('/pikakenno');
+    expect(push).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+    openPath('/pikakenno');
+    expect(push).toHaveBeenCalledOnce();
   });
 
   it('has a manifest like the main one but for its name and start', () => {
