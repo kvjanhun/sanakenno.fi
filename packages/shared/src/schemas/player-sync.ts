@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { MAX_WORD_LENGTH } from '../finnish.js';
+import type { QuickDay } from '../quick-game.js';
 import { RANK_NAMES } from '../scoring.js';
 import {
   PlayerPreferencesSchema,
   PlayerStatsSchema,
   PuzzleStateSchema,
+  QuickDaySchema,
   StatsRecordSchema,
   SyncPayloadSchema,
 } from './domain.js';
@@ -60,6 +62,7 @@ export const TransferUsePayloadSchema = z.object({
   token: z.string().trim().min(1),
   stats: PlayerStatsSchema.optional(),
   puzzle_states: z.array(PuzzleStateSchema).max(5000).optional(),
+  quick_days: z.array(QuickDaySchema).max(5000).optional(),
 });
 
 export const TransferUseResponseSchema = SyncPayloadSchema.extend({
@@ -99,6 +102,12 @@ export const SyncProgressResponseSchema = z.object({
 });
 
 export type SyncProgressResponse = z.infer<typeof SyncProgressResponseSchema>;
+
+export interface SyncQuickDayResponse {
+  status: 'synced';
+  /** The try that counts. */
+  day: QuickDay;
+}
 
 export const SyncPreferencesPayloadSchema = PlayerPreferencesSchema;
 

@@ -23,18 +23,23 @@ export function toYearMonth(date: string): YearMonth {
   return { year: Number(date.slice(0, 4)), monthIndex: Number(date.slice(5, 7)) - 1 };
 }
 
-export interface ArchiveCalendarProps {
-  entries: ArchiveEntry[];
-  selectedEntry: ArchiveEntry | null;
+/** What the calendar needs of a day, in either game. */
+export type CalendarEntry = Omit<ArchiveEntry, 'letters' | 'center'>;
+
+export interface ArchiveCalendarProps<Entry extends CalendarEntry> {
+  entries: Entry[];
+  selectedEntry: Entry | null;
   currentPuzzleNumber: number | null;
-  onSelectEntry: (entry: ArchiveEntry) => void;
+  onSelectEntry: (entry: Entry) => void;
   yearMonth: YearMonth;
   onYearMonthChange: (ym: YearMonth) => void;
   availableYearMonths: string[];
   playerStats?: PlayerStats | null;
+  /** How a day went, when it does not come from Sanakenno's statistics. */
+  statusOf?: (entry: Entry) => ArchivePlayStatus;
 }
 
-export function ArchiveCalendar({
+export function ArchiveCalendar<Entry extends CalendarEntry>({
   entries,
   selectedEntry,
   currentPuzzleNumber,
@@ -43,7 +48,8 @@ export function ArchiveCalendar({
   onYearMonthChange,
   availableYearMonths,
   playerStats: propPlayerStats,
-}: ArchiveCalendarProps): React.JSX.Element {
+  statusOf,
+}: ArchiveCalendarProps<Entry>): React.JSX.Element {
   const inColor = useMultiColor();
   const currentKey = `${yearMonth.year}-${String(yearMonth.monthIndex + 1).padStart(2, '0')}`;
   const currentIndex = availableYearMonths.indexOf(currentKey);
@@ -51,7 +57,7 @@ export function ArchiveCalendar({
   const canGoNext = currentIndex !== -1 && currentIndex < availableYearMonths.length - 1;
 
   const entryByDate = useMemo(() => {
-    const map = new Map<string, ArchiveEntry>();
+    const map = new Map<string, Entry>();
     for (const e of entries) {
       map.set(e.date, e);
     }
@@ -157,11 +163,9 @@ export function ArchiveCalendar({
             );
           }
 
-          const status: ArchivePlayStatus = getArchivePlayStatus(
-            entry.puzzle_number,
-            entry.max_score,
-            playerStats,
-          );
+          const status: ArchivePlayStatus = statusOf
+            ? statusOf(entry)
+            : getArchivePlayStatus(entry.puzzle_number, entry.max_score, playerStats);
           const isSelected = selectedEntry?.date === entry.date;
           const isCurrent = entry.puzzle_number === currentPuzzleNumber;
 

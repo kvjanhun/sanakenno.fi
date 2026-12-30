@@ -83,6 +83,7 @@ describe('Pikakenno calendar in the admin', () => {
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Kalenteri',
       'Estetyt sanat',
+      'Tilastot',
       'Sanadata',
     ]);
     // The warning about the end of the rotation belongs to Sanakenno

@@ -32,6 +32,24 @@ export const AdminQuickGameSavePayloadSchema = z.object({
   force: z.boolean().optional(),
 });
 
+export const AdminQuickStatsQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(365).optional(),
+});
+
+/** How the first tries of a day went. The averages are of the finished ones. */
+export interface AdminQuickStatsDay {
+  date: string;
+  number: number;
+  started: number;
+  finished: number;
+  /** Tries that found every word. */
+  full: number;
+  /** Percent of the maximum score. */
+  average_result: number;
+  average_words: number;
+  average_ms: number;
+}
+
 /** A day in the admin's calendar of Pikakenno. */
 export interface AdminQuickGame {
   number: number;

@@ -21,6 +21,9 @@ export interface StatsRecord {
   long_words_count?: number;
 }
 
+/** What a streak is counted from. */
+type DatedRecord = Pick<StatsRecord, 'date' | 'words_found' | 'is_daily' | 'played_at_date'>;
+
 export interface PlayerStats {
   records: StatsRecord[];
   version: 1;
@@ -91,7 +94,7 @@ export function bestNoHintScoreForRecord(record: StatsRecord): number {
   return record.hints_used === 0 ? Math.max(0, record.best_score) : 0;
 }
 
-export function isDailyRecord(record: StatsRecord): boolean {
+export function isDailyRecord(record: DatedRecord): boolean {
   if (record.is_daily !== undefined) {
     return record.is_daily;
   }
@@ -181,7 +184,7 @@ function parseIsoDateUtc(dateStr: string): number {
  * Dates must be ISO format (YYYY-MM-DD).
  */
 export function computeStreak(
-  records: StatsRecord[],
+  records: DatedRecord[],
   today?: string,
 ): { current: number; best: number } {
   const dailyRecords = records.filter((r) => isDailyRecord(r) && r.words_found > 0);

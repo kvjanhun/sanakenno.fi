@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import {
   computeAverageCompletion,
   computeLifetimeNoHintStats,
@@ -7,9 +7,6 @@ import {
   computeStreak,
   emptyStats,
   formatFinnishNumber,
-  getCanonicalLemma,
-  rankForScore,
-  RANKS,
   STATS_STORAGE_KEY,
   type PlayerStats,
 } from '@sanakenno/shared';
@@ -18,80 +15,24 @@ import { loadFromStorage } from '../gameplay/storage.js';
 import { useGameStore } from '../gameplay/useGameStore.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
-import { FlatIcon, IconTile, type FlatIconName } from '../theme/ColorIcon.js';
-import { rankColor } from '../theme/rank-colors.js';
+import { IconTile } from '../theme/ColorIcon.js';
 import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 import { AchievementsList } from './AchievementsList.js';
 import { TrophyIcon } from './achievementIcons.js';
 import { ModalShell } from './ModalShell.js';
+import {
+  AverageBar,
+  LongestWord,
+  RankCounts,
+  Stat,
+  StatsTabs,
+  useStatsPanel,
+  type StatsTab,
+} from './StatsParts.js';
 
 export interface StatsModalProps {
   show: boolean;
   onClose: () => void;
-}
-
-/**
- * One number with its label. With color icons it is a tile of its own with an icon,
- * otherwise a centred column in a shared panel, where `divider` draws the line towards the next one.
- */
-function Stat({
-  label,
-  value,
-  icon,
-  tone = 'var(--color-text-primary)',
-  divider,
-}: {
-  label: string;
-  value: ReactNode;
-  icon: FlatIconName;
-  tone?: string;
-  divider?: boolean;
-}): React.JSX.Element {
-  const inColor = useColorIcons();
-  if (inColor) {
-    // The number is above its label, but a screen reader reads the label first. On a narrow phone
-    // the label moves below the icon, so that it fits in a third of the row,
-    // and on the narrowest ones a four-digit number needs the tighter spacing.
-    return (
-      <div
-        className="grid grid-cols-[22px_minmax(0,1fr)] items-center gap-x-2 rounded-lg px-2 py-1.5 text-left max-[359px]:gap-x-1 max-[359px]:px-1.5"
-        style={{ background: 'var(--color-raised)' }}
-      >
-        <FlatIcon name={icon} size={22} className="row-span-2 max-[385px]:row-span-1" />
-        <span
-          className="order-2 text-[10px] leading-tight whitespace-nowrap max-[385px]:col-span-2"
-          style={{ color: 'var(--color-text-primary)' }}
-        >
-          {label}
-        </span>
-        <span
-          className="order-1 text-[15px] font-bold leading-tight tabular-nums max-[359px]:text-[13px]"
-          style={{ color: 'var(--color-text-primary)' }}
-        >
-          {value}
-        </span>
-      </div>
-    );
-  }
-  return (
-    <div
-      className="flex flex-col items-center"
-      style={
-        divider
-          ? {
-              borderRight: 'var(--border-width) solid var(--color-panel-border)',
-            }
-          : undefined
-      }
-    >
-      <span className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
-        {label}
-      </span>
-      <span className="text-xs font-bold tabular-nums" style={{ color: tone }}>
-        {value}
-      </span>
-    </div>
-  );
 }
 
 /**
@@ -100,7 +41,7 @@ function Stat({
  */
 export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Element {
   const [stats, setStats] = useState<PlayerStats>(emptyStats());
-  const [activeTab, setActiveTab] = useState<'summary' | 'achievements'>('summary');
+  const [activeTab, setActiveTab] = useState<StatsTab>('summary');
   const shareCopied = useUiStore((s) => s.shareCopied);
   const syncRevision = useAuthStore((s) => s.syncRevision);
 
@@ -122,21 +63,9 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
   const avgCompletion = computeAverageCompletion(records);
   const lifetime = computeLifetimeStats(records);
   const noHintLifetime = computeLifetimeNoHintStats(records);
-  const maxCount = Math.max(1, ...Object.values(rankDist));
 
-  const ranksLowestFirst = [...RANKS].reverse();
-
-  // The numbers share a panel, except with color icons, where each has its own tile
   const inColor = useColorIcons();
-  const panel = inColor
-    ? { className: 'gap-1.5', style: undefined }
-    : {
-        className: 'gap-1 py-1.5 px-2 rounded-lg text-center',
-        style: {
-          background: 'var(--color-panel)',
-          border: 'var(--border-width) solid var(--color-panel-border)',
-        },
-      };
+  const panel = useStatsPanel();
 
   return (
     <ModalShell
@@ -145,56 +74,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
       titleId="stats-title"
       onClose={onClose}
       bodyKey={activeTab}
-      subHeader={
-        <div className="px-4 pt-2.5 pb-2.5">
-          <div
-            className="flex rounded-lg p-1 gap-1"
-            style={{
-              background: 'var(--color-bg-secondary)',
-              border: 'var(--border-width) solid var(--color-outline)',
-            }}
-            role="tablist"
-            aria-label="Tilastojen välilehdet"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'summary'}
-              onClick={() => setActiveTab('summary')}
-              className="flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer border-none"
-              style={{
-                background: activeTab === 'summary' ? 'var(--color-raised)' : 'transparent',
-                color:
-                  activeTab === 'summary'
-                    ? 'var(--color-text-primary)'
-                    : 'var(--color-text-secondary)',
-                boxShadow:
-                  activeTab === 'summary' ? '0 1px 3px var(--color-button-shadow)' : 'none',
-              }}
-            >
-              Yhteenveto
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'achievements'}
-              onClick={() => setActiveTab('achievements')}
-              className="flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer border-none"
-              style={{
-                background: activeTab === 'achievements' ? 'var(--color-raised)' : 'transparent',
-                color:
-                  activeTab === 'achievements'
-                    ? 'var(--color-text-primary)'
-                    : 'var(--color-text-secondary)',
-                boxShadow:
-                  activeTab === 'achievements' ? '0 1px 3px var(--color-button-shadow)' : 'none',
-              }}
-            >
-              Saavutukset
-            </button>
-          </div>
-        </div>
-      }
+      subHeader={<StatsTabs active={activeTab} onChange={setActiveTab} />}
     >
       {activeTab === 'achievements' ? (
         <AchievementsList stats={stats} streak={{ current: currentStreak, best: bestStreak }} />
@@ -261,34 +141,7 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
             </div>
 
             {/* Average completion track */}
-            <div data-stats-all-average className="flex flex-col gap-1 pt-0.5">
-              <div className="flex justify-between items-baseline text-[11px]">
-                <span style={{ color: 'var(--color-text-primary)' }}>Keskimääräinen tulos</span>
-                <span className="font-bold tabular-nums" style={{ color: 'var(--color-value)' }}>
-                  {avgCompletion.toFixed(0)} %
-                </span>
-              </div>
-              <div
-                className="w-full rounded-full overflow-hidden border border-solid"
-                style={{
-                  height: '10px',
-                  boxSizing: 'border-box',
-                  backgroundColor: 'var(--color-track)',
-                  borderColor: 'var(--color-outline)',
-                  boxShadow: 'var(--shadow-track)',
-                }}
-              >
-                <div
-                  data-testid="average-bar"
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${Math.min(100, avgCompletion)}%`,
-                    background: `var(--shading-bar), ${rankColor(rankForScore(avgCompletion, 100))}`,
-                    boxShadow: 'var(--shadow-bar)',
-                  }}
-                />
-              </div>
-            </div>
+            <AverageBar percent={avgCompletion} />
 
             {/* Word and pangram totals */}
             <div
@@ -310,92 +163,11 @@ export function StatsModal({ show, onClose }: StatsModalProps): React.JSX.Elemen
                 />
               </div>
 
-              <div
-                className={`flex items-center justify-between text-xs ${inColor ? 'px-2.5 py-2 rounded-lg' : 'pt-1 px-1.5'}`}
-                style={
-                  inColor
-                    ? { background: 'var(--color-raised)' }
-                    : { borderTop: 'var(--border-width) solid var(--color-panel-border)' }
-                }
-              >
-                <span
-                  className={inColor ? 'flex items-center gap-2 text-[11px]' : 'text-[10.5px]'}
-                  style={{ color: 'var(--color-text-primary)' }}
-                >
-                  {inColor && <FlatIcon name="ruler" size={22} />}
-                  Pisin sana
-                </span>
-                <span
-                  className={`text-right truncate max-w-[200px] ${inColor ? 'text-[13px] font-bold' : 'font-semibold'}`}
-                  style={{ color: 'var(--color-text-primary)' }}
-                >
-                  {lifetime.longestWord ? getCanonicalLemma(lifetime.longestWord) : '—'}
-                </span>
-              </div>
+              <LongestWord word={lifetime.longestWord} />
             </div>
 
             {/* Saavutetut tasot (ranks) across all games */}
-            <div data-stats-all-ranks className="flex flex-col gap-1 pt-1">
-              <div
-                className="text-xs font-bold px-1"
-                style={{ color: 'var(--color-text-primary)' }}
-              >
-                Saavutetut tasot
-              </div>
-              <div className="space-y-0.5">
-                {ranksLowestFirst.map((rank) => {
-                  const count = rankDist[rank.name] || 0;
-                  const pct = (count / maxCount) * 100;
-                  return (
-                    <div
-                      key={rank.name}
-                      className="flex items-center gap-2 text-[10.5px] px-1 py-0.5"
-                    >
-                      <span
-                        className="w-20 shrink-0 truncate"
-                        style={{
-                          color:
-                            count > 0 ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)',
-                        }}
-                        title={rank.name}
-                      >
-                        {rank.name}
-                      </span>
-                      <div
-                        className="flex-1 min-w-0 rounded-full overflow-hidden border border-solid"
-                        style={{
-                          height: '8px',
-                          boxSizing: 'border-box',
-                          backgroundColor: 'var(--color-track)',
-                          borderColor: 'var(--color-outline)',
-                          boxShadow: 'var(--shadow-track)',
-                        }}
-                      >
-                        {count > 0 && (
-                          <div
-                            className="h-full rounded-full transition-all duration-300"
-                            style={{
-                              width: `${pct}%`,
-                              background: `var(--shading-bar), ${rankColor(rank.name)}`,
-                              boxShadow: 'var(--shadow-bar)',
-                            }}
-                          />
-                        )}
-                      </div>
-                      <span
-                        className="w-4 text-right shrink-0 font-semibold tabular-nums"
-                        style={{
-                          color:
-                            count > 0 ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)',
-                        }}
-                      >
-                        {count > 0 && formatFinnishNumber(count)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <RankCounts counts={rankDist} />
           </div>
 
           {/* 2. ILMAN APUJA — Distinct Hintless Card */}

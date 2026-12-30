@@ -9,10 +9,12 @@ import { useUiStore } from '../gameplay/useUiStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
 import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
+import { QuickArchiveModal } from './QuickArchiveModal.js';
 import { QuickGameBoard } from './QuickGameBoard.js';
 import { QuickGameResult } from './QuickGameResult.js';
 import { QuickGameStart } from './QuickGameStart.js';
 import { QuickRulesModal } from './QuickRulesModal.js';
+import { QuickStatsModal } from './QuickStatsModal.js';
 import { DAILY_PATH } from './quick-game-route.js';
 import { useIsAway } from './useQuickClock.js';
 import { useQuickGameQuery } from './useQuickGameQuery.js';
@@ -35,6 +37,8 @@ export function QuickGameView(): React.JSX.Element {
   const justFinished = useQuickGameStore((s) => s.justFinished);
   const controlLayout = useDisplaySettingsStore((s) => s.controlLayout);
   const showRules = useUiStore((s) => s.showRules);
+  const showArchive = useUiStore((s) => s.showArchive);
+  const showStats = useUiStore((s) => s.showStats);
   const modalOpen = useUiStore(
     (s) =>
       s.showRules ||
@@ -44,6 +48,8 @@ export function QuickGameView(): React.JSX.Element {
       s.showVersionHistory ||
       s.showAuth,
   );
+  const syncRevision = useAuthStore((s) => s.syncRevision);
+  const today = useQuickGameQuery(null).data;
   const away = useIsAway();
 
   // The two games share these, and nothing of the daily board belongs here
@@ -72,10 +78,10 @@ export function QuickGameView(): React.JSX.Element {
     setLoadedFor(viewingDate);
   }, [data, hasOther, isHeld, viewingDate]);
 
-  // Progress can be deleted or merged in the settings
+  // Progress can be deleted or merged in the settings, and a sync can bring another device's try
   useEffect(() => {
     if (!modalOpen) refreshQuickDay();
-  }, [modalOpen]);
+  }, [modalOpen, syncRevision]);
 
   useMidnightRollover(() => {
     void queryClient.invalidateQueries({ queryKey: ['quick-game'] });
@@ -92,6 +98,8 @@ export function QuickGameView(): React.JSX.Element {
     >
       <GameHeader
         gameLink={SANAKENNO_LINK}
+        onArchive={() => useUiStore.getState().setShowArchive(true)}
+        onStats={() => useUiStore.getState().setShowStats(true)}
         viewingDate={viewingDate}
         onBackToToday={() => setViewingDate(null)}
         number={onScreen ? game.number : undefined}
@@ -102,6 +110,15 @@ export function QuickGameView(): React.JSX.Element {
       {showRules && (
         <QuickRulesModal show onClose={() => useUiStore.getState().setShowRules(false)} />
       )}
+      {showArchive && (
+        <QuickArchiveModal
+          today={today}
+          current={game?.date ?? null}
+          onSelect={setViewingDate}
+          onClose={() => useUiStore.getState().setShowArchive(false)}
+        />
+      )}
+      {showStats && <QuickStatsModal onClose={() => useUiStore.getState().setShowStats(false)} />}
       <SharedModals />
 
       <main

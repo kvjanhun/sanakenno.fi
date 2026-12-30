@@ -1,11 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  mergeQuickDays,
-  type DailyQuickGame,
-  type PuzzleResponse,
-  type QuickDay,
-} from '@sanakenno/shared';
+import type { DailyQuickGame, PuzzleResponse, QuickDay } from '@sanakenno/shared';
 import { App, queryClient as queryCache } from '../../packages/web/src/App.js';
 import { hashWord } from '../../packages/web/src/features/gameplay/hash.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
@@ -30,6 +25,7 @@ const server = vi.hoisted(() => ({
   telemetry: vi.fn(),
 }));
 const fetchQuickGame = vi.hoisted(() => vi.fn());
+const postSyncQuickDay = vi.hoisted(() => vi.fn());
 
 vi.mock('../../packages/web/src/api/client.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../packages/web/src/api/client.js')>()),
@@ -48,6 +44,10 @@ vi.mock('../../packages/web/src/api/client.js', async (importOriginal) => ({
   fetchSupporterStatus: async () => ({ unlocked: false, quick_game: server.open }),
   fetchBonusWords: async () => ({ puzzle_number: 1, word_hashes: [] }),
   fetchQuickGame,
+  fetchPlayerSync: async () => null,
+  fetchPlayerMe: async () => ({ player_id: 1, session_count: 1 }),
+  postPlayerDeviceKey: async () => ({ player_key: 'a'.repeat(64) }),
+  postSyncQuickDay,
   postAchievement: server.telemetry,
   postFailedGuess: server.telemetry,
   postWordFind: server.telemetry,
@@ -83,6 +83,7 @@ describe('Pikakenno (Spec 108)', () => {
     server.puzzle = null;
     server.telemetry.mockClear();
     fetchQuickGame.mockReset().mockResolvedValue(GAME);
+    postSyncQuickDay.mockReset().mockImplementation(async (_token: string, day: QuickDay) => day);
   });
   afterEach(() => {
     cleanup();
@@ -345,6 +346,87 @@ describe('Pikakenno (Spec 108)', () => {
     expect(await screen.findByTestId('hex-cell-o', undefined, SLOW)).toBeInTheDocument();
   });
 
+  it('sends the first try, and takes into use the one that counts', async () => {
+    window.localStorage.setItem('sanakenno_auth_token', JSON.stringify('token'));
+    open('/pikakenno');
+    await startGame('Aloita');
+    type('aika');
+    pass(2_000);
+    await waitFor(() => expect(postSyncQuickDay).toHaveBeenCalled());
+    expect(postSyncQuickDay.mock.lastCall![1]).toMatchObject({
+      found: ['aika'],
+      finished_at: null,
+    });
+
+    // Another device has already finished the day
+    postSyncQuickDay.mockImplementation(async (_token: string, day: QuickDay) => ({
+      ...day,
+      found: ['sakila'],
+      score: 13,
+      finished_at: 5,
+    }));
+    type('kala');
+    pass(2_000);
+    expect(await screen.findByText('Aika loppui!')).toBeInTheDocument();
+    expect(screen.getByTestId('quick-score')).toHaveTextContent('13 p.');
+    expect(stored()).toMatchObject({ found: ['sakila'], finished_at: 5 });
+
+    const calls = postSyncQuickDay.mock.calls.length;
+    await startGame('Pelaa uudestaan');
+    type('kala');
+    pass(3_000);
+    expect(postSyncQuickDay).toHaveBeenCalledTimes(calls);
+  });
+
+  it('opens earlier days from the archive without showing their letters', async () => {
+    const earlier = { ...GAME, number: 10, date: '2027-01-08' };
+    fetchQuickGame.mockImplementation(async (date: string | null) => (date ? earlier : GAME));
+    const played = {
+      date: '2027-01-09',
+      number: 11,
+      found: ['aika', 'sakila'],
+      score: 14,
+      max_score: 16,
+      word_count: 4,
+      elapsed_ms: 80_000,
+      played_on: '2027-01-10',
+      finished_at: 1,
+    };
+    window.localStorage.setItem('sanakenno_quick_2027-01-09', JSON.stringify(played));
+    open('/pikakenno');
+    await screen.findByRole('button', { name: 'Aloita' }, SLOW);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tilastot' }));
+    const stats = within(await screen.findByRole('dialog'));
+    // Played a day late, so it is a game but not a streak
+    expect(stats.getByText('1:20')).toBeInTheDocument();
+    expect(stats.getByText('88 %')).toBeInTheDocument();
+    expect(stats.getByText('sakila')).toBeInTheDocument();
+    act(() => useUiStore.getState().setShowStats(false));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Arkisto' }));
+    const archive = within(await screen.findByRole('dialog'));
+    expect(archive.getByText('Pelattu 1 / 12')).toBeInTheDocument();
+    fireEvent.click(archive.getByTestId('archive-entry-11'));
+    expect(archive.getByTestId('quick-archive-result')).toHaveTextContent(
+      '14 p. · 2/4 sanaa · 1:20',
+    );
+    fireEvent.click(archive.getByRole('button', { name: 'Seuraava pelaamaton' }));
+    expect(archive.getByText('Pikakenno #10')).toBeInTheDocument();
+    expect(archive.queryByTitle(/Keskikirjain/)).toBeNull();
+    fireEvent.click(archive.getByRole('button', { name: 'Avaa' }));
+    await waitFor(() => expect(useQuickGameStore.getState().game?.number).toBe(10));
+    expect(fetchQuickGame).toHaveBeenCalledWith('2027-01-08');
+    await startGame('Aloita');
+    pass(61_000);
+    expect(
+      JSON.parse(window.localStorage.getItem('sanakenno_quick_2027-01-08')!) as QuickDay,
+    ).toMatchObject({ played_on: '2027-01-10' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Takaisin tähän päivään' }));
+    await waitFor(() => expect(useQuickGameStore.getState().game?.number).toBe(12));
+  });
+
   it('plays a fetched game offline, and tells when there is none', async () => {
     fetchQuickGame.mockRejectedValue(new Error('offline'));
     open('/pikakenno');
@@ -373,32 +455,5 @@ describe('Pikakenno (Spec 108)', () => {
     expect(await screen.findByRole('button', { name: 'Peliohjeet' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Aloita' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Pikakenno' })).toBeNull();
-  });
-});
-
-describe('mergeQuickDays', () => {
-  const day = (over: Partial<QuickDay>): QuickDay => ({
-    date: '2027-01-10',
-    number: 12,
-    found: [],
-    score: 0,
-    max_score: 16,
-    word_count: 4,
-    elapsed_ms: 1000,
-    played_on: '2027-01-10',
-    finished_at: null,
-    ...over,
-  });
-  it.each([
-    ['a finished try over a longer unfinished one', { finished_at: 5 }, { elapsed_ms: 9000 }],
-    [
-      'the try that ended first, even with fewer points',
-      { finished_at: 5 },
-      { finished_at: 6, score: 9 },
-    ],
-    ['the longer of two unfinished tries', { elapsed_ms: 2000 }, { score: 9 }],
-  ])('keeps %s', (_, winner, loser) => {
-    expect(mergeQuickDays(day(winner), day(loser))).toEqual(day(winner));
-    expect(mergeQuickDays(day(loser), day(winner))).toEqual(day(winner));
   });
 });

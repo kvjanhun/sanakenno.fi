@@ -39,6 +39,7 @@ export function useQuickClock(running: boolean): void {
     return () => {
       window.clearInterval(id);
       tick();
+      useQuickGameStore.getState().pause();
     };
   }, [running]);
 }

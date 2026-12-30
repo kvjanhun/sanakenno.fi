@@ -1,4 +1,5 @@
 import { isPangram, RANK_NAMES, type RankName } from './scoring.js';
+import { computeStreak } from './stats.js';
 
 /** Rules of Pikakenno, the timed game with five letters. */
 export const QUICK_GAME_LETTERS = 5;
@@ -54,6 +55,49 @@ export function mergeQuickDays(a: QuickDay, b: QuickDay): QuickDay {
   if (a.finished_at !== null) return a;
   if (b.finished_at !== null) return b;
   return b.elapsed_ms > a.elapsed_ms ? b : a;
+}
+
+export interface QuickStats {
+  games: number;
+  /** Tries with every word found. */
+  fullGames: number;
+  currentStreak: number;
+  bestStreak: number;
+  /** Average percent of the maximum score. */
+  averageResult: number;
+  words: number;
+  pangrams: number;
+  longestWord: string;
+  longestMs: number;
+  ranks: Record<RankName, number>;
+}
+
+/** Numbers of the finished first tries. The streak counts those that began on the game's day. */
+export function computeQuickStats(days: readonly QuickDay[], today?: string): QuickStats {
+  const played = days.filter((day) => day.finished_at !== null);
+  const words = played.flatMap((day) => day.found);
+  const ranks = Object.fromEntries(RANK_NAMES.map((name) => [name, 0])) as Record<RankName, number>;
+  for (const day of played) ranks[quickRankForScore(day.score, day.max_score)] += 1;
+  const streak = computeStreak(
+    played.map((day) => ({ date: day.date, words_found: 1, is_daily: day.played_on === day.date })),
+    today,
+  );
+  const percent = (day: QuickDay) => (day.max_score > 0 ? (day.score / day.max_score) * 100 : 0);
+  return {
+    games: played.length,
+    fullGames: played.filter((day) => day.word_count > 0 && day.found.length >= day.word_count)
+      .length,
+    currentStreak: streak.current,
+    bestStreak: streak.best,
+    averageResult:
+      played.length === 0 ? 0 : played.reduce((sum, d) => sum + percent(d), 0) / played.length,
+    words: words.length,
+    // A word has only letters of its game, so five different ones are all of them
+    pangrams: words.filter((word) => new Set(word).size === QUICK_GAME_LETTERS).length,
+    longestWord: words.reduce((best, word) => (word.length > best.length ? word : best), ''),
+    longestMs: Math.max(0, ...played.map((day) => day.elapsed_ms)),
+    ranks,
+  };
 }
 
 /** Whole seconds as `m:ss`. */

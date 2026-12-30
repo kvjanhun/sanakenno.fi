@@ -382,6 +382,13 @@ export async function adminGetQuickGames(params: { start?: string; days: number 
   );
 }
 
+export async function adminGetQuickGameStats(days: number) {
+  return unwrapRpcJson(
+    await adminApiClient.api.admin['quick-games'].stats.$get({ query: { days: String(days) } }),
+    'Tilastojen haku epäonnistui',
+  );
+}
+
 export async function adminPreviewQuickGame(letters: string) {
   return unwrapRpcJson(
     await adminApiClient.api.admin['quick-games'].preview.$get({ query: { letters } }),

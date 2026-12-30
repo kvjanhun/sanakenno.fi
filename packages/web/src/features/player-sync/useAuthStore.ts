@@ -38,6 +38,7 @@ import {
   pullAndMergeData,
   pushLocalDataAheadOfServer,
 } from './sync-reconcile.js';
+import { sendQuickDay } from './sync-quick-day.js';
 import {
   buildLocalPreferences,
   buildRevealedSyncPayload,
@@ -124,6 +125,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           .syncProgress(payload)
           .then((response) => (readClearMarker() === marker ? response : undefined))
           .catch(() => undefined),
+      syncQuickDay: (day) => sendQuickDay(token, day),
       onApplied: () => get().bumpSyncRevision(),
     });
     return changed || appliedFromPush;
@@ -285,10 +287,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const currentToken = loadStoredToken(AUTH_TOKEN_STORAGE_KEY);
       const marker = readClearMarker();
       const local = gatherLocalData();
-      const res = await postPlayerTransferUse(
-        { token, stats: local.stats, puzzle_states: local.puzzle_states },
-        currentToken,
-      );
+      const res = await postPlayerTransferUse({ token, ...local }, currentToken);
       if (readClearMarker() !== marker) throw new Error('Progress was deleted meanwhile');
 
       saveToStorage(AUTH_TOKEN_STORAGE_KEY, res.token);

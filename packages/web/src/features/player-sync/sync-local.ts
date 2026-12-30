@@ -10,6 +10,7 @@ import {
   type PalettePreference,
   type PlayerPreferences,
   type PlayerStats,
+  type QuickDay,
   type SyncProgressPayload,
   type SyncPuzzleState,
 } from '@sanakenno/shared';
@@ -29,6 +30,7 @@ import {
   type PersistedPuzzleState,
 } from '../gameplay/storage.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
+import { readAllQuickDays } from '../quick-game/quick-storage.js';
 import { PREFERENCES_UPDATED_AT_KEY } from '../theme/preference-sync.js';
 import { readDisplayChoices, useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { readStoredPalette, usePaletteStore } from '../theme/usePaletteStore.js';
@@ -37,6 +39,7 @@ import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
 export function gatherLocalData(): {
   stats: PlayerStats;
   puzzle_states: SyncPuzzleState[];
+  quick_days: QuickDay[];
 } {
   const stats = loadFromStorage<PlayerStats>(STATS_STORAGE_KEY) ?? emptyStats();
   const puzzle_states: SyncPuzzleState[] = [];
@@ -118,7 +121,7 @@ export function gatherLocalData(): {
     }
   }
 
-  return { stats, puzzle_states };
+  return { stats, puzzle_states, quick_days: readAllQuickDays() };
 }
 
 export function buildRevealedSyncPayload(puzzleNumber: number): SyncProgressPayload {

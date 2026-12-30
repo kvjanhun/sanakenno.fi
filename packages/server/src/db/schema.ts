@@ -169,6 +169,19 @@ export interface QuickGamesTable {
   updated_at: Generated<string>;
 }
 
+export interface PlayerQuickDaysTable {
+  player_id: number;
+  date: string;
+  found_words: string;
+  score: number;
+  max_score: number;
+  word_count: number;
+  elapsed_ms: number;
+  played_on: string;
+  finished_at: number | null;
+  updated_at: Generated<string>;
+}
+
 export interface Database {
   puzzles: PuzzlesTable;
   blocked_words: BlockedWordsTable;
@@ -188,5 +201,6 @@ export interface Database {
   player_transfer_tickets: PlayerTransferTicketsTable;
   player_puzzle_states: PlayerPuzzleStatesTable;
   quick_games: QuickGamesTable;
+  player_quick_days: PlayerQuickDaysTable;
   schema_migrations: SchemaMigrationsTable;
 }

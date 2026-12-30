@@ -31,7 +31,8 @@ export async function getFirstQuickGameDate(db: Kysely<Database>): Promise<strin
   return row?.first ?? null;
 }
 
-const dayNumber = (first: string, date: string): number =>
+/** The number of a day's game, counted from the first day of the calendar. */
+export const dayNumber = (first: string, date: string): number =>
   Math.round((parseIsoDateUtcMs(date) - parseIsoDateUtcMs(first)) / 86_400_000) + 1;
 
 /** Letters of the main game on any date. */

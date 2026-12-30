@@ -55,15 +55,19 @@ export {
   quickGameExtraMs,
   quickGameTotalMs,
   quickRankForScore,
+  computeQuickStats,
   type QuickDay,
+  type QuickStats,
 } from './quick-game.js';
 export {
   AdminQuickGamePreviewQuerySchema,
   AdminQuickGameSavePayloadSchema,
   AdminQuickGamesQuerySchema,
+  AdminQuickStatsQuerySchema,
   DailyQuickGameSchema,
   QuickGameDateQuerySchema,
   type AdminQuickGame,
+  type AdminQuickStatsDay,
   type DailyQuickGame,
 } from './schemas/quick-game.js';
 export {
@@ -123,7 +127,9 @@ export {
   type AchievementPayload,
   type FailedGuessPayload,
   type WordFindPayload,
+  type SyncQuickDayResponse,
 } from './schemas/player-sync.js';
+export { QuickDaySchema } from './schemas/domain.js';
 
 export {
   RANKS,

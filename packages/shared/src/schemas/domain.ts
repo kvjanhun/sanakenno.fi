@@ -80,8 +80,22 @@ export const PlayerPreferencesSchema = z.object({
   updated_at: z.string().min(1).refine(isDate, 'Virheellinen aikaleima'),
 });
 
+/** The first try of a Pikakenno day. */
+export const QuickDaySchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  number: z.number().int().nonnegative(),
+  found: z.array(z.string().max(MAX_WORD_LENGTH)).max(200),
+  score: z.number().int().nonnegative(),
+  max_score: z.number().int().nonnegative(),
+  word_count: z.number().int().nonnegative(),
+  elapsed_ms: z.number().int().nonnegative(),
+  played_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  finished_at: z.number().int().positive().nullable(),
+});
+
 export const SyncPayloadSchema = z.object({
   stats: PlayerStatsSchema,
   puzzle_states: z.array(PuzzleStateSchema).max(5000),
   preferences: PlayerPreferencesSchema.nullable().optional(),
+  quick_days: z.array(QuickDaySchema).max(5000).optional(),
 });

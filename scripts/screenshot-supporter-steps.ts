@@ -29,6 +29,7 @@ export function supporterSteps(action: string): TargetEvalStep[] {
       useQuickGameStore.setState({ typed: word });
       useQuickGameStore.getState().submit();
     }`;
+  const open = (label: string) => `document.querySelector('[aria-label="${label}"]').click();`;
   const finish = `useQuickGameStore.getState().finish();`;
   return [
     {
@@ -40,8 +41,9 @@ export function supporterSteps(action: string): TargetEvalStep[] {
         };
         (await import('/src/features/quick-game/quick-game-route.ts')).openPath('/pikakenno');
         await waitFor('[data-testid="quick-start"]');
-        ${action.includes('start') ? '' : play}
-        ${action.includes('result') ? finish : ''}
+        ${/start/.test(action) ? '' : play}
+        ${/result|archive|stats/.test(action) ? finish : ''}
+        ${action.includes('archive') ? open('Arkisto') : action.includes('stats') ? open('Tilastot') : ''}
       })()`,
       awaitPromise: true,
       delayAfterMs: 400,

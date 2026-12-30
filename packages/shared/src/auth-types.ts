@@ -1,3 +1,4 @@
+import type { QuickDay } from './quick-game.js';
 /**
  * Authentication and sync types shared between web and server.
  */
@@ -82,6 +83,8 @@ export interface PlayerPreferences {
 
 /** Full sync payload returned by GET /api/player/sync and POST /api/player/auth/transfer/use. */
 export interface SyncPayload {
+  /** First tries of Pikakenno. */
+  quick_days?: QuickDay[];
   stats: PlayerStats;
   puzzle_states: SyncPuzzleState[];
   preferences?: PlayerPreferences | null;

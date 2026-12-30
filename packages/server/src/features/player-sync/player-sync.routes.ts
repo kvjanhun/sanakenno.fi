@@ -1,5 +1,10 @@
 import { zValidator } from '@hono/zod-validator';
-import { SyncPreferencesPayloadSchema, SyncProgressPayloadSchema } from '@sanakenno/shared';
+import {
+  getHelsinkiDateString,
+  QuickDaySchema,
+  SyncPreferencesPayloadSchema,
+  SyncProgressPayloadSchema,
+} from '@sanakenno/shared';
 import { Hono } from 'hono';
 import type { Kysely } from 'kysely';
 import { runImmediateTransactionWithRetry } from '../../db/connection.js';
@@ -7,6 +12,7 @@ import type { Database } from '../../db/schema.js';
 import { zodErrorHook } from '../../lib/zod-validator.js';
 import { requirePlayerAuth, type PlayerVariables } from '../player-auth/player-auth.middleware.js';
 import { getPuzzleForSync } from '../puzzle/puzzle.queries.js';
+import { loadQuickGameFacts, mergePlayerQuickDays } from '../quick-game/quick-days.queries.js';
 import {
   fetchPlayerData,
   upsertCanonicalPuzzleProgress,
@@ -46,6 +52,21 @@ export function createPlayerSyncRoutes(db: Kysely<Database>) {
           },
           200,
         );
+      },
+    )
+    .post(
+      '/quick-day',
+      authMiddleware,
+      zValidator('json', QuickDaySchema, zodErrorHook('Virheellinen pyyntö')),
+      async (c) => {
+        const { playerId } = c.get('player');
+        const incoming = c.req.valid('json');
+        const facts = await loadQuickGameFacts(db, [incoming.date], getHelsinkiDateString());
+        const [day] = await runImmediateTransactionWithRetry(db, (trx) =>
+          mergePlayerQuickDays(trx, playerId, [incoming], facts),
+        );
+        if (!day) return c.json({ error: 'Peliä ei löydy' }, 404);
+        return c.json({ status: 'synced' as const, day }, 200);
       },
     )
     .post(

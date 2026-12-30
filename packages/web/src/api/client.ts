@@ -14,7 +14,9 @@ import {
   type PlayerStats,
   type SupporterStatusResponse,
   type SyncPayload,
+  type QuickDay,
   type SyncProgressPayload,
+  type SyncQuickDayResponse,
   type SyncProgressResponse,
   type SyncPuzzleState,
   type TransferTicketResponse,
@@ -138,6 +140,7 @@ export async function postPlayerTransferUse(
     token: string;
     stats?: PlayerStats;
     puzzle_states?: SyncPuzzleState[];
+    quick_days?: QuickDay[];
   },
   currentToken?: string | null,
 ): Promise<TransferUseResponse> {
@@ -192,6 +195,18 @@ export async function postSyncProgress(
     ),
     'Synkronointi epäonnistui',
   );
+}
+
+/** Save the first try of a Pikakenno day. The answer is the try that counts. */
+export async function postSyncQuickDay(token: string, day: QuickDay): Promise<QuickDay> {
+  const { day: winner } = await unwrapJson<SyncQuickDayResponse>(
+    await apiClient.api.player.sync['quick-day'].$post(
+      { json: day },
+      { headers: authHeaders(token), init: { keepalive: true } },
+    ),
+    'Synkronointi epäonnistui',
+  );
+  return winner;
 }
 
 export async function postSyncPreferences(token: string, prefs: PlayerPreferences): Promise<void> {

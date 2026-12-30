@@ -3,6 +3,7 @@ import {
   AdminQuickGamePreviewQuerySchema,
   AdminQuickGameSavePayloadSchema,
   AdminQuickGamesQuerySchema,
+  AdminQuickStatsQuerySchema,
   getHelsinkiDateString,
   isFinnishAlphabetOnly,
   QUICK_GAME_LETTERS,
@@ -23,9 +24,11 @@ import {
   type AdminVariables,
 } from '../admin-auth/admin-auth.middleware.js';
 import { insertAdminLog } from '../admin-auth/admin-auth.queries.js';
+import { addDaysToIsoDate } from '../puzzle/puzzle-rotation.js';
 import { getWordlistsConfig } from '../puzzle/custom-words.queries.js';
 import { computePuzzle, computeVariations } from '../puzzle/wordlist.js';
 import { isQuickGameOpen } from './quick-game-access.js';
+import { getQuickGameStats } from './quick-days.queries.js';
 import { sharedLetters } from './quick-game-generator.js';
 import {
   getMainLettersByDate,
@@ -101,6 +104,15 @@ export function createAdminQuickGameRoutes(db: Kysely<Database>) {
           },
           200,
         );
+      },
+    )
+    .get(
+      '/stats',
+      zValidator('query', AdminQuickStatsQuerySchema, zodErrorHook('Virheelliset hakuparametrit')),
+      async (c) => {
+        const { days = 7 } = c.req.valid('query');
+        const start = addDaysToIsoDate(getHelsinkiDateString(), 1 - days);
+        return c.json({ days: await getQuickGameStats(db, start) }, 200);
       },
     )
     .put(

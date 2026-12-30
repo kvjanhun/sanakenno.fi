@@ -113,6 +113,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 106 | [Pikakenno](archive/106-pikakenno.md) | `shipped` | Add a five-letter mode of its own against a one-minute clock that grows with every word, locked in production until buying exists. |
 | 107 | [Daily Pikakenno: Calendar & Admin](archive/107-daily-pikakenno-calendar.md) | `shipped` | Give Pikakenno one game per day from a calendar that fills itself, with its own view in the admin, closed in production until launch. |
 | 108 | [The Pikakenno Game View](archive/108-pikakenno-game-view.md) | `shipped` | Make the day's Pikakenno a whole game at `/pikakenno` and `/pika`: shared top bar, keys and settings, a clock that pauses, own rules, and a shareable first try. |
+| 109 | [Pikakenno: Saved Progress, Archive & Statistics](archive/109-pikakenno-progress.md) | `shipped` | Keep first tries on all of the player's devices, and add Pikakenno's own archive, statistics and the curator's daily numbers. |
 
 ## Future Ideas
 

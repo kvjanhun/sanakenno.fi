@@ -326,6 +326,30 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
       `.execute(db);
     },
   },
+  {
+    version: '0019-player-quick-days',
+    description: 'Create player_quick_days, the first tries of Pikakenno',
+    async up(db) {
+      await sql`
+        CREATE TABLE IF NOT EXISTS player_quick_days (
+          player_id   INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          date        TEXT NOT NULL,
+          found_words TEXT NOT NULL DEFAULT '[]',
+          score       INTEGER NOT NULL DEFAULT 0,
+          max_score   INTEGER NOT NULL DEFAULT 0,
+          word_count  INTEGER NOT NULL DEFAULT 0,
+          elapsed_ms  INTEGER NOT NULL DEFAULT 0,
+          played_on   TEXT NOT NULL,
+          finished_at INTEGER DEFAULT NULL,
+          updated_at  TEXT NOT NULL DEFAULT (datetime('now')),
+          PRIMARY KEY (player_id, date)
+        )
+      `.execute(db);
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_player_quick_days_date ON player_quick_days(date)
+      `.execute(db);
+    },
+  },
 ];
 
 /**

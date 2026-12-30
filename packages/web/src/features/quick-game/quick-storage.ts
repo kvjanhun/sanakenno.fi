@@ -8,8 +8,6 @@ const MAX_CACHED_GAMES = 7;
 
 export const quickDayKey = (date: string): string => `sanakenno_quick_${date}`;
 
-export const isQuickDayKey = (key: string): boolean => DAY_KEY.test(key);
-
 /** The stored first try of a day. */
 export function readQuickDay(date: string): QuickDay | null {
   const day = loadFromStorage<QuickDay>(quickDayKey(date));
@@ -24,6 +22,37 @@ export function saveQuickDay(day: QuickDay): QuickDay {
   if (winner === day) saveToStorage(quickDayKey(day.date), day);
   return winner;
 }
+
+/** Every stored first try, in the order of their days. */
+export function readAllQuickDays(): QuickDay[] {
+  const days: QuickDay[] = [];
+  try {
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      const day = key && DAY_KEY.test(key) ? readQuickDay(key.slice(-10)) : null;
+      if (day) days.push(day);
+    }
+  } catch {
+    // Without storage there is nothing to read
+  }
+  return days.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Store the tries that the server has and that count instead of the stored ones. */
+export function applyServerQuickDays(days: readonly QuickDay[]): boolean {
+  let changed = false;
+  for (const day of days) {
+    const stored = readQuickDay(day.date);
+    if (stored && mergeQuickDays(stored, day) === stored) continue;
+    saveToStorage(quickDayKey(day.date), day);
+    changed = true;
+  }
+  return changed;
+}
+
+/** Whether the server should hear about a stored try. */
+export const isQuickDayAhead = (stored: QuickDay, server: QuickDay | undefined): boolean =>
+  !server || mergeQuickDays(server, stored) === stored;
 
 /** Keep fetched games, the latest first, so that they can be played without a connection. */
 export function cacheQuickGame(game: DailyQuickGame): void {

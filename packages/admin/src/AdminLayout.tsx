@@ -12,6 +12,7 @@ import { BlockedWords } from './BlockedWords.js';
 import { CombinationsBrowser } from './CombinationsBrowser.js';
 import { LoginPage } from './LoginPage.js';
 import { QuickGames } from './QuickGames.js';
+import { QuickStats } from './QuickStats.js';
 import { PuzzleEditor } from './PuzzleEditor.js';
 import { Schedule } from './Schedule.js';
 import { Stats } from './Stats.js';
@@ -36,6 +37,7 @@ const ADMIN_TABS = [
 const QUICK_GAME_TABS = [
   { id: 'schedule', label: 'Kalenteri' },
   { id: 'blocked', label: 'Estetyt sanat' },
+  { id: 'analytics', label: 'Tilastot' },
   { id: 'worddata', label: 'Sanadata' },
 ] as const satisfies readonly { id: Tab; label: string }[];
 
@@ -309,7 +311,7 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
           />
         )}
         {tab === 'rejected' && <SuggestionRejections csrfToken={csrfToken} />}
-        {tab === 'analytics' && <Stats csrfToken={csrfToken} />}
+        {tab === 'analytics' && (isQuickGame ? <QuickStats /> : <Stats csrfToken={csrfToken} />)}
         {tab === 'worddata' && <WordData csrfToken={csrfToken} />}
       </main>
     </div>

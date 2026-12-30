@@ -18,6 +18,7 @@ import { watchOtherTabs } from '../gameplay/other-tabs.js';
 import { shareText } from '../gameplay/storage.js';
 import { fisherYatesShuffle } from '../gameplay/useGameStore.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
+import { onLeavingPage, queueQuickDay } from './quick-day-sync.js';
 import { quickDayKey, readQuickDay, saveQuickDay } from './quick-storage.js';
 
 const MAX_TYPED_LETTERS = 30;
@@ -48,6 +49,8 @@ export interface QuickGameState {
   start: () => void;
   /** Add time played. */
   tick: (ms: number) => void;
+  /** Save the try when the clock stops for a while. */
+  pause: () => void;
   finish: () => void;
   reset: () => void;
   addLetter: (letter: string) => void;
@@ -113,8 +116,8 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     useUiStore.getState().setPressedHexIndex(null);
   };
   const readTry = (game: DailyQuickGame) => tryFromDay(game, readQuickDay(game.date));
-  /** Save the first try as it is now. */
-  const save = (finishedAt: number | null = null) => {
+  /** Save the first try as it is now, and `send` it to the player's other devices too. */
+  const save = (send = true, finishedAt: number | null = null) => {
     const { game, day, isReplay, found, score, elapsedMs } = get();
     if (!game || !day || isReplay || readClearMarker() !== marker) return;
     const stored = readQuickDay(game.date);
@@ -131,6 +134,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
       finished_at: finishedAt,
     });
     set({ day: saved });
+    if (send) queueQuickDay(game.date);
     // Another tab has already finished the first try of this day
     if (saved.finished_at !== null && saved.finished_at !== finishedAt) {
       leaveBoard();
@@ -197,8 +201,12 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
       if (elapsed >= total) get().finish();
       else if (seconds !== remainingSeconds) {
         set({ remainingSeconds: seconds });
-        save();
+        save(false);
       }
+    },
+
+    pause: () => {
+      if (get().phase === 'playing') save();
     },
 
     finish: () => {
@@ -211,7 +219,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
         typed: '',
         remainingSeconds: secondsLeft(found, game.letters, elapsedMs),
       });
-      save(Date.now());
+      save(true, Date.now());
     },
 
     reset: () => {
@@ -299,6 +307,8 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     },
   };
 });
+
+onLeavingPage(() => useQuickGameStore.getState().pause());
 
 /** Take the stored first try into use again after another tab or a sync has changed it. */
 export function refreshQuickDay(): void {
