@@ -124,6 +124,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 117 | [Pikakenno: Release for Everyone](archive/117-pikakenno-release.md) | `shipped` | Open Pikakenno to every player in 2026.12.11 and leave out everything that waits for buying. |
 | 118 | [Pikakenno: Curated Games and Their Order](archive/118-pikakenno-base-games.md) | `shipped` | Fill the calendar with 60 curated games first, and let the curator reorder the coming ones. |
 | 119 | [Pikakenno: Archive Waits for Buying](archive/119-pikakenno-archive-hidden.md) | `shipped` | Hide Pikakenno's archive from players and open it with the supporter features. |
+| 120 | [Balanced Top Bar and a Tip about Pikakenno](archive/120-top-bar-and-pikakenno-tip.md) | `shipped` | Put the game's name back in the middle, and point Sanakenno's players to Pikakenno at most once a day. |
 
 ## Future Ideas
 

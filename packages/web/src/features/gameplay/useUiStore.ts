@@ -57,6 +57,8 @@ export interface UiState {
   hintNudgeDismissed: boolean;
   hintNudgeLastShownDate: string | null;
   hintNudgeVisible: boolean;
+  /** Whether the tip about Pikakenno is on screen. */
+  quickTipVisible: boolean;
 
   setHintsHidden: (hidden: boolean) => void;
   recordFailedGuess: () => number;
@@ -163,6 +165,7 @@ function initialUiState() {
     hintNudgeDismissed: readStoredHintNudgeDismissed(),
     hintNudgeLastShownDate: readStoredHintNudgeLastShownDate(),
     hintNudgeVisible: false,
+    quickTipVisible: false,
   } satisfies Partial<UiState>;
 }
 

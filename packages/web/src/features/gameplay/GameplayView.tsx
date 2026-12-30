@@ -17,6 +17,7 @@ import { HintPanels } from './HintPanels.js';
 import { GameHeader } from './GameHeader.js';
 import { ZapIcon } from './icons.js';
 import { PlayArea } from './PlayArea.js';
+import { QuickGameTip } from './QuickGameTip.js';
 import { RankProgress } from './RankProgress.js';
 import { setLiveElapsedMsReader, useGameStore } from './useGameStore.js';
 import { useGameTimer } from './useGameTimer.js';
@@ -139,6 +140,7 @@ export function GameplayView(): React.JSX.Element {
       revealPuzzle !== null;
     if (ui.showRanks) ui.setShowRanks(false);
     else if (ui.hintNudgeVisible) ui.dismissHintNudge();
+    else if (ui.quickTipVisible) useUiStore.setState({ quickTipVisible: false });
     else if (!hasModal && useGameStore.getState().currentWord.length > 0) {
       useGameStore.getState().clearWord();
     }
@@ -200,6 +202,14 @@ export function GameplayView(): React.JSX.Element {
             line: ZapIcon,
             flat: 'flash-on',
           }
+        }
+        tip={
+          board && (
+            <QuickGameTip
+              puzzleNumber={board.puzzle_number}
+              isBehind={connectToken !== null || revealPuzzle !== null}
+            />
+          )
         }
         onArchive={() => useUiStore.getState().setShowArchive(true)}
         onStats={() => useUiStore.getState().setShowStats(true)}

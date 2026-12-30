@@ -304,6 +304,14 @@ describe('Pikakenno (Spec 108)', () => {
     };
     open('/');
     await screen.findByTestId('hex-cell-o', undefined, SLOW);
+    pass(1_500);
+    expect(screen.getByText('Kokeile uutta Pikakennoa!')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 's' });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    // Only the tip closes, and the typed letters stay
+    expect(screen.queryByText('Kokeile uutta Pikakennoa!')).toBeNull();
+    expect(useGameStore.getState().currentWord).toBe('s');
+    fireEvent.keyDown(window, { key: 'Escape' });
     type('sana');
     await waitFor(() => expect(useGameStore.getState().foundWords.size).toBe(1));
     // Less than the interval between the timer's own saves

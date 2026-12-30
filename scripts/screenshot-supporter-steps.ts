@@ -21,6 +21,10 @@ export function supporterSteps(action: string): TargetEvalStep[] {
     ];
   }
 
+  if (action.startsWith('view-quick-tip')) {
+    return [{ expression: 'undefined', awaitPromise: false, delayAfterMs: 1_800 }];
+  }
+
   const play = `
     document.querySelector('[data-testid="quick-start"] button').click();
     await waitFor('[role="timer"]');

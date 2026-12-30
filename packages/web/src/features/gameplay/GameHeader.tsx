@@ -13,6 +13,8 @@ import { useUiStore } from './useUiStore.js';
 
 const BUTTON_CLASS =
   'h-10 w-10 max-[374px]:w-8 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center';
+/** Both sides are as wide, so that the name of the game is in the middle. */
+const SIDE_CLASS = 'flex shrink-0 items-center min-w-20 max-[374px]:min-w-16';
 const BUTTON_STYLE = { color: 'var(--color-text-primary)' };
 
 function HeaderButton({
@@ -43,6 +45,8 @@ export interface GameHeaderProps {
   /** The link to the other game, when it is open. */
   gameLink?:
     { path: string; label: string; line: ComponentType<IconProps>; flat: FlatIconName } | false;
+  /** A bubble that points to the link. */
+  tip?: ReactNode;
   onArchive?: () => void;
   onStats?: () => void;
   /** The date of an archived game on screen, or null for today's game. */
@@ -53,9 +57,10 @@ export interface GameHeaderProps {
   children: ReactNode;
 }
 
-/** The top bar of both games: the other game, archive, statistics, rules and settings. */
+/** The top bar of both games: archive, statistics, the name with a link to the other game, rules and settings. */
 export function GameHeader({
   gameLink,
+  tip,
   onArchive,
   onStats,
   viewingDate,
@@ -81,23 +86,7 @@ export function GameHeader({
       }}
     >
       <div className="w-full max-w-[440px] mx-auto h-12 px-3.5 sm:px-4 flex items-center justify-between">
-        <div className="flex shrink-0 items-center -ml-2.5">
-          {gameLink && (
-            <a
-              href={gameLink.path}
-              aria-label={gameLink.label}
-              title={gameLink.label}
-              onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-                event.preventDefault();
-                openPath(gameLink.path);
-              }}
-              className={BUTTON_CLASS}
-              style={BUTTON_STYLE}
-            >
-              <ColorIcon line={gameLink.line} flat={gameLink.flat} size={20} colorSize={26} />
-            </a>
-          )}
+        <div className={`${SIDE_CLASS} -ml-2.5`}>
           {onArchive && (
             <HeaderButton label="Arkisto" line={CalendarIcon} flat="calendar" onClick={onArchive} />
           )}
@@ -106,39 +95,64 @@ export function GameHeader({
           )}
         </div>
 
-        <div
-          className="min-w-0 flex-1 text-center text-lg max-[374px]:text-base font-semibold whitespace-nowrap overflow-hidden text-ellipsis"
-          style={{ color: 'var(--color-text-primary)' }}
-          data-testid="puzzle-header"
-        >
-          {viewingDate ? (
-            <span className="inline-flex min-w-0 items-center justify-center">
-              <button
-                type="button"
-                aria-label="Takaisin tähän päivään"
-                onClick={onBackToToday}
-                className="mr-1 h-8 w-8 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
-                style={{ color: 'var(--color-link)' }}
-              >
-                <ArrowLeftIcon />
-              </button>
-              <span className="min-w-0 overflow-hidden text-ellipsis">
-                {new Date(viewingDate + 'T12:00:00').toLocaleDateString('fi-FI', {
-                  day: 'numeric',
-                  month: 'numeric',
-                })}
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-2 max-[374px]:gap-1.5">
+          <div
+            className="min-w-0 text-center text-lg max-[374px]:text-base font-semibold whitespace-nowrap overflow-hidden text-ellipsis"
+            style={{ color: 'var(--color-text-primary)' }}
+            data-testid="puzzle-header"
+          >
+            {viewingDate ? (
+              <span className="inline-flex min-w-0 items-center justify-center">
+                <button
+                  type="button"
+                  aria-label="Takaisin tähän päivään"
+                  onClick={onBackToToday}
+                  className="mr-1 h-8 w-8 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
+                  style={{ color: 'var(--color-link)' }}
+                >
+                  <ArrowLeftIcon />
+                </button>
+                <span className="min-w-0 overflow-hidden text-ellipsis">
+                  {new Date(viewingDate + 'T12:00:00').toLocaleDateString('fi-FI', {
+                    day: 'numeric',
+                    month: 'numeric',
+                  })}
+                </span>
+                {numberBadge}
               </span>
-              {numberBadge}
-            </span>
-          ) : (
-            <>
-              {children}
-              {numberBadge}
-            </>
+            ) : (
+              <>
+                {children}
+                {numberBadge}
+              </>
+            )}
+          </div>
+          {gameLink && (
+            <div className="relative shrink-0">
+              <a
+                href={gameLink.path}
+                aria-label={gameLink.label}
+                title={gameLink.label}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                  event.preventDefault();
+                  openPath(gameLink.path);
+                }}
+                className="flex h-8 w-8 items-center justify-center rounded-full border"
+                style={{
+                  backgroundColor: 'var(--color-bg-secondary)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text-primary)',
+                }}
+              >
+                <ColorIcon line={gameLink.line} flat={gameLink.flat} size={17} colorSize={20} />
+              </a>
+              {tip}
+            </div>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center justify-end -mr-2.5">
+        <div className={`${SIDE_CLASS} justify-end -mr-2.5`}>
           <HeaderButton
             label="Peliohjeet"
             line={BookOpenIcon}
