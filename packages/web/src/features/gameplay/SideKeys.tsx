@@ -11,6 +11,7 @@ import {
 } from './icons.js';
 import { COMB_LARGE_KEY_SIDE_PX, SIDE_KEY_SHAPES } from './key-geometry.js';
 import { ShareCopied } from './ShareCopied.js';
+import { usePhoneLandscape } from './usePhoneLandscape.js';
 import { usePreventTouch, usePressAction, type PressAction } from './usePressAction.js';
 
 interface SideKeyProps extends PressAction {
@@ -113,6 +114,7 @@ export function SideKeys({
   canRecall,
   children,
 }: SideKeysProps): React.JSX.Element {
+  const landscape = usePhoneLandscape();
   const mirrored = useDisplaySettingsStore((s) => s.leftHanded);
   const largeSide = mirrored ? 'left' : 'right';
   const smallSide = mirrored ? 'right' : 'left';
@@ -166,7 +168,7 @@ export function SideKeys({
             style={{ left: 0, top: 0 }}
             onAction={onShare}
           />
-          <ShareCopied show={shareCopied} align={smallSide} />
+          <ShareCopied show={shareCopied} align={smallSide} above={landscape} />
         </div>
       )}
       <SideKey

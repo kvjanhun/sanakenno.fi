@@ -23,6 +23,8 @@ export const HINT_NUDGE_AUTO_DISMISS_MS = 8000;
  */
 export type MessageType = 'ok' | 'special' | 'notice' | 'error';
 
+export type HintTabType = 'matrix' | 'hints';
+
 /** Celebration overlay type. */
 export type CelebrationType = 'allistyttava' | 'nohint-allistyttava' | 'taysikenno' | null;
 
@@ -53,6 +55,8 @@ export interface UiState {
   shuffleCount: number;
   /** Persisted player preference: collapse the hint deck to a single row. */
   hintsHidden: boolean;
+  /** The open tab of the hint deck. */
+  hintTab: HintTabType;
   consecutiveFailedGuesses: number;
   hintNudgeDismissed: boolean;
   hintNudgeLastShownDate: string | null;
@@ -161,6 +165,7 @@ function initialUiState() {
     pangramRipple: false,
     shuffleCount: 0,
     hintsHidden: true,
+    hintTab: 'matrix',
     consecutiveFailedGuesses: 0,
     hintNudgeDismissed: readStoredHintNudgeDismissed(),
     hintNudgeLastShownDate: readStoredHintNudgeLastShownDate(),

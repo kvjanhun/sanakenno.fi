@@ -4,6 +4,7 @@ import type { DailyQuickGame, PuzzleResponse, QuickDay } from '@sanakenno/shared
 import { App, queryClient as queryCache } from '../../packages/web/src/App.js';
 import { hashWord } from '../../packages/web/src/features/gameplay/hash.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
+import { PHONE_LANDSCAPE_QUERY } from '../../packages/web/src/features/gameplay/usePhoneLandscape.js';
 import { useQuickGameStore } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
 import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
@@ -206,7 +207,7 @@ describe('Pikakenno (Spec 108)', () => {
       if (reason === 'modal') useUiStore.getState().setShowRules(true);
     });
     expect(screen.getByText('Tauko')).toBeInTheDocument();
-    expect(screen.getByTestId('quick-play-area')).not.toBeVisible();
+    expect(screen.getByTestId('play-area')).not.toBeVisible();
     pass(120_000);
     type('aika');
     hidden.mockReturnValue(false);
@@ -253,6 +254,43 @@ describe('Pikakenno (Spec 108)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Avaa uusi Pikakenno' }, SLOW));
     expect(screen.getByRole('button', { name: 'Aloita' })).toBeInTheDocument();
     expect(useQuickGameStore.getState().game?.number).toBe(13);
+  });
+
+  it('goes on when the phone is turned, and covers the letters on its side too', async () => {
+    let isLandscape = false;
+    const listeners = new Set<() => void>();
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      get matches() {
+        return query === PHONE_LANDSCAPE_QUERY && isLandscape;
+      },
+      addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+      removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+    }));
+    const turn = (landscape: boolean) =>
+      act(() => {
+        isLandscape = landscape;
+        listeners.forEach((listener) => listener());
+      });
+    open('/pikakenno');
+    await startGame('Aloita');
+    pass(10_000);
+    for (const key of 'aik') fireEvent.keyDown(window, { key });
+
+    turn(true);
+    expect(screen.getByTestId('landscape-board')).toBeInTheDocument();
+    expect(screen.queryByText('Tauko')).toBeNull();
+    pass(10_000);
+    expect(clock()).toMatch(/^0:(40|39)$/);
+    act(() => useUiStore.getState().setShowRules(true));
+    expect(screen.getByText('Tauko')).toBeInTheDocument();
+    expect(screen.getByTestId('play-area')).not.toBeVisible();
+    expect(screen.getByTestId('word-input')).not.toBeVisible();
+    act(() => useUiStore.getState().setShowRules(false));
+
+    turn(false);
+    type('a');
+    expect(useQuickGameStore.getState().found).toEqual(['aika']);
+    vi.unstubAllGlobals();
   });
 
   it('releases a letter that is held down when the time runs out', async () => {

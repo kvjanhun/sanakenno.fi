@@ -325,7 +325,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
   });
 
   it('glows red for the last five seconds of the clock (Spec 116)', async () => {
-    const glows = () => screen.getByTestId('quick-play-area').hasAttribute('data-last-seconds');
+    const glows = () => screen.getByTestId('play-area').hasAttribute('data-last-seconds');
     await play('Aloita');
     pass(54_500);
     expect(screen.getByRole('timer')).toHaveTextContent('0:06');

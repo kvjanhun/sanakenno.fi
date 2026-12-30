@@ -1,18 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useBonusWordsSync } from '../bonus-words/bonus-sync.js';
 import { useBonusWords } from '../bonus-words/useBonusWords.js';
 import { GameHeader } from '../gameplay/GameHeader.js';
+import { GameSurface } from '../gameplay/GameSurface.js';
 import { HexagonIcon } from '../gameplay/icons.js';
 import { SharedModals } from '../gameplay/SharedModals.js';
 import { useMidnightRollover } from '../gameplay/useMidnightRollover.js';
-import { useScrollBoundaryGuard } from '../gameplay/useScrollBoundaryGuard.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
 import { useSupporterStatus } from '../supporter/useSupporterStatus.js';
 import { useTimeColor } from '../theme/time-color.js';
-import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { QuickArchiveModal } from './QuickArchiveModal.js';
 import { QuickGameBoard } from './QuickGameBoard.js';
 import { QuickGameResult } from './QuickGameResult.js';
@@ -43,7 +42,6 @@ export function QuickGameView(): React.JSX.Element {
   const game = useQuickGameStore((s) => s.game);
   const justFinished = useQuickGameStore((s) => s.justFinished);
   useTimeColor(useQuickGameStore((s) => s.remainingSeconds));
-  const controlLayout = useDisplaySettingsStore((s) => s.controlLayout);
   const showRules = useUiStore((s) => s.showRules);
   const showArchive = useUiStore((s) => s.showArchive);
   const showStats = useUiStore((s) => s.showStats);
@@ -97,9 +95,6 @@ export function QuickGameView(): React.JSX.Element {
     void queryClient.invalidateQueries({ queryKey: ['quick-game'] });
   });
 
-  const scrollRef = useRef<HTMLElement | null>(null);
-  useScrollBoundaryGuard(scrollRef);
-
   const onScreen = game !== null && (isHeld || game.date === data?.date);
   return (
     <div
@@ -140,48 +135,31 @@ export function QuickGameView(): React.JSX.Element {
       )}
       <SharedModals quickGameOpen />
 
-      <main
-        ref={scrollRef}
-        data-game-scroll
-        data-keys={controlLayout}
-        className="absolute left-0 right-0 bottom-0 z-10 overflow-y-auto overscroll-contain game-scroll-surface"
-        style={{
-          top: 'calc(env(safe-area-inset-top) + 3rem)',
-          backgroundColor: 'var(--color-bg-primary)',
-        }}
-      >
-        <div
-          className="w-full max-w-[440px] mx-auto px-3.5 sm:px-4 pt-1"
-          style={{
-            touchAction: 'manipulation',
-            paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.5rem)',
-          }}
-        >
-          {!onScreen && !isError && <p className="py-16 text-center">Ladataan...</p>}
-          {!onScreen && isError && (
-            <div className="py-16 text-center" role="alert">
-              <p className="mb-4 text-base" style={{ color: 'var(--color-error)' }}>
-                Lataus epäonnistui.
-              </p>
-              <button
-                type="button"
-                onClick={() => void refetch()}
-                className="cursor-pointer rounded-lg border-none px-4 py-2 font-semibold"
-                style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
-              >
-                Yritä uudelleen
-              </button>
-            </div>
-          )}
-          {onScreen && phase === 'start' && <QuickGameStart />}
-          {onScreen && phase === 'playing' && <QuickGameBoard paused={away || modalOpen} />}
-          {onScreen && phase === 'over' && (
-            <QuickGameResult
-              onNext={hasOther ? () => useQuickGameStore.getState().load(data) : undefined}
-            />
-          )}
-        </div>
-      </main>
+      <GameSurface hasBoard={onScreen && phase === 'playing'}>
+        {!onScreen && !isError && <p className="py-16 text-center">Ladataan...</p>}
+        {!onScreen && isError && (
+          <div className="py-16 text-center" role="alert">
+            <p className="mb-4 text-base" style={{ color: 'var(--color-error)' }}>
+              Lataus epäonnistui.
+            </p>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="cursor-pointer rounded-lg border-none px-4 py-2 font-semibold"
+              style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
+            >
+              Yritä uudelleen
+            </button>
+          </div>
+        )}
+        {onScreen && phase === 'start' && <QuickGameStart />}
+        {onScreen && phase === 'playing' && <QuickGameBoard paused={away || modalOpen} />}
+        {onScreen && phase === 'over' && (
+          <QuickGameResult
+            onNext={hasOther ? () => useQuickGameStore.getState().load(data) : undefined}
+          />
+        )}
+      </GameSurface>
     </div>
   );
 }

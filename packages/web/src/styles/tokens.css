@@ -896,6 +896,32 @@ html {
   max-height: var(--deck-height) !important;
 }
 
+/* A phone on its side: both ends of the screen stay clear of the notch and the rounded corners */
+.landscape-sides {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+/* The honeycomb gives way when it does not fit above the row of keys */
+.landscape-play {
+  container-type: size;
+}
+[data-landscape]:not([data-keys='side']) .honeycomb {
+  width: auto;
+  height: min(264px, 100cqh);
+}
+[data-landscape][data-keys='below'] .honeycomb {
+  height: min(264px, 100cqh - 60px);
+}
+@media (max-height: 312px) {
+  [data-landscape] .side-keys {
+    zoom: 0.88;
+  }
+}
+[data-landscape] .rank-panel {
+  max-height: calc(100dvh - env(safe-area-inset-bottom) - 7.5rem);
+  overflow-y: auto !important;
+}
+
 .clue-scroller[data-more-below='true'] {
   mask-image: linear-gradient(to top, transparent 0, black 24px);
   -webkit-mask-image: linear-gradient(to top, transparent 0, black 24px);

@@ -15,6 +15,7 @@ import { FoundWords } from './FoundWords.js';
 import { GameplayModals, type RevealPuzzleTarget } from './GameplayModals.js';
 import { HintPanels } from './HintPanels.js';
 import { GameHeader } from './GameHeader.js';
+import { GameSurface } from './GameSurface.js';
 import { ZapIcon } from './icons.js';
 import { PlayArea } from './PlayArea.js';
 import { QuickGameTip } from './QuickGameTip.js';
@@ -24,7 +25,6 @@ import { useGameTimer } from './useGameTimer.js';
 import { useKeyboard } from './useKeyboard.js';
 import { useMidnightRollover } from './useMidnightRollover.js';
 import { usePuzzleQuery } from './usePuzzleQuery.js';
-import { useScrollBoundaryGuard } from './useScrollBoundaryGuard.js';
 import { useUiStore } from './useUiStore.js';
 import { InlineShareButton } from './WordBar.js';
 
@@ -186,9 +186,6 @@ export function GameplayView(): React.JSX.Element {
     void useGameStore.getState().copyStatus();
   }, []);
 
-  const mainScrollRef = useRef<HTMLElement | null>(null);
-  useScrollBoundaryGuard(mainScrollRef);
-
   return (
     <div
       className="fixed inset-0 overflow-hidden"
@@ -232,85 +229,59 @@ export function GameplayView(): React.JSX.Element {
         onSetRevealPuzzle={setRevealPuzzle}
       />
 
-      <main
-        ref={mainScrollRef}
-        data-game-scroll
-        data-keys={controlLayout}
-        className="absolute left-0 right-0 bottom-0 z-10 overflow-y-auto overscroll-contain game-scroll-surface"
-        style={{
-          top: 'calc(env(safe-area-inset-top) + 3rem)',
-          backgroundColor: 'var(--color-bg-primary)',
-        }}
-      >
-        <div
-          className="w-full max-w-[440px] mx-auto px-3.5 sm:px-4 pt-1"
-          style={{
-            touchAction: 'manipulation',
-            paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.5rem)',
-          }}
-        >
-          {!board && !loadFailed && (
-            <div className="text-center py-16" style={{ color: 'var(--color-text-primary)' }}>
-              Ladataan...
-            </div>
-          )}
+      <GameSurface hasBoard={board !== null}>
+        {!board && !loadFailed && (
+          <div className="text-center py-16" style={{ color: 'var(--color-text-primary)' }}>
+            Ladataan...
+          </div>
+        )}
 
-          {loadFailed && (
-            <div className="text-center py-16" role="alert">
-              <p className="text-base mb-4" style={{ color: 'var(--color-error)' }}>
-                Lataus epäonnistui.
-              </p>
-              <button
-                type="button"
-                onClick={() => void refetch()}
-                className="px-4 py-2 rounded-lg font-semibold cursor-pointer border-none"
-                style={{
-                  backgroundColor: 'var(--color-action)',
-                  color: 'var(--color-on-action)',
-                }}
-              >
-                Yritä uudelleen
-              </button>
-            </div>
-          )}
+        {loadFailed && (
+          <div className="text-center py-16" role="alert">
+            <p className="text-base mb-4" style={{ color: 'var(--color-error)' }}>
+              Lataus epäonnistui.
+            </p>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="px-4 py-2 rounded-lg font-semibold cursor-pointer border-none"
+              style={{
+                backgroundColor: 'var(--color-action)',
+                color: 'var(--color-on-action)',
+              }}
+            >
+              Yritä uudelleen
+            </button>
+          </div>
+        )}
 
-          {board && (
-            <>
-              <div
-                className="sticky z-20"
-                style={{
-                  top: 0,
-                  backgroundColor: 'var(--color-bg-primary)',
-                  paddingTop: '0.25rem',
-                  paddingBottom: '0.25rem',
-                }}
-              >
-                <RankProgress
-                  score={score}
-                  maxScore={board.max_score}
-                  rank={rank}
-                  showRanks={showRanks}
-                  onToggleRanks={() => useUiStore.getState().setShowRanks(!showRanks)}
-                  scoreBeforeHints={displayScoreBeforeHints}
-                  hasUnlockedHints={hintsUnlocked.size > 0}
-                />
-                <AnnouncementBanner />
-              </div>
-
+        {board && (
+          <PlayArea
+            center={center}
+            allLetters={allLetters}
+            wordCount={board.hint_data.word_count}
+            allFound={allFound}
+            onShare={handleShare}
+            status={
+              <RankProgress
+                score={score}
+                maxScore={board.max_score}
+                rank={rank}
+                showRanks={showRanks}
+                onToggleRanks={() => useUiStore.getState().setShowRanks(!showRanks)}
+                scoreBeforeHints={displayScoreBeforeHints}
+                hasUnlockedHints={hintsUnlocked.size > 0}
+              />
+            }
+            banner={<AnnouncementBanner />}
+            hints={
               <HintPanels
                 hintsUnlocked={hintsUnlocked}
                 onUnlock={(id) => useGameStore.getState().unlockHint(id)}
               />
-
-              <PlayArea
-                center={center}
-                allLetters={allLetters}
-                wordCount={board.hint_data.word_count}
-                allFound={allFound}
-                onShare={handleShare}
-              />
-
-              <div className="w-full min-h-[56px]">
+            }
+            found={
+              <>
                 <FoundWords
                   foundWords={sortedFoundWords}
                   recentWords={recentFoundWords}
@@ -328,11 +299,11 @@ export function GameplayView(): React.JSX.Element {
                   }
                 />
                 <BonusWords number={board.puzzle_number} allLetters={allLetters} />
-              </div>
-            </>
-          )}
-        </div>
-      </main>
+              </>
+            }
+          />
+        )}
+      </GameSurface>
 
       {board && (
         <Celebration

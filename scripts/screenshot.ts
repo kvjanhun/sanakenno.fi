@@ -251,6 +251,10 @@ async function main() {
     const conn = await connectCdp(chrome, await getFreePort(), userDataDir);
     chromeProc = conn.proc;
     cdp = conn.cdp;
+    // Chrome can emulate neither the installed app nor, without touch, the pointer of a phone
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `(() => { const match = window.matchMedia.bind(window); window.matchMedia = (query) => match(query.replace('(display-mode: standalone) and ', '').replace(' and (pointer: coarse)', '')); })()`,
+    });
     await cdp.send('Page.navigate', { url });
     await waitForAppReady(cdp);
     const targets = selectScreenshotTargets(process.argv.slice(2));

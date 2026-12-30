@@ -2,6 +2,7 @@ import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { ControlButton } from './ControlButton.js';
 import { CheckIcon, DeleteIcon, ShareIcon, ShuffleIcon } from './icons.js';
 import { ShareCopied } from './ShareCopied.js';
+import { usePhoneLandscape } from './usePhoneLandscape.js';
 import { usePreventTouch } from './usePressAction.js';
 
 export interface GameControlsProps {
@@ -26,6 +27,7 @@ export function GameControls({
   disabled = false,
 }: GameControlsProps): React.JSX.Element {
   const ref = usePreventTouch<HTMLDivElement>();
+  const landscape = usePhoneLandscape();
   const leftHanded = useDisplaySettingsStore((s) => s.leftHanded);
   const keys = [
     <ControlButton
@@ -56,7 +58,7 @@ export function GameControls({
           className="w-12 h-11"
           onAction={onShare}
         />
-        <ShareCopied show={shareCopied} />
+        <ShareCopied show={shareCopied} above={landscape} />
       </div>
     ),
     <ControlButton
