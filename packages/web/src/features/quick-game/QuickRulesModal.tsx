@@ -58,12 +58,12 @@ export function QuickRulesModal({
               Uusi Pikakenno ilmestyy <Strong>joka päivä</Strong> keskiyöllä.
             </RuleRow>
             <RuleRow icon={RepeatIcon}>
-              Yritä <Strong>niin monta kertaa kuin haluat</Strong>. Päivän paras tuloksesi jää
-              voimaan.
+              Sinulla on <Strong>kolme yritystä</Strong> päivässä. Paras tuloksesi jää voimaan.
             </RuleRow>
             <RuleRow icon={EyeIcon}>
-              <Strong>Vastausten paljastaminen</Strong> lukitsee päivän tuloksen. Sen jälkeen voit
-              pelata samaa kennoa harjoitukseksi.
+              Näet sanat <Strong>kolmannen yrityksen</Strong> jälkeen tai kun{' '}
+              <Strong>paljastat vastaukset</Strong>. Päivän tulos lukittuu, ja voit pelata samaa
+              kennoa harjoitukseksi.
             </RuleRow>
           </IconRows>
         </RulesCard>

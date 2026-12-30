@@ -12,6 +12,8 @@ export const quickDayKey = (date: string): string => `sanakenno_quick_${date}`;
 export interface QuickRun {
   /** Tells the try from others of the same day, which another tab may have begun. */
   id: string;
+  /** Which try of the day it is. */
+  number?: number;
   found: string[];
   elapsed_ms: number;
 }

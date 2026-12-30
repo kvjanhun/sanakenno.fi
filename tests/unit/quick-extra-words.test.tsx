@@ -118,6 +118,8 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     expect(screen.getByText('Aika loppui!')).toBeInTheDocument();
     expect(day()).toMatchObject({ found: ['aika'], score: 1, elapsed_ms: 65_000 });
     expect(day()).not.toHaveProperty('extra_words');
+    expect(extraWords()).toBeNull(); // They would help in the next try
+    act(() => useQuickGameStore.getState().reveal());
     expect(extraWords()).toBe('Lisäsanat+14 palas, sakila');
   });
 

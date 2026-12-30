@@ -103,7 +103,11 @@ describe('Achievements of Pikakenno (Spec 112)', () => {
     await press('Aloita');
     pass(61_000);
     const day = JSON.parse(window.localStorage.getItem(DAY_KEY)!) as QuickDay;
-    window.localStorage.setItem(DAY_KEY, JSON.stringify({ ...day, tries: 9 }));
+    window.localStorage.setItem(DAY_KEY, JSON.stringify({ ...day, tries: 1 }));
+    for (const date of ['2027-01-07', '2027-01-08', '2027-01-09']) {
+      const earlier = { ...day, date, played_on: date, tries: 1 };
+      window.localStorage.setItem(`sanakenno_quick_${date}`, JSON.stringify(earlier));
+    }
     await press('Yritä uudestaan');
     expect(banner()).toHaveTextContent('Sisupussi');
   });

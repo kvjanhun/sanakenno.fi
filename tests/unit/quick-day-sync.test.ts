@@ -65,7 +65,7 @@ describe('Syncing the days of Pikakenno (Specs 109 and 115)', () => {
     const unsent = day('2027-01-02', { finished_at: 7 });
     const revealedHere = day('2027-01-03', { finished_at: 1, revealed_at: 2 });
     const same = day('2027-01-04', { finished_at: 3 });
-    [day('2027-01-01', { finished_at: 4, tries: 4 }), unsent, revealedHere, same].forEach(store);
+    [day('2027-01-01', { finished_at: 4, tries: 3 }), unsent, revealedHere, same].forEach(store);
     api.fetchPlayerSync.mockResolvedValue(
       payload([
         better,
@@ -76,7 +76,7 @@ describe('Syncing the days of Pikakenno (Specs 109 and 115)', () => {
     );
 
     expect(await useAuthStore.getState().pullAndMerge()).toBe(true);
-    expect(readQuickDay('2027-01-01')).toEqual({ ...better, tries: 4 });
+    expect(readQuickDay('2027-01-01')).toEqual({ ...better, tries: 3 });
     expect(readQuickDay('2027-01-03')).toMatchObject({ score: 9, tries: 2, revealed_at: 2 });
     expect(readQuickDay('2027-01-05')).toEqual(day('2027-01-05'));
     expect(sent().map(({ date }) => date)).toEqual(['2027-01-01', '2027-01-02', '2027-01-03']);

@@ -1,6 +1,7 @@
 import {
   countQuickPangrams,
   mergeQuickDays,
+  QUICK_GAME_MAX_TRIES,
   quickGameTotalMs,
   recalcScore,
   type AdminQuickStatsDay,
@@ -69,6 +70,7 @@ function sanitizeQuickDay(day: QuickDay, facts: QuickGameFacts, nowMs: number): 
     Math.max(best, Math.min(claimed, limit));
   return {
     ...day,
+    tries: Math.min(day.tries, QUICK_GAME_MAX_TRIES),
     found,
     score: recalcScore(found, facts.letters),
     max_score: facts.maxScore,

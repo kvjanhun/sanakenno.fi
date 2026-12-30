@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
   formatClock,
-  formatTries,
   getCanonicalLemma,
   isPangram,
+  QUICK_GAME_MAX_TRIES,
   quickRankForScore,
   type DailyQuickGame,
 } from '@sanakenno/shared';
@@ -14,7 +14,7 @@ import { EyeIcon, ShareIcon } from '../gameplay/icons.js';
 import { ShareCopied } from '../gameplay/ShareCopied.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { RevealDialog } from '../modals/RevealDialog.js';
-import { useQuickGameStore } from './useQuickGameStore.js';
+import { hasNoTriesLeft, useQuickGameStore } from './useQuickGameStore.js';
 
 function WordSection({
   title,
@@ -91,7 +91,10 @@ function useTakesTaps(): boolean {
   return takesTaps;
 }
 
-/** The result of the run on screen, its words, sharing the day, and revealing the answers. */
+/**
+ * The result of the run on screen, sharing the day, and revealing the answers. The words show only
+ * when the day has ended, so that they do not help in the next try.
+ */
 export function QuickGameResult({
   onNext,
 }: {
@@ -105,6 +108,7 @@ export function QuickGameResult({
   const takesTaps = useTakesTaps();
   if (!game) return null;
   const revealed = day !== null && day.revealed_at !== null;
+  const canStart = revealed || !hasNoTriesLeft(day);
   const missed = game.words.filter((word) => !found.includes(word));
   return (
     <div
@@ -132,7 +136,8 @@ export function QuickGameResult({
         </p>
         {day && (
           <p className="m-0 mt-1 text-sm">
-            Päivän paras: {day.score} p. · {formatTries(day.tries)}
+            Päivän paras: {day.score} p. · yritys {Math.min(day.tries, QUICK_GAME_MAX_TRIES)}/
+            {QUICK_GAME_MAX_TRIES}
           </p>
         )}
       </div>
@@ -164,14 +169,16 @@ export function QuickGameResult({
           Jaa päivän tulos
           <ShareCopied show={shareCopied} />
         </button>
-        <button
-          type="button"
-          onClick={start}
-          className="h-11 flex-1 cursor-pointer rounded-xl border-none font-semibold"
-          style={{ backgroundColor: 'var(--color-chip)', color: 'var(--color-text-primary)' }}
-        >
-          {revealed ? 'Pelaa harjoitukseksi' : 'Yritä uudestaan'}
-        </button>
+        {canStart && (
+          <button
+            type="button"
+            onClick={start}
+            className="h-11 flex-1 cursor-pointer rounded-xl border-none font-semibold"
+            style={{ backgroundColor: 'var(--color-chip)', color: 'var(--color-text-primary)' }}
+          >
+            {revealed ? 'Pelaa harjoitukseksi' : 'Yritä uudestaan'}
+          </button>
+        )}
       </div>
       {!revealed && (
         <button
@@ -200,18 +207,26 @@ export function QuickGameResult({
       <div className="relative z-10">
         <AnnouncementBanner />
       </div>
-      <WordSection
-        title="Löysit"
-        words={[...found].sort((a, b) => a.localeCompare(b, 'fi'))}
-        game={game}
-      />
-      <BonusWords
-        number={game.number}
-        game="pikakenno"
-        allLetters={new Set(game.letters)}
-        unsaved={isReplay ? replayExtraWords : undefined}
-      />
-      {revealed && <WordSection title="Jäi löytämättä" words={missed} game={game} muted />}
+      {revealed ? (
+        <>
+          <WordSection
+            title="Löysit"
+            words={[...found].sort((a, b) => a.localeCompare(b, 'fi'))}
+            game={game}
+          />
+          <BonusWords
+            number={game.number}
+            game="pikakenno"
+            allLetters={new Set(game.letters)}
+            unsaved={isReplay ? replayExtraWords : undefined}
+          />
+          <WordSection title="Jäi löytämättä" words={missed} game={game} muted />
+        </>
+      ) : (
+        <p className="m-0 px-2 text-center text-sm">
+          Näet sanat kolmannen yrityksen jälkeen tai kun paljastat vastaukset.
+        </p>
+      )}
     </div>
   );
 }

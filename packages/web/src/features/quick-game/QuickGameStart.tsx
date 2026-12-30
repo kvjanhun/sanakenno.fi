@@ -25,7 +25,7 @@ export function QuickGameStart(): React.JSX.Element {
         <p className="m-0 mx-auto mt-1 max-w-[300px] text-sm">
           {unfinished
             ? 'Peli jatkuu siitä, mihin jäit.'
-            : 'Jokainen sana antaa lisäaikaa. Yritä niin monta kertaa kuin haluat, paras yritys jää voimaan.'}
+            : 'Jokainen sana antaa lisäaikaa. Sinulla on kolme yritystä, ja paras niistä jää voimaan.'}
         </p>
       </div>
       <button

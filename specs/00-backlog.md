@@ -129,6 +129,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 122 | [Pikakenno: Statistics of Today and of All Games](archive/122-pikakenno-stats-today.md) | `shipped` | Give today's result a tab of its own in Pikakenno's statistics. |
 | 123 | [The Game That the Installed App Opens](archive/123-installed-app-start-game.md) | `shipped` | Open the game that the app was installed from, with a choice in the settings. |
 | 124 | [Keys in Pikakenno's Comb](archive/124-keys-in-the-comb.md) | `shipped` | Try delete and accept in the two empty places of the comb, with shuffle beside them. |
+| 125 | [Pikakenno: Three Tries a Day](archive/125-three-tries.md) | `shipped` | Limit the day to three tries and hide the words until it has ended. |
 
 ## Future Ideas
 

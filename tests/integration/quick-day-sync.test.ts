@@ -80,7 +80,7 @@ describe('Days of Pikakenno (Specs 109 and 115)', () => {
     const small = attempt(1, { finished_at: NOW - 5000, tries: 3 });
     const revealed = { ...small, revealed_at: NOW - 3000 };
     const best = attempt(5, { finished_at: NOW - 1000, tries: 2 });
-    const other = attempt(3, { finished_at: NOW - 2000, tries: 4 });
+    const other = attempt(3, { finished_at: NOW - 2000, tries: 9 });
     for (const order of [
       [small, revealed, best, other],
       [best, other, revealed, small],
@@ -89,7 +89,7 @@ describe('Days of Pikakenno (Specs 109 and 115)', () => {
     ]) {
       const { token } = await createPlayer();
       for (const day of order) await send(token, day);
-      expect(await saved(token)).toEqual([{ ...best, tries: 4, revealed_at: NOW - 3000 }]);
+      expect(await saved(token)).toEqual([{ ...best, tries: 3, revealed_at: NOW - 3000 }]);
     }
   });
 
@@ -182,7 +182,7 @@ describe('Days of Pikakenno (Specs 109 and 115)', () => {
   it('gives the admin the numbers of each day', async () => {
     const all = game.words.length;
     for (const day of [
-      attempt(all, { finished_at: NOW, elapsed_ms: 60_000, tries: 4 }),
+      attempt(all, { finished_at: NOW, elapsed_ms: 60_000, tries: 3 }),
       attempt(0, { finished_at: NOW, elapsed_ms: 60_000 }),
       attempt(3),
     ]) {
@@ -202,7 +202,7 @@ describe('Days of Pikakenno (Specs 109 and 115)', () => {
         average_result: 50,
         average_words: all / 2,
         average_ms: 60_000,
-        average_tries: 2.5,
+        average_tries: 2,
       },
     ]);
   });

@@ -1,5 +1,5 @@
 import { isPangram, RANK_NAMES, type RankName } from './scoring.js';
-import { computeStreak } from './stats.js';
+import { computeStreak, getHelsinkiDateString } from './stats.js';
 
 /** Rules of Pikakenno, the timed game with five letters. */
 export const QUICK_GAME_LETTERS = 5;
@@ -7,6 +7,8 @@ export const QUICK_GAME_MIN_WORDS = 20;
 export const QUICK_GAME_MAX_WORDS = 45;
 /** How many letters the day's Pikakenno and Sanakenno may share. */
 export const QUICK_GAME_MAX_SHARED_LETTERS = 2;
+/** How many times a day can be tried. The answers are shown after the last one. */
+export const QUICK_GAME_MAX_TRIES = 3;
 export const QUICK_GAME_START_MS = 60_000;
 /** From how many seconds left the letters glow red. */
 export const QUICK_GAME_LAST_SECONDS = 5;
@@ -33,7 +35,7 @@ export function quickRankForScore(score: number, maxScore: number): RankName {
 
 /**
  * What counts of a day: its best finished run as a whole, the number of tries, and whether the
- * answers have been revealed, which ends the day.
+ * answers have been revealed, by the player or by the end of the last try, which ends the day.
  */
 export interface QuickDay {
   /** The day of the game, `YYYY-MM-DD`. */
@@ -78,7 +80,7 @@ export function mergeQuickDays(a: QuickDay, b: QuickDay): QuickDay {
     .sort((x, y) => y.score - x.score || x.finished_at! - y.finished_at!);
   return {
     ...(best ?? a),
-    tries: Math.max(a.tries, b.tries),
+    tries: Math.min(QUICK_GAME_MAX_TRIES, Math.max(a.tries, b.tries)),
     played_on: a.played_on < b.played_on ? a.played_on : b.played_on,
     revealed_at: reveals.length > 0 ? Math.min(...reveals) : null,
     most_words: Math.max(a.most_words, b.most_words),
@@ -105,6 +107,7 @@ export interface QuickStats {
   averageResult: number;
   words: number;
   pangrams: number;
+  /** Leaves out today's words while the day can still be tried. */
   longestWord: string;
   /** The longest of all finished runs, best or not. */
   longestMs: number;
@@ -114,9 +117,15 @@ export interface QuickStats {
 }
 
 /** Numbers of the best runs. The streak counts days whose first try began on the game's day. */
-export function computeQuickStats(days: readonly QuickDay[], today?: string): QuickStats {
+export function computeQuickStats(
+  days: readonly QuickDay[],
+  today = getHelsinkiDateString(),
+): QuickStats {
   const played = days.filter((day) => day.finished_at !== null);
   const words = played.flatMap((day) => day.found);
+  const shownWords = played
+    .filter((day) => day.revealed_at !== null || day.date < today)
+    .flatMap((day) => day.found);
   const ranks = Object.fromEntries(RANK_NAMES.map((name) => [name, 0])) as Record<RankName, number>;
   for (const day of played) ranks[quickRankForScore(day.score, day.max_score)] += 1;
   const streak = computeStreak(
@@ -135,7 +144,7 @@ export function computeQuickStats(days: readonly QuickDay[], today?: string): Qu
       played.length === 0 ? 0 : played.reduce((sum, d) => sum + percent(d), 0) / played.length,
     words: words.length,
     pangrams: countQuickPangrams(words),
-    longestWord: words.reduce((best, word) => (word.length > best.length ? word : best), ''),
+    longestWord: shownWords.reduce((best, word) => (word.length > best.length ? word : best), ''),
     longestMs: Math.max(0, ...played.map((day) => day.longest_ms)),
     ranks,
     most: {

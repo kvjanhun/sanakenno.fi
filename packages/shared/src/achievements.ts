@@ -174,7 +174,7 @@ export const QUICK_ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     title: 'Sisupussi',
     description: 'Yritä Pikakennoja yhä uudestaan',
     unit: 'yritystä',
-    tiers: makeTiers([10, 50, 150, 400, 1000]),
+    tiers: makeTiers([5, 25, 75, 200, 500]),
   },
 ];
 
