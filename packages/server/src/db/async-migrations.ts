@@ -312,7 +312,7 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
   },
   {
     version: '0018-quick-games',
-    description: 'Create quick_games, the calendar of Pikakenno',
+    description: 'Create quick_games, the calendar of Pikakenno, and the replaced letter sets',
     async up(db) {
       await sql`
         CREATE TABLE IF NOT EXISTS quick_games (
@@ -322,6 +322,12 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
           computed_data TEXT DEFAULT NULL,
           created_at    TEXT NOT NULL DEFAULT (datetime('now')),
           updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+      `.execute(db);
+      await sql`
+        CREATE TABLE IF NOT EXISTS quick_games_replaced (
+          letters       TEXT PRIMARY KEY,
+          created_at    TEXT NOT NULL DEFAULT (datetime('now'))
         )
       `.execute(db);
     },
@@ -343,6 +349,9 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
           finished_at INTEGER DEFAULT NULL,
           tries       INTEGER NOT NULL DEFAULT 1,
           revealed_at INTEGER DEFAULT NULL,
+          most_words  INTEGER NOT NULL DEFAULT 0,
+          most_pangrams INTEGER NOT NULL DEFAULT 0,
+          longest_ms  INTEGER NOT NULL DEFAULT 0,
           updated_at  TEXT NOT NULL DEFAULT (datetime('now')),
           PRIMARY KEY (player_id, date)
         )

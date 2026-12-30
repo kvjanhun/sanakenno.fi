@@ -35,6 +35,9 @@ const day = (date: string, over: Partial<QuickDay> = {}): QuickDay => ({
   finished_at: null,
   tries: 1,
   revealed_at: null,
+  most_words: 0,
+  most_pangrams: 0,
+  longest_ms: 0,
   ...over,
 });
 const store = (value: QuickDay) =>

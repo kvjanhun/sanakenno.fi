@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   quickGameTotalMs,
+  countQuickPangrams,
   recalcScore,
   type AdminQuickStatsDay,
   type DailyQuickGame,
@@ -52,6 +53,9 @@ describe('Days of Pikakenno (Specs 109 and 115)', () => {
       finished_at: null,
       tries: 1,
       revealed_at: null,
+      most_words: words,
+      most_pangrams: countQuickPangrams(found),
+      longest_ms: 20_000,
       ...over,
     };
   };
@@ -95,10 +99,24 @@ describe('Days of Pikakenno (Specs 109 and 115)', () => {
     expect((await send(token, day)).json.day).toEqual(day);
   });
 
+  it('keeps the most words and time of any run beside the best one', async () => {
+    const { token } = await createPlayer();
+    const many = attempt(4, { finished_at: NOW - 5000, most_words: 9, longest_ms: 50_000 });
+    await send(token, many);
+    const best = attempt(6, { finished_at: NOW - 1000, most_words: 1 });
+    await send(token, best);
+    expect((await saved(token))![0]).toMatchObject({
+      score: best.score,
+      elapsed_ms: 20_000,
+      most_words: 9,
+      longest_ms: 50_000,
+    });
+  });
+
   it('knows a day whose first try is running, and no reveal before a run has ended', async () => {
     const { token } = await createPlayer();
     const { json } = await send(token, attempt(4, { revealed_at: NOW }));
-    expect(json.day).toEqual(attempt(0, { elapsed_ms: 0 }));
+    expect(json.day).toEqual(attempt(0, { elapsed_ms: 0, longest_ms: 0 }));
   });
 
   it('corrects words, points, time and dates that can not be true', async () => {
@@ -112,6 +130,9 @@ describe('Days of Pikakenno (Specs 109 and 115)', () => {
         word_count: 1,
         number: 77,
         elapsed_ms: 9_999_999,
+        most_words: 9999,
+        most_pangrams: 9999,
+        longest_ms: 99_999_999,
         played_on: '2020-01-01',
         finished_at: NOW + 1_000_000,
         revealed_at: NOW - 1_000_000,
@@ -122,6 +143,10 @@ describe('Days of Pikakenno (Specs 109 and 115)', () => {
         elapsed_ms: quickGameTotalMs(game.words.slice(0, 2), game.letters),
         finished_at: NOW,
         revealed_at: NOW - 1_000_000,
+        // An earlier run may have had them all
+        most_words: game.words.length,
+        most_pangrams: countQuickPangrams(game.words),
+        longest_ms: quickGameTotalMs(game.words, game.letters),
       }),
     );
     const other = await createPlayer();

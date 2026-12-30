@@ -380,6 +380,9 @@ describe('Pikakenno (Spec 108)', () => {
       finished_at: 1,
       tries: 2,
       revealed_at: null,
+      most_words: 0,
+      most_pangrams: 0,
+      longest_ms: 0,
     };
     window.localStorage.setItem('sanakenno_quick_2027-01-09', JSON.stringify(played));
     open('/pikakenno');

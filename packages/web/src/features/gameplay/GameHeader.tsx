@@ -57,7 +57,7 @@ export interface GameHeaderProps {
   children: ReactNode;
 }
 
-/** The top bar of both games: archive, statistics, the name with a link to the other game, rules and settings. */
+/** The top bar of both games: archive, statistics, a link to the other game beside the name, rules and settings. */
 export function GameHeader({
   gameLink,
   tip,
@@ -95,9 +95,34 @@ export function GameHeader({
           )}
         </div>
 
-        <div className="flex min-w-0 flex-1 items-center justify-center gap-2 max-[374px]:gap-1.5">
+        <div className="flex min-w-0 flex-1 items-center justify-center">
+          {/* The space after the name is wider by the link and its margin, so that the name is in the
+              middle when there is room. On a narrow screen that space gives way first. */}
+          {gameLink && <div aria-hidden="true" className="min-w-0 flex-[1_1_12px]" />}
+          {gameLink && (
+            <div className="relative mr-3.5 shrink-0 max-[374px]:mr-2.5">
+              <a
+                href={gameLink.path}
+                aria-label={gameLink.label}
+                title={gameLink.label}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                  event.preventDefault();
+                  openPath(gameLink.path);
+                }}
+                className="game-link flex h-8 w-8 items-center justify-center rounded-full"
+                style={{
+                  backgroundColor: 'var(--color-bg-secondary)',
+                  color: 'var(--color-text-primary)',
+                }}
+              >
+                <ColorIcon line={gameLink.line} flat={gameLink.flat} size={17} colorSize={20} />
+              </a>
+              {tip}
+            </div>
+          )}
           <div
-            className="min-w-0 text-center text-lg max-[374px]:text-base font-semibold whitespace-nowrap overflow-hidden text-ellipsis"
+            className="shrink-0 text-center text-lg max-[374px]:text-base font-semibold whitespace-nowrap"
             style={{ color: 'var(--color-text-primary)' }}
             data-testid="puzzle-header"
           >
@@ -127,29 +152,7 @@ export function GameHeader({
               </>
             )}
           </div>
-          {gameLink && (
-            <div className="relative shrink-0">
-              <a
-                href={gameLink.path}
-                aria-label={gameLink.label}
-                title={gameLink.label}
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-                  event.preventDefault();
-                  openPath(gameLink.path);
-                }}
-                className="flex h-8 w-8 items-center justify-center rounded-full border"
-                style={{
-                  backgroundColor: 'var(--color-bg-secondary)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text-primary)',
-                }}
-              >
-                <ColorIcon line={gameLink.line} flat={gameLink.flat} size={17} colorSize={20} />
-              </a>
-              {tip}
-            </div>
-          )}
+          {gameLink && <div aria-hidden="true" className="min-w-0 flex-[1_1000_58px]" />}
         </div>
 
         <div className={`${SIDE_CLASS} justify-end -mr-2.5`}>

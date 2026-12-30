@@ -30,7 +30,7 @@ export const clearQuickRun = (date: string): void => removeFromStorage(quickRunK
 /** What is stored of a day. */
 export function readQuickDay(date: string): QuickDay | null {
   const day = loadFromStorage<QuickDay>(quickDayKey(date));
-  return day && Array.isArray(day.found) && Number.isFinite(day.tries) ? day : null;
+  return day && Array.isArray(day.found) && Number.isFinite(day.most_words) ? day : null;
 }
 
 /** Store a day, combined with what another tab or device has stored of it. Returns the result. */

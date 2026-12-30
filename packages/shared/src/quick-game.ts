@@ -54,7 +54,18 @@ export interface QuickDay {
   finished_at: number | null;
   /** When the answers were revealed, in milliseconds. */
   revealed_at: number | null;
+  /**
+   * The most of each that any finished run of the day has had. Achievements count these, so a
+   * better run with fewer words or less time takes none away.
+   */
+  most_words: number;
+  most_pangrams: number;
+  longest_ms: number;
 }
+
+/** A word has only letters of its game, so five different ones are all of them. */
+export const countQuickPangrams = (found: readonly string[]): number =>
+  found.filter((word) => new Set(word).size === QUICK_GAME_LETTERS).length;
 
 /**
  * Combine two copies of the same day. A device starts no counted runs once it knows of a reveal,
@@ -70,6 +81,9 @@ export function mergeQuickDays(a: QuickDay, b: QuickDay): QuickDay {
     tries: Math.max(a.tries, b.tries),
     played_on: a.played_on < b.played_on ? a.played_on : b.played_on,
     revealed_at: reveals.length > 0 ? Math.min(...reveals) : null,
+    most_words: Math.max(a.most_words, b.most_words),
+    most_pangrams: Math.max(a.most_pangrams, b.most_pangrams),
+    longest_ms: Math.max(a.longest_ms, b.longest_ms),
   };
 }
 
@@ -94,6 +108,8 @@ export interface QuickStats {
   longestWord: string;
   longestMs: number;
   ranks: Record<RankName, number>;
+  /** The same over the most of every day, whichever run had it. These never get smaller. */
+  most: { words: number; pangrams: number; ms: number };
 }
 
 /** Numbers of the best runs. The streak counts days whose first try began on the game's day. */
@@ -117,11 +133,15 @@ export function computeQuickStats(days: readonly QuickDay[], today?: string): Qu
     averageResult:
       played.length === 0 ? 0 : played.reduce((sum, d) => sum + percent(d), 0) / played.length,
     words: words.length,
-    // A word has only letters of its game, so five different ones are all of them
-    pangrams: words.filter((word) => new Set(word).size === QUICK_GAME_LETTERS).length,
+    pangrams: countQuickPangrams(words),
     longestWord: words.reduce((best, word) => (word.length > best.length ? word : best), ''),
     longestMs: Math.max(0, ...played.map((day) => day.elapsed_ms)),
     ranks,
+    most: {
+      words: played.reduce((sum, day) => sum + day.most_words, 0),
+      pangrams: played.reduce((sum, day) => sum + day.most_pangrams, 0),
+      ms: Math.max(0, ...played.map((day) => day.longest_ms)),
+    },
   };
 }
 

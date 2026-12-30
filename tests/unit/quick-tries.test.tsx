@@ -94,7 +94,8 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     await timeOut();
     expect(screen.getByTestId('quick-score')).toHaveTextContent('3 p.');
     expect(screen.getByText('Päivän paras: 13 p. · 3 yritystä')).toBeInTheDocument();
-    expect(stored()).toEqual({ ...best, tries: 3 });
+    // But it had the most words, which the achievements count
+    expect(stored()).toEqual({ ...best, tries: 3, most_words: 3 });
     expect(missed()).toBeNull();
     expect(document.body.textContent).not.toContain('sakila');
 

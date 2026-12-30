@@ -941,6 +941,31 @@ details[open] > .collapsible-content {
   }
 }
 
+/* The link to the other game has a thin border whose colors go around it once a minute */
+.game-link {
+  position: relative;
+}
+.game-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(#d92d20, #f97316, #fbbf24, #f97316, #d92d20);
+  mask: radial-gradient(closest-side, transparent calc(100% - 1px), #000 calc(100% - 0.6px));
+  pointer-events: none;
+  animation: game-link-turn 60s linear infinite;
+}
+@keyframes game-link-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-link::before {
+    animation: none;
+  }
+}
+
 /* The last seconds of Pikakenno. A filter follows the outline of the letters. */
 @keyframes last-seconds-glow {
   0%,

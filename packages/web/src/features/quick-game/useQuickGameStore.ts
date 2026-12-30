@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import {
   buildQuickShareText,
   computeQuickStats,
+  countQuickPangrams,
   evaluateQuickAchievements,
   getHelsinkiDateString,
   isPangram,
@@ -284,6 +285,9 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
           played_on: getHelsinkiDateString(),
           finished_at: null,
           revealed_at: null,
+          most_words: 0,
+          most_pangrams: 0,
+          longest_ms: 0,
         }),
         tries: (day?.tries ?? 0) + 1,
       });
@@ -334,6 +338,9 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
         finished_at: now,
         // Nothing is left to reveal
         revealed_at: found.length === game.words.length ? now : null,
+        most_words: found.length,
+        most_pangrams: countQuickPangrams(found),
+        longest_ms: Math.round(elapsedMs),
       });
     },
 

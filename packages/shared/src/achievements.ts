@@ -289,18 +289,18 @@ export function evaluateAchievements(
     : [...progress, evaluateAchievement(EXTRA_WORDS_ACHIEVEMENT, extraWords)];
 }
 
-/** The same for Pikakenno, from the numbers of its best runs. */
+/** The same for Pikakenno. A better run of a day never takes back what an earlier one earned. */
 export function evaluateQuickAchievements(
   stats: QuickStats,
   extraWords?: number,
 ): PlayerAchievementProgress[] {
   const values: Partial<Record<AchievementId, number>> = {
     quick_streak: stats.bestStreak,
-    quick_words: stats.words,
-    quick_pangrams: stats.pangrams,
+    quick_words: stats.most.words,
+    quick_pangrams: stats.most.pangrams,
     quick_full: stats.fullGames,
     quick_tries: stats.tries,
-    quick_time: Math.floor(stats.longestMs / 1000),
+    quick_time: Math.floor(stats.most.ms / 1000),
   };
   const progress = QUICK_ACHIEVEMENT_DEFINITIONS.map((def) =>
     evaluateAchievement(def, values[def.id] ?? 0),

@@ -58,6 +58,11 @@ export async function getMainLettersByDate(
   };
 }
 
+async function getReplacedLetters(db: Kysely<Database>): Promise<Set<string>> {
+  const rows = await db.selectFrom('quick_games_replaced').select('letters').execute();
+  return new Set(rows.map((row) => row.letters));
+}
+
 /** Letters of the curated games, which a drawn game leaves for the calendar to use. */
 const baseLetters = BASE_QUICK_GAMES.map((game) => game.letters);
 
@@ -82,13 +87,23 @@ export async function fillQuickGameCalendar(
     const { blockedWords, extraWords } = await getWordlistsConfig(trx);
     const mainLetters = await getMainLettersByDate(trx);
     const usedLetters = new Set(rows.map((row) => row.letters));
+    const replacedLetters = await getReplacedLetters(trx);
     const added: Array<QuickGameLetters & { date: string }> = [];
     let complete = true;
     for (; date <= lastDate; date = addDaysToIsoDate(date, 1)) {
-      const rules = { blockedWords, extraWords, mainLetters: mainLetters(date), usedLetters };
+      const rules = {
+        blockedWords,
+        extraWords,
+        mainLetters: mainLetters(date),
+        usedLetters,
+        replacedLetters,
+      };
       const game =
         BASE_QUICK_GAMES.find(
-          (base) => !usedLetters.has(base.letters) && isSuitable(base, rules),
+          (base) =>
+            !usedLetters.has(base.letters) &&
+            !replacedLetters.has(base.letters) &&
+            isSuitable(base, rules),
         ) ?? drawQuickGame({ ...rules, usedLetters: new Set([...usedLetters, ...baseLetters]) });
       if (!game) {
         complete = false;
@@ -214,13 +229,17 @@ export async function getQuickGameDatesWithLetters(
   return rows.map((row) => row.date);
 }
 
-/** Change a day that has not arrived. Returns false when there is no such day. */
+/**
+ * Change a day that has not arrived. The letters it had are not used again by themselves. Returns
+ * false when there is no such day.
+ */
 export async function updateQuickGame(
   db: Kysely<Database>,
   date: string,
   today: string,
   game: QuickGameLetters,
 ): Promise<boolean> {
+  const old = await readRow(db, date);
   const result = await db
     .updateTable('quick_games')
     .set({ ...game, updated_at: sql`datetime('now')` })
@@ -228,7 +247,15 @@ export async function updateQuickGame(
     .where('date', '>', today)
     .where('computed_data', 'is', null)
     .executeTakeFirst();
-  return result.numUpdatedRows > 0n;
+  if (!old || result.numUpdatedRows === 0n) return false;
+  if (old.letters !== game.letters) {
+    await db
+      .insertInto('quick_games_replaced')
+      .values({ letters: old.letters })
+      .onConflict((oc) => oc.doNothing())
+      .execute();
+  }
+  return true;
 }
 
 /**
@@ -277,13 +304,14 @@ export async function moveQuickGame(
   return true;
 }
 
-/** Draw a new game for a day, unlike the one it has and those of the other days. */
+/** Draw a new game for a day, unlike the one it has, those of the other days and the replaced ones. */
 export async function redrawQuickGame(
   db: Kysely<Database>,
   date: string,
 ): Promise<QuickGameLetters | null> {
-  const [rows, { blockedWords, extraWords }, mainLetters] = await Promise.all([
+  const [rows, replacedLetters, { blockedWords, extraWords }, mainLetters] = await Promise.all([
     db.selectFrom('quick_games').select('letters').execute(),
+    getReplacedLetters(db),
     getWordlistsConfig(db),
     getMainLettersByDate(db),
   ]);
@@ -291,6 +319,7 @@ export async function redrawQuickGame(
     blockedWords,
     extraWords,
     usedLetters: new Set([...rows.map((row) => row.letters), ...baseLetters]),
+    replacedLetters,
     mainLetters: mainLetters(date),
   });
 }

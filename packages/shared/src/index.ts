@@ -59,6 +59,7 @@ export {
   quickGameTotalMs,
   quickRankForScore,
   computeQuickStats,
+  countQuickPangrams,
   type QuickDay,
   type QuickStats,
 } from './quick-game.js';

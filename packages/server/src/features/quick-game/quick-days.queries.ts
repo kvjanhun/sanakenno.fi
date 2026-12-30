@@ -1,4 +1,5 @@
 import {
+  countQuickPangrams,
   mergeQuickDays,
   quickGameTotalMs,
   recalcScore,
@@ -60,20 +61,31 @@ function sanitizeQuickDay(day: QuickDay, facts: QuickGameFacts, nowMs: number): 
   const finishedAt = day.finished_at === null ? null : Math.min(day.finished_at, nowMs);
   const found =
     finishedAt === null ? [] : [...new Set(day.found)].filter((word) => facts.words.has(word));
+  const elapsedMs =
+    finishedAt === null ? 0 : Math.min(day.elapsed_ms, quickGameTotalMs(found, facts.letters));
+  const allWords = finishedAt === null ? [] : [...facts.words];
+  /** What the day's runs may have had: at least what the best one has, and at most the whole game. */
+  const most = (claimed: number, best: number, limit: number) =>
+    Math.max(best, Math.min(claimed, limit));
   return {
     ...day,
     found,
     score: recalcScore(found, facts.letters),
     max_score: facts.maxScore,
     word_count: facts.words.size,
-    elapsed_ms:
-      finishedAt === null ? 0 : Math.min(day.elapsed_ms, quickGameTotalMs(found, facts.letters)),
+    elapsed_ms: elapsedMs,
     // A game can't be played before its day
     played_on: day.played_on < day.date ? day.date : day.played_on,
     finished_at: finishedAt,
     // Needs a finished run, but another device may have ended the best one after the reveal
     revealed_at:
       finishedAt === null || day.revealed_at === null ? null : Math.min(day.revealed_at, nowMs),
+    most_words: most(day.most_words, found.length, allWords.length),
+    most_pangrams: most(day.most_pangrams, countQuickPangrams(found), countQuickPangrams(allWords)),
+    longest_ms:
+      finishedAt === null
+        ? 0
+        : most(day.longest_ms, elapsedMs, quickGameTotalMs(allWords, facts.letters)),
   };
 }
 
@@ -89,6 +101,9 @@ type QuickDayRow = Pick<
   | 'finished_at'
   | 'tries'
   | 'revealed_at'
+  | 'most_words'
+  | 'most_pangrams'
+  | 'longest_ms'
 >;
 
 const toQuickDay = (row: QuickDayRow, first: string | null): QuickDay => ({
@@ -103,6 +118,9 @@ const toQuickDay = (row: QuickDayRow, first: string | null): QuickDay => ({
   finished_at: row.finished_at === null ? null : Number(row.finished_at),
   tries: Number(row.tries),
   revealed_at: row.revealed_at === null ? null : Number(row.revealed_at),
+  most_words: Number(row.most_words),
+  most_pangrams: Number(row.most_pangrams),
+  longest_ms: Number(row.longest_ms),
 });
 
 /** All the played days of a player. */
@@ -157,6 +175,9 @@ export async function mergePlayerQuickDays(
           finished_at: day.finished_at,
           tries: day.tries,
           revealed_at: day.revealed_at,
+          most_words: day.most_words,
+          most_pangrams: day.most_pangrams,
+          longest_ms: day.longest_ms,
         })),
       )
       .onConflict((oc) =>
@@ -170,6 +191,9 @@ export async function mergePlayerQuickDays(
           finished_at: eb.ref('excluded.finished_at'),
           tries: eb.ref('excluded.tries'),
           revealed_at: eb.ref('excluded.revealed_at'),
+          most_words: eb.ref('excluded.most_words'),
+          most_pangrams: eb.ref('excluded.most_pangrams'),
+          longest_ms: eb.ref('excluded.longest_ms'),
           updated_at: sql<string>`datetime('now')`,
         })),
       )

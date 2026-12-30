@@ -179,6 +179,12 @@ export interface QuickGamesTable {
   updated_at: Generated<string>;
 }
 
+/** Letter sets that the admin has replaced with another game. The calendar never takes them again. */
+export interface QuickGamesReplacedTable {
+  letters: string;
+  created_at: Generated<string>;
+}
+
 export interface PlayerQuickDaysTable {
   player_id: number;
   date: string;
@@ -191,6 +197,9 @@ export interface PlayerQuickDaysTable {
   finished_at: number | null;
   tries: number;
   revealed_at: number | null;
+  most_words: number;
+  most_pangrams: number;
+  longest_ms: number;
   updated_at: Generated<string>;
 }
 
@@ -213,6 +222,7 @@ export interface Database {
   player_transfer_tickets: PlayerTransferTicketsTable;
   player_puzzle_states: PlayerPuzzleStatesTable;
   quick_games: QuickGamesTable;
+  quick_games_replaced: QuickGamesReplacedTable;
   player_quick_days: PlayerQuickDaysTable;
   player_extra_words: PlayerExtraWordsTable;
   schema_migrations: SchemaMigrationsTable;

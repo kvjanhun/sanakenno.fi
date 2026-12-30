@@ -20,6 +20,9 @@ describe('mergeQuickDays', () => {
     finished_at: null,
     tries: 1,
     revealed_at: null,
+    most_words: 0,
+    most_pangrams: 0,
+    longest_ms: 0,
     ...over,
   });
   const both = (a: Partial<QuickDay>, b: Partial<QuickDay>) => {
@@ -73,6 +76,43 @@ describe('mergeQuickDays', () => {
   });
 });
 
+describe('Achievements of a day with several runs', () => {
+  const run = (score: number, found: string[], ms: number): QuickDay => ({
+    date: '2027-01-10',
+    number: 12,
+    found,
+    score,
+    max_score: 200,
+    word_count: 100,
+    elapsed_ms: ms,
+    played_on: '2027-01-10',
+    finished_at: score,
+    tries: 1,
+    revealed_at: null,
+    most_words: found.length,
+    most_pangrams: found.filter((word) => word === 'sakila').length,
+    longest_ms: ms,
+  });
+  const long = run(50, ['sakila', ...Array.from({ length: 49 }, () => 'aika')], 100_000);
+  const better = run(60, ['kalakala'], 65_000);
+
+  it('are not taken back by a better run with fewer words, pangrams or less time', () => {
+    const values = (day: QuickDay) =>
+      evaluateQuickAchievements(computeQuickStats([day])).map((a) => [a.id, a.currentValue]);
+    const merged = mergeQuickDays(long, better);
+    expect(merged).toMatchObject({ found: ['kalakala'], score: 60, elapsed_ms: 65_000 });
+    expect(mergeQuickDays(better, long)).toEqual(merged);
+    expect(values(merged)).toEqual(values(long));
+    expect(Object.fromEntries(values(merged))).toMatchObject({
+      quick_words: 50,
+      quick_pangrams: 1,
+      quick_time: 100,
+    });
+    // Statistics are still those of the best run
+    expect(computeQuickStats([merged])).toMatchObject({ words: 1, pangrams: 0, longestMs: 65_000 });
+  });
+});
+
 describe('computeQuickStats', () => {
   const day = (date: string, over: Partial<QuickDay> = {}): QuickDay => ({
     date,
@@ -86,6 +126,9 @@ describe('computeQuickStats', () => {
     finished_at: 1,
     tries: 1,
     revealed_at: null,
+    most_words: 0,
+    most_pangrams: 0,
+    longest_ms: 0,
     ...over,
   });
   it('counts finished tries, and the streak only from games of their own day', () => {
@@ -140,10 +183,8 @@ describe('evaluateQuickAchievements', () => {
     expect(
       tiers({
         bestStreak: 7,
-        words: 250,
-        pangrams: 50,
         fullGames: 25,
-        longestMs: 240_000,
+        most: { words: 250, pangrams: 50, ms: 240_000 },
         tries: 150,
       }),
     ).toEqual({
@@ -155,8 +196,8 @@ describe('evaluateQuickAchievements', () => {
       quick_tries: 3,
     });
     // The clock has not reached a second before it is full
-    expect(tiers({ longestMs: 89_999 }).quick_time).toBe(0);
-    expect(tiers({ longestMs: 90_000 }).quick_time).toBe(1);
+    expect(tiers({ most: { words: 0, pangrams: 0, ms: 89_999 } }).quick_time).toBe(0);
+    expect(tiers({ most: { words: 0, pangrams: 0, ms: 90_000 } }).quick_time).toBe(1);
   });
 
   it('adds the extra words only when their number is given', () => {
@@ -167,8 +208,12 @@ describe('evaluateQuickAchievements', () => {
   });
 
   it('finds the achievements that reached a new tier', () => {
-    const before = evaluateQuickAchievements(stats({ words: 49, fullGames: 1 }));
-    const after = evaluateQuickAchievements(stats({ words: 260, fullGames: 2 }));
+    const before = evaluateQuickAchievements(
+      stats({ most: { words: 49, pangrams: 0, ms: 0 }, fullGames: 1 }),
+    );
+    const after = evaluateQuickAchievements(
+      stats({ most: { words: 260, pangrams: 0, ms: 0 }, fullGames: 2 }),
+    );
     expect(newlyReachedTiers(before, after).map((a) => [a.id, a.currentTier.name])).toEqual([
       ['quick_words', 'Hopea'],
     ]);

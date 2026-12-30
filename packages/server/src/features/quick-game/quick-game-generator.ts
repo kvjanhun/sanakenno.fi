@@ -23,6 +23,8 @@ export interface QuickGameRules {
   mainLetters: readonly string[];
   /** Letter sets that other days already have. */
   usedLetters: ReadonlySet<string>;
+  /** Letter sets that the admin has replaced, which never come back. */
+  replacedLetters: ReadonlySet<string>;
 }
 
 let sourceList: Set<string> | null = null;
@@ -69,7 +71,8 @@ export function drawQuickGame(rules: QuickGameRules): QuickGameLetters | null {
 
   for (let i = 0; i < MAX_TRIES * 2; i += 1) {
     const letters = pick(sets);
-    // A letter set may come back only when no unused one is found
+    if (rules.replacedLetters.has(letters)) continue;
+    // A letter set of another day may come back only when no unused one is found
     if (i < MAX_TRIES && rules.usedLetters.has(letters)) continue;
     const game = { letters, center: pick(letters.split(',')) };
     if (isSuitable(game, rules)) return game;

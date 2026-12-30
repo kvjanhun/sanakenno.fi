@@ -95,6 +95,9 @@ export const QuickDaySchema = z.object({
   played_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   finished_at: z.number().int().positive().nullable(),
   revealed_at: z.number().int().positive().nullable(),
+  most_words: z.number().int().nonnegative(),
+  most_pangrams: z.number().int().nonnegative(),
+  longest_ms: z.number().int().nonnegative(),
 });
 
 export const SyncPayloadSchema = z.object({

@@ -66,7 +66,7 @@ describe('Tip about Pikakenno (Spec 120)', () => {
   });
 
   it('is not for a player who has tried Pikakenno', () => {
-    const day = { date: '2027-01-08', found: [], tries: 1 };
+    const day = { date: '2027-01-08', found: [], tries: 1, most_words: 0 };
     window.localStorage.setItem('sanakenno_quick_2027-01-08', JSON.stringify(day));
     visit();
     expect(tip()).toBeNull();

@@ -6,7 +6,10 @@ import {
   setWordlist,
 } from '../../packages/server/src/features/puzzle/wordlist.js';
 import { BASE_QUICK_GAMES } from '../../packages/server/src/features/quick-game/quick-game-base.js';
-import { isSuitable } from '../../packages/server/src/features/quick-game/quick-game-generator.js';
+import {
+  drawQuickGame,
+  isSuitable,
+} from '../../packages/server/src/features/quick-game/quick-game-generator.js';
 import { getMainLettersByDate } from '../../packages/server/src/features/quick-game/quick-game.queries.js';
 import { createTestHarness, type TestHarness } from '../../packages/server/src/testing.js';
 import { signInAdmin } from './admin-session-helper.js';
@@ -162,6 +165,7 @@ describe('Daily Pikakenno calendar (Spec 107)', () => {
       extraWords: [],
       mainLetters: [],
       usedLetters: new Set<string>(),
+      replacedLetters: new Set<string>(),
     };
     expect(BASE_QUICK_GAMES).toHaveLength(60);
     expect(new Set(BASE_QUICK_GAMES.map((game) => game.letters)).size).toBe(60);
@@ -180,6 +184,41 @@ describe('Daily Pikakenno calendar (Spec 107)', () => {
       if (next < 0) expect(left.map((game) => game.letters)).not.toContain(letters);
       else expect({ letters, center: day.center }).toEqual(left.splice(next, 1)[0]);
     }
+  });
+
+  it('never uses the letters of a replaced game again', async () => {
+    const letters = async (days: number) =>
+      (await listDays(days)).map((game) => game.letters.join(','));
+    const [, redrawn, edited, recentred] = await letters(4);
+    expect((await admin('/2027-01-11/redraw', 'POST')).status).toBe(200);
+    const own = { letters: 'aikls', center: 'k', force: true };
+    expect((await admin('/2027-01-12', 'PUT', own)).status).toBe(200);
+    const center = recentred!.split(',')[0]!;
+    const same = { letters: recentred!, center, force: true };
+    expect((await admin('/2027-01-13', 'PUT', same)).status).toBe(200);
+
+    // The rest of the calendar is filled again, with every curated game free but those in use
+    await harness.db.deleteFrom('quick_games').where('date', '>', '2027-01-12').execute();
+    const all = await letters(60);
+    expect(all).not.toContain(redrawn);
+    expect(all).not.toContain(edited);
+    expect(all).toContain(recentred);
+  });
+
+  it('draws another day’s letters when nothing else is left, but never replaced ones', () => {
+    const words = ['sakila', 'kala', 'lasi', 'aika'];
+    for (let i = 4; i < 24; i += 1) words.push('sakila' + 'a'.repeat(i));
+    setWordlist(new Set(words));
+    const letters = 'a,i,k,l,s';
+    const rules = {
+      blockedWords: [],
+      extraWords: [],
+      mainLetters: [],
+      usedLetters: new Set([letters]),
+      replacedLetters: new Set<string>(),
+    };
+    expect(drawQuickGame(rules)?.letters).toBe(letters);
+    expect(drawQuickGame({ ...rules, replacedLetters: new Set([letters]) })).toBeNull();
   });
 
   it('skips a curated game that blocked words have made too small', async () => {
