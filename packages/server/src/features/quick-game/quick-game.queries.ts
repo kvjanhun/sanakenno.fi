@@ -25,18 +25,12 @@ export interface QuickGameDay extends QuickGameLetters {
   data: Pick<PuzzleData, 'words' | 'max_score' | 'hint_data'>;
 }
 
-/** The first day of the calendar, or null while it is empty. */
-export async function getFirstQuickGameDate(db: Kysely<Database>): Promise<string | null> {
-  const row = await db
-    .selectFrom('quick_games')
-    .select((eb) => eb.fn.min('date').as('first'))
-    .executeTakeFirst();
-  return row?.first ?? null;
-}
+/** The day of game #0, so that 1 January 2027 is #1. */
+const DAY_ZERO = '2026-12-31';
 
-/** The number of a day's game, counted from the first day of the calendar. */
-export const dayNumber = (first: string, date: string): number =>
-  Math.round((parseIsoDateUtcMs(date) - parseIsoDateUtcMs(first)) / 86_400_000) + 1;
+/** The number of a day's game, whatever day the calendar was first filled on. */
+export const dayNumber = (date: string): number =>
+  Math.round((parseIsoDateUtcMs(date) - parseIsoDateUtcMs(DAY_ZERO)) / 86_400_000);
 
 /** Letters of the main game on any date. */
 export async function getMainLettersByDate(
@@ -135,8 +129,7 @@ export async function getReachedQuickGame(
     await fillQuickGameCalendar(db, today, addDaysToIsoDate(today, DAYS_AHEAD));
     row = await readRow(db, date);
   }
-  const first = await getFirstQuickGameDate(db);
-  if (!row || first === null) return null;
+  if (!row) return null;
 
   if (row.computed_data === null) {
     const { letters, center } = row;
@@ -159,7 +152,7 @@ export async function getReachedQuickGame(
   if (!data) return null;
   return {
     date,
-    number: dayNumber(first, date),
+    number: dayNumber(date),
     letters: row.letters,
     center: row.center,
     data,
@@ -172,9 +165,7 @@ export async function getReachedQuickGameByNumber(
   number: number,
   today: string,
 ): Promise<QuickGameDay | null> {
-  const first = await getFirstQuickGameDate(db);
-  if (first === null || number < 1) return null;
-  const date = addDaysToIsoDate(first, number - 1);
+  const date = addDaysToIsoDate(DAY_ZERO, number);
   return date > today ? null : getReachedQuickGame(db, date, today);
 }
 
@@ -192,7 +183,7 @@ export async function listQuickGames(
   const lastDate = end < nearest ? nearest : end > farthest ? farthest : end;
   await fillQuickGameCalendar(db, today, lastDate);
 
-  const [rows, first, { blockedWords, extraWords }] = await Promise.all([
+  const [rows, { blockedWords, extraWords }] = await Promise.all([
     db
       .selectFrom('quick_games')
       .selectAll()
@@ -200,12 +191,11 @@ export async function listQuickGames(
       .where('date', '<=', end)
       .orderBy('date', 'asc')
       .execute(),
-    getFirstQuickGameDate(db),
     getWordlistsConfig(db),
   ]);
   return rows.map((row) => ({
     date: row.date,
-    number: dayNumber(first ?? row.date, row.date),
+    number: dayNumber(row.date),
     letters: row.letters,
     center: row.center,
     data:

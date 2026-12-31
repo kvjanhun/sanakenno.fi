@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AdminQuickGame, DailyQuickGame } from '@sanakenno/shared';
+import { DailyQuickGameSchema, type AdminQuickGame, type DailyQuickGame } from '@sanakenno/shared';
 import {
   DEFAULT_SEED_WORDS,
   loadWordlist,
@@ -62,7 +62,7 @@ describe('Daily Pikakenno calendar (Spec 107)', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe('no-store');
     const game = (await res.json()) as DailyQuickGame;
-    expect(game).toMatchObject({ number: 1, date: '2027-01-10' });
+    expect(game).toMatchObject({ number: 10, date: '2027-01-10' });
     expect(game.words.length).toBeGreaterThanOrEqual(20);
     expect(game.max_score).toBeGreaterThan(game.words.length);
 
@@ -79,14 +79,28 @@ describe('Daily Pikakenno calendar (Spec 107)', () => {
     for (const game of games) expect(game).toEqual(games[0]);
     // 23:30 in UTC is already the next day in Helsinki
     vi.setSystemTime(new Date('2027-01-10T23:30:00Z'));
-    expect(await (await play()).json()).toMatchObject({ number: 2, date: '2027-01-11' });
+    expect(await (await play()).json()).toMatchObject({ number: 11, date: '2027-01-11' });
+  });
+
+  it('numbers the games from 31 December 2026, which is #0', async () => {
+    at('2026-12-31');
+    const zero = (await (await play()).json()) as DailyQuickGame;
+    expect(DailyQuickGameSchema.parse(zero)).toMatchObject({ number: 0, date: '2026-12-31' });
+    vi.setSystemTime(new Date('2026-12-31T21:59:59Z'));
+    expect(await (await play()).json()).toEqual(zero);
+    // Midnight in Helsinki
+    vi.setSystemTime(new Date('2026-12-31T22:00:00Z'));
+    const one = (await (await play()).json()) as DailyQuickGame;
+    expect(one).toMatchObject({ number: 1, date: '2027-01-01' });
+    expect(one.letters).not.toEqual(zero.letters);
+    expect((await listDays(3, '2026-12-31')).map((game) => game.number)).toEqual([0, 1, 2]);
   });
 
   it('fills a long gap with one game for every day', async () => {
     await play();
     at('2027-04-01');
     const today = (await (await play()).json()) as DailyQuickGame;
-    expect(today.number).toBe(82);
+    expect(today.number).toBe(91);
     expect((await play('2027-02-25')).status).toBe(200);
 
     const rows = await harness.db.selectFrom('quick_games').select('date').execute();

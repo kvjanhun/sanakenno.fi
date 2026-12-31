@@ -433,7 +433,7 @@ describe('Pikakenno (Spec 108)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Arkisto' }));
     const archive = within(await screen.findByRole('dialog'));
-    expect(archive.getByText('Pelattu 1 / 12')).toBeInTheDocument();
+    expect(archive.getByText('Pelattu 1 / 13')).toBeInTheDocument();
     fireEvent.click(archive.getByTestId('archive-entry-11'));
     expect(archive.getByTestId('quick-archive-result')).toHaveTextContent(
       '14 p. · 2/4 sanaa · 1:20 · 2 yritystä',

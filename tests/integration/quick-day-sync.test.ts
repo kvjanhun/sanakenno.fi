@@ -195,7 +195,7 @@ describe('Days of Pikakenno (Specs 109 and 115)', () => {
     expect(((await res.json()) as { days: AdminQuickStatsDay[] }).days).toEqual([
       {
         date: game.date,
-        number: 1,
+        number: 10,
         started: 3,
         finished: 2,
         full: 1,

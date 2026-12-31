@@ -130,6 +130,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 123 | [The Game That the Installed App Opens](archive/123-installed-app-start-game.md) | `shipped` | Open the game that the app was installed from, with a choice in the settings. |
 | 124 | [Keys in Pikakenno's Comb](archive/124-keys-in-the-comb.md) | `shipped` | Try delete and accept in the two empty places of the comb, with shuffle beside them. |
 | 125 | [Pikakenno: Three Tries a Day](archive/125-three-tries.md) | `shipped` | Limit the day to three tries and hide the words until it has ended. |
+| 126 | [Pikakenno: Numbers From Zero](archive/126-pikakenno-numbers.md) | `shipped` | Number the games from 31 December 2026 as #0, so that 1 January 2027 is #1. |
 
 ## Future Ideas
 
