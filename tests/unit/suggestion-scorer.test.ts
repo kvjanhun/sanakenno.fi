@@ -212,34 +212,39 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
       expect(siblingRejectionPenalty('aekmnos', rejected)).toBe(0);
     });
 
-    it('penalizes over-represented rare letters (ö/d) and rewards under-represented common letters (a/s/k)', () => {
-      // Empty rotation returns 0
-      const emptyStats = buildGlobalLetterBalanceStats([]);
-      expect(globalLetterBalancePenalty(['a', 'e', 'i', 'k', 'l', 'n', 's'], 'a', emptyStats)).toBe(
-        0,
-      );
+    it('compares letters in the rotation with letters that are available to suggest', () => {
+      const common = { letters: 'a,e,i,k,l,n,s', center: 'a' };
+      const rare = { letters: 'd,ö,y,g,b,j,f', center: 'ö' };
+      const penalty = (
+        game: typeof common,
+        rotation: Array<typeof common>,
+        available: Array<typeof common>,
+      ) =>
+        globalLetterBalancePenalty(
+          game.letters.split(','),
+          game.center,
+          buildGlobalLetterBalanceStats(rotation),
+          buildGlobalLetterBalanceStats(available),
+        );
+      const mix = (commonCount: number, rareCount: number) => [
+        ...Array.from({ length: commonCount }, () => common),
+        ...Array.from({ length: rareCount }, () => rare),
+      ];
+      const available = mix(9, 1);
 
-      // Build skewed rotation dominated by ö and d, lacking a, k, s
-      const skewed = Array.from({ length: 20 }, () => ({
-        letters: 'd,ö,y,g,b,j,f',
-        center: 'ö',
-      }));
-      const stats = buildGlobalLetterBalanceStats(skewed);
-
-      const rarePenalty = globalLetterBalancePenalty(
-        ['d', 'ö', 'y', 'g', 'b', 'j', 'f'],
-        'ö',
-        stats,
-      );
-      const commonPenalty = globalLetterBalancePenalty(
-        ['a', 'e', 'i', 'k', 'l', 'n', 's'],
-        'a',
-        stats,
-      );
-
-      expect(rarePenalty).toBe(30); // capped at +30
-      expect(commonPenalty).toBeLessThan(0); // boost for under-represented letters
-      expect(commonPenalty).toBeGreaterThanOrEqual(-15); // bounded at -15
+      expect(penalty(common, [], available)).toBe(0);
+      // Rare letters are fine while the rotation has them as often as the candidates do
+      expect(penalty(rare, mix(18, 2), available)).toBe(0);
+      expect(penalty(common, mix(18, 2), available)).toBe(0);
+      // Mild over-representation is penalized below the cap, heavy up to it
+      const mild = penalty(rare, mix(168, 32), available);
+      expect(mild).toBeGreaterThan(0);
+      expect(mild).toBeLessThan(30);
+      expect(penalty(rare, mix(5, 15), available)).toBe(30);
+      // Under-represented letters get a bounded boost
+      const commonPenalty = penalty(common, mix(5, 15), available);
+      expect(commonPenalty).toBeLessThan(0);
+      expect(commonPenalty).toBeGreaterThanOrEqual(-15);
 
       // candidateReasons includes balance reason when penalty < 0
       const regularBand = WORD_COUNT_BANDS.find((b) => b.id === 'regular')!;
@@ -264,7 +269,7 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
         1,
         commonPenalty,
       );
-      expect(reasons).toContain('tasapainottaa harvinaisten kirjainten jakaumaa');
+      expect(reasons).toContain('tasapainottaa kirjainten jakaumaa');
     });
   });
 });

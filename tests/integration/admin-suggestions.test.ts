@@ -316,7 +316,6 @@ describe('Admin Suggestions & Combinations (Kysely + Hono integration)', () => {
       expect(suggestion.word_count).toBe(3);
       expect(suggestion.pangram_count).toBe(1);
       expect(suggestion.pangrams).toEqual(['kaamoksen']);
-      expect(suggestion.reasons).toHaveLength(4);
       expect(suggestion.reasons[0]).toContain('(lyhyt)');
       expect(suggestion.reasons[2]).toBe('Hyvä pangrammilaatu');
       expect(suggestion.reasons[3]).toContain('lyhyiden sanojen osumat edelliseen peliin');

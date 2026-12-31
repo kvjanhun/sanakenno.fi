@@ -110,7 +110,7 @@ export async function suggestPuzzle(
     .reverse()
     .map(({ slot, letters, center }) => ({ slot, letters, center }));
   const recentStats = buildRecentPenaltyStats(recentRows);
-  const globalBalanceStats = buildGlobalLetterBalanceStats(activePuzzles);
+  const rotationBalanceStats = buildGlobalLetterBalanceStats(activePuzzles);
   const total = activePuzzles.length;
 
   const preferredTarget = preferredSuggestionTarget(total, declined.size);
@@ -142,18 +142,12 @@ export async function suggestPuzzle(
         continue;
       }
 
-      const balancePenalty = globalLetterBalancePenalty(
-        letters,
-        variation.center,
-        globalBalanceStats,
-      );
       const score =
         1000 -
         wordCountPenalty(variation.word_count, preferredBand) -
         pangramPenalty(variation.pangrams, preferredPangrams) -
         recentPenaltyFromStats(letters, variation.center, recentStats) -
-        siblingPenalty -
-        balancePenalty +
+        siblingPenalty +
         qualityScore(grade, bestRating);
 
       preliminary.push({
@@ -164,9 +158,20 @@ export async function suggestPuzzle(
         variations,
         grade,
         score,
-        balancePenalty,
       });
     }
+  }
+
+  // The expected share of a letter comes from the candidates, so it needs all of them first
+  const availableBalanceStats = buildGlobalLetterBalanceStats(preliminary);
+  for (const candidate of preliminary) {
+    candidate.balancePenalty = globalLetterBalancePenalty(
+      candidate.letters,
+      candidate.center,
+      rotationBalanceStats,
+      availableBalanceStats,
+    );
+    candidate.score -= candidate.balancePenalty;
   }
 
   const eligible = selectCandidatePool(preliminary, preferredBand, preferredPangrams)

@@ -163,42 +163,6 @@ export function siblingRejectionPenalty(
   return rejectedLetterKeys.has(lettersKey) ? SIBLING_CENTER_REJECTION_PENALTY : 0;
 }
 
-const FINNISH_LETTER_WEIGHTS: Readonly<Record<string, number>> = {
-  a: 11.6,
-  i: 10.7,
-  t: 9.8,
-  n: 8.8,
-  e: 8.2,
-  s: 7.9,
-  l: 5.8,
-  k: 5.3,
-  o: 5.3,
-  u: 5.0,
-  ä: 4.0,
-  m: 3.5,
-  v: 2.5,
-  r: 2.4,
-  j: 1.9,
-  h: 1.8,
-  y: 1.8,
-  p: 1.7,
-  d: 0.9,
-  ö: 0.5,
-  g: 0.3,
-  b: 0.1,
-  f: 0.1,
-  c: 0.05,
-  w: 0.05,
-  å: 0.05,
-};
-
-const TOTAL_LETTER_WEIGHT = Object.values(FINNISH_LETTER_WEIGHTS).reduce((a, b) => a + b, 0);
-
-function expectedLetterShare(letter: string): number {
-  const weight = FINNISH_LETTER_WEIGHTS[letter.toLowerCase()] ?? 0.5;
-  return weight / TOTAL_LETTER_WEIGHT;
-}
-
 export interface GlobalLetterBalanceStats {
   totalPuzzles: number;
   letterShares: ReadonlyMap<string, number>;
@@ -206,13 +170,13 @@ export interface GlobalLetterBalanceStats {
 }
 
 export function buildGlobalLetterBalanceStats(
-  activePuzzles: Array<{ letters: string; center: string }>,
+  games: Array<{ letters: string | string[]; center: string }>,
 ): GlobalLetterBalanceStats {
-  const totalPuzzles = activePuzzles.length;
+  const totalPuzzles = games.length;
   const letterCounts = new Map<string, number>();
   const centerCounts = new Map<string, number>();
 
-  for (const row of activePuzzles) {
+  for (const row of games) {
     const center = row.center.trim().toLowerCase();
     if (center) {
       centerCounts.set(center, (centerCounts.get(center) ?? 0) + 1);
@@ -240,23 +204,33 @@ export function buildGlobalLetterBalanceStats(
   return { totalPuzzles, letterShares, centerShares };
 }
 
+/** How common a letter is in the rotation compared with the games that can be suggested. */
+function shareRatio(
+  letter: string,
+  rotation: ReadonlyMap<string, number>,
+  available: ReadonlyMap<string, number>,
+): number {
+  const expected = available.get(letter) ?? 0;
+  return expected > 0 ? (rotation.get(letter) ?? 0) / expected : 1;
+}
+
 /**
- * Bounded additive penalty balancing global rotation letter & center frequency.
+ * Bounded additive penalty balancing letter & center frequency in the rotation against
+ * their frequency among the games that can be suggested (`available`).
  * Positive values penalize over-represented letters (up to +30); negative values
  * gently reward under-represented letters (down to -15, i.e. +15 score boost).
  */
 export function globalLetterBalancePenalty(
   letters: string[],
   center: string,
-  stats: GlobalLetterBalanceStats,
+  rotation: GlobalLetterBalanceStats,
+  available: GlobalLetterBalanceStats,
 ): number {
-  if (stats.totalPuzzles === 0) return 0;
+  if (rotation.totalPuzzles === 0) return 0;
 
   let raw = 0;
   for (const letter of new Set(letters.map((l) => l.toLowerCase()))) {
-    const expected = expectedLetterShare(letter);
-    const actual = stats.letterShares.get(letter) ?? 0;
-    const ratio = actual / expected;
+    const ratio = shareRatio(letter, rotation.letterShares, available.letterShares);
     if (ratio > 1.4) {
       raw += (ratio - 1.4) * 15;
     } else if (ratio < 0.75) {
@@ -264,10 +238,7 @@ export function globalLetterBalancePenalty(
     }
   }
 
-  const centerKey = center.toLowerCase();
-  const cExpected = expectedLetterShare(centerKey);
-  const cActual = stats.centerShares.get(centerKey) ?? 0;
-  const cRatio = cActual / cExpected;
+  const cRatio = shareRatio(center.toLowerCase(), rotation.centerShares, available.centerShares);
   if (cRatio > 1.4) {
     raw += (cRatio - 1.4) * 12;
   } else if (cRatio < 0.75) {
@@ -329,7 +300,7 @@ export function candidateReasons(
     `lyhyiden sanojen osumat edelliseen peliin ${candidate.overlaps.previous.shared_short_words}`,
   );
   if (balancePenalty < 0) {
-    reasons.push('tasapainottaa harvinaisten kirjainten jakaumaa');
+    reasons.push('tasapainottaa kirjainten jakaumaa');
   }
   return reasons;
 }
