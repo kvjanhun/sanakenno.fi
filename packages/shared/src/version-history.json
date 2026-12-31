@@ -1,5 +1,13 @@
 [
   {
+    "version": "2027.1.1",
+    "date": "2027-01-01",
+    "changes": [
+      "Vaakatila puhelimelle asennetussa sovelluksessa",
+      "Säännöt lyhyesti uusille pelaajille"
+    ]
+  },
+  {
     "version": "2026.12.11",
     "date": "2026-12-31",
     "heading": "Uusi pelimuoto: Pikakenno!",
