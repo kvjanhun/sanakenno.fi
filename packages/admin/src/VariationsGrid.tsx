@@ -3,12 +3,15 @@ import type { VariationData } from '@sanakenno/shared';
 interface VariationsGridProps {
   variations: VariationData[];
   activeCenter: string;
+  /** Marks the center that the suggestion tool picked. */
+  suggestedCenter?: string;
   onSelect: (center: string) => void;
 }
 
 export function VariationsGrid({
   variations,
   activeCenter,
+  suggestedCenter,
   onSelect,
 }: VariationsGridProps): React.JSX.Element | null {
   if (variations.length === 0) return null;
@@ -63,6 +66,9 @@ export function VariationsGrid({
               <div className="text-[9px] sm:text-[10px] font-medium opacity-75 leading-tight">
                 {v.pangram_count} pg
               </div>
+              {v.center === suggestedCenter && (
+                <div className="text-[9px] sm:text-[10px] font-bold leading-tight">ehdotus</div>
+              )}
             </div>
           </button>
         );

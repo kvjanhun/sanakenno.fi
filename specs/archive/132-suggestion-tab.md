@@ -1,6 +1,6 @@
 # Spec 132: Game Suggestions in Their Own Tab
 
-Status: draft
+Status: shipped
 Branch: spec/132-suggestion-view
 Execution: isolated
 
@@ -35,12 +35,12 @@ Let the admin choose the center letter of a suggested game before adding it, and
 
 ### New / Updated Tests
 
-- [ ] **UI (`tests/unit/admin-suggestions-v2.test.tsx`):** choosing another center shows its words and saves the game with that center; a failed save keeps the suggestion; "Lisää silti" saves with force.
-- [ ] **UI:** "Ohita" and "Edellinen" keep the selected center and send the right declined keys; "Hylkää" and "Kumoa" store and delete the rejection and restore the suggestion.
-- [ ] **UI:** the suggestion survives a change of tab, and "Avaa editorissa" opens the added game.
-- [ ] **UI (`tests/unit/admin-editor-flow.test.tsx`, `admin-puzzle-editor.test.tsx`, `admin-components.test.tsx`):** the editor's preview tests use the manual form in place of the suggestion.
+- [x] **UI (`tests/unit/admin-suggestions-v2.test.tsx`):** choosing another center shows its words and saves the game with that center; a failed save keeps the suggestion; "Lisää silti" saves with force.
+- [x] **UI:** "Ohita" and "Edellinen" keep the selected center and send the right declined keys; "Hylkää" and "Kumoa" store and delete the rejection and restore the suggestion.
+- [x] **UI:** the suggestion survives a change of tab, and "Avaa editorissa" opens the added game.
+- [x] **UI (`tests/unit/admin-editor-flow.test.tsx`, `admin-puzzle-editor.test.tsx`, `admin-components.test.tsx`):** the editor's preview tests use the manual form in place of the suggestion.
 
 ### Visual & Mechanical Gate
 
-- [ ] **Visual Inspection:** the tab at 390px and 1280px, in light and dark
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Visual Inspection:** the tab at 390px and 1280px, in light and dark
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

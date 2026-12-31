@@ -16,15 +16,24 @@ import { QuickStats } from './QuickStats.js';
 import { PuzzleEditor } from './PuzzleEditor.js';
 import { Schedule } from './Schedule.js';
 import { Stats } from './Stats.js';
+import { SuggestionPanel } from './SuggestionPanel.js';
 import { SuggestionRejections } from './SuggestionRejections.js';
 import { useAdminStore } from './useAdminStore.js';
 import { WordData } from './WordData.js';
 
 type Tab =
-  'editor' | 'schedule' | 'blocked' | 'combinations' | 'rejected' | 'analytics' | 'worddata';
+  | 'editor'
+  | 'suggestions'
+  | 'schedule'
+  | 'blocked'
+  | 'combinations'
+  | 'rejected'
+  | 'analytics'
+  | 'worddata';
 
 const ADMIN_TABS = [
   { id: 'editor', label: 'Puzzlet' },
+  { id: 'suggestions', label: 'Ehdotukset' },
   { id: 'schedule', label: 'Aikataulu' },
   { id: 'blocked', label: 'Estetyt sanat' },
   { id: 'combinations', label: 'Yhdistelmät' },
@@ -103,7 +112,7 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
     }
   }, [tab, game]);
 
-  // Only "Avaa" in the schedule passes a slot; every other tab change drops it.
+  // Opening a game from the schedule or a suggestion passes a slot; every other tab change drops it.
   const changeTab = (next: Tab, slot: number | null = null) => {
     setEditorSlot(slot);
     setTab(next);
@@ -274,10 +283,10 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
                 Kierto päättyy {daysRemaining} pv kuluttua
                 {wrapDateStr ? ` (${wrapDateStr})` : ''}. Lisää uusia pelejä ajoissa.
               </span>
-              {tab !== 'editor' && (
+              {tab !== 'suggestions' && (
                 <button
                   type="button"
-                  onClick={() => changeTab('editor')}
+                  onClick={() => changeTab('suggestions')}
                   className={adminButtonClass('sm')}
                   style={adminButtonStyle('primary')}
                 >
@@ -293,6 +302,9 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
             prefillLetters={prefillLetters}
             onPrefillConsumed={() => setPrefillLetters(null)}
           />
+        )}
+        {tab === 'suggestions' && (
+          <SuggestionPanel csrfToken={csrfToken} onOpenSlot={(slot) => changeTab('editor', slot)} />
         )}
         {tab === 'schedule' &&
           (isQuickGame ? (

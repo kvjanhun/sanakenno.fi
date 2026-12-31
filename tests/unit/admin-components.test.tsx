@@ -9,7 +9,6 @@ import {
   ManualPuzzleForm,
   Schedule,
   Stats,
-  SuggestionPanel,
   SuggestionRejections,
   useAdminStore,
   WordFinds,
@@ -19,8 +18,6 @@ const mockAdminGetBlocked = vi.fn();
 const mockAdminBlockWord = vi.fn();
 const mockAdminUnblockWord = vi.fn();
 const mockAdminGetSchedule = vi.fn();
-const mockAdminGetSuggestion = vi.fn();
-const mockAdminRejectSuggestion = vi.fn();
 const mockAdminGetSuggestionRejections = vi.fn();
 const mockAdminDeleteSuggestionRejection = vi.fn();
 const mockAdminGetAchievements = vi.fn();
@@ -33,8 +30,6 @@ vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
   adminBlockWord: (...args: unknown[]) => mockAdminBlockWord(...args),
   adminUnblockWord: (...args: unknown[]) => mockAdminUnblockWord(...args),
   adminGetSchedule: (...args: unknown[]) => mockAdminGetSchedule(...args),
-  adminGetSuggestion: (...args: unknown[]) => mockAdminGetSuggestion(...args),
-  adminRejectSuggestion: (...args: unknown[]) => mockAdminRejectSuggestion(...args),
   adminGetSuggestionRejections: (...args: unknown[]) => mockAdminGetSuggestionRejections(...args),
   adminDeleteSuggestionRejection: (...args: unknown[]) =>
     mockAdminDeleteSuggestionRejection(...args),
@@ -222,115 +217,6 @@ describe('Admin UI Components', () => {
       const createBtn = screen.getByRole('button', { name: /Tallenna peli/i });
       fireEvent.click(createBtn);
       expect(onCreate).toHaveBeenCalled();
-    });
-  });
-
-  describe('SuggestionPanel', () => {
-    const firstSuggestion = {
-      letters: ['a', 'e', 'k', 'm', 'n', 'o', 's'],
-      letters_key: 'aekmnos',
-      center: 'a',
-      word_count: 30,
-      pangram_count: 1,
-      max_score: 110,
-      quality_grade: 'good',
-      quality_label: 'Hyvä pangrammilaatu',
-      score: 900,
-      overlaps: {
-        previous: { slot: 1, shared_letters: 2, shared_short_words: 1 },
-      },
-      variations: [],
-      reasons: ['sanamäärä tuo vaihtelua (tavallinen)'],
-      pangrams: ['kaamoksen'],
-    };
-
-    const secondSuggestion = {
-      ...firstSuggestion,
-      letters: ['e', 'i', 'l', 'm', 'o', 'r', 's'],
-      letters_key: 'eilmors',
-      center: 'e',
-      word_count: 45,
-      pangram_count: 2,
-      max_score: 160,
-      pangrams: ['reilomies', 'mielisero'],
-    };
-
-    it('renders pangrams directly, advances declined list on "Ehdota toista", and supports adding/previewing', async () => {
-      mockAdminGetSuggestion
-        .mockResolvedValueOnce(firstSuggestion)
-        .mockResolvedValueOnce(secondSuggestion);
-
-      const onAddSuggestion = vi.fn().mockResolvedValue(undefined);
-      const onPreviewSuggestion = vi.fn();
-      renderWithQuery(
-        <SuggestionPanel
-          csrfToken="test-csrf-token"
-          onAddSuggestion={onAddSuggestion}
-          onPreviewSuggestion={onPreviewSuggestion}
-        />,
-      );
-
-      fireEvent.click(screen.getByRole('button', { name: 'Ehdota peliä' }));
-
-      await waitFor(() => {
-        expect(screen.getByText('30')).toBeInTheDocument();
-        expect(screen.getByText('kaamoksen')).toBeInTheDocument();
-      });
-      expect(screen.queryByRole('button', { name: /Spoileri/i })).not.toBeInTheDocument();
-      expect(mockAdminGetSuggestion).toHaveBeenNthCalledWith(1, 'test-csrf-token', {
-        declined: [],
-      });
-
-      fireEvent.click(screen.getByRole('button', { name: 'Ehdota toista' }));
-
-      await waitFor(() => {
-        expect(screen.getByText('45')).toBeInTheDocument();
-        expect(screen.getByText('reilomies, mielisero')).toBeInTheDocument();
-      });
-      expect(mockAdminGetSuggestion).toHaveBeenNthCalledWith(2, 'test-csrf-token', {
-        declined: ['aekmnos:a'],
-      });
-
-      fireEvent.click(screen.getByRole('button', { name: 'Esikatsele ehdotus' }));
-      expect(onPreviewSuggestion).toHaveBeenCalledWith('e,i,l,m,o,r,s', 'e');
-
-      fireEvent.click(screen.getByRole('button', { name: 'Lisää peli' }));
-      await waitFor(() => {
-        expect(onAddSuggestion).toHaveBeenCalledWith('e,i,l,m,o,r,s', 'e');
-      });
-    });
-
-    it('rejects current suggestion permanently and loads the next suggestion', async () => {
-      mockAdminGetSuggestion
-        .mockResolvedValueOnce(firstSuggestion)
-        .mockResolvedValueOnce(secondSuggestion);
-      mockAdminRejectSuggestion.mockResolvedValueOnce({ id: 1 });
-
-      renderWithQuery(
-        <SuggestionPanel
-          csrfToken="test-csrf-token"
-          onAddSuggestion={vi.fn().mockResolvedValue(undefined)}
-        />,
-      );
-
-      fireEvent.click(screen.getByRole('button', { name: 'Ehdota peliä' }));
-      await waitFor(() => {
-        expect(screen.getByText('30')).toBeInTheDocument();
-      });
-
-      fireEvent.click(screen.getByRole('button', { name: 'Hylkää keskuskirjain' }));
-
-      await waitFor(() => {
-        expect(mockAdminRejectSuggestion).toHaveBeenCalledWith(
-          'test-csrf-token',
-          firstSuggestion.letters,
-          'a',
-        );
-        expect(screen.getByText('45')).toBeInTheDocument();
-      });
-      expect(mockAdminGetSuggestion).toHaveBeenNthCalledWith(2, 'test-csrf-token', {
-        declined: ['aekmnos:a'],
-      });
     });
   });
 

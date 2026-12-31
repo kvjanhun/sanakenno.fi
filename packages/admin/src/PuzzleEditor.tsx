@@ -3,7 +3,6 @@ import type { FormEvent } from 'react';
 import { AdminStatus, revealElement } from './AdminPrimitives.js';
 import { AdminWordListPanel } from './AdminWordListPanel.js';
 import { PuzzleSlotControls } from './PuzzleSlotControls.js';
-import { SuggestionPanel } from './SuggestionPanel.js';
 import { useFormReveal } from './useFormReveal.js';
 import { useAdminStore } from './useAdminStore.js';
 import {
@@ -294,17 +293,9 @@ export function PuzzleEditor({
       selectPuzzleTarget({ slot: res.slot });
     } catch (err: unknown) {
       const reqForce = (err as { requires_force?: boolean }).requires_force;
-      if (reqForce) {
-        setFormForceRequired(true);
-        if (payload.slot === undefined) {
-          setNewLetters(payload.letters);
-          setNewCenter(payload.center);
-          setNewSlot('');
-        }
-      }
+      if (reqForce) setFormForceRequired(true);
       setStatusMessage(err instanceof Error ? err.message : 'Tallennus epäonnistui');
       setStatusType('error');
-      throw err;
     }
   };
 
@@ -313,7 +304,7 @@ export function PuzzleEditor({
     await savePuzzlePayload(
       { letters: activeLetters, center: activeCenter, force: true },
       (res) => `Kopioitu uudeksi peliksi (peli #${res.display_number}, slotti ${res.slot})!`,
-    ).catch(() => undefined);
+    );
   };
 
   const handleSaveForm = async (overrideForce = false) => {
@@ -331,18 +322,7 @@ export function PuzzleEditor({
       }
       payload.slot = newSlot;
     }
-    await savePuzzlePayload(payload, () => 'Peli tallennettu onnistuneesti!').catch(
-      () => undefined,
-    );
-  };
-
-  const handleAddSuggestion = async (letters: string, center: string): Promise<void> => {
-    await savePuzzlePayload({ letters, center }, (res) => {
-      setNewLetters('');
-      setNewCenter('');
-      setNewSlot('');
-      return `Ehdotettu peli lisätty kiertoon (peli #${res.display_number}, slotti ${res.slot})!`;
-    });
+    await savePuzzlePayload(payload, () => 'Peli tallennettu onnistuneesti!');
   };
 
   const handleBlockWord = async (word: string) => {
@@ -369,7 +349,7 @@ export function PuzzleEditor({
   return (
     <div className="space-y-6 text-sm" style={{ color: 'var(--color-text-primary)' }}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-7">
           <PuzzleSlotControls
             currentSlot={currentSlot}
             currentDisplayNumber={currentDisplayNumber}
@@ -454,22 +434,6 @@ export function PuzzleEditor({
             }}
             onPreviewForm={handlePreviewForm}
             onCreateForm={(force) => void handleSaveForm(force)}
-          />
-
-          <SuggestionPanel
-            csrfToken={csrfToken}
-            onAddSuggestion={handleAddSuggestion}
-            onPreviewSuggestion={(sLetters, sCenter) => {
-              setNewLetters(sLetters);
-              setNewCenter(sCenter);
-              setNewSlot('');
-              setFormForceRequired(false);
-              setStatusMessage(null);
-              setPreviewTarget({
-                letters: sLetters,
-                center: sCenter,
-              });
-            }}
           />
         </div>
 

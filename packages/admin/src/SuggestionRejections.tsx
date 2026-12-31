@@ -21,6 +21,7 @@ import {
   adminButtonStyle,
   useIsDesktop,
 } from './AdminPrimitives.js';
+import { useSuggestionStore } from './useSuggestionStore.js';
 
 interface SuggestionRejectionsProps {
   csrfToken: string | null;
@@ -51,10 +52,10 @@ export function SuggestionRejections({ csrfToken }: SuggestionRejectionsProps): 
     mutationFn: async (id: number) => {
       setRestoringId(id);
       setMutationError(null);
-      await adminDeleteSuggestionRejection(csrfToken!, id);
-      return id;
+      return await adminDeleteSuggestionRejection(csrfToken!, id);
     },
-    onSuccess: async () => {
+    onSuccess: async ({ letters_key }) => {
+      useSuggestionStore.getState().forgetRejected(letters_key);
       await queryClient.invalidateQueries({ queryKey: ['admin', 'suggestion-rejections'] });
     },
     onError: (err: unknown) => {
