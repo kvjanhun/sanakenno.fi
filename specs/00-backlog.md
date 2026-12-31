@@ -134,6 +134,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 127 | [Pikakenno: Space for Notifications and Ending Early](archive/127-notification-space-and-ending-early.md) | `shipped` | Keep an empty space for banners in the game and its result, and let the player end a run before the time is up. |
 | 128 | [Horizontal Mode for Phones](archive/128-phone-landscape.md) | `shipped` | Give the installed app a two-column board on a phone on its side, and put the page back in its place after a turn. |
 | 129 | [Rules on the First Visit](archive/129-first-visit-rules.md) | `shipped` | Show new players the rules of each game once, in one picture, before the first game. |
+| 130 | [Pangram Ratings per Word and Better Game Suggestions](archive/130-suggestion-quality.md) | `shipped` | Grade suggested games from a rating per pangram and fix the target steps, the neighbor and the letter balance. |
 
 ## Future Ideas
 

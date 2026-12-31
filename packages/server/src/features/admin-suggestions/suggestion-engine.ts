@@ -1,9 +1,4 @@
-import type {
-  AdminCombinationVariation,
-  AdminSuggestionResponse,
-  PangramQualityGrade,
-  SuggestionQualityGrade,
-} from '@sanakenno/shared';
+import type { AdminCombinationVariation, AdminSuggestionResponse } from '@sanakenno/shared';
 import type { Kysely } from 'kysely';
 import type { Database } from '../../db/schema.js';
 import { getAcceptedCustomWords, getBlockedWords } from '../puzzle/custom-words.queries.js';
@@ -13,12 +8,12 @@ import {
   getCombinationCandidateRows,
   persistedSuggestionRejectionKeys,
 } from './admin-suggestions.queries.js';
+import { buildPangramQualityLookup, loadPangramRatings } from './pangram-quality.js';
 import {
   buildGlobalLetterBalanceStats,
   buildRecentPenaltyStats,
   candidateReasons,
   globalLetterBalancePenalty,
-  loadCuratedPangramQuality,
   neighborOverlap,
   normalizeLettersKey,
   pangramPenalty,
@@ -81,7 +76,6 @@ export async function suggestPuzzle(
   const minWords = options.minWords ?? DEFAULT_MIN_WORDS;
   const maxWords = options.maxWords ?? DEFAULT_MAX_WORDS;
 
-  const curatedQuality = loadCuratedPangramQuality();
   const [allPuzzles, blockedWords, extraWords, rows, persistedDeclined] = await Promise.all([
     getAllPuzzlesSummary(db),
     getBlockedWords(db),
@@ -116,13 +110,14 @@ export async function suggestPuzzle(
     .reverse()
     .map(({ slot, letters, center }) => ({ slot, letters, center }));
   const recentStats = buildRecentPenaltyStats(recentRows);
-  const globalBalanceStats = buildGlobalLetterBalanceStats(activePuzzles);
+  const rotationBalanceStats = buildGlobalLetterBalanceStats(activePuzzles);
   const total = activePuzzles.length;
 
   const preferredTarget = preferredSuggestionTarget(total, declined.size);
   const preferredBand = preferredWordCountBand(preferredTarget);
   const preferredPangrams = preferredTarget.pangrams;
 
+  const pangramQuality = buildPangramQualityLookup(loadPangramRatings(), blockedWords);
   const preliminary: PreliminaryCandidate[] = [];
 
   for (const row of rows) {
@@ -131,6 +126,7 @@ export async function suggestPuzzle(
 
     const letters = Array.from(lettersKey);
     const variations = parseVariations(row.variations);
+    const { grade, bestRating } = pangramQuality(lettersKey);
     const siblingPenalty = siblingRejectionPenalty(lettersKey, rejectedSiblingKeys);
 
     for (const variation of variations) {
@@ -146,23 +142,13 @@ export async function suggestPuzzle(
         continue;
       }
 
-      const qualityGrade = curatedQuality[key];
-      if (qualityGrade === 'reject') continue;
-
-      const grade: SuggestionQualityGrade = (qualityGrade as PangramQualityGrade) || 'unreviewed';
-      const balancePenalty = globalLetterBalancePenalty(
-        letters,
-        variation.center,
-        globalBalanceStats,
-      );
       const score =
         1000 -
         wordCountPenalty(variation.word_count, preferredBand) -
         pangramPenalty(variation.pangrams, preferredPangrams) -
         recentPenaltyFromStats(letters, variation.center, recentStats) -
-        siblingPenalty -
-        balancePenalty +
-        qualityScore(grade);
+        siblingPenalty +
+        qualityScore(grade, bestRating);
 
       preliminary.push({
         letters,
@@ -172,9 +158,20 @@ export async function suggestPuzzle(
         variations,
         grade,
         score,
-        balancePenalty,
       });
     }
+  }
+
+  // The expected share of a letter comes from the candidates, so it needs all of them first
+  const availableBalanceStats = buildGlobalLetterBalanceStats(preliminary);
+  for (const candidate of preliminary) {
+    candidate.balancePenalty = globalLetterBalancePenalty(
+      candidate.letters,
+      candidate.center,
+      rotationBalanceStats,
+      availableBalanceStats,
+    );
+    candidate.score -= candidate.balancePenalty;
   }
 
   const eligible = selectCandidatePool(preliminary, preferredBand, preferredPangrams)
@@ -183,26 +180,18 @@ export async function suggestPuzzle(
 
   if (eligible.length === 0) return null;
 
+  // A suggestion goes to the end of the rotation, so the last game is its only neighbor
   const previousPuzzle = activePuzzles.length > 0 ? activePuzzles[activePuzzles.length - 1]! : null;
-  const nextPuzzle = activePuzzles.length > 0 ? activePuzzles[0]! : null;
   const previousSlot = previousPuzzle ? previousPuzzle.slot : null;
-  const nextSlot = nextPuzzle ? nextPuzzle.slot : null;
 
   const previousLetters = previousPuzzle
     ? Array.from(normalizeLettersKey(previousPuzzle.letters))
     : null;
-  const nextLetters = nextPuzzle ? Array.from(normalizeLettersKey(nextPuzzle.letters)) : null;
 
   const previousShortWords =
     previousPuzzle && previousLetters
       ? shortWordSet(previousLetters, previousPuzzle.center, blockedWords, extraWords)
       : null;
-  const nextShortWords =
-    previousSlot !== null && previousSlot === nextSlot
-      ? previousShortWords
-      : nextPuzzle && nextLetters
-        ? shortWordSet(nextLetters, nextPuzzle.center, blockedWords, extraWords)
-        : null;
 
   const scoredCandidates: Array<{
     suggestion: AdminSuggestionResponse;
@@ -224,19 +213,11 @@ export async function suggestPuzzle(
       previousShortWords,
       previousLetters,
     );
-    const next = neighborOverlap(
-      nextSlot,
-      candidate.letters,
-      candidateShorts,
-      nextShortWords,
-      nextLetters,
-    );
 
     const finalScore =
       candidate.score -
-      (previous.shared_short_words + next.shared_short_words) * 34 -
-      Math.max(0, previous.shared_letters - 3) * 14 -
-      Math.max(0, next.shared_letters - 3) * 14;
+      previous.shared_short_words * 34 -
+      Math.max(0, previous.shared_letters - 3) * 14;
 
     const balPenalty = candidate.balancePenalty ?? 0;
     const suggestion: AdminSuggestionResponse = {
@@ -251,7 +232,6 @@ export async function suggestPuzzle(
       score: Math.round(finalScore),
       overlaps: {
         previous,
-        next,
       },
       variations: candidate.variations,
       reasons: [],

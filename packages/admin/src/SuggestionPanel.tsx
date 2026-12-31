@@ -91,11 +91,12 @@ export function SuggestionPanel({
     setError(null);
     try {
       await onAddSuggestion(suggestion.letters.join(','), suggestion.center);
-      const nextDeclined = appendDeclined(suggestion, true);
+      // The added set is in rotation now, so the server leaves it out. Declining it too would
+      // move the suggestion target two steps for one game.
       setSuggestion(null);
       void queryClient.invalidateQueries({ queryKey: ['health'] });
       if (loadNext) {
-        await suggestMutation.mutateAsync(nextDeclined).catch(() => undefined);
+        await suggestMutation.mutateAsync(declined).catch(() => undefined);
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Pelin lisäys epäonnistui');

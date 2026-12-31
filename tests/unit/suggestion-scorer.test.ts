@@ -1,11 +1,10 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   buildGlobalLetterBalanceStats,
   buildRecentPenaltyStats,
   candidateReasons,
   globalLetterBalancePenalty,
   letterOverlap,
-  loadCuratedPangramQuality,
   neighborOverlap,
   normalizeLettersKey,
   pangramPenalty,
@@ -15,7 +14,6 @@ import {
   qualityScore,
   recentPenaltyFromStats,
   selectCandidatePool,
-  setSuggestionQualityForTesting,
   SIBLING_CENTER_REJECTION_PENALTY,
   siblingRejectionPenalty,
   suggestionKey,
@@ -26,10 +24,6 @@ import {
 } from '../../packages/server/src/features/admin-suggestions/suggestion-scorer.js';
 
 describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
-  afterEach(() => {
-    setSuggestionQualityForTesting(null);
-  });
-
   describe('Key normalization and formatting', () => {
     it('normalizes letters to sorted, trimmed unique strings', () => {
       expect(normalizeLettersKey('k,a,n,s,a,l,i')).toBe('aiklns');
@@ -57,7 +51,6 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
           score: 800,
           overlaps: {
             previous: { slot: 1, shared_letters: 2, shared_short_words: 1 },
-            next: { slot: 2, shared_letters: 1, shared_short_words: 0 },
           },
           variations: [],
           reasons: [],
@@ -115,6 +108,10 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
       expect(qualityScore('ok')).toBe(15);
       expect(qualityScore('risky')).toBe(-80);
       expect(qualityScore('unreviewed')).toBe(-10);
+      // Only good sets gain from a pangram that everyone knows
+      expect(qualityScore('good', 5)).toBeGreaterThan(qualityScore('good', 4));
+      expect(qualityScore('ok', 5)).toBe(qualityScore('ok'));
+      expect(qualityScore('risky', 5)).toBe(qualityScore('risky'));
     });
   });
 
@@ -160,17 +157,7 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
     });
   });
 
-  describe('Pangram quality grades and candidate pool selection', () => {
-    it('loads curated pangram quality overrides for testing', () => {
-      setSuggestionQualityForTesting({
-        'aeiklns:a': 'good',
-        'aeiklns:k': 'reject',
-      });
-      const grades = loadCuratedPangramQuality();
-      expect(grades['aeiklns:a']).toBe('good');
-      expect(grades['aeiklns:k']).toBe('reject');
-    });
-
+  describe('Candidate pool selection', () => {
     it('filters candidate pools preferring higher quality grades and target bands', () => {
       const regularBand = WORD_COUNT_BANDS.find((b) => b.id === 'regular')!;
 
@@ -225,34 +212,39 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
       expect(siblingRejectionPenalty('aekmnos', rejected)).toBe(0);
     });
 
-    it('penalizes over-represented rare letters (ö/d) and rewards under-represented common letters (a/s/k)', () => {
-      // Empty rotation returns 0
-      const emptyStats = buildGlobalLetterBalanceStats([]);
-      expect(globalLetterBalancePenalty(['a', 'e', 'i', 'k', 'l', 'n', 's'], 'a', emptyStats)).toBe(
-        0,
-      );
+    it('compares letters in the rotation with letters that are available to suggest', () => {
+      const common = { letters: 'a,e,i,k,l,n,s', center: 'a' };
+      const rare = { letters: 'd,ö,y,g,b,j,f', center: 'ö' };
+      const penalty = (
+        game: typeof common,
+        rotation: Array<typeof common>,
+        available: Array<typeof common>,
+      ) =>
+        globalLetterBalancePenalty(
+          game.letters.split(','),
+          game.center,
+          buildGlobalLetterBalanceStats(rotation),
+          buildGlobalLetterBalanceStats(available),
+        );
+      const mix = (commonCount: number, rareCount: number) => [
+        ...Array.from({ length: commonCount }, () => common),
+        ...Array.from({ length: rareCount }, () => rare),
+      ];
+      const available = mix(9, 1);
 
-      // Build skewed rotation dominated by ö and d, lacking a, k, s
-      const skewed = Array.from({ length: 20 }, () => ({
-        letters: 'd,ö,y,g,b,j,f',
-        center: 'ö',
-      }));
-      const stats = buildGlobalLetterBalanceStats(skewed);
-
-      const rarePenalty = globalLetterBalancePenalty(
-        ['d', 'ö', 'y', 'g', 'b', 'j', 'f'],
-        'ö',
-        stats,
-      );
-      const commonPenalty = globalLetterBalancePenalty(
-        ['a', 'e', 'i', 'k', 'l', 'n', 's'],
-        'a',
-        stats,
-      );
-
-      expect(rarePenalty).toBe(30); // capped at +30
-      expect(commonPenalty).toBeLessThan(0); // boost for under-represented letters
-      expect(commonPenalty).toBeGreaterThanOrEqual(-15); // bounded at -15
+      expect(penalty(common, [], available)).toBe(0);
+      // Rare letters are fine while the rotation has them as often as the candidates do
+      expect(penalty(rare, mix(18, 2), available)).toBe(0);
+      expect(penalty(common, mix(18, 2), available)).toBe(0);
+      // Mild over-representation is penalized below the cap, heavy up to it
+      const mild = penalty(rare, mix(168, 32), available);
+      expect(mild).toBeGreaterThan(0);
+      expect(mild).toBeLessThan(30);
+      expect(penalty(rare, mix(5, 15), available)).toBe(30);
+      // Under-represented letters get a bounded boost
+      const commonPenalty = penalty(common, mix(5, 15), available);
+      expect(commonPenalty).toBeLessThan(0);
+      expect(commonPenalty).toBeGreaterThanOrEqual(-15);
 
       // candidateReasons includes balance reason when penalty < 0
       const regularBand = WORD_COUNT_BANDS.find((b) => b.id === 'regular')!;
@@ -269,7 +261,6 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
           score: 800,
           overlaps: {
             previous: { slot: 1, shared_letters: 0, shared_short_words: 0 },
-            next: { slot: 2, shared_letters: 0, shared_short_words: 0 },
           },
           variations: [],
           reasons: [],
@@ -278,7 +269,7 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
         1,
         commonPenalty,
       );
-      expect(reasons).toContain('tasapainottaa harvinaisten kirjainten jakaumaa');
+      expect(reasons).toContain('tasapainottaa kirjainten jakaumaa');
     });
   });
 });
