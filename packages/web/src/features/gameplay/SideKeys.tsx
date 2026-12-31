@@ -11,7 +11,13 @@ import {
 } from './icons.js';
 import { COMB_LARGE_KEY_SIDE_PX, SIDE_KEY_SHAPES } from './key-geometry.js';
 import { ShareCopied } from './ShareCopied.js';
+import { usePhoneLandscape } from './usePhoneLandscape.js';
 import { usePreventTouch, usePressAction, type PressAction } from './usePressAction.js';
+
+const TINTS = {
+  delete: { icon: 'var(--color-on-message-error)', border: 'var(--color-time-red-fill)' },
+  accept: { icon: 'var(--color-on-message-ok)', border: 'var(--color-time-green-fill)' },
+} as const;
 
 interface SideKeyProps extends PressAction {
   label: string;
@@ -20,8 +26,10 @@ interface SideKeyProps extends PressAction {
   iconSize: number;
   /** Like a letter, like the center, or a tone apart from the letters. */
   look?: 'cell' | 'accent' | 'quiet';
-  /** The color of a wide border, only for a quiet key. */
-  border?: string | false;
+  /** A soft red or green in place of the look. */
+  tint?: keyof typeof TINTS;
+  /** A wide border in the color of the tint. */
+  border?: boolean;
   /** Drawn the other way round, for the left hand. */
   mirrored: boolean;
   style: CSSProperties;
@@ -34,6 +42,7 @@ export function SideKey({
   Icon,
   iconSize,
   look = 'cell',
+  tint,
   border = false,
   mirrored,
   style,
@@ -44,6 +53,8 @@ export function SideKey({
   const { width, height, path, iconX } = SIDE_KEY_SHAPES[shape];
   const accent = look === 'accent';
   const plainFill = look === 'cell' ? 'url(#hex-outer-grad)' : 'var(--color-bg-secondary)';
+  const tintGradient = `key-${tint}-grad`;
+  const iconColor = accent ? 'var(--color-on-key)' : 'var(--color-text-primary)';
   return (
     <button
       ref={ref}
@@ -56,13 +67,13 @@ export function SideKey({
       style={{
         width,
         height,
-        color: accent ? 'var(--color-on-key)' : 'var(--color-text-primary)',
+        color: tint ? TINTS[tint].icon : iconColor,
         outlineColor: 'var(--color-link)',
         touchAction: 'none',
         ...style,
       }}
     >
-      {/* The gradients are those of the honeycomb, which is always on the same page */}
+      {/* The other gradients are those of the honeycomb, which is always on the same page */}
       <svg
         aria-hidden="true"
         width={width}
@@ -70,24 +81,45 @@ export function SideKey({
         className="absolute inset-0 overflow-visible"
         style={{ transform: mirrored ? 'scaleX(-1)' : undefined }}
       >
+        {tint && (
+          <defs>
+            <linearGradient id={tintGradient} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" style={{ stopColor: `var(--color-key-${tint}-hi)` }} />
+              <stop offset="100%" style={{ stopColor: `var(--color-key-${tint}-lo)` }} />
+            </linearGradient>
+          </defs>
+        )}
         <path
           d={path}
           className="pointer-events-auto"
           style={{
             cursor: press.disabled ? 'default' : 'pointer',
-            fill: accent ? 'var(--color-key)' : plainFill,
-            stroke: accent ? 'var(--color-key)' : 'var(--color-hex-stroke)',
+            fill: tint ? `url(#${tintGradient})` : accent ? 'var(--color-key)' : plainFill,
+            stroke: tint
+              ? `var(--color-key-${tint}-lo)`
+              : accent
+                ? 'var(--color-key)'
+                : 'var(--color-hex-stroke)',
             strokeWidth: 'var(--border-width)',
           }}
         />
-        {look === 'quiet' && (
+        {tint && border && (
+          <path
+            d={path}
+            style={{
+              fill: 'none',
+              stroke: TINTS[tint].border,
+              strokeWidth: 2,
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+        {look === 'quiet' && !tint && (
           <path
             d={path}
             style={{
               fill: 'url(#hex-outer-grad)',
               fillOpacity: 0.55,
-              stroke: border || 'none',
-              strokeWidth: 3,
               pointerEvents: 'none',
             }}
           />
@@ -131,6 +163,7 @@ export function SideKeys({
   canRecall,
   children,
 }: SideKeysProps): React.JSX.Element {
+  const landscape = usePhoneLandscape();
   const mirrored = useDisplaySettingsStore((s) => s.leftHanded);
   const largeSide = mirrored ? 'left' : 'right';
   const smallSide = mirrored ? 'right' : 'left';
@@ -184,7 +217,7 @@ export function SideKeys({
             style={{ left: 0, top: 0 }}
             onAction={onShare}
           />
-          <ShareCopied show={shareCopied} align={smallSide} />
+          <ShareCopied show={shareCopied} align={smallSide} above={landscape} />
         </div>
       )}
       <SideKey

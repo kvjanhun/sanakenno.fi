@@ -4,6 +4,7 @@ import type { DailyQuickGame, QuickDay } from '@sanakenno/shared';
 import { App, queryClient } from '../../packages/web/src/App.js';
 import { useQuickGameStore } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
+import { skipWelcome } from '../skip-welcome.js';
 
 const GAME: DailyQuickGame = {
   number: 12,
@@ -47,6 +48,7 @@ describe('Achievements of Pikakenno (Spec 112)', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date('2027-01-10T10:00:00Z'));
     window.localStorage.clear();
+    skipWelcome();
     window.history.replaceState(null, '', '/pikakenno');
     render(<App />);
   });

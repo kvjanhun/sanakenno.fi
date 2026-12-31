@@ -7,6 +7,7 @@ import { puzzleStateKey } from '../../packages/web/src/features/gameplay/storage
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { GameplayView } from '../../packages/web/src/features/gameplay/GameplayView.js';
+import { skipWelcome } from '../skip-welcome.js';
 
 const mockPostAchievement = vi.fn();
 const mockPostFailedGuess = vi.fn();
@@ -63,6 +64,7 @@ describe('Integrated Gameplay Flow (in-process)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     window.localStorage.clear();
+    skipWelcome();
 
     // Reset stores
     useGameStore.setState({

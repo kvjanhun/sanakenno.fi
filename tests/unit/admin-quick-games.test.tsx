@@ -146,7 +146,7 @@ describe('Pikakenno calendar in the admin', () => {
     fireEvent.change(within(tomorrow).getByLabelText('Viisi kirjainta'), {
       target: { value: 'aehkt' },
     });
-    fireEvent.click(await within(tomorrow).findByRole('button', { name: 'H · 12 sanaa' }));
+    fireEvent.click(await within(tomorrow).findByRole('button', { name: 'H 12 sanaa' }));
     fireEvent.click(within(tomorrow).getByRole('button', { name: 'Tallenna' }));
     fireEvent.click(await within(tomorrow).findByRole('button', { name: 'Tallenna silti' }));
     await waitFor(() => expect(within(tomorrow).queryByLabelText('Viisi kirjainta')).toBeNull());

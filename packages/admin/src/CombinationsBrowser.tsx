@@ -248,13 +248,14 @@ export function CombinationsBrowser({
                 </div>
 
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <div style={{ color: 'var(--color-text-secondary)' }}>
+                  <div
+                    className="flex flex-wrap gap-x-3"
+                    style={{ color: 'var(--color-text-secondary)' }}
+                  >
                     <span>{c.total_pangrams} pg</span>
-                    <span> · </span>
                     <span>
                       {c.min_word_count}–{c.max_word_count} sanaa
                     </span>
-                    <span> · </span>
                     <span>
                       {c.min_max_score}–{c.max_max_score} p
                     </span>

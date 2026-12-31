@@ -9,6 +9,7 @@ import {
 } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
+import { skipWelcome } from '../skip-welcome.js';
 
 const GAME: DailyQuickGame = {
   number: 12,
@@ -65,6 +66,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date('2027-01-10T10:00:00Z'));
     window.localStorage.clear();
+    skipWelcome();
     postSyncQuickDay.mockReset().mockImplementation(async (_token: string, day: QuickDay) => day);
     window.history.replaceState(null, '', '/pikakenno');
     render(<App />);
@@ -393,6 +395,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
       cleanup();
       queryClient.clear();
       window.localStorage.clear();
+      skipWelcome();
       render(<App />);
       await play('Aloita', 'kala');
       const revealed = { ...stored()!, finished_at: 5, revealed_at: 6 };
@@ -415,7 +418,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     expect(stats.getByText('Yrityksiä päivässä').parentElement).toHaveTextContent('2,0');
   });
 
-  it('has a green border on accept and a red one on delete, each until turned off (Spec 124)', async () => {
+  it('has a green border on accept and a red one on delete, each until turned off, and always their colors', async () => {
     const borders = () =>
       ['OK', 'Poista'].map((name) => {
         const key = screen.getByRole('button', { name });
@@ -438,13 +441,15 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     expect(borders()).toEqual([null, red]);
     await turn(/Poista-painikkeen punainen reuna/);
     expect(borders()).toEqual([null, null]);
+    const icons = ['OK', 'Poista'].map((name) => screen.getByRole('button', { name }).style.color);
+    expect(icons).toEqual(['var(--color-on-message-ok)', 'var(--color-on-message-error)']);
     await turn(/Hyväksy-painikkeen vihreä reuna/);
     act(() => useDisplaySettingsStore.getState().hydrate());
     expect(borders()).toEqual([green, null]);
   });
 
   it('glows red for the last five seconds of the clock (Spec 116)', async () => {
-    const glows = () => screen.getByTestId('quick-play-area').hasAttribute('data-last-seconds');
+    const glows = () => screen.getByTestId('play-area').hasAttribute('data-last-seconds');
     await play('Aloita');
     pass(54_500);
     expect(screen.getByRole('timer')).toHaveTextContent('0:06');

@@ -77,16 +77,19 @@ export function RankProgress({
 
   return (
     <div ref={containerRef} className="w-full" style={{ position: 'relative' }}>
-      <div className="flex items-center justify-between mb-1.5">
+      <div className="@container flex items-center justify-between mb-1.5">
         <span
-          className="text-[26px] font-bold leading-none"
+          className="whitespace-nowrap text-[26px] font-bold leading-none"
           data-testid="score-display"
           style={{
             color: 'var(--color-text-primary)',
             fontFamily: 'var(--font-game)',
           }}
         >
-          {score} {score === 1 ? 'piste' : 'pistettä'}
+          {score}{' '}
+          {/* Beside a long rank name on a small phone on its side, only the short form fits */}
+          <span className="@max-[280px]:sr-only">{score === 1 ? 'piste' : 'pistettä'}</span>
+          <span aria-hidden="true" className="hidden after:content-['p.'] @max-[280px]:inline" />
         </span>
         <button
           key={rank}

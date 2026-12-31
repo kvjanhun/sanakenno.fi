@@ -84,9 +84,10 @@ export function BlockedWords(): React.JSX.Element {
       <AdminPageHeader
         title="Estetyt sanat"
         subtitle={
-          data
-            ? `Yhteensä: ${blocked.length} sanaa · Vaikuttaa vain tuleviin peleihin`
-            : 'Vaikuttaa vain tuleviin peleihin'
+          <span className="flex flex-wrap gap-x-3">
+            {data && <strong className="tabular-nums">{blocked.length} sanaa</strong>}
+            <span>Vaikuttaa vain tuleviin peleihin</span>
+          </span>
         }
       />
 

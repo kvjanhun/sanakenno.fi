@@ -10,17 +10,15 @@ export interface HintMatrixTableProps {
   onUpgrade?: () => void;
 }
 
-const FAINT = 'color-mix(in srgb, var(--color-text-tertiary) 30%, transparent)';
-
 /** Words left in the cell, for the shade behind the number. */
 const matrixCellStyle = (remaining: number): CSSProperties =>
   ({ '--words': Math.min(remaining, STRONGEST_SHADE_WORDS) }) as CSSProperties;
 
 /**
  * 2D Matrix Table rendering starting letters, totals column, and word lengths.
- * When isRevealed is false (level 1), length columns render faint dots.
+ * When isRevealed is false (level 1), the length columns are empty.
  * When isRevealed is true (level 2), all counts count down dynamically, and a cell whose words are
- * all found gets a dot. A cell that never had words keeps the faint dot.
+ * all found gets a dot. A cell that never had words is empty.
  */
 export function HintMatrixTable({
   data,
@@ -118,23 +116,23 @@ export function HintMatrixTable({
                       className="text-center py-[1px]"
                       style={{
                         ...colStyle,
-                        color: show ? 'var(--color-text-primary)' : FAINT,
-                        fontWeight: show ? 600 : 400,
+                        color: 'var(--color-text-primary)',
+                        fontWeight: 600,
                       }}
                     >
                       {show ? (
                         <span className="matrix-cell" style={matrixCellStyle(rem)}>
                           {rem}
                         </span>
-                      ) : allFound ? (
-                        <span
-                          role="img"
-                          aria-label="Kaikki löydetty"
-                          className="mx-auto block h-[5px] w-[5px] rounded-full"
-                          style={{ backgroundColor: 'var(--color-success)' }}
-                        />
                       ) : (
-                        '·'
+                        allFound && (
+                          <span
+                            role="img"
+                            aria-label="Kaikki löydetty"
+                            className="mx-auto block h-[5px] w-[5px] rounded-full"
+                            style={{ backgroundColor: 'var(--color-success)' }}
+                          />
+                        )
                       )}
                     </td>
                   );

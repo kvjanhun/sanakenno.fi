@@ -6,6 +6,9 @@
   --default-border-width: var(--border-width);
 }
 
+/* A phone on its side in the installed app, set by GameSurface from PHONE_LANDSCAPE_QUERY */
+@custom-variant phone-side (&:where([data-phone-side] *));
+
 @custom-variant dark {
   &:where([data-theme='dark'], [data-theme='dark'] *) {
     @slot;
@@ -43,6 +46,11 @@
   --color-hex-hi: #fbfbfb;
   --color-hex-lo: #ececec;
   --color-hex-stroke: #e0e0e0;
+  /* Pikakenno's delete and accept keys, with the icons in on-message-error and on-message-ok */
+  --color-key-delete-hi: #fdeaea;
+  --color-key-delete-lo: #f9cfcf;
+  --color-key-accept-hi: #dff5e5;
+  --color-key-accept-lo: #c3e6cd;
   --color-button-shadow: #1a1a1a26;
   --color-message-ok: #dcf3e2;
   --color-on-message-ok: #1b7a3a;
@@ -116,6 +124,10 @@
     --color-hex-hi: #343434;
     --color-hex-lo: #252525;
     --color-hex-stroke: #3e3e3e;
+    --color-key-delete-hi: #552a2e;
+    --color-key-delete-lo: #3f1c20;
+    --color-key-accept-hi: #22452f;
+    --color-key-accept-lo: #17301f;
     --color-button-shadow: #0000005c;
     --color-message-ok: #1d3a28;
     --color-on-message-ok: #63d488;
@@ -161,6 +173,10 @@
   --color-hex-hi: #343434;
   --color-hex-lo: #252525;
   --color-hex-stroke: #3e3e3e;
+  --color-key-delete-hi: #552a2e;
+  --color-key-delete-lo: #3f1c20;
+  --color-key-accept-hi: #22452f;
+  --color-key-accept-lo: #17301f;
   --color-button-shadow: #0000005c;
   --color-message-ok: #1d3a28;
   --color-on-message-ok: #63d488;
@@ -896,6 +912,37 @@ html {
   max-height: var(--deck-height) !important;
 }
 
+/* A phone on its side: both ends of the screen stay clear of the notch and the rounded corners */
+.landscape-sides {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+[data-phone-side] .phone-side-modal {
+  width: calc(100% - 2 * max(0.75rem, env(safe-area-inset-left), env(safe-area-inset-right)));
+  max-width: 46rem;
+  max-height: calc(100dvh - 1rem);
+}
+/* The honeycomb gives way when it does not fit above the row of keys */
+.landscape-play {
+  container-type: size;
+}
+[data-landscape]:not([data-keys='side'], [data-keys='comb']) .honeycomb {
+  width: auto;
+  height: min(264px, 100cqh);
+}
+[data-landscape][data-keys='below'] .honeycomb {
+  height: min(264px, 100cqh - 60px);
+}
+@media (max-height: 312px) {
+  [data-landscape] :is(.side-keys, .comb-keys) {
+    zoom: 0.88;
+  }
+}
+[data-landscape] .rank-panel {
+  max-height: calc(100dvh - env(safe-area-inset-bottom) - 7.5rem);
+  overflow-y: auto !important;
+}
+
 .clue-scroller[data-more-below='true'] {
   mask-image: linear-gradient(to top, transparent 0, black 24px);
   -webkit-mask-image: linear-gradient(to top, transparent 0, black 24px);
@@ -1140,5 +1187,149 @@ dialog::backdrop {
   .hex-cell polygon,
   .hex-cell text {
     animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* The rules on the first visit: one column that fills an upright phone, and from 640px, */
+/* or on a phone on its side, a card with the rules on the left and the honeycomb on the right. */
+/* ------------------------------------------------------------------------ */
+.welcome {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+}
+.welcome[open] {
+  display: flex;
+  flex-direction: column;
+}
+.welcome-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(0.5rem, 2dvh, 1.5rem);
+  padding: calc(env(safe-area-inset-top) + clamp(0.75rem, 3.5dvh, 2rem)) 1.5rem 0.5rem;
+}
+.welcome-title {
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(1.375rem, 3.4dvh, 1.75rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.welcome-example {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.welcome-comb {
+  width: auto;
+  height: clamp(140px, 28dvh, 240px);
+}
+.welcome-rules {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.375rem, 1.4dvh, 0.75rem);
+  margin: 0 auto;
+  padding: 0;
+  max-width: 24rem;
+  list-style: none;
+}
+.welcome-actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 1.5rem calc(env(safe-area-inset-bottom) + 0.5rem);
+}
+@media (min-width: 640px), (min-width: 560px) and (max-height: 500px) {
+  .welcome {
+    width: calc(100% - 2rem);
+    max-width: 46rem;
+    height: fit-content;
+    max-height: calc(100dvh - 1rem);
+    margin: auto;
+    border-radius: 1rem;
+  }
+  .welcome[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    column-gap: 2rem;
+    overflow-y: auto;
+    padding: clamp(0.75rem, 4dvh, 2rem) 2rem;
+  }
+  .welcome-content {
+    display: contents;
+  }
+  .welcome-title {
+    align-self: end;
+    text-align: left;
+    font-size: 1.375rem;
+  }
+  .welcome-rules {
+    grid-row: 2 / 4;
+    align-self: center;
+    margin: 0.5rem 0 0;
+    max-width: none;
+  }
+  .welcome-example {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .welcome-comb {
+    height: clamp(120px, 100dvh - 190px, 210px);
+  }
+  .welcome-actions {
+    grid-area: 3 / 2;
+    padding: 0.5rem 0 0;
+  }
+}
+@media (max-width: 639px) and (min-width: 560px) and (max-height: 500px) {
+  .welcome[open] {
+    grid-template-columns: minmax(0, 1fr) 11rem;
+    column-gap: 1rem;
+    padding-inline: 1rem;
+  }
+}
+
+/* The example is spelled out a letter every half a second. */
+.welcome-pop,
+.welcome-press {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: welcome-pop 0.35s ease-out calc(0.1s + var(--step) * 0.5s) backwards;
+}
+.welcome-press {
+  animation-name: welcome-press;
+}
+@keyframes welcome-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+@keyframes welcome-press {
+  40% {
+    transform: scale(0.84);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-pop,
+  .welcome-press {
+    animation: none;
   }
 }

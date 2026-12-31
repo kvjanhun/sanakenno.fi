@@ -50,7 +50,7 @@ export function VersionHistoryModal({
               {group.label}
             </h3>
 
-            <div className="space-y-2.5">
+            <div className="grid gap-2.5 phone-side:min-[640px]:grid-cols-2 phone-side:min-[640px]:items-start">
               {group.entries.map((entry) => (
                 <article
                   key={entry.version}

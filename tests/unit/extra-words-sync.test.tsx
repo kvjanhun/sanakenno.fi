@@ -212,7 +212,8 @@ describe('Extra words on several devices (Spec 110)', () => {
     expect(enqueue).toHaveBeenCalledTimes(1);
     expect(enqueue.mock.calls[0]![0]).toMatchObject({
       achievementId: 'extra_words',
-      subtitle: 'Uusi saavutus · 5 sanaa',
+      subtitle: 'Uusi saavutus',
+      amount: '5 sanaa',
       tierName: 'Pronssi',
     });
     enqueue.mockRestore();

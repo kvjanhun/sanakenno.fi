@@ -34,13 +34,13 @@ export function CombKeys({
   const deleteBorder = useDisplaySettingsStore((s) => s.deleteBorder);
   const { left, right, lowerLeft, lowerRight } = COMB_KEY_CENTERS;
   return (
-    <div className="relative mx-auto h-[264px] w-[264px]" data-testid="comb-keys">
+    <div className="comb-keys relative mx-auto h-[264px] w-[264px]" data-testid="comb-keys">
       {children}
       <SideKey
         label="Poista"
         shape="cell"
-        look="quiet"
-        border={deleteBorder && 'var(--color-time-red-fill)'}
+        tint="delete"
+        border={deleteBorder}
         mirrored={mirrored}
         Icon={DeleteIcon}
         iconSize={26}
@@ -52,8 +52,8 @@ export function CombKeys({
       <SideKey
         label="OK"
         shape="cell"
-        look="quiet"
-        border={acceptBorder && 'var(--color-time-green-fill)'}
+        tint="accept"
+        border={acceptBorder}
         mirrored={mirrored}
         Icon={CheckIcon}
         iconSize={28}

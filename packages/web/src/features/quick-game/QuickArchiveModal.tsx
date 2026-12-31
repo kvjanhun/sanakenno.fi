@@ -10,6 +10,7 @@ import {
 import { ArchiveCalendar, toYearMonth, type CalendarEntry } from '../modals/ArchiveCalendar.js';
 import { formatFinnishDate, type ArchivePlayStatus } from '../modals/archiveStatus.js';
 import { ModalShell } from '../modals/ModalShell.js';
+import { SideBySide } from '../modals/SideBySide.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { RankDot } from '../theme/RankDot.js';
 import { readAllQuickDays, readQuickRun } from './quick-storage.js';
@@ -90,84 +91,90 @@ export function QuickArchiveModal({
       {!selected ? (
         <p className="m-0 py-6 text-center text-sm">Arkiston lataus epäonnistui.</p>
       ) : (
-        <div className="flex flex-col gap-2" style={{ color: 'var(--color-text-primary)' }}>
-          <div className="flex h-7 items-center justify-between gap-2 px-0.5 text-xs">
-            <span className="font-semibold tabular-nums">
-              Pelattu {playedCount} / {entries.length}
-            </span>
-            {nextUnplayed && (
+        <SideBySide
+          first={
+            <>
+              <div className="flex h-7 items-center justify-between gap-2 px-0.5 text-xs">
+                <span className="font-semibold tabular-nums">
+                  Pelattu {playedCount} / {entries.length}
+                </span>
+                {nextUnplayed && (
+                  <button
+                    type="button"
+                    onClick={() => select(nextUnplayed)}
+                    className="h-7 shrink-0 cursor-pointer rounded-lg border px-2.5 text-xs font-medium"
+                    style={{
+                      backgroundColor: 'var(--color-action-soft)',
+                      borderColor: 'var(--color-outline)',
+                      color: 'var(--color-link)',
+                    }}
+                  >
+                    Seuraava pelaamaton
+                  </button>
+                )}
+              </div>
+              <ArchiveCalendar
+                entries={entries}
+                selectedEntry={selected}
+                currentPuzzleNumber={entries.find((e) => e.date === current)?.puzzle_number ?? null}
+                onSelectEntry={select}
+                yearMonth={yearMonth}
+                onYearMonthChange={setYearMonth}
+                availableYearMonths={[...new Set(entries.map((entry) => entry.date.slice(0, 7)))]}
+                statusOf={(entry) => statusOf(tries.get(entry.date))}
+              />
+            </>
+          }
+          second={
+            <div
+              className="flex flex-col gap-2.5 rounded-xl p-2.5"
+              style={{ backgroundColor: 'var(--color-bg-secondary)' }}
+            >
+              <div className="flex h-9 items-center justify-between gap-2 px-1 text-xs">
+                <span className="leading-tight">
+                  <span className="block text-sm font-semibold">
+                    {formatFinnishDate(selected.date)}
+                  </span>
+                  Pikakenno #{selected.display_number}
+                </span>
+                {day && status.played ? (
+                  <span className="text-right leading-tight" data-testid="quick-archive-result">
+                    <span
+                      className="flex items-center justify-end gap-1.5 font-semibold"
+                      style={{ color: 'var(--color-value)' }}
+                    >
+                      <RankDot rank={status.rank ?? ''} />
+                      {status.rank}
+                    </span>
+                    <span className="flex justify-end gap-2.5 tabular-nums">
+                      <strong>{day.score} p.</strong>
+                      <span>
+                        {status.wordsFound}/{day.word_count} sanaa
+                      </span>
+                      <span>{formatClock(Math.round(day.elapsed_ms / 1000))}</span>
+                      <span>{formatTries(day.tries)}</span>
+                    </span>
+                  </span>
+                ) : (
+                  <span style={{ color: 'var(--color-text-tertiary)' }}>
+                    {day ? 'Kesken' : 'Ei pelattu'}
+                  </span>
+                )}
+              </div>
               <button
                 type="button"
-                onClick={() => select(nextUnplayed)}
-                className="h-7 shrink-0 cursor-pointer rounded-lg border px-2.5 text-xs font-medium"
-                style={{
-                  backgroundColor: 'var(--color-action-soft)',
-                  borderColor: 'var(--color-outline)',
-                  color: 'var(--color-link)',
+                onClick={() => {
+                  onSelect(selected.is_today ? null : selected.date);
+                  onClose();
                 }}
+                className="h-8 cursor-pointer rounded-lg border-none text-xs font-semibold"
+                style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
               >
-                Seuraava pelaamaton
+                {isUnfinished ? 'Jatka peliä' : status.played ? 'Näytä tulos' : 'Avaa'}
               </button>
-            )}
-          </div>
-          <ArchiveCalendar
-            entries={entries}
-            selectedEntry={selected}
-            currentPuzzleNumber={entries.find((e) => e.date === current)?.puzzle_number ?? null}
-            onSelectEntry={select}
-            yearMonth={yearMonth}
-            onYearMonthChange={setYearMonth}
-            availableYearMonths={[...new Set(entries.map((entry) => entry.date.slice(0, 7)))]}
-            statusOf={(entry) => statusOf(tries.get(entry.date))}
-          />
-          <div
-            className="flex flex-col gap-2.5 rounded-xl p-2.5"
-            style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-          >
-            <div className="flex h-9 items-center justify-between gap-2 px-1 text-xs">
-              <span className="leading-tight">
-                <span className="block text-sm font-semibold">
-                  {formatFinnishDate(selected.date)}
-                </span>
-                Pikakenno #{selected.display_number}
-              </span>
-              {day && status.played ? (
-                <span className="text-right leading-tight" data-testid="quick-archive-result">
-                  <span
-                    className="flex items-center justify-end gap-1.5 font-semibold"
-                    style={{ color: 'var(--color-value)' }}
-                  >
-                    <RankDot rank={status.rank ?? ''} />
-                    {status.rank}
-                  </span>
-                  <span className="flex justify-end gap-2.5 tabular-nums">
-                    <strong>{day.score} p.</strong>
-                    <span>
-                      {status.wordsFound}/{day.word_count} sanaa
-                    </span>
-                    <span>{formatClock(Math.round(day.elapsed_ms / 1000))}</span>
-                    <span>{formatTries(day.tries)}</span>
-                  </span>
-                </span>
-              ) : (
-                <span style={{ color: 'var(--color-text-tertiary)' }}>
-                  {day ? 'Kesken' : 'Ei pelattu'}
-                </span>
-              )}
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                onSelect(selected.is_today ? null : selected.date);
-                onClose();
-              }}
-              className="h-8 cursor-pointer rounded-lg border-none text-xs font-semibold"
-              style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
-            >
-              {isUnfinished ? 'Jatka peliä' : status.played ? 'Näytä tulos' : 'Avaa'}
-            </button>
-          </div>
-        </div>
+          }
+        />
       )}
     </ModalShell>
   );

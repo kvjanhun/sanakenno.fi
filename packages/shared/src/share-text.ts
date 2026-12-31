@@ -48,7 +48,7 @@ export function buildShareText(input: ShareTextInput): string {
 
   return [
     `Sanakenno #${input.displayNumber}`,
-    `${rankPrefix}${rank} \u00B7 ${input.score}/${input.maxScore} p.`,
+    `${rankPrefix}${rank} - ${input.score}/${input.maxScore} p.`,
     progressBar(input.score, input.maxScore),
     noHintMilestoneLine(input),
     'sanakenno.fi',

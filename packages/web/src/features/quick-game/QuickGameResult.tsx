@@ -11,6 +11,7 @@ import { EyeIcon, ShareIcon } from '../gameplay/icons.js';
 import { ShareCopied } from '../gameplay/ShareCopied.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { RevealDialog } from '../modals/RevealDialog.js';
+import { SideBySide } from '../modals/SideBySide.js';
 import { NotificationSpace, TOP_CLASS } from './NotificationSpace.js';
 import { DaySummary, RunSummary } from './QuickResultSummary.js';
 import { hasNoTriesLeft, useQuickGameStore } from './useQuickGameStore.js';
@@ -119,112 +120,129 @@ export function QuickGameResult({
   const missed = game.words.filter((word) => !found.includes(word));
   return (
     <div
-      className="space-y-2.5 pb-2"
+      className="pb-2"
       style={{
         color: 'var(--color-text-primary)',
         pointerEvents: takesTaps ? undefined : 'none',
       }}
       data-testid="quick-result"
     >
-      <div className={`flex flex-col items-center justify-center ${TOP_CLASS}`} role="status">
-        <p className="m-0 text-sm font-semibold leading-tight">
-          {isReplay && 'Harjoitus: '}
-          {missed.length === 0
-            ? 'Kaikki sanat löydetty!'
-            : remainingSeconds > 0
-              ? 'Peli päättyi!'
-              : 'Aika loppui!'}
-        </p>
-        <p
-          className="m-0 text-[40px] leading-none font-bold tabular-nums"
-          style={{ fontFamily: 'var(--font-game)' }}
-          data-testid="quick-score"
-        >
-          {score} p.
-        </p>
-        <p className="sr-only">{quickRankForScore(score, game.max_score)}</p>
-      </div>
+      <SideBySide
+        gap="gap-2.5"
+        first={
+          <>
+            <div>
+              <div
+                className={`flex flex-col items-center justify-center ${TOP_CLASS}`}
+                role="status"
+              >
+                <p className="m-0 text-sm font-semibold leading-tight">
+                  {isReplay && 'Harjoitus: '}
+                  {missed.length === 0
+                    ? 'Kaikki sanat löydetty!'
+                    : remainingSeconds > 0
+                      ? 'Peli päättyi!'
+                      : 'Aika loppui!'}
+                </p>
+                <p
+                  className="m-0 text-[40px] leading-none font-bold tabular-nums"
+                  style={{ fontFamily: 'var(--font-game)' }}
+                  data-testid="quick-score"
+                >
+                  {score} p.
+                </p>
+                <p className="sr-only">{quickRankForScore(score, game.max_score)}</p>
+              </div>
 
-      <NotificationSpace />
-      <RunSummary game={game} found={found} score={score} elapsedMs={elapsedMs} />
-      {day && <DaySummary day={day} />}
+              <NotificationSpace />
+            </div>
+            <RunSummary game={game} found={found} score={score} elapsedMs={elapsedMs} />
+          </>
+        }
+        second={
+          <>
+            {day && <DaySummary day={day} />}
 
-      {onNext && (
-        <button
-          type="button"
-          onClick={onNext}
-          className="h-11 w-full cursor-pointer rounded-xl border-none font-semibold"
-          style={SECONDARY}
-        >
-          Avaa uusi Pikakenno
-        </button>
-      )}
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => void share()}
-          className="relative flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border-none font-semibold whitespace-nowrap max-[374px]:gap-1.5 max-[374px]:text-[13px]"
-          style={triesLeft ? SECONDARY : PRIMARY}
-        >
-          <ShareIcon size={18} strokeWidth={2.2} />
-          Jaa päivän tulos
-          <ShareCopied show={shareCopied} />
-        </button>
-        {canStart && (
-          <button
-            type="button"
-            onClick={start}
-            className="h-11 flex-1 cursor-pointer rounded-xl border-none font-semibold whitespace-nowrap max-[374px]:text-[13px]"
-            style={triesLeft ? PRIMARY : SECONDARY}
-          >
-            {revealed ? 'Pelaa harjoitukseksi' : 'Yritä uudestaan'}
-          </button>
-        )}
-      </div>
-      <RevealDialog
-        open={asking}
-        onClose={() => setAsking(false)}
-        onReveal={() => {
-          setAsking(false);
-          reveal();
-        }}
-      >
-        Paljastaminen lukitsee päivän tuloksen. Sen jälkeen voit pelata tätä kennoa harjoitukseksi.
-      </RevealDialog>
+            {onNext && (
+              <button
+                type="button"
+                onClick={onNext}
+                className="h-11 w-full cursor-pointer rounded-xl border-none font-semibold"
+                style={SECONDARY}
+              >
+                Avaa uusi Pikakenno
+              </button>
+            )}
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => void share()}
+                className="relative flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border-none font-semibold whitespace-nowrap phone-side:text-sm max-[374px]:gap-1.5 max-[374px]:text-[13px]"
+                style={triesLeft ? SECONDARY : PRIMARY}
+              >
+                <ShareIcon size={18} strokeWidth={2.2} />
+                Jaa päivän tulos
+                <ShareCopied show={shareCopied} />
+              </button>
+              {canStart && (
+                <button
+                  type="button"
+                  onClick={start}
+                  className="h-11 flex-1 cursor-pointer rounded-xl border-none font-semibold whitespace-nowrap phone-side:text-sm max-[374px]:text-[13px]"
+                  style={triesLeft ? PRIMARY : SECONDARY}
+                >
+                  {revealed ? 'Pelaa harjoitukseksi' : 'Yritä uudestaan'}
+                </button>
+              )}
+            </div>
+            <RevealDialog
+              open={asking}
+              onClose={() => setAsking(false)}
+              onReveal={() => {
+                setAsking(false);
+                reveal();
+              }}
+            >
+              Paljastaminen lukitsee päivän tuloksen. Sen jälkeen voit pelata tätä kennoa
+              harjoitukseksi.
+            </RevealDialog>
 
-      {!revealed && (
-        <div className="pt-1 text-center">
-          <p className="m-0 px-2 text-sm text-balance">
-            Näet sanat kolmannen yrityksen jälkeen tai kun paljastat vastaukset.
-          </p>
-          <button
-            type="button"
-            onClick={() => setAsking(true)}
-            data-testid="quick-reveal"
-            className="mx-auto flex h-11 cursor-pointer items-center justify-center gap-2 border-none bg-transparent px-4 text-sm font-semibold"
-            style={{ color: 'var(--color-link)' }}
-          >
-            <EyeIcon size={18} />
-            Paljasta vastaukset
-          </button>
-        </div>
-      )}
-      {revealed && (
-        <>
-          <WordSection
-            title="Löysit"
-            words={[...found].sort((a, b) => a.localeCompare(b, 'fi'))}
-            game={game}
-          />
-          <BonusWords
-            number={game.number}
-            game="pikakenno"
-            allLetters={new Set(game.letters)}
-            unsaved={isReplay ? replayExtraWords : undefined}
-          />
-          <WordSection title="Jäi löytämättä" words={missed} game={game} muted />
-        </>
-      )}
+            {!revealed && (
+              <div className="pt-1 text-center">
+                <p className="m-0 px-2 text-sm text-balance">
+                  Näet sanat kolmannen yrityksen jälkeen tai kun paljastat vastaukset.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setAsking(true)}
+                  data-testid="quick-reveal"
+                  className="mx-auto flex h-11 cursor-pointer items-center justify-center gap-2 border-none bg-transparent px-4 text-sm font-semibold"
+                  style={{ color: 'var(--color-link)' }}
+                >
+                  <EyeIcon size={18} />
+                  Paljasta vastaukset
+                </button>
+              </div>
+            )}
+            {revealed && (
+              <>
+                <WordSection
+                  title="Löysit"
+                  words={[...found].sort((a, b) => a.localeCompare(b, 'fi'))}
+                  game={game}
+                />
+                <BonusWords
+                  number={game.number}
+                  game="pikakenno"
+                  allLetters={new Set(game.letters)}
+                  unsaved={isReplay ? replayExtraWords : undefined}
+                />
+                <WordSection title="Jäi löytämättä" words={missed} game={game} muted />
+              </>
+            )}
+          </>
+        }
+      />
     </div>
   );
 }

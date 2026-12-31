@@ -12,6 +12,7 @@ import { hashWord } from '../../packages/web/src/features/gameplay/hash.js';
 import { clearAllLocalProgress } from '../../packages/web/src/features/player-sync/sync-local.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
 import { useQuickGameStore } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
+import { skipWelcome } from '../skip-welcome.js';
 
 const GAME: DailyQuickGame = {
   number: 12,
@@ -75,6 +76,7 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date('2027-01-10T10:00:00Z'));
     window.localStorage.clear();
+    skipWelcome();
     window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, 'token');
     useAuthStore.setState({ playerId: 1, isLoggedIn: true });
     useBonusWordsStore.getState().clear();
@@ -211,6 +213,7 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
 
     close();
     window.localStorage.clear();
+    skipWelcome();
     await open('Aloita');
     await act(async () => {
       useQuickGameStore.setState({ typed: 'alas' });

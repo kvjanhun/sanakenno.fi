@@ -6,6 +6,7 @@ import { ArchiveCalendar, toYearMonth, type YearMonth } from './ArchiveCalendar.
 import { ArchiveDayPanel } from './ArchiveDayPanel.js';
 import { loadArchivePlayerStats, summarizeArchiveProgress } from './archiveStatus.js';
 import { ModalShell } from './ModalShell.js';
+import { SideBySide } from './SideBySide.js';
 import { RevealDialog } from './RevealDialog.js';
 import { useArchiveQuery } from './useArchiveQuery.js';
 
@@ -205,62 +206,67 @@ export function ArchiveModal({
             Ei arkistoituja kennoja.
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
-            {archiveProgress && (
-              <div
-                className="flex items-center justify-between gap-2 text-xs px-0.5"
-                style={{ color: 'var(--color-text-primary)' }}
-              >
-                <div className="flex flex-col leading-tight min-w-0 tabular-nums">
-                  <span className="font-semibold">
-                    Pelattu {archiveProgress.playedCount} / {archiveProgress.totalCount}
-                  </span>
-                  <span style={{ color: 'var(--color-text-primary)' }}>
-                    {archiveProgress.fullBoardCount}{' '}
-                    {archiveProgress.fullBoardCount === 1 ? 'täysi kenno' : 'täyttä kennoa'}
-                  </span>
-                </div>
-                {archiveProgress.nextUnplayed && (
-                  <button
-                    type="button"
-                    onClick={() => handleSelectEntry(archiveProgress.nextUnplayed!)}
-                    className="h-7 px-2.5 rounded-lg border text-xs font-medium shrink-0 cursor-pointer transition-opacity hover:opacity-85 active:scale-95"
-                    style={{
-                      backgroundColor: 'var(--color-action-soft)',
-                      borderColor: 'var(--color-outline)',
-                      color: 'var(--color-link)',
-                    }}
+          <SideBySide
+            first={
+              <>
+                {archiveProgress && (
+                  <div
+                    className="flex items-center justify-between gap-2 text-xs px-0.5"
+                    style={{ color: 'var(--color-text-primary)' }}
                   >
-                    Seuraava pelaamaton
-                  </button>
+                    <div className="flex flex-col leading-tight min-w-0 tabular-nums">
+                      <span className="font-semibold">
+                        Pelattu {archiveProgress.playedCount} / {archiveProgress.totalCount}
+                      </span>
+                      <span style={{ color: 'var(--color-text-primary)' }}>
+                        {archiveProgress.fullBoardCount}{' '}
+                        {archiveProgress.fullBoardCount === 1 ? 'täysi kenno' : 'täyttä kennoa'}
+                      </span>
+                    </div>
+                    {archiveProgress.nextUnplayed && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectEntry(archiveProgress.nextUnplayed!)}
+                        className="h-7 px-2.5 rounded-lg border text-xs font-medium shrink-0 cursor-pointer transition-opacity hover:opacity-85 active:scale-95"
+                        style={{
+                          backgroundColor: 'var(--color-action-soft)',
+                          borderColor: 'var(--color-outline)',
+                          color: 'var(--color-link)',
+                        }}
+                      >
+                        Seuraava pelaamaton
+                      </button>
+                    )}
+                  </div>
                 )}
-              </div>
-            )}
-            <ArchiveCalendar
-              entries={entries}
-              selectedEntry={selectedEntry}
-              currentPuzzleNumber={currentPuzzleNumber}
-              onSelectEntry={handleSelectEntry}
-              yearMonth={activeYearMonth}
-              onYearMonthChange={setYearMonth}
-              availableYearMonths={availableYearMonths}
-              playerStats={playerStats}
-            />
-
-            {selectedEntry && (
-              <ArchiveDayPanel
-                entry={selectedEntry}
-                currentPuzzleNumber={currentPuzzleNumber}
-                onPlay={handlePlay}
-                onReveal={handleReveal}
-                onPrevDay={handlePrevDay}
-                onNextDay={handleNextDay}
-                canPrevDay={canPrevDay}
-                canNextDay={canNextDay}
-                playerStats={playerStats}
-              />
-            )}
-          </div>
+                <ArchiveCalendar
+                  entries={entries}
+                  selectedEntry={selectedEntry}
+                  currentPuzzleNumber={currentPuzzleNumber}
+                  onSelectEntry={handleSelectEntry}
+                  yearMonth={activeYearMonth}
+                  onYearMonthChange={setYearMonth}
+                  availableYearMonths={availableYearMonths}
+                  playerStats={playerStats}
+                />
+              </>
+            }
+            second={
+              selectedEntry && (
+                <ArchiveDayPanel
+                  entry={selectedEntry}
+                  currentPuzzleNumber={currentPuzzleNumber}
+                  onPlay={handlePlay}
+                  onReveal={handleReveal}
+                  onPrevDay={handlePrevDay}
+                  onNextDay={handleNextDay}
+                  canPrevDay={canPrevDay}
+                  canNextDay={canNextDay}
+                  playerStats={playerStats}
+                />
+              )
+            }
+          />
         )}
       </ModalShell>
 

@@ -69,13 +69,13 @@ export function ArchiveDayPanel({
               )}
             </div>
             <div
-              className="h-4 overflow-hidden text-xs leading-4 flex flex-wrap gap-x-1"
+              className="h-4 overflow-hidden text-xs leading-4 flex flex-wrap gap-x-2"
               style={{ color: 'var(--color-text-primary)' }}
             >
               {/* The difficulty drops out of the row when it does not fit beside the number */}
-              <span className="font-medium whitespace-nowrap">Kenno #{entry.display_number}</span>
+              <span className="font-bold whitespace-nowrap">Kenno #{entry.display_number}</span>
               <span className="whitespace-nowrap">
-                · {wordCountDifficultyLabel(entry.word_count)}
+                {wordCountDifficultyLabel(entry.word_count)}
               </span>
             </div>
           </div>

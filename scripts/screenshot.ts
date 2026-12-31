@@ -203,10 +203,14 @@ async function captureTarget(
   const setTip = target.action?.startsWith('view-quick-tip')
     ? ''
     : `localStorage.setItem('sanakenno_quick_tip_dismissed', 'true');`;
+  // So would the rules for the first visit
+  const setWelcome = target.action?.includes('welcome')
+    ? ''
+    : `for (const game of ['sanakenno', 'pikakenno']) localStorage.setItem('sanakenno_welcome_seen_' + game, '"2026-01-01"');`;
   await cdp.send('Runtime.evaluate', {
     expression: resetAuth
-      ? `(() => { localStorage.clear(); ${setPalette} ${setTip} Storage.prototype.setItem = () => {}; document.documentElement.removeAttribute('data-theme'); document.documentElement.removeAttribute('data-palette'); window.__sanakennoReloading = true; })()`
-      : `(() => { const t = localStorage.getItem('sanakenno_auth_token'), k = localStorage.getItem('sanakenno_player_key'); localStorage.clear(); if (t) localStorage.setItem('sanakenno_auth_token', t); if (k) localStorage.setItem('sanakenno_player_key', k); ${setPalette} ${setTip} Storage.prototype.setItem = () => {}; document.documentElement.removeAttribute('data-theme'); document.documentElement.removeAttribute('data-palette'); window.__sanakennoReloading = true; })()`,
+      ? `(() => { localStorage.clear(); ${setPalette} ${setTip} ${setWelcome} Storage.prototype.setItem = () => {}; document.documentElement.removeAttribute('data-theme'); document.documentElement.removeAttribute('data-palette'); window.__sanakennoReloading = true; })()`
+      : `(() => { const t = localStorage.getItem('sanakenno_auth_token'), k = localStorage.getItem('sanakenno_player_key'); localStorage.clear(); if (t) localStorage.setItem('sanakenno_auth_token', t); if (k) localStorage.setItem('sanakenno_player_key', k); ${setPalette} ${setTip} ${setWelcome} Storage.prototype.setItem = () => {}; document.documentElement.removeAttribute('data-theme'); document.documentElement.removeAttribute('data-palette'); window.__sanakennoReloading = true; })()`,
   });
   await cdp.send('Page.reload', { ignoreCache: true });
   await waitForAppReady(cdp);
@@ -220,6 +224,11 @@ async function captureTarget(
       console.error(`Action error for ${target.name}:`, res.exceptionDetails);
     if (step.delayAfterMs) await sleep(step.delayAfterMs);
   }
+
+  // The example in the short rules is spelled out over three seconds
+  await cdp.send('Runtime.evaluate', {
+    expression: `document.getAnimations().filter((a) => a.animationName?.startsWith('welcome-')).forEach((a) => a.finish())`,
+  });
 
   const shot = (await cdp.send('Page.captureScreenshot', {
     format: 'png',
@@ -251,6 +260,10 @@ async function main() {
     const conn = await connectCdp(chrome, await getFreePort(), userDataDir);
     chromeProc = conn.proc;
     cdp = conn.cdp;
+    // Chrome can emulate neither the installed app nor, without touch, the pointer of a phone
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `(() => { const match = window.matchMedia.bind(window); window.matchMedia = (query) => match(query.replace('(display-mode: standalone) and ', '').replace(' and (pointer: coarse)', '')); })()`,
+    });
     await cdp.send('Page.navigate', { url });
     await waitForAppReady(cdp);
     const targets = selectScreenshotTargets(process.argv.slice(2));

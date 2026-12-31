@@ -9,6 +9,7 @@ import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/u
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
 import { clearAllLocalProgress } from '../../packages/web/src/features/player-sync/sync-local.js';
+import { skipWelcome } from '../skip-welcome.js';
 
 const GAME: DailyQuickGame = {
   number: 12,
@@ -88,6 +89,7 @@ describe('Pikakenno (Spec 108)', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date('2027-01-10T10:00:00Z'));
     window.localStorage.clear();
+    skipWelcome();
     server.open = true;
     server.unlocked = false;
     server.puzzle = null;
@@ -207,7 +209,7 @@ describe('Pikakenno (Spec 108)', () => {
       if (reason === 'modal') useUiStore.getState().setShowRules(true);
     });
     expect(screen.getByText('Tauko')).toBeInTheDocument();
-    expect(screen.getByTestId('quick-play-area')).not.toBeVisible();
+    expect(screen.getByTestId('play-area')).not.toBeVisible();
     pass(120_000);
     type('aika');
     hidden.mockReturnValue(false);
@@ -478,6 +480,7 @@ describe('Pikakenno (Spec 108)', () => {
     queryCache.clear();
 
     window.localStorage.clear();
+    skipWelcome();
     server.open = false;
     open('/pikakenno');
     expect(await screen.findByRole('button', { name: 'Peliohjeet' })).toBeInTheDocument();

@@ -23,6 +23,8 @@ export const HINT_NUDGE_AUTO_DISMISS_MS = 8000;
  */
 export type MessageType = 'ok' | 'special' | 'notice' | 'error';
 
+export type HintTabType = 'matrix' | 'hints';
+
 /** Celebration overlay type. */
 export type CelebrationType = 'allistyttava' | 'nohint-allistyttava' | 'taysikenno' | null;
 
@@ -42,6 +44,10 @@ export interface UiState {
   pressedHexIndex: number | null;
   showRanks: boolean;
   showRules: boolean;
+  /** Whether the rules for the first visit are on screen. */
+  showWelcome: boolean;
+  /** Whether the player opened them from the full rules, so that they do not start a game. */
+  welcomeFromRules: boolean;
   showAllFoundWords: boolean;
   showArchive: boolean;
   showStats: boolean;
@@ -53,6 +59,8 @@ export interface UiState {
   shuffleCount: number;
   /** Persisted player preference: collapse the hint deck to a single row. */
   hintsHidden: boolean;
+  /** The open tab of the hint deck. */
+  hintTab: HintTabType;
   consecutiveFailedGuesses: number;
   hintNudgeDismissed: boolean;
   hintNudgeLastShownDate: string | null;
@@ -151,6 +159,8 @@ function initialUiState() {
     pressedHexIndex: null,
     showRanks: false,
     showRules: false,
+    showWelcome: false,
+    welcomeFromRules: false,
     showAllFoundWords: false,
     showArchive: false,
     showStats: false,
@@ -161,6 +171,7 @@ function initialUiState() {
     pangramRipple: false,
     shuffleCount: 0,
     hintsHidden: true,
+    hintTab: 'matrix',
     consecutiveFailedGuesses: 0,
     hintNudgeDismissed: readStoredHintNudgeDismissed(),
     hintNudgeLastShownDate: readStoredHintNudgeLastShownDate(),

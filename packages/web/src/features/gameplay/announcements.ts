@@ -81,16 +81,13 @@ export function achievementUnlocked(
   { id, title, unit }: Pick<AchievementDefinition, 'id' | 'title' | 'unit'>,
   tier: AchievementTier,
 ): Omit<AchievementAnnouncement, 'id'> {
-  const amount = formatAchievementAmount(tier.target, unit);
   return {
     kind: 'achievement',
     category: 'achievement_unlocked',
     achievementId: id,
     title,
-    // Pikakenno sets the amount apart with its weight
-    ...(id.startsWith('quick_')
-      ? { subtitle: 'Uusi saavutus', amount }
-      : { subtitle: `Uusi saavutus · ${amount}` }),
+    subtitle: 'Uusi saavutus',
+    amount: formatAchievementAmount(tier.target, unit),
     tierKey: tier.key,
     tierName: tier.name,
   };

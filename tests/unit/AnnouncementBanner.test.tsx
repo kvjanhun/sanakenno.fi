@@ -58,7 +58,8 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
         category: 'achievement_unlocked',
         achievementId: 'streak',
         title: 'Päivittäinen tapa',
-        subtitle: 'Uusi saavutus · 7 päivää',
+        subtitle: 'Uusi saavutus',
+        amount: '7 päivää',
         tierKey: 'bronze',
         tierName: 'Pronssi',
       });
@@ -70,9 +71,7 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     expect(banner.style.getPropertyValue('--tone')).toBe('var(--color-tier-bronze)');
 
     expect(screen.getByTestId('announcement-title')).toHaveTextContent('Päivittäinen tapa');
-    expect(screen.getByTestId('announcement-subtitle')).toHaveTextContent(
-      'Uusi saavutus · 7 päivää',
-    );
+    expect(screen.getByTestId('announcement-subtitle')).toHaveTextContent('Uusi saavutus 7 päivää');
     expect(screen.getByTestId('announcement-tier-pill')).toHaveTextContent('Pronssi');
   });
 
@@ -111,7 +110,8 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
         category: 'achievement_unlocked',
         achievementId: 'streak',
         title: 'Päivittäinen tapa',
-        subtitle: 'Uusi saavutus · 7 päivää',
+        subtitle: 'Uusi saavutus',
+        amount: '7 päivää',
         tierKey: 'bronze',
         tierName: 'Pronssi',
       });
@@ -141,7 +141,8 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
         category: 'achievement_unlocked',
         achievementId: 'total_words',
         title: 'Sanasampo',
-        subtitle: 'Uusi saavutus · 1 000 sanaa',
+        subtitle: 'Uusi saavutus',
+        amount: '1 000 sanaa',
         tierKey: 'gold',
         tierName: 'Kulta',
       });
@@ -234,7 +235,9 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     act(() => {
       window.sanakennoAnnounce?.('achievement', 'unassisted_master', 'bronze');
     });
-    expect(screen.getByTestId('announcement-subtitle').textContent).toMatch(/· 1 kerta$/);
+    expect(screen.getByTestId('announcement-subtitle').textContent).toMatch(
+      /^Uusi saavutus 1 kerta$/,
+    );
   });
 
   it('keeps MessageBar for points, Pangrammi! secondary chip, and word validation errors', () => {

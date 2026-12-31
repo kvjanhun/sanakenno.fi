@@ -5,15 +5,13 @@ import { ClueScroller, LevelPips, LockedHintCard, WordClues } from './HintParts.
 import { useHintData, type DerivedHintData } from './hints.js';
 import { BulbIcon, ChevronDownIcon, CloseIcon } from './icons.js';
 import { useGameStore } from './useGameStore.js';
-import { useUiStore } from './useUiStore.js';
+import { useUiStore, type HintTabType } from './useUiStore.js';
 
 export interface HintPanelsProps {
   hintsUnlocked: Set<string>;
   onUnlock: (id: string) => void;
   hintData?: DerivedHintData | null;
 }
-
-export type HintTabType = 'matrix' | 'hints';
 
 /**
  * Fixed deck height so the honeycomb never moves when levels open. On short screens tokens.css
@@ -50,7 +48,10 @@ function ClosedHintDeck({ counter }: { counter: React.ReactNode }): React.JSX.El
         marginBottom: '0.5rem',
       }}
     >
-      <div className="flex items-center justify-between shrink-0 mb-1.5" style={{ height: '30px' }}>
+      <div
+        className="@container flex items-center justify-between shrink-0 mb-1.5"
+        style={{ height: '30px' }}
+      >
         <div className="flex items-center">{counter}</div>
         <button
           type="button"
@@ -168,7 +169,7 @@ export function HintPanels({
 }: HintPanelsProps): React.JSX.Element | null {
   const storeHintData = useHintData();
   const data = propHintData ?? storeHintData;
-  const [activeTab, setActiveTab] = useState<HintTabType>('matrix');
+  const activeTab = useUiStore((s) => s.hintTab);
   const puzzleNumber = useGameStore((s) => s.puzzle?.puzzle_number);
   const hidden = useUiStore((s) => s.hintsHidden);
   const setHidden = useUiStore((s) => s.setHintsHidden);
@@ -213,7 +214,7 @@ export function HintPanels({
         {data.wordsRemaining}/{data.wordCount}
       </span>{' '}
       <span className="font-normal">
-        <span className="max-[375px]:hidden">sanaa </span>jäljellä
+        <span className="@max-[347px]:hidden">sanaa </span>jäljellä
       </span>
     </span>
   );
@@ -233,8 +234,8 @@ export function HintPanels({
         type="button"
         data-testid={testId}
         aria-pressed={active}
-        onClick={() => setActiveTab(tab)}
-        className="cursor-pointer border-none rounded-md px-2.5 max-[375px]:px-1.5 py-1 text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 shrink-0"
+        onClick={() => useUiStore.setState({ hintTab: tab })}
+        className="cursor-pointer border-none rounded-md px-2.5 @max-[347px]:px-1.5 py-1 text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 shrink-0"
         style={{
           backgroundColor: active ? 'var(--color-raised)' : 'transparent',
           color: active ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
@@ -261,8 +262,11 @@ export function HintPanels({
         marginBottom: '0.5rem',
       }}
     >
-      {/* Toolbar: words remaining on left · tab selector & collapse button on right */}
-      <div className="flex items-center justify-between shrink-0 mb-1.5" style={{ height: '30px' }}>
+      {/* Toolbar: words remaining on left, tab selector & collapse button on right */}
+      <div
+        className="@container flex items-center justify-between shrink-0 mb-1.5"
+        style={{ height: '30px' }}
+      >
         <div className="flex items-center">{counter}</div>
 
         <div className="flex items-center gap-1 shrink-0">

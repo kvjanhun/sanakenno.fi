@@ -397,7 +397,7 @@ describe('@sanakenno/shared — Pure Finnish Domain Logic', () => {
       });
       expect(share.split('\n')[0]).toBe('Sanakenno #42');
       expect(share).not.toContain('Kenno #42');
-      expect(share).toContain('🏆 Ällistyttävä · 75/100 p.');
+      expect(share).toContain('🏆 Ällistyttävä - 75/100 p.');
       expect(share).toContain('50% ilman apuja');
 
       expect(getHoneycombCenterOverlayVariant('mono', 'dark')).toBe('shadowy');

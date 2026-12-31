@@ -108,7 +108,7 @@ describe('HintMatrixTable (Behavior & Omitted Empty Columns)', () => {
         isRevealed={isRevealed}
       />
     );
-    /** The cells for four and six letters on each row: the words left, a found mark or a faint dot. */
+    /** The cells for four and six letters on each row: the words left, a found mark or nothing. */
     const cells = () =>
       screen
         .getAllByRole('row')
@@ -123,20 +123,20 @@ describe('HintMatrixTable (Behavior & Omitted Empty Columns)', () => {
 
     const { rerender } = render(table(['kala'], true));
     expect(cells()).toEqual([
-      ['1', '·'],
-      ['·', '1'],
+      ['1', ''],
+      ['', '1'],
     ]);
 
     rerender(table(['kala', 'kana'], true));
     expect(cells()).toEqual([
-      ['done', '·'],
-      ['·', '1'],
+      ['done', ''],
+      ['', '1'],
     ]);
 
     rerender(table(['kala', 'kana', 'laakso'], false));
     expect(cells()).toEqual([
-      ['·', '·'],
-      ['·', '·'],
+      ['', ''],
+      ['', ''],
     ]);
   });
 
@@ -195,7 +195,7 @@ describe('HintMatrixTable (Behavior & Omitted Empty Columns)', () => {
 
     const cells = container.querySelectorAll('tbody tr:first-child td');
     expect(cells[1]).toHaveTextContent('2'); // row total visible at tier 1
-    expect(cells[2]).toHaveTextContent('·'); // per-length cell masked
+    expect(cells[2]).toBeEmptyDOMElement(); // per-length cell masked
 
     fireEvent.click(screen.getByTestId('upgrade-tier-button'));
     expect(onUpgrade).toHaveBeenCalledTimes(1);

@@ -115,11 +115,14 @@ export function AnnouncementBanner(): React.JSX.Element | null {
               className="text-xs leading-snug mt-0.5 tabular-nums"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              {activeAnnouncement.subtitle}
+              {/* Where only the amount fits on one line, the title and the tier say the rest */}
+              <span className={isAchievement ? '@max-[260px]:sr-only' : undefined}>
+                {activeAnnouncement.subtitle}
+              </span>
               {isAchievement && activeAnnouncement.amount && (
                 <>
                   {' '}
-                  <strong className="ml-1">{activeAnnouncement.amount}</strong>
+                  <strong className="ml-1 @max-[260px]:ml-0">{activeAnnouncement.amount}</strong>
                 </>
               )}
             </div>
