@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 export function useIsDesktop(): boolean {
@@ -114,6 +114,9 @@ export function AdminAlert({
 }
 
 /** Action feedback that stays in view. Render as the last child of the view's root. */
+/** How long a success message stays on screen. Warnings and errors stay until they are closed. */
+const SUCCESS_VISIBLE_MS = 3000;
+
 export function AdminStatus({
   variant,
   message,
@@ -123,6 +126,16 @@ export function AdminStatus({
   message: string;
   onDismiss?: () => void;
 }): React.JSX.Element {
+  const dismissRef = useRef(onDismiss);
+  useEffect(() => {
+    dismissRef.current = onDismiss;
+  });
+  useEffect(() => {
+    if (variant !== 'success') return;
+    const timer = setTimeout(() => dismissRef.current?.(), SUCCESS_VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [variant, message]);
+
   return (
     <div
       className="sticky bottom-3 z-20 shadow-lg rounded-xl flex items-stretch gap-1"
