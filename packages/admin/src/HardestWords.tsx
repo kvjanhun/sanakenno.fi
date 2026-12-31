@@ -158,17 +158,15 @@ export function HardestWords({ csrfToken }: HardestWordsProps): React.JSX.Elemen
                 <div className="min-w-0">
                   <div className="font-semibold text-sm truncate">{item.word}</div>
                   <div
-                    className="text-xs mt-0.5 flex flex-wrap items-center gap-2"
+                    className="text-xs mt-0.5 flex flex-wrap items-center gap-3"
                     style={{ color: 'var(--color-text-secondary)' }}
                   >
                     <span>
                       {item.puzzles_appeared} {item.puzzles_appeared === 1 ? 'peli' : 'peliä'}
                     </span>
-                    <span>·</span>
                     <span>
                       {item.total_finds} / {item.estimated_players}
                     </span>
-                    <span>·</span>
                     <span
                       className="font-bold"
                       style={{

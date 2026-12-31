@@ -161,7 +161,7 @@ export function AdminPageHeader({
   actions,
 }: {
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   actions?: ReactNode;
 }): React.JSX.Element {
   return (
@@ -192,7 +192,7 @@ export function SegmentedControl<T extends string | number>({
 }: {
   ariaLabel?: string;
   value: T;
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: ReactNode }[];
   onChange: (value: T) => void;
 }): React.JSX.Element {
   return (

@@ -291,13 +291,7 @@ export function PuzzleWordsModal({
                         style={{ color: 'var(--color-success)' }}
                       />
                     ) : (
-                      <span
-                        aria-hidden="true"
-                        className="w-3 shrink-0 text-center text-xs leading-none select-none"
-                        style={{ color: 'var(--color-text-secondary)' }}
-                      >
-                        ·
-                      </span>
+                      <span aria-hidden="true" className="w-3 shrink-0" />
                     )}
                     <span className="min-w-0 break-words">{displayWord}</span>
                     {pangram && (

@@ -262,7 +262,7 @@ export function HintPanels({
         marginBottom: '0.5rem',
       }}
     >
-      {/* Toolbar: words remaining on left · tab selector & collapse button on right */}
+      {/* Toolbar: words remaining on left, tab selector & collapse button on right */}
       <div
         className="@container flex items-center justify-between shrink-0 mb-1.5"
         style={{ height: '30px' }}

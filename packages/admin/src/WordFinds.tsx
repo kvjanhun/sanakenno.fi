@@ -259,11 +259,10 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
                 >
                   <div className="min-w-0">
                     <div className="font-semibold text-sm truncate">{item.word}</div>
-                    <div className="text-xs mt-0.5 flex items-center gap-2">
+                    <div className="text-xs mt-0.5 flex items-center gap-3">
                       <span style={{ color: 'var(--color-text-secondary)' }}>
                         {item.word.length} kirjainta
                       </span>
-                      <span style={{ color: 'var(--color-text-secondary)' }}>·</span>
                       <span
                         className="font-bold"
                         style={{

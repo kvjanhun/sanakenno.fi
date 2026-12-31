@@ -205,7 +205,8 @@ describe('useGameStore Achievements & Streak Integration', () => {
       category: 'achievement_unlocked',
       achievementId: 'total_words',
       title: 'Sanasampo',
-      subtitle: 'Uusi saavutus · 100 sanaa',
+      subtitle: 'Uusi saavutus',
+      amount: '100 sanaa',
       tierKey: 'bronze',
       tierName: 'Pronssi',
     });
