@@ -9,6 +9,7 @@ import {
   rankIndex,
   STATS_STORAGE_KEY,
   type PlayerStats,
+  type QuickDay,
   type StatsRecord,
   type SyncPayload,
   type SyncProgressPayload,
@@ -26,6 +27,7 @@ import {
   setRawStorage,
   type PersistedPuzzleState,
 } from '../gameplay/storage.js';
+import { applyServerQuickDays, isQuickDayAhead } from '../quick-game/quick-storage.js';
 import { applyServerPreferences, gatherLocalData } from './sync-local.js';
 
 export const PLAYER_KEY_STORAGE_KEY = 'sanakenno_player_key';
@@ -279,6 +281,8 @@ export function pullAndMergeData(payload: SyncPayload, onPushPreferences: () => 
     changed = true;
   }
 
+  if (applyServerQuickDays(payload.quick_days ?? [])) changed = true;
+
   applyServerPreferences(payload.preferences, onPushPreferences);
   return changed;
 }
@@ -288,6 +292,7 @@ export function pushLocalDataAheadOfServer(
   server: SyncPayload,
   actions: {
     syncProgress: (payload: SyncProgressPayload) => Promise<SyncProgressResponse | void>;
+    syncQuickDay: (day: QuickDay) => Promise<boolean>;
     onApplied?: () => void;
   },
 ): Promise<boolean> {
@@ -349,6 +354,13 @@ export function pushLocalDataAheadOfServer(
         .then((res) => (res ? applySyncedProgressResponse(res) : false))
         .catch(() => false);
       pending.push(task);
+    }
+  }
+
+  const serverDays = new Map((server.quick_days ?? []).map((day) => [day.date, day]));
+  for (const day of local.quick_days) {
+    if (isQuickDayAhead(day, serverDays.get(day.date))) {
+      pending.push(actions.syncQuickDay(day).catch(() => false));
     }
   }
 

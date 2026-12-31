@@ -28,8 +28,8 @@ export async function getBlockedWordsList(db: Kysely<Database>) {
 }
 
 /**
- * Insert a normalized word into `blocked_words` and clear any conflicting `'accepted'` row in
- * `word_decisions` within the caller's write transaction.
+ * Insert a normalized word into `blocked_words` and clear any conflicting `'accepted'` or
+ * `'bonus'` row in `word_decisions` within the caller's write transaction.
  */
 export async function insertBlockedWord(db: Kysely<Database>, word: string): Promise<boolean> {
   const normalized = normalizeWord(word);
@@ -49,7 +49,7 @@ export async function insertBlockedWord(db: Kysely<Database>, word: string): Pro
   await db
     .deleteFrom('word_decisions')
     .where('word', '=', normalized)
-    .where('decision', '=', 'accepted')
+    .where('decision', 'in', ['accepted', 'bonus'])
     .execute();
 
   return true;

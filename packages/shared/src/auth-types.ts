@@ -1,3 +1,4 @@
+import type { QuickDay } from './quick-game.js';
 /**
  * Authentication and sync types shared between web and server.
  */
@@ -63,6 +64,13 @@ export interface DisplaySettings {
   controlLayout?: DisplayChoice<ControlLayout>;
   colorIcons?: DisplayChoice<boolean>;
   rankBar?: DisplayChoice<boolean>;
+  /** The game keys are mirrored, so that the ones used most are on the left. */
+  leftHanded?: DisplayChoice<boolean>;
+  /** The letters of Pikakenno glow red when the time is about to end. */
+  lastSecondsGlow?: DisplayChoice<boolean>;
+  /** The green border of accept and the red one of delete in Pikakenno. */
+  acceptBorder?: DisplayChoice<boolean>;
+  deleteBorder?: DisplayChoice<boolean>;
 }
 
 /**
@@ -82,6 +90,8 @@ export interface PlayerPreferences {
 
 /** Full sync payload returned by GET /api/player/sync and POST /api/player/auth/transfer/use. */
 export interface SyncPayload {
+  /** The played days of Pikakenno. */
+  quick_days?: QuickDay[];
   stats: PlayerStats;
   puzzle_states: SyncPuzzleState[];
   preferences?: PlayerPreferences | null;

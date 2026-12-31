@@ -23,6 +23,23 @@ function makeRecord(overrides: Partial<StatsRecord> = {}): StatsRecord {
 }
 
 describe('Player Achievement Catalog & Evaluation', () => {
+  it('adds the extra words only when their number is given, and changes nothing else', () => {
+    const stats: PlayerStats = { version: 1, records: [makeRecord({ words_found: 120 })] };
+    const streak = { current: 8, best: 8 };
+    const everyone = evaluateAchievements(stats, streak);
+    expect(everyone.map((a) => a.id)).not.toContain('extra_words');
+
+    const tierWith = (count: number) => {
+      const all = evaluateAchievements(stats, streak, count);
+      expect(all.slice(0, -1)).toEqual(everyone);
+      return all.at(-1)!;
+    };
+    expect(tierWith(0)).toMatchObject({ id: 'extra_words', unlockedTier: 0, currentValue: 0 });
+    expect(tierWith(4).unlockedTier).toBe(0);
+    expect(tierWith(5).currentTier?.name).toBe('Pronssi');
+    expect(tierWith(500).isCompleted).toBe(true);
+  });
+
   it('verifies catalog completeness: exactly 6 categories with 5 tiers each (Pronssi, Hopea, Kulta, Timantti, Mestari)', () => {
     expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(6);
     const expectedIds = [

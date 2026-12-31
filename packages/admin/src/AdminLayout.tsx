@@ -2,10 +2,17 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getHelsinkiDateString } from '@sanakenno/shared';
 import { adminGetHealth } from './api/admin-client.js';
-import { AdminAlert, adminButtonClass, adminButtonStyle } from './AdminPrimitives.js';
+import {
+  AdminAlert,
+  SegmentedControl,
+  adminButtonClass,
+  adminButtonStyle,
+} from './AdminPrimitives.js';
 import { BlockedWords } from './BlockedWords.js';
 import { CombinationsBrowser } from './CombinationsBrowser.js';
 import { LoginPage } from './LoginPage.js';
+import { QuickGames } from './QuickGames.js';
+import { QuickStats } from './QuickStats.js';
 import { PuzzleEditor } from './PuzzleEditor.js';
 import { Schedule } from './Schedule.js';
 import { Stats } from './Stats.js';
@@ -16,7 +23,7 @@ import { WordData } from './WordData.js';
 type Tab =
   'editor' | 'schedule' | 'blocked' | 'combinations' | 'rejected' | 'analytics' | 'worddata';
 
-const ADMIN_TABS: readonly { id: Tab; label: string }[] = [
+const ADMIN_TABS = [
   { id: 'editor', label: 'Puzzlet' },
   { id: 'schedule', label: 'Aikataulu' },
   { id: 'blocked', label: 'Estetyt sanat' },
@@ -24,9 +31,35 @@ const ADMIN_TABS: readonly { id: Tab; label: string }[] = [
   { id: 'rejected', label: 'Hylätyt' },
   { id: 'analytics', label: 'Tilastot' },
   { id: 'worddata', label: 'Sanadata' },
-];
+] as const satisfies readonly { id: Tab; label: string }[];
 
+/** The tabs of Pikakenno. It shares the blocked words and the word review with Sanakenno. */
+const QUICK_GAME_TABS = [
+  { id: 'schedule', label: 'Kalenteri' },
+  { id: 'blocked', label: 'Estetyt sanat' },
+  { id: 'analytics', label: 'Tilastot' },
+  { id: 'worddata', label: 'Sanadata' },
+] as const satisfies readonly { id: Tab; label: string }[];
+
+type Game = 'sanakenno' | 'pikakenno';
+
+const GAME_OPTIONS = [
+  { value: 'sanakenno', label: 'Sanakenno' },
+  { value: 'pikakenno', label: 'Pikakenno' },
+] as const satisfies readonly { value: Game; label: string }[];
+
+const GAME_STORAGE_KEY = 'sanakenno_admin_game';
 const TAB_STORAGE_KEY = 'sanakenno_admin_tab';
+
+function readStoredGame(): Game {
+  try {
+    return window.sessionStorage.getItem(GAME_STORAGE_KEY) === 'pikakenno'
+      ? 'pikakenno'
+      : 'sanakenno';
+  } catch {
+    return 'sanakenno';
+  }
+}
 
 function readStoredTab(): Tab {
   try {
@@ -42,7 +75,11 @@ export interface AdminLayoutProps {
 }
 
 export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.Element {
-  const [tab, setTab] = useState<Tab>(readStoredTab);
+  const [game, setGame] = useState<Game>(readStoredGame);
+  const [storedTab, setTab] = useState<Tab>(readStoredTab);
+  const isQuickGame = game === 'pikakenno';
+  const tabs = isQuickGame ? QUICK_GAME_TABS : ADMIN_TABS;
+  const tab = tabs.some((item) => item.id === storedTab) ? storedTab : tabs[0].id;
   const [editorSlot, setEditorSlot] = useState<number | null>(null);
   const [prefillLetters, setPrefillLetters] = useState<string | null>(null);
   const isAuthenticated = useAdminStore((s) => s.isAuthenticated);
@@ -60,10 +97,11 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
   useEffect(() => {
     try {
       window.sessionStorage.setItem(TAB_STORAGE_KEY, tab);
+      window.sessionStorage.setItem(GAME_STORAGE_KEY, game);
     } catch {
       // Without storage the tab is simply not kept over a reload.
     }
-  }, [tab]);
+  }, [tab, game]);
 
   // Only "Avaa" in the schedule passes a slot; every other tab change drops it.
   const changeTab = (next: Tab, slot: number | null = null) => {
@@ -184,7 +222,13 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
             </div>
           </div>
 
-          <nav aria-label="Ylläpidon osiot" className="pb-3">
+          <nav aria-label="Ylläpidon osiot" className="pb-3 space-y-2">
+            <SegmentedControl
+              ariaLabel="Peli"
+              value={game}
+              options={GAME_OPTIONS}
+              onChange={setGame}
+            />
             <div
               role="tablist"
               className="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 rounded-xl border"
@@ -193,7 +237,7 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
                 borderColor: 'var(--color-border)',
               }}
             >
-              {ADMIN_TABS.map((item) => {
+              {tabs.map((item) => {
                 const active = tab === item.id;
                 return (
                   <button
@@ -223,7 +267,7 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
             {error}
           </AdminAlert>
         )}
-        {isHeadroomLow && (
+        {isHeadroomLow && !isQuickGame && (
           <AdminAlert variant={isHeadroomCritical ? 'error' : 'warning'} role="alert">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span>
@@ -250,7 +294,12 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
             onPrefillConsumed={() => setPrefillLetters(null)}
           />
         )}
-        {tab === 'schedule' && <Schedule onOpenSlot={(slot) => changeTab('editor', slot)} />}
+        {tab === 'schedule' &&
+          (isQuickGame ? (
+            <QuickGames csrfToken={csrfToken} />
+          ) : (
+            <Schedule onOpenSlot={(slot) => changeTab('editor', slot)} />
+          ))}
         {tab === 'blocked' && <BlockedWords />}
         {tab === 'combinations' && (
           <CombinationsBrowser
@@ -262,7 +311,7 @@ export function AdminLayout({ themeToggle }: AdminLayoutProps = {}): React.JSX.E
           />
         )}
         {tab === 'rejected' && <SuggestionRejections csrfToken={csrfToken} />}
-        {tab === 'analytics' && <Stats csrfToken={csrfToken} />}
+        {tab === 'analytics' && (isQuickGame ? <QuickStats /> : <Stats csrfToken={csrfToken} />)}
         {tab === 'worddata' && <WordData csrfToken={csrfToken} />}
       </main>
     </div>

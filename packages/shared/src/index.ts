@@ -43,6 +43,50 @@ export {
   type AdminWordReviewDecisionItem,
   type AdminWordReviewListResponse,
 } from './schemas/admin-word-review.js';
+export {
+  QUICK_GAME_LETTERS,
+  QUICK_GAME_MAX_SHARED_LETTERS,
+  QUICK_GAME_MAX_WORDS,
+  QUICK_GAME_MAX_TRIES,
+  QUICK_GAME_MIN_WORDS,
+  QUICK_GAME_START_MS,
+  QUICK_GAME_LAST_SECONDS,
+  buildQuickShareText,
+  formatClock,
+  mergeQuickDays,
+  isSameQuickDay,
+  formatTries,
+  quickGameExtraMs,
+  quickGameTotalMs,
+  quickRankForScore,
+  computeQuickStats,
+  countQuickPangrams,
+  type QuickDay,
+  type QuickStats,
+} from './quick-game.js';
+export {
+  AdminQuickGameMovePayloadSchema,
+  AdminQuickGamePreviewQuerySchema,
+  AdminQuickGameSavePayloadSchema,
+  AdminQuickGamesQuerySchema,
+  AdminQuickStatsQuerySchema,
+  DailyQuickGameSchema,
+  QuickGameDateQuerySchema,
+  type AdminQuickGame,
+  type AdminQuickGameMovePayload,
+  type AdminQuickStatsDay,
+  type DailyQuickGame,
+} from './schemas/quick-game.js';
+export {
+  BonusWordsResponseSchema,
+  EXTRA_WORDS_GAMES,
+  ExtraWordsSyncSchema,
+  SupporterStatusResponseSchema,
+  type BonusWordsResponse,
+  type ExtraWordsGame,
+  type ExtraWordsSync,
+  type SupporterStatusResponse,
+} from './schemas/supporter.js';
 export { HealthResponseSchema } from './schemas/health.js';
 export {
   APP_VERSION,
@@ -94,7 +138,9 @@ export {
   type AchievementPayload,
   type FailedGuessPayload,
   type WordFindPayload,
+  type SyncQuickDayResponse,
 } from './schemas/player-sync.js';
+export { QuickDaySchema } from './schemas/domain.js';
 
 export {
   RANKS,
@@ -211,7 +257,13 @@ export {
 export {
   ACHIEVEMENT_DEFINITIONS,
   ACHIEVEMENT_TIER_NAMES,
+  EXTRA_WORDS_ACHIEVEMENT,
+  QUICK_ACHIEVEMENT_DEFINITIONS,
+  QUICK_EXTRA_WORDS_ACHIEVEMENT,
+  evaluateAchievement,
   evaluateAchievements,
+  evaluateQuickAchievements,
+  newlyReachedTiers,
   type AchievementId,
   type AchievementTier,
   type AchievementTierKey,

@@ -1,107 +1,18 @@
 import { THEME_IDS, type ThemeId } from '../packages/shared/src/auth-types.js';
+import {
+  BASELINE_TARGET_NAMES,
+  SCREENSHOT_TARGETS,
+  type ScreenshotTarget,
+} from './screenshot-target-list.js';
+import { isSupporterAction, supporterSteps } from './screenshot-supporter-steps.js';
 
-export interface ScreenshotTarget {
-  name: string;
-  width: number;
-  height: number;
-  mobile: boolean;
-  action?: string;
-}
+export { BASELINE_TARGET_NAMES, SCREENSHOT_TARGETS, type ScreenshotTarget };
 
 export interface TargetEvalStep {
   expression: string;
   awaitPromise: boolean;
   delayAfterMs?: number;
 }
-
-const desk = (name: string, action?: string): ScreenshotTarget => ({
-  name,
-  width: 1280,
-  height: 800,
-  mobile: false,
-  action,
-});
-
-const mob = (name: string, action?: string): ScreenshotTarget => ({
-  name,
-  width: 390,
-  height: 844,
-  mobile: true,
-  action,
-});
-
-export const BASELINE_TARGET_NAMES = new Set([
-  'desktop',
-  'desktop-light',
-  'mobile',
-  'mobile-light',
-]);
-
-export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
-  desk('desktop'),
-  desk('desktop-light', 'theme-light'),
-  desk('desktop-long-word', 'type-long-word'),
-  desk('desktop-matrix', 'unlock-matrix'),
-  desk('desktop-clues-open', 'view-clues-open'),
-  desk('desktop-archive', 'view-archive'),
-  desk('desktop-stats-achievements', 'view-stats-achievements'),
-  desk('desktop-stats-summary', 'view-stats-summary'),
-  desk('desktop-settings', 'view-settings'),
-  desk('desktop-version-history', 'view-version-history'),
-  desk('desktop-sync', 'view-sync'),
-  desk('desktop-sync-signed-in', 'view-sync-signed-in'),
-  desk('desktop-sync-remove', 'view-sync-remove'),
-  desk('desktop-rules', 'view-rules'),
-  desk('desktop-rules-bottom', 'view-rules-bottom'),
-  desk('desktop-rules-device', 'view-rules-device'),
-  desk('desktop-announcement-achievement', 'view-announcement-achievement'),
-  desk('desktop-hint-nudge', 'view-hint-nudge'),
-  desk('desktop-celebration', 'view-celebration-meri'),
-  desk('desktop-puzzle-words', 'view-puzzle-words'),
-  mob('mobile'),
-  mob('mobile-light', 'theme-light'),
-  { ...mob('mobile-short'), height: 664 },
-  mob('mobile-long-word', 'type-long-word'),
-  mob('mobile-long-word-light', 'type-long-word-light'),
-  mob('mobile-hints-locked', 'view-hints-locked'),
-  mob('mobile-matrix-level1', 'view-matrix-level1'),
-  mob('mobile-matrix', 'unlock-matrix'),
-  mob('mobile-archive', 'view-archive'),
-  mob('mobile-archive-light', 'view-archive-light'),
-  mob('mobile-archive-past', 'view-archive-past'),
-  mob('mobile-archive-past-light', 'view-archive-past-light'),
-  mob('mobile-stats-achievements', 'view-stats-achievements'),
-  mob('mobile-stats-achievements-light', 'view-stats-achievements-light'),
-  mob('mobile-stats-achievements-bottom', 'view-stats-achievements-bottom'),
-  mob('mobile-stats-achievements-light-bottom', 'view-stats-achievements-light-bottom'),
-  mob('mobile-stats-summary', 'view-stats-summary'),
-  mob('mobile-settings', 'view-settings'),
-  mob('mobile-settings-light', 'view-settings-light'),
-  mob('mobile-version-history', 'view-version-history'),
-  mob('mobile-version-history-light', 'view-version-history-light'),
-  mob('mobile-sync', 'view-sync'),
-  mob('mobile-sync-light', 'view-sync-light'),
-  mob('mobile-sync-signed-in', 'view-sync-signed-in'),
-  mob('mobile-sync-remove', 'view-sync-remove'),
-  mob('mobile-rules', 'view-rules'),
-  mob('mobile-rules-light', 'view-rules-light'),
-  mob('mobile-rules-bottom', 'view-rules-bottom'),
-  mob('mobile-rules-light-bottom', 'view-rules-light-bottom'),
-  mob('mobile-rules-device', 'view-rules-device'),
-  mob('mobile-rules-device-light', 'view-rules-device-light'),
-  mob('mobile-clues-closed', 'view-clues-closed'),
-  mob('mobile-clues-open', 'view-clues-open'),
-  mob('mobile-clues-typed', 'view-clues-open-typed'),
-  mob('mobile-announcement-letter', 'view-announcement-letter'),
-  mob('mobile-announcement-milestone', 'view-announcement-milestone'),
-  mob('mobile-announcement-achievement-light', 'view-announcement-achievement-light'),
-  mob('mobile-hint-nudge', 'view-hint-nudge'),
-  mob('mobile-hint-nudge-light', 'view-hint-nudge-light'),
-  mob('mobile-celebration', 'view-celebration-meri'),
-  mob('mobile-celebration-light', 'view-celebration-taysikenno-light'),
-  mob('mobile-puzzle-words', 'view-puzzle-words'),
-  mob('mobile-puzzle-words-light', 'view-puzzle-words-light'),
-];
 
 const PALETTE_ARG = /^--palette=/i;
 
@@ -159,6 +70,7 @@ function buildSampleStatsScript(): string {
         words_found: 0, hints_used: 1, elapsed_ms: 60000, is_daily: false, played_at_date: '2026-10-01',
       });
     }
+    window.localStorage.setItem('sanakenno_bonus_1', JSON.stringify(['kana', 'kala', 'talo', 'vene', 'kivi', 'joki', 'metsä']));
     window.localStorage.setItem('sanakenno_player_stats', JSON.stringify({ version: 1, records: sampleRecords }));
   `;
 }
@@ -267,6 +179,8 @@ export function buildTargetActionSteps(action?: string, palette?: ThemeId): Targ
         delayAfterMs: 300,
       });
     }
+  } else if (isSupporterAction(action)) {
+    steps.push(...supporterSteps(action));
   } else if (action.startsWith('view-archive')) {
     const seedPlayedArchiveDay = `
       const sampleState = JSON.stringify({

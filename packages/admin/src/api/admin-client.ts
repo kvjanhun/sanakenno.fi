@@ -1,5 +1,6 @@
 import { hc } from 'hono/client';
 import type { AppType } from '@sanakenno/server/app';
+import type { AdminQuickGameMovePayload, WordDecision } from '@sanakenno/shared';
 import { reportAuthFailure } from './auth-failure.js';
 
 const adminApiClient = hc<AppType>('/');
@@ -338,7 +339,7 @@ export async function adminGetNextWordReview(
 export async function adminSubmitWordDecision(
   csrfToken: string,
   word: string,
-  decision: 'accepted' | 'rejected',
+  decision: WordDecision,
 ) {
   return unwrapRpcJson(
     await adminApiClient.api.admin['word-review'].$post(
@@ -349,8 +350,8 @@ export async function adminSubmitWordDecision(
   );
 }
 
-export async function adminGetWordDecisions(csrfToken: string, decision?: 'accepted' | 'rejected') {
-  const query: { decision?: 'accepted' | 'rejected' } = {};
+export async function adminGetWordDecisions(csrfToken: string, decision?: WordDecision) {
+  const query: { decision?: WordDecision } = {};
   if (decision) query.decision = decision;
 
   return unwrapRpcJson(
@@ -369,5 +370,68 @@ export async function adminDeleteWordDecision(csrfToken: string, word: string) {
       { headers: csrfHeaders(csrfToken) },
     ),
     'Päätöksen kumoaminen epäonnistui',
+  );
+}
+
+export async function adminGetQuickGames(params: { start?: string; days: number }) {
+  return unwrapRpcJson(
+    await adminApiClient.api.admin['quick-games'].$get({
+      query: { days: String(params.days), ...(params.start ? { start: params.start } : {}) },
+    }),
+    'Pikakennojen haku epäonnistui',
+  );
+}
+
+export async function adminGetQuickGameStats(days: number) {
+  return unwrapRpcJson(
+    await adminApiClient.api.admin['quick-games'].stats.$get({ query: { days: String(days) } }),
+    'Tilastojen haku epäonnistui',
+  );
+}
+
+export async function adminPreviewQuickGame(letters: string) {
+  return unwrapRpcJson(
+    await adminApiClient.api.admin['quick-games'].preview.$get({ query: { letters } }),
+    'Kirjainten tarkistus epäonnistui',
+  );
+}
+
+/** Resolves to a question for the curator when the game is unusual and `force` is not set. */
+export async function adminSaveQuickGame(
+  csrfToken: string,
+  date: string,
+  game: { letters: string; center: string; force?: boolean },
+): Promise<{ confirm: string | null }> {
+  const res = await adminApiClient.api.admin['quick-games'][':date'].$put(
+    { param: { date }, json: game },
+    { headers: csrfHeaders(csrfToken) },
+  );
+  if (res.ok) return { confirm: null };
+  reportAuthFailure(res.status);
+  const body = (await res.json().catch(() => ({}))) as { error?: string; requires_force?: boolean };
+  if (body.requires_force && body.error) return { confirm: body.error };
+  throw new Error(body.error ?? 'Pikakennon tallennus epäonnistui');
+}
+
+export async function adminMoveQuickGame(
+  csrfToken: string,
+  date: string,
+  move: AdminQuickGameMovePayload,
+) {
+  return unwrapRpcJson(
+    await adminApiClient.api.admin['quick-games'][':date'].move.$post(
+      { param: { date }, json: move },
+      { headers: csrfHeaders(csrfToken) },
+    ),
+    'Pelin siirto epäonnistui',
+  );
+}
+export async function adminRedrawQuickGame(csrfToken: string, date: string) {
+  return unwrapRpcJson(
+    await adminApiClient.api.admin['quick-games'][':date'].redraw.$post(
+      { param: { date } },
+      { headers: csrfHeaders(csrfToken) },
+    ),
+    'Uuden pelin arvonta epäonnistui',
   );
 }

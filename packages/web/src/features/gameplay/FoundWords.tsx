@@ -10,24 +10,28 @@ const FADE_WIDTH_PX = 28;
 export interface FoundWordsProps {
   foundWords: string[];
   recentWords: string[];
-  showAll: boolean;
+  showAll?: boolean;
   allLetters: Set<string>;
-  onToggleShowAll: () => void;
+  /** Without it only the row of recent words is shown. */
+  onToggleShowAll?: () => void;
   lastResubmittedWord: string | null;
   customWordHashes?: string[];
-  /** The share key, when the layout of the keys has it here. */
-  shareButton?: React.ReactNode;
+  /** The words without a Kotus entry, when they are known as such. */
+  customWords?: ReadonlySet<string>;
+  /** Beside the count: the share key when the layout of the keys has it here, or ending Pikakenno. */
+  action?: React.ReactNode;
 }
 
 export function FoundWords({
   foundWords,
   recentWords,
-  showAll,
+  showAll = false,
   allLetters,
   onToggleShowAll,
   lastResubmittedWord,
   customWordHashes,
-  shareButton,
+  customWords: knownCustomWords,
+  action,
 }: FoundWordsProps): React.JSX.Element | null {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -38,7 +42,8 @@ export function FoundWords({
 
   const columns = useMemo(() => toColumns(sorted), [sorted]);
 
-  const customWords = useCustomWords(foundWords, customWordHashes);
+  const hashedCustomWords = useCustomWords(foundWords, customWordHashes);
+  const customWords = knownCustomWords ?? hashedCustomWords;
 
   const count = recentWords.length;
   const latestWord = recentWords[0];
@@ -62,11 +67,10 @@ export function FoundWords({
   }, [lastResubmittedWord, showAll]);
 
   if (foundWords.length === 0) {
-    return shareButton ? <div className="flex justify-end">{shareButton}</div> : null;
+    return action ? <div className="flex justify-end">{action}</div> : null;
   }
 
   const countText = foundWords.length === 1 ? 'löydetty sana' : 'löydettyä sanaa';
-  const showToggle = foundWords.length >= 1;
   const collapsed = recentWords;
 
   return (
@@ -86,8 +90,8 @@ export function FoundWords({
           <span>{countText}</span>
         </div>
         <div className="flex items-center gap-2">
-          {shareButton}
-          {showToggle && (
+          {action}
+          {onToggleShowAll && (
             <button
               type="button"
               onClick={onToggleShowAll}

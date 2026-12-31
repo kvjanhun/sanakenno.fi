@@ -1,9 +1,4 @@
-import {
-  evaluateAchievements,
-  formatFinnishNumber,
-  type PlayerAchievementProgress,
-  type PlayerStats,
-} from '@sanakenno/shared';
+import { formatFinnishNumber, type PlayerAchievementProgress } from '@sanakenno/shared';
 import { CheckIcon } from '../gameplay/icons.js';
 import { IconTile } from '../theme/ColorIcon.js';
 import { toneStyle } from '../theme/tone.js';
@@ -14,11 +9,6 @@ import {
   HexagonMedallion,
   TrophyIcon,
 } from './achievementIcons.js';
-
-export interface AchievementsListProps {
-  stats: PlayerStats;
-  streak: { current: number; best: number };
-}
 
 function computeTimelineProgress(item: PlayerAchievementProgress): number {
   if (item.isCompleted || item.unlockedTier >= 5) return 100;
@@ -41,9 +31,12 @@ function computeTimelineProgress(item: PlayerAchievementProgress): number {
   return basePct + progressInRange * 20;
 }
 
-export function AchievementsList({ stats, streak }: AchievementsListProps): React.JSX.Element {
+export function AchievementsList({
+  achievements,
+}: {
+  achievements: readonly PlayerAchievementProgress[];
+}): React.JSX.Element {
   const inColor = useMultiColor();
-  const achievements = evaluateAchievements(stats, streak);
   const totalUnlockedTiers = achievements.reduce((sum, item) => sum + item.unlockedTier, 0);
   const totalPossibleTiers = achievements.reduce((sum, item) => sum + item.tiers.length, 0);
   const completedCount = achievements.filter((item) => item.isCompleted).length;
@@ -252,7 +245,7 @@ export function AchievementsList({ stats, streak }: AchievementsListProps): Reac
                         )}
                       </div>
 
-                      {/* Tier Name: in the tier's color when unlocked, except in "Tason mukaan" */}
+                      {/* Tier Name: in the tier's color when unlocked, except in "Pelin mukaan" */}
                       <span
                         className="text-[9.5px] font-bold mt-1 leading-tight tracking-tight"
                         style={{

@@ -218,6 +218,7 @@ describe('Player Sync & Reconcile (Web Store)', () => {
     const pushedPayloads: unknown[] = [];
 
     const localData = {
+      quick_days: [],
       stats: {
         version: 1 as const,
         records: [
@@ -253,6 +254,7 @@ describe('Player Sync & Reconcile (Web Store)', () => {
     };
 
     void pushLocalDataAheadOfServer(localData, serverPayload, {
+      syncQuickDay: async () => false,
       syncProgress: async (p) => {
         pushedPayloads.push(p);
       },
@@ -273,6 +275,7 @@ describe('Player Sync & Reconcile (Web Store)', () => {
       [];
 
     const localData = {
+      quick_days: [],
       stats: {
         version: 1 as const,
         records: [
@@ -301,6 +304,7 @@ describe('Player Sync & Reconcile (Web Store)', () => {
       localData,
       { stats: { version: 1, records: [] }, puzzle_states: [] },
       {
+        syncQuickDay: async () => false,
         syncProgress: async (p) => {
           pushedPayloads.push(p);
         },

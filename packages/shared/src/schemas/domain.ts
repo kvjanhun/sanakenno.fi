@@ -68,6 +68,10 @@ const DisplaySettingsSchema = z.object({
   controlLayout: displayChoice(z.enum(CONTROL_LAYOUTS)),
   colorIcons: displayChoice(z.boolean()),
   rankBar: displayChoice(z.boolean()),
+  leftHanded: displayChoice(z.boolean()),
+  lastSecondsGlow: displayChoice(z.boolean()),
+  acceptBorder: displayChoice(z.boolean()),
+  deleteBorder: displayChoice(z.boolean()),
 });
 
 export const PlayerPreferencesSchema = z.object({
@@ -80,8 +84,27 @@ export const PlayerPreferencesSchema = z.object({
   updated_at: z.string().min(1).refine(isDate, 'Virheellinen aikaleima'),
 });
 
+/** What counts of a Pikakenno day. */
+export const QuickDaySchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  number: z.number().int().nonnegative(),
+  tries: z.number().int().min(1).max(10_000),
+  found: z.array(z.string().max(MAX_WORD_LENGTH)).max(200),
+  score: z.number().int().nonnegative(),
+  max_score: z.number().int().nonnegative(),
+  word_count: z.number().int().nonnegative(),
+  elapsed_ms: z.number().int().nonnegative(),
+  played_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  finished_at: z.number().int().positive().nullable(),
+  revealed_at: z.number().int().positive().nullable(),
+  most_words: z.number().int().nonnegative(),
+  most_pangrams: z.number().int().nonnegative(),
+  longest_ms: z.number().int().nonnegative(),
+});
+
 export const SyncPayloadSchema = z.object({
   stats: PlayerStatsSchema,
   puzzle_states: z.array(PuzzleStateSchema).max(5000),
   preferences: PlayerPreferencesSchema.nullable().optional(),
+  quick_days: z.array(QuickDaySchema).max(5000).optional(),
 });

@@ -71,7 +71,9 @@ export function WordReview({ csrfToken }: WordReviewProps): React.JSX.Element {
       const label =
         res.decision === 'accepted'
           ? `Sana "${res.word}" hyväksytty sanastoon (${res.affected_puzzles} tulevaa peliä päivitetty).`
-          : `Sana "${res.word}" hylätty.`;
+          : res.decision === 'bonus'
+            ? `Sana "${res.word}" lisätty tukijoiden lisäsanoihin.`
+            : `Sana "${res.word}" hylätty.`;
       setStatusMessage(label);
       await invalidateReviewQueries();
     },
@@ -229,6 +231,15 @@ export function WordReview({ csrfToken }: WordReviewProps): React.JSX.Element {
               <button
                 type="button"
                 disabled={busy}
+                onClick={() => decisionMutation.mutate({ word: candidate.word, decision: 'bonus' })}
+                className={adminButtonClass('md')}
+                style={adminButtonStyle('secondary', 'primary')}
+              >
+                Lisäsanaksi
+              </button>
+              <button
+                type="button"
+                disabled={busy}
                 onClick={() =>
                   decisionMutation.mutate({ word: candidate.word, decision: 'rejected' })
                 }
@@ -259,7 +270,8 @@ export function WordReview({ csrfToken }: WordReviewProps): React.JSX.Element {
             value={listFilter}
             onChange={setListFilter}
             options={[
-              { value: 'accepted', label: 'Hyväksytyt lisäsanat' },
+              { value: 'accepted', label: 'Kaikille hyväksytyt' },
+              { value: 'bonus', label: 'Tukijoiden lisäsanat' },
               { value: 'rejected', label: 'Hylätyt ehdotukset' },
             ]}
           />

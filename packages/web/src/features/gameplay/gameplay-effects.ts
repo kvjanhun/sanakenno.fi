@@ -1,6 +1,7 @@
 import {
   computeStreak,
   evaluateAchievements,
+  newlyReachedTiers,
   getHelsinkiDateString,
   noHintMilestoneStates,
   rankForScore,
@@ -10,7 +11,7 @@ import {
 } from '@sanakenno/shared';
 import { postAchievement, postWordFind } from '../../api/client.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
-import { formatAchievementAmount } from './announcements.js';
+import { achievementUnlocked } from './announcements.js';
 import {
   getOrCreateTelemetrySessionId,
   isPuzzleRevealed,
@@ -281,20 +282,8 @@ export function handleAcceptedWordEffects(ctx: AcceptedWordContext): void {
     const prevEvals = evaluateAchievements(statsResult.previous, prevStreak);
     const newEvals = evaluateAchievements(statsResult.updated, newStreak);
 
-    for (const newProg of newEvals) {
-      const oldProg = prevEvals.find((p) => p.id === newProg.id);
-      const oldTier = oldProg?.unlockedTier ?? 0;
-      if (newProg.unlockedTier > oldTier && newProg.currentTier) {
-        ui.enqueueAnnouncement({
-          kind: 'achievement',
-          category: 'achievement_unlocked',
-          achievementId: newProg.id,
-          title: newProg.title,
-          subtitle: `Uusi saavutus · ${formatAchievementAmount(newProg.currentTier.target, newProg.unit)}`,
-          tierKey: newProg.currentTier.key,
-          tierName: newProg.currentTier.name,
-        });
-      }
+    for (const reached of newlyReachedTiers(prevEvals, newEvals)) {
+      ui.enqueueAnnouncement(achievementUnlocked(reached, reached.currentTier));
     }
   }
 

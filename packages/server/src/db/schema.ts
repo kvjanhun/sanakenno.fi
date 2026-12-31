@@ -1,4 +1,5 @@
 import type { Generated } from 'kysely';
+import type { ExtraWordsGame } from '@sanakenno/shared';
 
 export interface PuzzlesTable {
   slot: Generated<number>;
@@ -147,6 +148,15 @@ export interface PlayerPuzzleStatesTable {
   updated_at: Generated<string>;
 }
 
+/** Extra words that a supporter has found, one row for each word of a puzzle. */
+export interface PlayerExtraWordsTable {
+  player_id: number;
+  game: ExtraWordsGame;
+  puzzle_number: number;
+  word: string;
+  found_at: Generated<string>;
+}
+
 export interface SchemaMigrationsTable {
   version: string;
   applied_at: Generated<string>;
@@ -154,8 +164,43 @@ export interface SchemaMigrationsTable {
 
 export interface WordDecisionsTable {
   word: string;
-  decision: 'accepted' | 'rejected';
+  decision: 'accepted' | 'bonus' | 'rejected';
   decided_at: Generated<string>;
+}
+
+/** The calendar of Pikakenno, one game for each `Europe/Helsinki` day. */
+export interface QuickGamesTable {
+  date: string;
+  letters: string;
+  center: string;
+  /** The day's words, stored when the day arrives. */
+  computed_data: string | null;
+  created_at: Generated<string>;
+  updated_at: Generated<string>;
+}
+
+/** Letter sets that the admin has replaced with another game. The calendar never takes them again. */
+export interface QuickGamesReplacedTable {
+  letters: string;
+  created_at: Generated<string>;
+}
+
+export interface PlayerQuickDaysTable {
+  player_id: number;
+  date: string;
+  found_words: string;
+  score: number;
+  max_score: number;
+  word_count: number;
+  elapsed_ms: number;
+  played_on: string;
+  finished_at: number | null;
+  tries: number;
+  revealed_at: number | null;
+  most_words: number;
+  most_pangrams: number;
+  longest_ms: number;
+  updated_at: Generated<string>;
 }
 
 export interface Database {
@@ -176,5 +221,9 @@ export interface Database {
   player_sessions: PlayerSessionsTable;
   player_transfer_tickets: PlayerTransferTicketsTable;
   player_puzzle_states: PlayerPuzzleStatesTable;
+  quick_games: QuickGamesTable;
+  quick_games_replaced: QuickGamesReplacedTable;
+  player_quick_days: PlayerQuickDaysTable;
+  player_extra_words: PlayerExtraWordsTable;
   schema_migrations: SchemaMigrationsTable;
 }

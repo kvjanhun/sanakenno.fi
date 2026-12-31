@@ -175,6 +175,7 @@ describe('sync-reconcile monotonic elapsedMs & authoritative merge', () => {
         ],
       },
       {
+        syncQuickDay: async () => false,
         syncProgress,
         onApplied,
       },
@@ -212,6 +213,7 @@ describe('sync-reconcile monotonic elapsedMs & authoritative merge', () => {
       gathered,
       { stats: { version: 1, records: [] }, puzzle_states: [] },
       {
+        syncQuickDay: async () => false,
         syncProgress: async (payload) => {
           pushed.push(payload);
         },
@@ -327,9 +329,13 @@ describe('sync-reconcile monotonic elapsedMs & authoritative merge', () => {
     // Must not treat stale higher local max_score alone as ahead of server
     const syncSpy = vi.fn().mockResolvedValue(undefined);
     void pushLocalDataAheadOfServer(
-      { stats: { version: 1, records: [localStats.records[0]!] }, puzzle_states: [] },
+      {
+        stats: { version: 1, records: [localStats.records[0]!] },
+        puzzle_states: [],
+        quick_days: [],
+      },
       { stats: { version: 1, records: [serverPayload.stats.records[0]!] }, puzzle_states: [] },
-      { syncProgress: syncSpy },
+      { syncProgress: syncSpy, syncQuickDay: async () => false },
     );
     expect(syncSpy).not.toHaveBeenCalled();
   });

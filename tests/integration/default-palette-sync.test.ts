@@ -352,13 +352,21 @@ describe('Palette and display settings across devices (web stores against the re
   });
 
   describe('display settings (Spec 102)', () => {
-    const DEFAULTS = { controlLayout: 'below', colorIcons: true, rankBar: false };
+    const DEFAULTS = {
+      controlLayout: 'below',
+      colorIcons: true,
+      rankBar: false,
+      leftHanded: false,
+      lastSecondsGlow: true,
+      acceptBorder: true,
+      deleteBorder: true,
+    };
     const shown = async (device: Device) => {
       let result = {};
       await device.open(async ({ auth, display }) => {
         await auth.getState().initialize();
-        const { controlLayout, colorIcons, rankBar } = display.getState();
-        result = { controlLayout, colorIcons, rankBar };
+        const settings = display.getState() as unknown as Record<string, unknown>;
+        result = Object.fromEntries(Object.keys(DEFAULTS).map((key) => [key, settings[key]]));
       });
       return result;
     };
@@ -377,6 +385,28 @@ describe('Palette and display settings across devices (web stores against the re
       saves = 0;
       for (const device of [a, b, paired()]) expect(await shown(device)).toEqual(both);
       expect(saves).toBe(0);
+    });
+
+    it('brings the left hand to the other devices, and back to the right again', async () => {
+      const [a, b] = [paired(), paired()];
+      await a.open(({ display }) => display.getState().setLeftHanded(true));
+      expect(await shown(b)).toEqual({ ...DEFAULTS, leftHanded: true });
+      await b.open(({ display }) => display.getState().setLeftHanded(false));
+      expect(await shown(a)).toEqual(DEFAULTS);
+    });
+
+    it('brings the glow of the last seconds that was turned off to the other devices', async () => {
+      const [a, b] = [paired(), paired()];
+      await a.open(({ display }) => display.getState().setLastSecondsGlow(false));
+      expect(await shown(b)).toEqual({ ...DEFAULTS, lastSecondsGlow: false });
+    });
+
+    it('brings each border of Pikakenno that was turned off to the other devices', async () => {
+      const [a, b] = [paired(), paired()];
+      await a.open(({ display }) => display.getState().setAcceptBorder(false));
+      expect(await shown(b)).toEqual({ ...DEFAULTS, acceptBorder: false });
+      await b.open(({ display }) => display.getState().setDeleteBorder(false));
+      expect(await shown(a)).toEqual({ ...DEFAULTS, acceptBorder: false, deleteBorder: false });
     });
 
     it('lets the choice made last win, also when it arrives first', async () => {

@@ -3,15 +3,22 @@ import type { AppType } from '@sanakenno/server/app';
 import {
   AUTH_TOKEN_STORAGE_KEY,
   type AchievementPayload,
+  type BonusWordsResponse,
+  type DailyQuickGame,
   type DeviceKeyResponse,
+  type ExtraWordsGame,
+  type ExtraWordsSync,
   type FailedGuessPayload,
   type PlayerAuthInitResponse,
   type PlayerAuthRotateResponse,
   type PlayerMeResponse,
   type PlayerPreferences,
   type PlayerStats,
+  type SupporterStatusResponse,
   type SyncPayload,
+  type QuickDay,
   type SyncProgressPayload,
+  type SyncQuickDayResponse,
   type SyncProgressResponse,
   type SyncPuzzleState,
   type TransferTicketResponse,
@@ -66,6 +73,35 @@ async function assertOk(res: Response, fallback: string): Promise<void> {
   if (!res.ok) throw await createApiError(res, fallback);
 }
 
+export async function fetchSupporterStatus(): Promise<SupporterStatusResponse> {
+  return unwrapJson<SupporterStatusResponse>(
+    await apiClient.api.supporter.$get(),
+    'Lisäosien tarkistus epäonnistui',
+  );
+}
+
+export async function fetchBonusWords(
+  puzzleNumber: number,
+  game: ExtraWordsGame = 'sanakenno',
+): Promise<BonusWordsResponse> {
+  const param = { number: String(puzzleNumber) };
+  const { supporter } = apiClient.api;
+  return unwrapJson<BonusWordsResponse>(
+    game === 'pikakenno'
+      ? await supporter['quick-bonus-words'][':number'].$get({ param })
+      : await supporter['bonus-words'][':number'].$get({ param }),
+    'Lisäsanojen haku epäonnistui',
+  );
+}
+
+/** The Pikakenno of today, or of an earlier date. */
+export async function fetchQuickGame(date: string | null): Promise<DailyQuickGame> {
+  return unwrapJson<DailyQuickGame>(
+    await apiClient.api['quick-game'].$get({ query: date ? { date } : {} }),
+    'Pelin haku epäonnistui',
+  );
+}
+
 export async function fetchPlayerMe(token: string): Promise<PlayerMeResponse | null> {
   const res: Response = await apiClient.api.player.me.$get({}, { headers: authHeaders(token) });
   if (res.status === 401) return null;
@@ -111,6 +147,7 @@ export async function postPlayerTransferUse(
     token: string;
     stats?: PlayerStats;
     puzzle_states?: SyncPuzzleState[];
+    quick_days?: QuickDay[];
   },
   currentToken?: string | null,
 ): Promise<TransferUseResponse> {
@@ -162,6 +199,33 @@ export async function postSyncProgress(
         headers: authHeaders(token),
         init: { keepalive: true },
       },
+    ),
+    'Synkronointi epäonnistui',
+  );
+}
+
+/** Save a Pikakenno day. The answer combines it with what the server had. */
+export async function postSyncQuickDay(token: string, day: QuickDay): Promise<QuickDay> {
+  const { day: winner } = await unwrapJson<SyncQuickDayResponse>(
+    await apiClient.api.player.sync['quick-day'].$post(
+      { json: day },
+      { headers: authHeaders(token), init: { keepalive: true } },
+    ),
+    'Synkronointi epäonnistui',
+  );
+  return winner;
+}
+
+/** Send found extra words and get back all that are saved for the player. */
+export async function postSyncExtraWords(
+  token: string,
+  payload: ExtraWordsSync,
+  keepalive = false,
+): Promise<ExtraWordsSync> {
+  return unwrapJson<ExtraWordsSync>(
+    await apiClient.api.player.sync['extra-words'].$post(
+      { json: payload },
+      { headers: authHeaders(token), init: { keepalive } },
     ),
     'Synkronointi epäonnistui',
   );

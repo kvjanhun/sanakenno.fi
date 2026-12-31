@@ -199,10 +199,14 @@ async function captureTarget(
   const setPalette = palette
     ? `localStorage.setItem('sanakenno_theme_id', '${JSON.stringify(palette)}'); localStorage.setItem('sanakenno_theme_chosen', 'true');`
     : '';
+  // The tip about Pikakenno would come over the other views
+  const setTip = target.action?.startsWith('view-quick-tip')
+    ? ''
+    : `localStorage.setItem('sanakenno_quick_tip_dismissed', 'true');`;
   await cdp.send('Runtime.evaluate', {
     expression: resetAuth
-      ? `(() => { localStorage.clear(); ${setPalette} Storage.prototype.setItem = () => {}; document.documentElement.removeAttribute('data-theme'); document.documentElement.removeAttribute('data-palette'); window.__sanakennoReloading = true; })()`
-      : `(() => { const t = localStorage.getItem('sanakenno_auth_token'), k = localStorage.getItem('sanakenno_player_key'); localStorage.clear(); if (t) localStorage.setItem('sanakenno_auth_token', t); if (k) localStorage.setItem('sanakenno_player_key', k); ${setPalette} Storage.prototype.setItem = () => {}; document.documentElement.removeAttribute('data-theme'); document.documentElement.removeAttribute('data-palette'); window.__sanakennoReloading = true; })()`,
+      ? `(() => { localStorage.clear(); ${setPalette} ${setTip} Storage.prototype.setItem = () => {}; document.documentElement.removeAttribute('data-theme'); document.documentElement.removeAttribute('data-palette'); window.__sanakennoReloading = true; })()`
+      : `(() => { const t = localStorage.getItem('sanakenno_auth_token'), k = localStorage.getItem('sanakenno_player_key'); localStorage.clear(); if (t) localStorage.setItem('sanakenno_auth_token', t); if (k) localStorage.setItem('sanakenno_player_key', k); ${setPalette} ${setTip} Storage.prototype.setItem = () => {}; document.documentElement.removeAttribute('data-theme'); document.documentElement.removeAttribute('data-palette'); window.__sanakennoReloading = true; })()`,
   });
   await cdp.send('Page.reload', { ignoreCache: true });
   await waitForAppReady(cdp);
@@ -239,7 +243,10 @@ async function main() {
   let cdp: CdpSession | null = null;
 
   try {
-    await ensureServer(spawned, apiHealthUrl, '@sanakenno/server', true, { SEED_ON_BOOT: 'true' });
+    await ensureServer(spawned, apiHealthUrl, '@sanakenno/server', true, {
+      SEED_ON_BOOT: 'true',
+      SUPPORTER_PREVIEW: 'true',
+    });
     await ensureServer(spawned, url, '@sanakenno/web', false);
     const conn = await connectCdp(chrome, await getFreePort(), userDataDir);
     chromeProc = conn.proc;

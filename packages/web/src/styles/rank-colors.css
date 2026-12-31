@@ -12,6 +12,8 @@
 /* :root in the selectors makes them win over the defaults in tokens.css.   */
 /* ------------------------------------------------------------------------ */
 :root {
+  --color-time-green-fill: #45b058;
+  --color-time-red-fill: #f5453d;
   --color-rank-0-fill: #f2b01e;
   --color-rank-0-button: #f2b01e;
   --color-rank-0-text: #8a6411;
@@ -166,4 +168,35 @@
   --color-now-fill: var(--color-rank-100-fill);
   --color-now-button: var(--color-rank-100-button);
   --color-now-text: var(--color-rank-100-text);
+}
+
+/* ------------------------------------------------------------------------ */
+/* The color of Pikakenno from the time left (theme/time-color.ts): green,   */
+/* yellow at the middle, red at the end. --time-green is the share of green  */
+/* in the yellow and --time-red the share of red over both. Dark text on all */
+/* of them. Comes after the ranks, which it replaces.                        */
+/* ------------------------------------------------------------------------ */
+:root[data-time-color] {
+  --color-now-on-fill: #1a1a1a;
+  --color-time-calm-fill: color-mix(
+    in srgb,
+    var(--color-time-green-fill) var(--time-green),
+    var(--color-rank-0-fill)
+  );
+  --color-time-calm-text: color-mix(
+    in srgb,
+    var(--color-rank-20-text) var(--time-green),
+    var(--color-rank-0-text)
+  );
+  --color-now-fill: color-mix(
+    in srgb,
+    var(--color-time-red-fill) var(--time-red),
+    var(--color-time-calm-fill)
+  );
+  --color-now-button: var(--color-now-fill);
+  --color-now-text: color-mix(
+    in srgb,
+    var(--color-rank-55-text) var(--time-red),
+    var(--color-time-calm-text)
+  );
 }

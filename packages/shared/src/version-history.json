@@ -1,5 +1,15 @@
 [
   {
+    "version": "2026.12.11",
+    "date": "2026-12-31",
+    "heading": "Uusi pelimuoto: Pikakenno!",
+    "changes": [
+      "Haasta sanapääsi kelloa vastaan uudessa pelimuodossa",
+      "Kolme yritystä päivässä, paras jää voimaan",
+      "Pelipainikkeiden sijainnin valinta (oikea-vasen)"
+    ]
+  },
+  {
     "version": "2026.12.10",
     "date": "2026-12-29",
     "heading": "Uusia asetuksia!",

@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { BonusWords } from '../bonus-words/BonusWords.js';
+import { useBonusWordsSync } from '../bonus-words/bonus-sync.js';
+import { useBonusWords } from '../bonus-words/useBonusWords.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
+import { QUICK_GAME_PATH } from '../quick-game/quick-game-route.js';
+import { useQuickGameOpen, useSupporterStatus } from '../supporter/useSupporterStatus.js';
 import { applyRankToRoot } from '../theme/rank-colors.js';
 import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { AnnouncementBanner } from './AnnouncementBanner.js';
@@ -9,9 +14,10 @@ import { Celebration } from './Celebration.js';
 import { FoundWords } from './FoundWords.js';
 import { GameplayModals, type RevealPuzzleTarget } from './GameplayModals.js';
 import { HintPanels } from './HintPanels.js';
-import { ArrowLeftIcon, CalendarIcon, BookOpenIcon, SettingsIcon, StatsIcon } from './icons.js';
-import { ColorIcon } from '../theme/ColorIcon.js';
+import { GameHeader } from './GameHeader.js';
+import { ZapIcon } from './icons.js';
 import { PlayArea } from './PlayArea.js';
+import { QuickGameTip } from './QuickGameTip.js';
 import { RankProgress } from './RankProgress.js';
 import { setLiveElapsedMsReader, useGameStore } from './useGameStore.js';
 import { useGameTimer } from './useGameTimer.js';
@@ -66,7 +72,16 @@ export function GameplayView(): React.JSX.Element {
     setLiveElapsedMsReader(() =>
       restoredEpochRef.current === useGameStore.getState().timerEpoch ? timer.getElapsedMs() : 0,
     );
-    return () => setLiveElapsedMsReader(null);
+    return () => {
+      // Opening Pikakenno unmounts the board, so keep the time played since the last flush
+      if (
+        useGameStore.getState().puzzle &&
+        restoredEpochRef.current === useGameStore.getState().timerEpoch
+      ) {
+        useGameStore.getState().tickTimer(timer.getElapsedMs());
+      }
+      setLiveElapsedMsReader(null);
+    };
   }, [timer]);
 
   useEffect(() => {
@@ -79,6 +94,10 @@ export function GameplayView(): React.JSX.Element {
   }, [puzzleNumber, timerEpoch, timer]);
 
   useForegroundSync();
+  const supporterUnlocked = useSupporterStatus();
+  const quickGameOpen = useQuickGameOpen() === true;
+  useBonusWords(board?.puzzle_number ?? null, supporterUnlocked);
+  useBonusWordsSync(supporterUnlocked);
 
   useMidnightRollover(() => {
     void queryClient.invalidateQueries({ queryKey: ['archive'] });
@@ -121,6 +140,7 @@ export function GameplayView(): React.JSX.Element {
       revealPuzzle !== null;
     if (ui.showRanks) ui.setShowRanks(false);
     else if (ui.hintNudgeVisible) ui.dismissHintNudge();
+    else if (ui.quickTipVisible) useUiStore.setState({ quickTipVisible: false });
     else if (!hasModal && useGameStore.getState().currentWord.length > 0) {
       useGameStore.getState().clearWord();
     }
@@ -169,106 +189,43 @@ export function GameplayView(): React.JSX.Element {
   const mainScrollRef = useRef<HTMLElement | null>(null);
   useScrollBoundaryGuard(mainScrollRef);
 
-  const puzzleNumberBadge = board && (
-    <span className="ml-3.5" style={{ color: 'var(--color-puzzle-number)', fontWeight: 300 }}>
-      {board.display_number}
-    </span>
-  );
-
   return (
     <div
       className="fixed inset-0 overflow-hidden"
       style={{ backgroundColor: 'var(--color-bg-primary)' }}
     >
-      <header
-        className="fixed top-0 left-0 right-0 z-50 border-b"
-        style={{
-          backgroundColor: 'var(--color-bg-primary)',
-          borderColor: 'var(--color-border)',
-          paddingTop: 'env(safe-area-inset-top)',
-        }}
+      <GameHeader
+        gameLink={
+          quickGameOpen && {
+            path: QUICK_GAME_PATH,
+            label: 'Pikakenno',
+            line: ZapIcon,
+            flat: 'flash-on',
+          }
+        }
+        tip={
+          board && (
+            <QuickGameTip
+              puzzleNumber={board.puzzle_number}
+              isBehind={connectToken !== null || revealPuzzle !== null}
+            />
+          )
+        }
+        onArchive={() => useUiStore.getState().setShowArchive(true)}
+        onStats={() => useUiStore.getState().setShowStats(true)}
+        viewingDate={viewingPuzzleDate}
+        onBackToToday={() => useUiStore.getState().setViewingPuzzleDate(null)}
+        number={board?.display_number}
       >
-        <div className="w-full max-w-[440px] mx-auto h-12 px-3.5 sm:px-4 flex items-center justify-between">
-          <div className="flex w-[80px] shrink-0 items-center -ml-2.5">
-            <button
-              type="button"
-              aria-label="Arkisto"
-              onClick={() => useUiStore.getState().setShowArchive(true)}
-              className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
-              style={{ color: 'var(--color-text-primary)' }}
-            >
-              <ColorIcon line={CalendarIcon} flat="calendar" size={20} colorSize={26} />
-            </button>
-            <button
-              type="button"
-              aria-label="Tilastot"
-              onClick={() => useUiStore.getState().setShowStats(true)}
-              className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
-              style={{ color: 'var(--color-text-primary)' }}
-            >
-              <ColorIcon line={StatsIcon} flat="bar-chart" size={20} colorSize={26} />
-            </button>
-          </div>
-
-          <div
-            className="min-w-0 flex-1 text-center text-lg font-semibold whitespace-nowrap overflow-hidden text-ellipsis"
-            style={{ color: 'var(--color-text-primary)' }}
-            data-testid="puzzle-header"
-          >
-            {viewingPuzzleDate ? (
-              <span className="inline-flex min-w-0 items-center justify-center">
-                <button
-                  type="button"
-                  aria-label="Takaisin tähän päivään"
-                  onClick={() => useUiStore.getState().setViewingPuzzleDate(null)}
-                  className="mr-1 h-8 w-8 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
-                  style={{ color: 'var(--color-link)' }}
-                >
-                  <ArrowLeftIcon />
-                </button>
-                <span className="min-w-0 overflow-hidden text-ellipsis">
-                  {new Date(viewingPuzzleDate + 'T12:00:00').toLocaleDateString('fi-FI', {
-                    day: 'numeric',
-                    month: 'numeric',
-                  })}
-                </span>
-                {puzzleNumberBadge}
-              </span>
-            ) : (
-              <>
-                Sanakenno
-                <span style={{ color: 'var(--color-game)', fontWeight: 800 }}>.</span>
-                <span style={{ fontWeight: 300 }}>fi</span>
-                {puzzleNumberBadge}
-              </>
-            )}
-          </div>
-
-          <div className="flex w-[80px] shrink-0 items-center justify-end -mr-2.5">
-            <button
-              type="button"
-              aria-label="Peliohjeet"
-              onClick={() => useUiStore.getState().setShowRules(true)}
-              className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
-              style={{ color: 'var(--color-text-primary)' }}
-            >
-              <ColorIcon line={BookOpenIcon} flat="open-book" size={20} colorSize={26} />
-            </button>
-            <button
-              type="button"
-              aria-label="Asetukset"
-              onClick={() => useUiStore.getState().setShowSettings(true)}
-              className="h-10 w-10 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center"
-              style={{ color: 'var(--color-text-primary)' }}
-            >
-              <ColorIcon line={SettingsIcon} flat="settings" size={20} colorSize={26} />
-            </button>
-          </div>
-        </div>
-      </header>
+        Sanakenno
+        <span style={{ color: 'var(--color-game)', fontWeight: 800 }}>.</span>
+        <span style={{ fontWeight: 300 }}>fi</span>
+      </GameHeader>
 
       <GameplayModals
         currentPuzzleNumber={board?.puzzle_number ?? null}
+        supporterUnlocked={supporterUnlocked}
+        quickGameOpen={quickGameOpen}
         connectToken={connectToken}
         onClearConnectToken={() => setConnectToken(null)}
         revealPuzzle={revealPuzzle}
@@ -364,12 +321,13 @@ export function GameplayView(): React.JSX.Element {
                   }
                   lastResubmittedWord={lastResubmittedWord}
                   customWordHashes={board.custom_word_hashes}
-                  shareButton={
+                  action={
                     controlLayout === 'word' && (
                       <InlineShareButton onShare={handleShare} shareCopied={shareCopied} />
                     )
                   }
                 />
+                <BonusWords number={board.puzzle_number} allLetters={allLetters} />
               </div>
             </>
           )}

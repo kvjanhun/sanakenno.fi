@@ -1,5 +1,8 @@
 import {
   ACHIEVEMENT_DEFINITIONS,
+  EXTRA_WORDS_ACHIEVEMENT,
+  QUICK_ACHIEVEMENT_DEFINITIONS,
+  QUICK_EXTRA_WORDS_ACHIEVEMENT,
   type AchievementDefinition,
   type AchievementId,
   type AchievementTier,
@@ -42,6 +45,8 @@ export interface AchievementAnnouncement {
   achievementId: AchievementId;
   title: string;
   subtitle: string;
+  /** Shown in bold after the subtitle. */
+  amount?: string;
   tierKey: AchievementTierKey;
   tierName: AchievementTierName;
 }
@@ -71,9 +76,34 @@ export function formatAchievementAmount(target: number, unit?: string): string {
   return `${formatFinnishNumber(target)}${unitSuffix}`;
 }
 
+/** The announcement of the tier that an achievement has just reached. */
+export function achievementUnlocked(
+  { id, title, unit }: Pick<AchievementDefinition, 'id' | 'title' | 'unit'>,
+  tier: AchievementTier,
+): Omit<AchievementAnnouncement, 'id'> {
+  const amount = formatAchievementAmount(tier.target, unit);
+  return {
+    kind: 'achievement',
+    category: 'achievement_unlocked',
+    achievementId: id,
+    title,
+    // Pikakenno sets the amount apart with its weight
+    ...(id.startsWith('quick_')
+      ? { subtitle: 'Uusi saavutus', amount }
+      : { subtitle: `Uusi saavutus · ${amount}` }),
+    tierKey: tier.key,
+    tierName: tier.name,
+  };
+}
+
 function findAchievementDef(idArg: unknown): AchievementDefinition {
   if (typeof idArg === 'string') {
-    const match = ACHIEVEMENT_DEFINITIONS.find((d) => d.id === idArg);
+    const match = [
+      ...ACHIEVEMENT_DEFINITIONS,
+      ...QUICK_ACHIEVEMENT_DEFINITIONS,
+      EXTRA_WORDS_ACHIEVEMENT,
+      QUICK_EXTRA_WORDS_ACHIEVEMENT,
+    ].find((d) => d.id === idArg);
     if (match) return match;
   }
   return ACHIEVEMENT_DEFINITIONS[1]!; // Sanasampo default
@@ -105,15 +135,7 @@ export function triggerConsoleAnnouncement(
   if (kindKey === 'achievement' || kindKey === 'unlock') {
     const def = findAchievementDef(args[0] ?? 'total_words');
     const tier = findTier(def, args[1] ?? 'gold');
-    item = {
-      kind: 'achievement',
-      category: 'achievement_unlocked',
-      achievementId: def.id,
-      title: def.title,
-      subtitle: `Uusi saavutus · ${formatAchievementAmount(tier.target, def.unit)}`,
-      tierKey: tier.key,
-      tierName: tier.name,
-    };
+    item = achievementUnlocked(def, tier);
   } else if (kindKey === 'milestone') {
     const pct = Number(args[0]) === 25 ? 25 : 50;
     const title = pct === 25 ? 'Omin avuin' : 'Avuitta taitava';

@@ -8,7 +8,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
   },
   workbox: {
     navigateFallback: '/index.html',
-    navigateFallbackDenylist: [/^\/api\//],
+    navigateFallbackDenylist: [/^\/api\//, /^\/(?:robots\.txt|sitemap\.xml)$/],
     runtimeCaching: [
       {
         urlPattern: ({ url }: { url: URL }) => url.pathname.startsWith('/api/'),

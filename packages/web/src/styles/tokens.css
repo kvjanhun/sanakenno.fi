@@ -409,8 +409,8 @@
 }
 
 /* ------------------------------------------------------------------------ */
-/* moni — "Tason mukaan": the color of the rank on screen (rank-colors.css), */
-/* on grey steps without outlines. Must come AFTER the roles it overrides.  */
+/* moni — "Pelin mukaan": the color of the rank on screen, or of the time in  */
+/* Pikakenno (rank-colors.css), on grey steps without outlines. Must come AFTER the roles it overrides.  */
 /* tests/unit/multi-color-contrast.test.ts guards the pairs.                */
 /* ------------------------------------------------------------------------ */
 [data-palette='moni'] {
@@ -941,12 +941,70 @@ details[open] > .collapsible-content {
   }
 }
 
+/* The link to the other game has a thin border whose colors go around it once a minute */
+.game-link {
+  position: relative;
+}
+.game-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(#d92d20, #f97316, #fbbf24, #f97316, #d92d20);
+  mask: radial-gradient(closest-side, transparent calc(100% - 1px), #000 calc(100% - 0.6px));
+  pointer-events: none;
+  animation: game-link-turn 60s linear infinite;
+}
+@keyframes game-link-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-link::before {
+    animation: none;
+  }
+}
+
+/* The last seconds of Pikakenno. A filter follows the outline of the letters. */
+@keyframes last-seconds-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px var(--color-time-red-fill));
+  }
+  50% {
+    filter: drop-shadow(0 0 7px var(--color-time-red-fill))
+      drop-shadow(0 0 14px var(--color-time-red-fill));
+  }
+}
+
+[data-last-seconds] .honeycomb {
+  filter: drop-shadow(0 0 7px var(--color-time-red-fill));
+  animation: last-seconds-glow 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-last-seconds] .honeycomb {
+    animation: none;
+  }
+}
+
 @keyframes hex-shuffle-spin {
   0% {
     transform: rotate(0deg);
   }
   100% {
     transform: rotate(60deg);
+  }
+}
+
+/* The four outer cells of Pikakenno */
+@keyframes hex-shuffle-spread {
+  0% {
+    transform: scale(0.55);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 

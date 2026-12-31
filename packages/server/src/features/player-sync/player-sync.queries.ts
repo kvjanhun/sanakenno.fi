@@ -16,6 +16,7 @@ import {
 import { sql, type Kysely } from 'kysely';
 import type { Database } from '../../db/schema.js';
 import { getPuzzleForSync, type SyncPuzzleData } from '../puzzle/puzzle.queries.js';
+import { fetchQuickDays } from '../quick-game/quick-days.queries.js';
 import {
   bulkUpsertLocalData,
   chunkArray,
@@ -308,7 +309,7 @@ export async function fetchPlayerData(
   db: Kysely<Database>,
   playerId: number,
 ): Promise<SyncPayload> {
-  const [stateRows, preferences] = await Promise.all([
+  const [stateRows, preferences, quickDays] = await Promise.all([
     db
       .selectFrom('player_puzzle_states')
       .select([
@@ -330,6 +331,7 @@ export async function fetchPlayerData(
       .where('player_id', '=', playerId)
       .execute(),
     readPlayerPreferences(db, playerId),
+    fetchQuickDays(db, playerId),
   ]);
 
   const metaBySlot = new Map<number, PuzzleMetaForStats>();
@@ -430,5 +432,6 @@ export async function fetchPlayerData(
     },
     puzzle_states: puzzleStates,
     preferences,
+    quick_days: quickDays,
   };
 }

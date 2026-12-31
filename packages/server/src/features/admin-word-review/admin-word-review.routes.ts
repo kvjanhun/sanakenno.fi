@@ -33,6 +33,12 @@ import {
   upsertWordDecision,
 } from './admin-word-review.queries.js';
 
+const LOG_ACTIONS = {
+  accepted: 'word_accept',
+  bonus: 'word_bonus',
+  rejected: 'word_reject',
+} as const;
+
 export function createAdminWordReviewRoutes(db: Kysely<Database>) {
   const admin = new Hono<{ Variables: AdminVariables }>();
 
@@ -76,7 +82,7 @@ export function createAdminWordReviewRoutes(db: Kysely<Database>) {
           return c.json({ error: 'Sanan tulee olla vähintään 4 suomalaista kirjainta' }, 400);
         }
 
-        if (parsed.decision === 'accepted') {
+        if (parsed.decision !== 'rejected') {
           if (getWordlist().size === 0) loadWordlist();
           if (getWordlist().has(word)) {
             return c.json({ error: 'Sana löytyy jo Kotuksen sanalistasta' }, 400);
@@ -96,7 +102,7 @@ export function createAdminWordReviewRoutes(db: Kysely<Database>) {
           await insertAdminLog(
             trx,
             adminUser.adminId,
-            parsed.decision === 'accepted' ? 'word_accept' : 'word_reject',
+            LOG_ACTIONS[parsed.decision],
             `word=${word}`,
           );
           return prev;

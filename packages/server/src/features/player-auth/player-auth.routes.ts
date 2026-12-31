@@ -1,6 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import {
   DeviceKeyPayloadSchema,
+  getHelsinkiDateString,
   TransferCreatePayloadSchema,
   TransferUsePayloadSchema,
   type TransferCreatePayload,
@@ -15,6 +16,7 @@ import {
   fetchPlayerData,
   preloadBulkPuzzleMeta,
 } from '../player-sync/player-sync.queries.js';
+import { loadQuickGameFacts, mergePlayerQuickDays } from '../quick-game/quick-days.queries.js';
 import {
   initPlayerRateLimit,
   isEmailRateLimited,
@@ -176,7 +178,12 @@ export function createPlayerAuthRoutes(db: Kysely<Database>) {
         })),
       ),
       async (c) => {
-        const { token: rawToken, stats, puzzle_states: puzzleStates } = c.req.valid('json');
+        const {
+          token: rawToken,
+          stats,
+          puzzle_states: puzzleStates,
+          quick_days: quickDays = [],
+        } = c.req.valid('json');
 
         const ticket = await getTransferTicket(db, rawToken);
         if (ticket) {
@@ -197,6 +204,11 @@ export function createPlayerAuthRoutes(db: Kysely<Database>) {
         }
 
         const preloadedPuzzles = await preloadBulkPuzzleMeta(db, stats, puzzleStates);
+        const quickGameFacts = await loadQuickGameFacts(
+          db,
+          quickDays.map((day) => day.date),
+          getHelsinkiDateString(),
+        );
 
         let result: {
           playerId: number;
@@ -228,6 +240,7 @@ export function createPlayerAuthRoutes(db: Kysely<Database>) {
               }
             }
             await bulkUpsertLocalData(trx, playerId, stats, puzzleStates, preloadedPuzzles);
+            await mergePlayerQuickDays(trx, playerId, quickDays, quickGameFacts);
             await cleanupExpiredPlayerSessions(trx);
             if (existingSessionToken) {
               await deletePlayerSession(trx, existingSessionToken);

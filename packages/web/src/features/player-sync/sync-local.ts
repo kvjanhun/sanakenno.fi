@@ -10,9 +10,11 @@ import {
   type PalettePreference,
   type PlayerPreferences,
   type PlayerStats,
+  type QuickDay,
   type SyncProgressPayload,
   type SyncPuzzleState,
 } from '@sanakenno/shared';
+import { useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { writeClearMarker } from '../gameplay/clear-marker.js';
 import { filterVisibleHintIds } from '../gameplay/hint-ids.js';
 import {
@@ -28,6 +30,7 @@ import {
   type PersistedPuzzleState,
 } from '../gameplay/storage.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
+import { readAllQuickDays } from '../quick-game/quick-storage.js';
 import { PREFERENCES_UPDATED_AT_KEY } from '../theme/preference-sync.js';
 import { readDisplayChoices, useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { readStoredPalette, usePaletteStore } from '../theme/usePaletteStore.js';
@@ -36,6 +39,7 @@ import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
 export function gatherLocalData(): {
   stats: PlayerStats;
   puzzle_states: SyncPuzzleState[];
+  quick_days: QuickDay[];
 } {
   const stats = loadFromStorage<PlayerStats>(STATS_STORAGE_KEY) ?? emptyStats();
   const puzzle_states: SyncPuzzleState[] = [];
@@ -117,7 +121,7 @@ export function gatherLocalData(): {
     }
   }
 
-  return { stats, puzzle_states };
+  return { stats, puzzle_states, quick_days: readAllQuickDays() };
 }
 
 export function buildRevealedSyncPayload(puzzleNumber: number): SyncProgressPayload {
@@ -150,7 +154,12 @@ export function clearAllLocalProgress(): void {
     const keysToRemove: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i);
-      if (key && (key.startsWith('sanakenno_state_') || key.startsWith('revealed_'))) {
+      if (
+        key &&
+        /^(sanakenno_state_|revealed_|sanakenno_bonus_\d|sanakenno_quick_(bonus_|run_)?\d)/.test(
+          key,
+        )
+      ) {
         keysToRemove.push(key);
       }
     }
@@ -161,6 +170,7 @@ export function clearAllLocalProgress(): void {
     // ignore quota/storage issues
   }
   writeClearMarker();
+  void useBonusWordsStore.getState().refresh();
 }
 
 function isHintNudgeDismissedLocally(): boolean {

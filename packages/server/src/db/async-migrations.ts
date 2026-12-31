@@ -286,6 +286,97 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
       await dropColumnAsync(db, 'admins', 'password_hash');
     },
   },
+  {
+    version: '0017-word-decisions-bonus',
+    description: 'Rebuild word_decisions so that its CHECK also allows bonus words',
+    async up(db) {
+      await sql`DROP TABLE IF EXISTS word_decisions_new`.execute(db);
+      await sql`
+        CREATE TABLE word_decisions_new (
+          word       TEXT PRIMARY KEY,
+          decision   TEXT NOT NULL CHECK (decision IN ('accepted', 'bonus', 'rejected')),
+          decided_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+      `.execute(db);
+      await sql`
+        INSERT INTO word_decisions_new (word, decision, decided_at)
+        SELECT word, decision, decided_at FROM word_decisions
+      `.execute(db);
+      await sql`DROP TABLE word_decisions`.execute(db);
+      await sql`ALTER TABLE word_decisions_new RENAME TO word_decisions`.execute(db);
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_word_decisions_decision
+          ON word_decisions(decision)
+      `.execute(db);
+    },
+  },
+  {
+    version: '0018-quick-games',
+    description: 'Create quick_games, the calendar of Pikakenno, and the replaced letter sets',
+    async up(db) {
+      await sql`
+        CREATE TABLE IF NOT EXISTS quick_games (
+          date          TEXT PRIMARY KEY,
+          letters       TEXT NOT NULL,
+          center        TEXT NOT NULL,
+          computed_data TEXT DEFAULT NULL,
+          created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+          updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+      `.execute(db);
+      await sql`
+        CREATE TABLE IF NOT EXISTS quick_games_replaced (
+          letters       TEXT PRIMARY KEY,
+          created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+      `.execute(db);
+    },
+  },
+  {
+    version: '0019-player-quick-days',
+    description: 'Create player_quick_days, the best run and tries of each Pikakenno day',
+    async up(db) {
+      await sql`
+        CREATE TABLE IF NOT EXISTS player_quick_days (
+          player_id   INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          date        TEXT NOT NULL,
+          found_words TEXT NOT NULL DEFAULT '[]',
+          score       INTEGER NOT NULL DEFAULT 0,
+          max_score   INTEGER NOT NULL DEFAULT 0,
+          word_count  INTEGER NOT NULL DEFAULT 0,
+          elapsed_ms  INTEGER NOT NULL DEFAULT 0,
+          played_on   TEXT NOT NULL,
+          finished_at INTEGER DEFAULT NULL,
+          tries       INTEGER NOT NULL DEFAULT 1,
+          revealed_at INTEGER DEFAULT NULL,
+          most_words  INTEGER NOT NULL DEFAULT 0,
+          most_pangrams INTEGER NOT NULL DEFAULT 0,
+          longest_ms  INTEGER NOT NULL DEFAULT 0,
+          updated_at  TEXT NOT NULL DEFAULT (datetime('now')),
+          PRIMARY KEY (player_id, date)
+        )
+      `.execute(db);
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_player_quick_days_date ON player_quick_days(date)
+      `.execute(db);
+    },
+  },
+  {
+    version: '0020-player-extra-words',
+    description: 'Create player_extra_words for the extra words that supporters have found',
+    async up(db) {
+      await sql`
+        CREATE TABLE IF NOT EXISTS player_extra_words (
+          player_id     INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          game          TEXT NOT NULL,
+          puzzle_number INTEGER NOT NULL,
+          word          TEXT NOT NULL,
+          found_at      TEXT NOT NULL DEFAULT (datetime('now')),
+          PRIMARY KEY (player_id, game, puzzle_number, word)
+        )
+      `.execute(db);
+    },
+  },
 ];
 
 /**

@@ -9,6 +9,8 @@ import {
   type PuzzleResponse,
 } from '@sanakenno/shared';
 import { postFailedGuess } from '../../api/client.js';
+import { handleBonusWordFound } from '../bonus-words/bonus-effects.js';
+import { useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { createBoardStorage, emptyProgress } from './board-storage.js';
 import { handleAcceptedWordEffects, handleHintUnlockedEffects } from './gameplay-effects.js';
@@ -75,7 +77,7 @@ const boardStorage = createBoardStorage({
   setState: (update) => useGameStore.setState(update),
 });
 
-function fisherYatesShuffle<T>(arr: readonly T[]): T[] {
+export function fisherYatesShuffle<T>(arr: readonly T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -223,6 +225,18 @@ export const useGameStore = create<GameState>()((set, get) => ({
     }
 
     if (!isValid) {
+      const bonusPuzzle = { game: 'sanakenno' as const, number: fresh.puzzle.puzzle_number };
+      const bonus = useBonusWordsStore.getState().submit(bonusPuzzle, normalized, wordHash);
+      if (bonus === 'repeat') {
+        // A double Enter submits the same word twice, as above.
+        if (fresh.currentWord === currentWord) rejectWord('Löysit jo tämän!', 'notice');
+        return;
+      }
+      if (bonus === 'found') {
+        handleBonusWordFound(bonusPuzzle, normalized, fresh.allLetters());
+        set({ currentWord: '' });
+        return;
+      }
       if (!isPuzzleRevealed(fresh.puzzle.puzzle_number)) {
         postFailedGuess({
           word: normalized,

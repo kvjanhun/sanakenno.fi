@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-export const WordDecisionSchema = z.enum(['accepted', 'rejected']);
+/** `accepted`: free for everyone, `bonus`: only for supporters, `rejected`: not a word. */
+export const WordDecisionSchema = z.enum(['accepted', 'bonus', 'rejected']);
 export type WordDecision = z.infer<typeof WordDecisionSchema>;
 
 export const AdminWordReviewNextQuerySchema = z

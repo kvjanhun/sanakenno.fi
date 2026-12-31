@@ -109,6 +109,29 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 102 | [Sync the Display Settings](archive/102-sync-display-settings.md) | `shipped` | Sync the key layout, color icons and rank colors in the bar with the player, each by its latest choice, and turn color icons on by default. |
 | 103 | [Own Colors from the Ranks](archive/103-own-colors-from-the-ranks.md) | `shipped` | Offer the colors of the eight ranks and "Hiili" under "Oma väri" on one row, and keep saved colors working. |
 | 104 | [Google Sign-In for the Admin](archive/104-admin-google-sign-in.md) | `shipped` | Let only the curator's Google account into the admin, in production and on staging, and remove password login altogether. |
+| 105 | [Supporter Bonus Words](archive/105-supporter-bonus-words.md) | `shipped` | Let the curator mark reviewed words as bonus words that supporters can find for separate points, locked in production until buying exists. |
+| 106 | [Pikakenno](archive/106-pikakenno.md) | `shipped` | Add a five-letter mode of its own against a one-minute clock that grows with every word, locked in production until buying exists. |
+| 107 | [Daily Pikakenno: Calendar & Admin](archive/107-daily-pikakenno-calendar.md) | `shipped` | Give Pikakenno one game per day from a calendar that fills itself, with its own view in the admin, closed in production until launch. |
+| 108 | [The Pikakenno Game View](archive/108-pikakenno-game-view.md) | `shipped` | Make the day's Pikakenno a whole game at `/pikakenno` and `/pika`: shared top bar, keys and settings, a clock that pauses, own rules, and a shareable first try. |
+| 109 | [Pikakenno: Saved Progress, Archive & Statistics](archive/109-pikakenno-progress.md) | `shipped` | Keep first tries on all of the player's devices, and add Pikakenno's own archive, statistics and the curator's daily numbers. |
+| 110 | [Extra Words Sync & Achievement](archive/110-extra-words-progress.md) | `shipped` | Sync the extra words a supporter finds between devices and add an achievement for them, locked in production until buying exists. |
+| 111 | [Color from the Time Left and the Theme Lock](archive/111-time-color-and-theme-lock.md) | `shipped` | Let Pikakenno's automatic color follow the time left, and build the lock on choosing a color, off until buying exists. |
+| 112 | [Pikakenno: Achievements](archive/112-pikakenno-achievements.md) | `shipped` | Give Pikakenno achievements of its own from first tries, shown in its statistics and announced on the result. |
+| 113 | [Extra Words in Pikakenno](archive/113-pikakenno-extra-words.md) | `shipped` | Let supporters find extra words in Pikakenno too, with sync and an achievement of its own, locked in production until buying exists. |
+| 114 | [Left-Handed Game Controls](archive/114-left-handed-controls.md) | `shipped` | Mirror every layout of the game keys with `"Vasenkätinen"` in the settings, synced like the layout. |
+| 115 | [Pikakenno: Tries and Revealing the Answers](archive/115-pikakenno-tries.md) | `shipped` | Let the player try the day's Pikakenno freely, count the tries, and end the day with the best run when the answers are revealed. |
+| 116 | [Pikakenno: Glow of the Last Seconds](archive/116-pikakenno-last-seconds-glow.md) | `shipped` | Pulse a red glow around the letters for the last five seconds, with a setting to turn it off. |
+| 117 | [Pikakenno: Release for Everyone](archive/117-pikakenno-release.md) | `shipped` | Open Pikakenno to every player in 2026.12.11 and leave out everything that waits for buying. |
+| 118 | [Pikakenno: Curated Games and Their Order](archive/118-pikakenno-base-games.md) | `shipped` | Fill the calendar with 60 curated games first, and let the curator reorder the coming ones. |
+| 119 | [Pikakenno: Archive Waits for Buying](archive/119-pikakenno-archive-hidden.md) | `shipped` | Hide Pikakenno's archive from players and open it with the supporter features. |
+| 120 | [Balanced Top Bar and a Tip about Pikakenno](archive/120-top-bar-and-pikakenno-tip.md) | `shipped` | Put the game's name back in the middle, and point Sanakenno's players to Pikakenno at most once a day. |
+| 121 | [Pikakenno: Refinements before the Release](archive/121-pikakenno-release-refinements.md) | `shipped` | Make earned achievements permanent, keep replaced games away, and finish the button between the games. |
+| 122 | [Pikakenno: Statistics of Today and of All Games](archive/122-pikakenno-stats-today.md) | `shipped` | Give today's result a tab of its own in Pikakenno's statistics. |
+| 123 | [The Game That the Installed App Opens](archive/123-installed-app-start-game.md) | `shipped` | Open the game that the app was installed from, with a choice in the settings. |
+| 124 | [Keys in Pikakenno's Comb](archive/124-keys-in-the-comb.md) | `shipped` | Try delete and accept in the two empty places of the comb, with shuffle beside them. |
+| 125 | [Pikakenno: Three Tries a Day](archive/125-three-tries.md) | `shipped` | Limit the day to three tries and hide the words until it has ended. |
+| 126 | [Pikakenno: Numbers From Zero](archive/126-pikakenno-numbers.md) | `shipped` | Number the games from 31 December 2026 as #0, so that 1 January 2027 is #1. |
+| 127 | [Pikakenno: Space for Notifications and Ending Early](archive/127-notification-space-and-ending-early.md) | `shipped` | Keep an empty space for banners in the game and its result, and let the player end a run before the time is up. |
 
 ## Future Ideas
 

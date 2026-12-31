@@ -12,6 +12,9 @@ import { createPlayerAuthRoutes } from './features/player-auth/player-auth.route
 import { createPlayerSyncRoutes } from './features/player-sync/player-sync.routes.js';
 import { createArchiveRoutes } from './features/puzzle/archive.routes.js';
 import { createPuzzleRoutes } from './features/puzzle/puzzle.routes.js';
+import { createAdminQuickGameRoutes } from './features/quick-game/admin-quick-game.routes.js';
+import { createQuickGameRoutes } from './features/quick-game/quick-game.routes.js';
+import { createSupporterRoutes } from './features/supporter/supporter.routes.js';
 import {
   createAchievementRoutes,
   createFailedGuessRoutes,
@@ -27,6 +30,8 @@ export function createApp(db: Kysely<Database>, engine: DbEngine = 'kysely-sqlit
     .route('/health', createHealthRoutes(db, engine))
     .route('/puzzle', createPuzzleRoutes(db))
     .route('/archive', createArchiveRoutes(db))
+    .route('/quick-game', createQuickGameRoutes(db))
+    .route('/supporter', createSupporterRoutes(db))
     .route('/player', createPlayerAuthRoutes(db))
     .route('/player/sync', createPlayerSyncRoutes(db))
     .route('/achievement', createAchievementRoutes(db))
@@ -36,7 +41,8 @@ export function createApp(db: Kysely<Database>, engine: DbEngine = 'kysely-sqlit
     .route('/admin', createAdminPuzzleRoutes(db))
     .route('/admin', createAdminSuggestionsRoutes(db))
     .route('/admin', createAdminAnalyticsRoutes(db))
-    .route('/admin', createAdminWordReviewRoutes(db));
+    .route('/admin', createAdminWordReviewRoutes(db))
+    .route('/admin/quick-games', createAdminQuickGameRoutes(db));
   return app;
 }
 

@@ -39,7 +39,9 @@ export function persistLinkedFlag(sessionCount: number): boolean {
 
 export function hasLocalProgress(): boolean {
   const local = gatherLocalData();
-  return local.stats.records.length > 0 || local.puzzle_states.length > 0;
+  return (
+    local.stats.records.length > 0 || local.puzzle_states.length > 0 || local.quick_days.length > 0
+  );
 }
 
 export function clearStoredAuthCredentials(): void {
@@ -132,8 +134,7 @@ export async function recoverSessionWithPlayerKey(
     const res = await postPlayerTransferUse(
       {
         token: storedPlayerKey,
-        stats: local.stats,
-        puzzle_states: local.puzzle_states,
+        ...local,
       },
       null,
     );
@@ -229,13 +230,13 @@ export async function createOrGetPlayerIdentity(
     const local = gatherLocalData();
     const hasUncoveredLocalProgress =
       local.stats.records.some((r) => !pendingSlots?.has(r.puzzle_number)) ||
-      local.puzzle_states.some((s) => !pendingSlots?.has(s.puzzle_number));
+      local.puzzle_states.some((s) => !pendingSlots?.has(s.puzzle_number)) ||
+      local.quick_days.length > 0;
     if (hasUncoveredLocalProgress) {
       const res = await postPlayerTransferUse(
         {
           token: player_key,
-          stats: local.stats,
-          puzzle_states: local.puzzle_states,
+          ...local,
         },
         token,
       ).catch(() => undefined);
