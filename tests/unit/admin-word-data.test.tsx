@@ -77,7 +77,7 @@ describe('Admin word data views', () => {
         },
       ],
     });
-    mockAdminBlockWord.mockResolvedValue({ status: 'blocked' });
+    mockAdminBlockWord.mockResolvedValue({ affected_puzzles: 3, affected_quick_games: 2 });
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
 
     renderWithQuery(<HardestWords csrfToken="test-csrf" />);
@@ -134,7 +134,7 @@ describe('Admin word data views', () => {
   });
 
   it('shows the result of the latest action after a rejected jump', async () => {
-    mockAdminBlockWord.mockResolvedValue({ status: 'blocked' });
+    mockAdminBlockWord.mockResolvedValue({ affected_puzzles: 3, affected_quick_games: 2 });
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     renderWithQuery(<WordFinds csrfToken="test-csrf" />);
     await screen.findByText('sana2');

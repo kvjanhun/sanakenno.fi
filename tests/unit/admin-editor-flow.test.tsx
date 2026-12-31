@@ -86,7 +86,7 @@ describe('Admin puzzle editor flow', () => {
       max_score: 10,
       variations: [],
     }));
-    mockAdminBlockWord.mockResolvedValue({ affected_puzzles: 1 });
+    mockAdminBlockWord.mockResolvedValue({ affected_puzzles: 1, affected_quick_games: 2 });
   });
 
   it('announces an action once and lets it be dismissed', async () => {

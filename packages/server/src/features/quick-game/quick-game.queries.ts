@@ -9,7 +9,8 @@ import {
   parseIsoDateUtcMs,
 } from '../puzzle/puzzle-rotation.js';
 import { getEpochDate } from '../puzzle/puzzle.queries.js';
-import { computePuzzle, type PuzzleData } from '../puzzle/wordlist.js';
+import { isWordFormableByPuzzle } from '../puzzle/puzzle-freeze.queries.js';
+import { computePuzzle, MIN_WORD_LENGTH, type PuzzleData } from '../puzzle/wordlist.js';
 import { parseComputedPuzzleData } from '../puzzle/wordlist-helpers.js';
 import { BASE_QUICK_GAMES } from './quick-game-base.js';
 import { drawQuickGame, isSuitable, type QuickGameLetters } from './quick-game-generator.js';
@@ -115,9 +116,59 @@ async function readRow(db: Kysely<Database>, date: string) {
   return db.selectFrom('quick_games').selectAll().where('date', '=', date).executeTakeFirst();
 }
 
+/** Store the words of days that have arrived, unless they are stored already. */
+async function storeWords(
+  db: Kysely<Database>,
+  rows: ReadonlyArray<QuickGameLetters & { date: string }>,
+): Promise<void> {
+  const { blockedWords, extraWords } = await getWordlistsConfig(db);
+  for (const { date, letters, center } of rows) {
+    const computed = computePuzzle(letters, center, blockedWords, extraWords);
+    await runSingleWriteWithRetry(() =>
+      db
+        .updateTable('quick_games')
+        .set({ computed_data: JSON.stringify(computed) })
+        .where('date', '=', date)
+        .where('letters', '=', letters)
+        .where('center', '=', center)
+        .where('computed_data', 'is', null)
+        .execute(),
+    );
+  }
+}
+
 /**
- * The game of a day that has arrived. The first request of the day stores its words, so words
- * blocked or accepted later do not change a game that people may have played.
+ * Lock the days that have arrived but that nobody has opened. Call this before the blocked or
+ * accepted words change, so that the change reaches only coming days.
+ */
+export async function lockReachedQuickGames(db: Kysely<Database>, today: string): Promise<void> {
+  const rows = await db
+    .selectFrom('quick_games')
+    .select(['date', 'letters', 'center'])
+    .where('date', '<=', today)
+    .where('computed_data', 'is', null)
+    .execute();
+  if (rows.length > 0) await storeWords(db, rows);
+}
+
+/** How many of the coming days in the calendar have letters that make the word. */
+export async function countUpcomingQuickGamesWithWord(
+  db: Kysely<Database>,
+  word: string,
+  today: string,
+): Promise<number> {
+  if (word.length < MIN_WORD_LENGTH) return 0;
+  const rows = await db
+    .selectFrom('quick_games')
+    .select(['letters', 'center'])
+    .where('date', '>', today)
+    .execute();
+  return rows.filter((row) => isWordFormableByPuzzle(word, row.letters, row.center)).length;
+}
+
+/**
+ * The game of a day that has arrived. Its words are stored by the first request of the day, or by
+ * `lockReachedQuickGames` before that, so words blocked or accepted later do not change it.
  */
 export async function getReachedQuickGame(
   db: Kysely<Database>,
@@ -132,19 +183,7 @@ export async function getReachedQuickGame(
   if (!row) return null;
 
   if (row.computed_data === null) {
-    const { letters, center } = row;
-    const { blockedWords, extraWords } = await getWordlistsConfig(db);
-    const computed = computePuzzle(letters, center, blockedWords, extraWords);
-    await runSingleWriteWithRetry(() =>
-      db
-        .updateTable('quick_games')
-        .set({ computed_data: JSON.stringify(computed) })
-        .where('date', '=', date)
-        .where('letters', '=', letters)
-        .where('center', '=', center)
-        .where('computed_data', 'is', null)
-        .execute(),
-    );
+    await storeWords(db, [row]);
     // Another request may have stored the day's words first
     row = (await readRow(db, date)) ?? row;
   }

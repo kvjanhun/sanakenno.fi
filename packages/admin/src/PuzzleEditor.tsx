@@ -10,6 +10,7 @@ import {
   type PreviewTargetParams,
   type PuzzleTargetParams,
 } from './usePuzzleEditorQueries.js';
+import { blockedWordMessage } from './word-change-message.js';
 
 interface PuzzleEditorProps {
   initialSlot?: number | null;
@@ -330,15 +331,7 @@ export function PuzzleEditor({
     if (!window.confirm(`Estä sana "${word}" tulevista peleistä?`)) return;
     try {
       const res = await blockWordMutation.mutateAsync(word);
-      const count =
-        res && typeof res === 'object' && 'affected_puzzles' in res
-          ? Number((res as { affected_puzzles?: number }).affected_puzzles ?? 0)
-          : null;
-      setStatusMessage(
-        count !== null
-          ? `Sana "${word}" estetty (${count} tulevaa peliä päivitetty; jäädytetyt pelit säilyvät ennallaan).`
-          : `Sana "${word}" estetty.`,
-      );
+      setStatusMessage(blockedWordMessage(word, res));
       setStatusType('success');
     } catch (err: unknown) {
       setStatusMessage(err instanceof Error ? err.message : 'Sanan esto epäonnistui');

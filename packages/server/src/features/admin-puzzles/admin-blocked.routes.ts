@@ -15,6 +15,10 @@ import { insertAdminLog } from '../admin-auth/admin-auth.queries.js';
 import { recomputeActivePuzzlesAffectedByWordsAsync } from '../puzzle/puzzle-freeze.queries.js';
 import { isValidIsoCalendarDate } from '../puzzle/puzzle.routes.js';
 import {
+  countUpcomingQuickGamesWithWord,
+  lockReachedQuickGames,
+} from '../quick-game/quick-game.queries.js';
+import {
   buildAdminSchedule,
   deleteBlockedWord,
   getBlockedWordsList,
@@ -42,6 +46,8 @@ export function createAdminBlockedRoutes(db: Kysely<Database>) {
           return c.json({ error: 'Estettävä sana vaaditaan' }, 400);
         }
 
+        const today = getHelsinkiDateString();
+        await lockReachedQuickGames(db, today);
         const inserted = await runImmediateTransactionWithRetry(db, async (trx) => {
           const ok = await insertBlockedWord(trx, word);
           if (!ok) return false;
@@ -55,9 +61,20 @@ export function createAdminBlockedRoutes(db: Kysely<Database>) {
           return c.json({ error: 'Sana on jo estetty' }, 409);
         }
 
-        const affectedPuzzles = await recomputeActivePuzzlesAffectedByWordsAsync(db, [word]);
+        const [affectedPuzzles, affectedQuickGames] = await Promise.all([
+          recomputeActivePuzzlesAffectedByWordsAsync(db, [word]),
+          countUpcomingQuickGamesWithWord(db, word, today),
+        ]);
 
-        return c.json({ status: 'blocked' as const, word, affected_puzzles: affectedPuzzles }, 200);
+        return c.json(
+          {
+            status: 'blocked' as const,
+            word,
+            affected_puzzles: affectedPuzzles,
+            affected_quick_games: affectedQuickGames,
+          },
+          200,
+        );
       },
     )
     .delete('/block/:id', async (c) => {
@@ -67,6 +84,8 @@ export function createAdminBlockedRoutes(db: Kysely<Database>) {
         return c.json({ error: 'Virheellinen tunniste' }, 400);
       }
 
+      const today = getHelsinkiDateString();
+      await lockReachedQuickGames(db, today);
       const deletedWord = await runImmediateTransactionWithRetry(db, async (trx) => {
         const word = await deleteBlockedWord(trx, id);
         if (!word) return null;
@@ -78,9 +97,20 @@ export function createAdminBlockedRoutes(db: Kysely<Database>) {
         return c.json({ error: 'Estettyä sanaa ei löydy' }, 404);
       }
 
-      const affectedPuzzles = await recomputeActivePuzzlesAffectedByWordsAsync(db, [deletedWord]);
+      const [affectedPuzzles, affectedQuickGames] = await Promise.all([
+        recomputeActivePuzzlesAffectedByWordsAsync(db, [deletedWord]),
+        countUpcomingQuickGamesWithWord(db, deletedWord, today),
+      ]);
 
-      return c.json({ status: 'unblocked' as const, id, affected_puzzles: affectedPuzzles }, 200);
+      return c.json(
+        {
+          status: 'unblocked' as const,
+          id,
+          affected_puzzles: affectedPuzzles,
+          affected_quick_games: affectedQuickGames,
+        },
+        200,
+      );
     })
     .get('/schedule', zValidator('query', AdminScheduleQuerySchema), async (c) => {
       const query = c.req.valid('query') ?? {};

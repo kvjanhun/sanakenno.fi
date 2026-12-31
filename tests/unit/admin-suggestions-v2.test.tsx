@@ -287,7 +287,7 @@ describe('Spec 57 Admin Rotation Headroom, Rejections & Suggestions Tab', () => 
   it('blocks a word from the list and stays on the same suggestion', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     mockAdminGetSuggestion.mockResolvedValueOnce(firstSuggestion);
-    mockAdminBlockWord.mockResolvedValueOnce({ affected_puzzles: 2 });
+    mockAdminBlockWord.mockResolvedValueOnce({ affected_puzzles: 2, affected_quick_games: 3 });
     await renderPanel();
 
     mockAdminPreview.mockResolvedValue({ words: ['kaamos'], max_score: 6 });
@@ -295,7 +295,9 @@ describe('Spec 57 Admin Rotation Headroom, Rejections & Suggestions Tab', () => 
     await screen.findByText('kaamos');
     expect(mockAdminBlockWord).toHaveBeenCalledWith('test-csrf-token', wordOf('aekmnos', 'a'));
     expect(screen.queryByText(wordOf('aekmnos', 'a'))).not.toBeInTheDocument();
-    expect(await screen.findByRole('alert')).toHaveTextContent('2 tulevaa peliä');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'poistuu 2 tulevasta Sanakennosta ja 3 Pikakennosta',
+    );
     expect(mockAdminGetSuggestion).toHaveBeenCalledTimes(1);
   });
 

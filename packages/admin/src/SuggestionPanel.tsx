@@ -19,6 +19,7 @@ import { AdminWordListPanel } from './AdminWordListPanel.js';
 import { usePuzzleEditorQueries } from './usePuzzleEditorQueries.js';
 import { declinedKeys, useSuggestionStore } from './useSuggestionStore.js';
 import { VariationsGrid } from './VariationsGrid.js';
+import { blockedWordMessage } from './word-change-message.js';
 
 interface SuggestionPanelProps {
   csrfToken: string | null;
@@ -197,7 +198,7 @@ export function SuggestionPanel({
       const res = await blockWordMutation.mutateAsync(word);
       setNotice({
         variant: 'success',
-        message: `Sana "${word}" estetty (${res.affected_puzzles} tulevaa peliä päivitetty; jäädytetyt pelit säilyvät ennallaan).`,
+        message: blockedWordMessage(word, res),
       });
     } catch (err: unknown) {
       setNotice(errorNotice(err, 'Sanan esto epäonnistui'));

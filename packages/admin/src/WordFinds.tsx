@@ -22,6 +22,7 @@ import {
   useIsDesktop,
 } from './AdminPrimitives.js';
 import { useAdminSlotsQuery } from './usePuzzleEditorQueries.js';
+import { blockedWordMessage } from './word-change-message.js';
 
 interface WordFindsProps {
   csrfToken: string | null;
@@ -67,11 +68,11 @@ export function WordFinds({ csrfToken }: WordFindsProps): React.JSX.Element {
       setStatusMessage(null);
       setMutationError(null);
       setJumpError(null);
-      await adminBlockWord(csrfToken!, word);
-      return word;
+      const res = await adminBlockWord(csrfToken!, word);
+      return { word, res };
     },
-    onSuccess: async (word) => {
-      setStatusMessage(`Sana "${word}" estetty onnistuneesti.`);
+    onSuccess: async ({ word, res }) => {
+      setStatusMessage(blockedWordMessage(word, res));
       await queryClient.invalidateQueries({ queryKey: ['admin', 'word-finds'] });
       void queryClient.invalidateQueries({ queryKey: ['admin', 'blocked'] });
     },
