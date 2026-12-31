@@ -79,6 +79,7 @@ describe('Screenshot Targets & Runner Decomposition (Spec 28)', () => {
       'mobile-rules-light-bottom',
       'mobile-rules-device',
       'mobile-rules-device-light',
+      'landscape-rules',
     ]);
 
     const versionHistoryOnly = selectScreenshotTargets(['version-history']);
@@ -115,6 +116,7 @@ describe('Screenshot Targets & Runner Decomposition (Spec 28)', () => {
       'mobile',
       'mobile-puzzle-words',
       'mobile-puzzle-words-light',
+      'landscape-puzzle-words',
     ]);
 
     expect(selectScreenshotTargets(['all'])).toHaveLength(SCREENSHOT_TARGETS.length);

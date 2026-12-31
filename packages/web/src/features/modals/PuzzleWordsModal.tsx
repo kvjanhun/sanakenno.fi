@@ -252,7 +252,7 @@ export function PuzzleWordsModal({
           ) : (
             <ul
               role="list"
-              className="grid grid-cols-2 gap-x-1.5 sm:gap-x-2 gap-y-1 list-none p-0 m-0"
+              className="grid grid-cols-2 phone-side:grid-cols-4 gap-x-1.5 sm:gap-x-2 gap-y-1 list-none p-0 m-0"
             >
               {filteredEntries.map(({ word, displayWord, hasEntry, found, pangram }) => (
                 <li

@@ -109,12 +109,14 @@ describe('The game on a phone on its side (Spec 128)', () => {
     turn(true);
     expect(useUiStore.getState().pressedHexIndex).toBeNull();
     expect(screen.getByTestId('landscape-board')).toBeInTheDocument();
+    expect(document.documentElement).toHaveAttribute('data-phone-side');
     expect(screen.getByTestId('tier-tab-2')).toHaveAttribute('aria-pressed', 'true');
     fireEvent.pointerDown(screen.getByTestId('hex-cell-a'));
     expect(screen.getByTestId('word-input')).toHaveTextContent('KA');
 
     turn(false);
     expect(screen.queryByTestId('landscape-board')).not.toBeInTheDocument();
+    expect(document.documentElement).not.toHaveAttribute('data-phone-side');
     expect(screen.getByTestId('tier-tab-2')).toHaveAttribute('aria-pressed', 'true');
     fireEvent.pointerDown(screen.getByTestId('hex-cell-l'));
     expect(screen.getByTestId('word-input')).toHaveTextContent('KAL');

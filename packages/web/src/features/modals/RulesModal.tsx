@@ -1,6 +1,7 @@
 import { BulbIcon, EyeIcon, Grid3x3Icon, SparklesIcon, TrophyIcon } from '../gameplay/icons.js';
 import { ColorIcon } from '../theme/ColorIcon.js';
 import { ModalShell } from './ModalShell.js';
+import { SideBySide } from './SideBySide.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
 import {
   GeneralRules,
@@ -30,52 +31,54 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
       onClose={onClose}
       headerMeta={<NextPuzzleCountdown active={show} />}
     >
-      <div
-        className="text-[13px] leading-snug space-y-2.5"
-        style={{ color: 'var(--color-text-primary)' }}
-      >
-        <WordRules />
-
-        <RulesCard id="rules-scoring" icon={TrophyIcon} flat="rating" title="Pisteytys">
-          <dl className="m-0">
-            <SplitRow label="4 kirjaimen sana" value={<PointsBadge>1 p</PointsBadge>} />
-            <SplitRow label="Pidempi sana" value={<PointsBadge>1 p / kirjain</PointsBadge>} />
-            <SplitRow
-              label={
-                <>
-                  <Strong>Pangrammi</Strong> eli kaikki 7 kirjainta
-                </>
-              }
-              value={
-                <PointsBadge pangram>
-                  <ColorIcon
-                    line={SparklesIcon}
-                    flat="flash-on"
-                    size={13}
-                    colorSize={16}
-                    style={{ color: 'var(--color-on-badge)' }}
+      <div className="text-[13px] leading-snug" style={{ color: 'var(--color-text-primary)' }}>
+        <SideBySide
+          gap="gap-2.5"
+          first={<WordRules />}
+          second={
+            <>
+              <RulesCard id="rules-scoring" icon={TrophyIcon} flat="rating" title="Pisteytys">
+                <dl className="m-0">
+                  <SplitRow label="4 kirjaimen sana" value={<PointsBadge>1 p</PointsBadge>} />
+                  <SplitRow label="Pidempi sana" value={<PointsBadge>1 p / kirjain</PointsBadge>} />
+                  <SplitRow
+                    label={
+                      <>
+                        <Strong>Pangrammi</Strong> eli kaikki 7 kirjainta
+                      </>
+                    }
+                    value={
+                      <PointsBadge pangram>
+                        <ColorIcon
+                          line={SparklesIcon}
+                          flat="flash-on"
+                          size={13}
+                          colorSize={16}
+                          style={{ color: 'var(--color-on-badge)' }}
+                        />
+                        +7 p
+                      </PointsBadge>
+                    }
                   />
-                  +7 p
-                </PointsBadge>
-              }
-            />
-          </dl>
-        </RulesCard>
+                </dl>
+              </RulesCard>
+              <RulesCard id="rules-hints" icon={BulbIcon} flat="idea" title="Avut" collapsible>
+                <IconRows>
+                  <RuleRow icon={Grid3x3Icon}>
+                    <span className="block font-bold">Matriisi</span>
+                    Jäljellä olevien sanojen määrä alkukirjaimen ja pituuden mukaan.
+                  </RuleRow>
+                  <RuleRow icon={EyeIcon}>
+                    <span className="block font-bold">Vihjeet</span>
+                    Pangrammien alkukirjaimet ja pituudet sekä yleisimmät alkuparit ja päätteet.
+                  </RuleRow>
+                </IconRows>
+              </RulesCard>
 
-        <RulesCard id="rules-hints" icon={BulbIcon} flat="idea" title="Avut" collapsible>
-          <IconRows>
-            <RuleRow icon={Grid3x3Icon}>
-              <span className="block font-bold">Matriisi</span>
-              Jäljellä olevien sanojen määrä alkukirjaimen ja pituuden mukaan.
-            </RuleRow>
-            <RuleRow icon={EyeIcon}>
-              <span className="block font-bold">Vihjeet</span>
-              Pangrammien alkukirjaimet ja pituudet sekä yleisimmät alkuparit ja päätteet.
-            </RuleRow>
-          </IconRows>
-        </RulesCard>
-
-        <GeneralRules />
+              <GeneralRules />
+            </>
+          }
+        />
       </div>
     </ModalShell>
   );

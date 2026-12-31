@@ -6,6 +6,9 @@
   --default-border-width: var(--border-width);
 }
 
+/* A phone on its side in the installed app, set by GameSurface from PHONE_LANDSCAPE_QUERY */
+@custom-variant phone-side (&:where([data-phone-side] *));
+
 @custom-variant dark {
   &:where([data-theme='dark'], [data-theme='dark'] *) {
     @slot;
@@ -900,6 +903,11 @@ html {
 .landscape-sides {
   padding-left: max(1rem, env(safe-area-inset-left));
   padding-right: max(1rem, env(safe-area-inset-right));
+}
+[data-phone-side] .phone-side-modal {
+  width: calc(100% - 2 * max(0.75rem, env(safe-area-inset-left), env(safe-area-inset-right)));
+  max-width: 46rem;
+  max-height: calc(100dvh - 1rem);
 }
 /* The honeycomb gives way when it does not fit above the row of keys */
 .landscape-play {

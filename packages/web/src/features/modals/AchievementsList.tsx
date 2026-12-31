@@ -43,10 +43,13 @@ export function AchievementsList({
   const overallPercentage = Math.round((totalUnlockedTiers / totalPossibleTiers) * 100);
 
   return (
-    <div className="flex flex-col gap-2.5 pb-2" data-testid="achievements-list">
+    <div
+      className="grid gap-2.5 pb-2 phone-side:min-[640px]:grid-cols-2"
+      data-testid="achievements-list"
+    >
       {/* Redesigned Showcase Header Hero Card */}
       <div
-        className="p-3 rounded-xl flex flex-col gap-2 transition-all"
+        className="p-3 rounded-xl flex flex-col gap-2 transition-all phone-side:min-[640px]:col-span-2"
         style={{
           background: 'var(--color-panel-header)',
           border: 'var(--border-width) solid var(--color-panel-border)',

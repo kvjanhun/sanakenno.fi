@@ -1,11 +1,11 @@
-import { useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { usePhoneLandscape } from './usePhoneLandscape.js';
 import { useRotationReset } from './useRotationReset.js';
 import { useScrollBoundaryGuard } from './useScrollBoundaryGuard.js';
 
 export interface GameSurfaceProps {
-  /** Whether the board is on screen, which fills the width of a phone on its side. */
+  /** Whether the board is on screen, which also fills the height of a phone on its side. */
   hasBoard: boolean;
   /** Whether the keys are in the honeycomb, whatever layout the player has chosen. */
   keysInComb?: boolean;
@@ -21,6 +21,11 @@ export function GameSurface({
   const controlLayout = useDisplaySettingsStore((s) => s.controlLayout);
   const landscape = usePhoneLandscape();
   const scrollRef = useRef<HTMLElement | null>(null);
+  // The `phone-side:` classes follow this, also in the modals
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-phone-side', landscape);
+    return () => document.documentElement.removeAttribute('data-phone-side');
+  }, [landscape]);
   useScrollBoundaryGuard(scrollRef);
   useRotationReset(scrollRef);
 
@@ -36,9 +41,9 @@ export function GameSurface({
         backgroundColor: 'var(--color-bg-primary)',
       }}
     >
-      {landscape && hasBoard ? (
+      {landscape ? (
         <div
-          className="landscape-sides h-full"
+          className={`landscape-sides ${hasBoard ? 'h-full' : 'pt-1'}`}
           style={{ touchAction: 'manipulation', paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
           {children}
