@@ -1,5 +1,6 @@
 import { BulbIcon, EyeIcon, Grid3x3Icon, SparklesIcon, TrophyIcon } from '../gameplay/icons.js';
 import { ColorIcon } from '../theme/ColorIcon.js';
+import { ShortRulesRow } from '../welcome/ShortRulesRow.js';
 import { ModalShell } from './ModalShell.js';
 import { SideBySide } from './SideBySide.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
@@ -32,6 +33,7 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
       headerMeta={<NextPuzzleCountdown active={show} />}
     >
       <div className="text-[13px] leading-snug" style={{ color: 'var(--color-text-primary)' }}>
+        <ShortRulesRow />
         <SideBySide
           gap="gap-2.5"
           first={<WordRules />}

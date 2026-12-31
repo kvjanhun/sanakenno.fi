@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AUTH_TOKEN_STORAGE_KEY,
@@ -11,6 +11,9 @@ import { hashWord } from '../../packages/web/src/features/gameplay/hash.js';
 import { QUICK_TIP_DELAY_MS } from '../../packages/web/src/features/gameplay/QuickGameTip.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
+import { readAllQuickDays } from '../../packages/web/src/features/quick-game/quick-storage.js';
+import { useQuickGameStore } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
+import { skipWelcome } from '../skip-welcome.js';
 
 const GAME: DailyQuickGame = {
   number: 12,
@@ -48,6 +51,7 @@ const SANAKENNO = 'Tee sanoja kennon kirjaimista';
 const PIKAKENNO = 'Viisi kirjainta, minuutti aikaa!';
 const welcome = (name: string) => screen.queryByRole('dialog', { name });
 const findWelcome = (name: string) => screen.findByRole('dialog', { name }, SLOW);
+const seen = (game: string) => window.localStorage.getItem(`sanakenno_welcome_seen_${game}`);
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 const board = () => screen.findByRole('group', { name: /Kirjainkenno/i }, SLOW);
 const quickStart = () => screen.findByTestId('quick-start', undefined, SLOW);
@@ -165,6 +169,57 @@ describe('Rules on the first visit (Spec 129)', () => {
     expect(welcome(SANAKENNO)).toBeNull();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(useUiStore.getState().showRules).toBe(true);
+  });
+
+  it('opens again from the full rules of each game', async () => {
+    skipWelcome();
+    open('/');
+    await board();
+    press('Peliohjeet');
+    press('Säännöt lyhyesti');
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(welcome(SANAKENNO)).not.toBeNull();
+    press('Kaikki ohjeet');
+    expect(welcome(SANAKENNO)).toBeNull();
+    expect(useUiStore.getState().showRules).toBe(true);
+    expect(seen('sanakenno')).toBe('"2026-01-01"');
+
+    open('/pikakenno');
+    await quickStart();
+    press('Peliohjeet');
+    const headings = within(screen.getByRole('dialog')).getAllByRole('heading', { level: 3 });
+    expect(headings.slice(0, 4).map((h) => h.textContent)).toEqual([
+      'Pelin säännöt',
+      'Aika',
+      'Pisteytys',
+      'Päivän peli',
+    ]);
+    press('Säännöt lyhyesti');
+    const dialog = await findWelcome(PIKAKENNO);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Sulje' }));
+    expect(welcome(PIKAKENNO)).toBeNull();
+    expect(await quickStart()).toBeInTheDocument();
+    expect(readAllQuickDays()).toEqual([]);
+    expect(seen('pikakenno')).toBe('"2026-01-01"');
+  });
+
+  it('pauses a try that is on when it opens again, and does not start another', async () => {
+    skipWelcome();
+    open('/pikakenno');
+    await quickStart();
+    press('Aloita');
+    await screen.findByRole('timer');
+    act(() => void vi.advanceTimersByTime(5_000));
+    press('Peliohjeet');
+    press('Säännöt lyhyesti');
+    const dialog = await findWelcome(PIKAKENNO);
+    const time = useQuickGameStore.getState().remainingSeconds;
+    act(() => void vi.advanceTimersByTime(20_000));
+    expect(useQuickGameStore.getState().remainingSeconds).toBe(time);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Sulje' }));
+    expect(useQuickGameStore.getState()).toMatchObject({ phase: 'playing', day: { tries: 1 } });
+    act(() => void vi.advanceTimersByTime(3_000));
+    expect(useQuickGameStore.getState().remainingSeconds).toBeLessThan(time);
   });
 
   it('gives way to connecting a device', async () => {

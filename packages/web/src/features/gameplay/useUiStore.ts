@@ -46,6 +46,8 @@ export interface UiState {
   showRules: boolean;
   /** Whether the rules for the first visit are on screen. */
   showWelcome: boolean;
+  /** Whether the player opened them from the full rules, so that they do not start a game. */
+  welcomeFromRules: boolean;
   showAllFoundWords: boolean;
   showArchive: boolean;
   showStats: boolean;
@@ -158,6 +160,7 @@ function initialUiState() {
     showRanks: false,
     showRules: false,
     showWelcome: false,
+    welcomeFromRules: false,
     showAllFoundWords: false,
     showArchive: false,
     showStats: false,

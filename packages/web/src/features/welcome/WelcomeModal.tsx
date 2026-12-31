@@ -127,7 +127,10 @@ const CONTENT = {
   },
 } as const;
 
-/** The rules in one picture on the first visit to a game. It fills an upright phone. */
+/**
+ * The rules in one picture on the first visit to a game, and again from the full rules, when its
+ * button only closes it. It fills an upright phone.
+ */
 export function WelcomeModal({
   game,
   onStart,
@@ -137,9 +140,10 @@ export function WelcomeModal({
   onStart?: () => void;
 }): React.JSX.Element {
   const { title, outer, reward, start, rules } = CONTENT[game];
+  const fromRules = useUiStore((s) => s.welcomeFromRules);
   const close = () => {
-    markWelcomeSeen(game);
-    useUiStore.setState({ showWelcome: false });
+    if (!fromRules) markWelcomeSeen(game);
+    useUiStore.setState({ showWelcome: false, welcomeFromRules: false });
   };
   const { dialogRef, backdropProps } = useModalDialog(true, close);
 
@@ -183,12 +187,12 @@ export function WelcomeModal({
           type="button"
           onClick={() => {
             close();
-            onStart?.();
+            if (!fromRules) onStart?.();
           }}
           className="h-12 w-full cursor-pointer rounded-xl border-none text-base font-bold active:scale-[0.98]"
           style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
         >
-          {start}
+          {fromRules ? 'Sulje' : start}
         </button>
         <button
           type="button"

@@ -1,6 +1,7 @@
 import { EyeIcon, ListChecksIcon, RepeatIcon, TrophyIcon, ZapIcon } from '../gameplay/icons.js';
 import { ModalShell } from '../modals/ModalShell.js';
 import { SideBySide } from '../modals/SideBySide.js';
+import { ShortRulesRow } from '../welcome/ShortRulesRow.js';
 import { NextPuzzleCountdown } from '../modals/NextPuzzleCountdown.js';
 import {
   GeneralRules,
@@ -32,10 +33,13 @@ export function QuickRulesModal({
       headerMeta={<NextPuzzleCountdown active={show} />}
     >
       <div className="text-[13px] leading-snug" style={{ color: 'var(--color-text-primary)' }}>
+        <ShortRulesRow />
         <SideBySide
           gap="gap-2.5"
           first={
             <>
+              <WordRules />
+
               <RulesCard id="quick-rules-time" icon={ZapIcon} flat="clock" title="Aika">
                 <dl className="m-0">
                   <SplitRow label="Alussa" value={<PointsBadge>1 min</PointsBadge>} />
@@ -52,6 +56,17 @@ export function QuickRulesModal({
                 <p className="m-0 mt-2.5">
                   Kello pysähtyy ja kirjaimet peittyvät, kun poistut pelistä tai avaat valikon.
                 </p>
+              </RulesCard>
+            </>
+          }
+          second={
+            <>
+              <RulesCard id="quick-rules-scoring" icon={TrophyIcon} flat="rating" title="Pisteytys">
+                <dl className="m-0">
+                  <SplitRow label="4 kirjaimen sana" value={<PointsBadge>1 p</PointsBadge>} />
+                  <SplitRow label="Pidempi sana" value={<PointsBadge>1 p / kirjain</PointsBadge>} />
+                  <SplitRow label="Pangrammi" value={<PointsBadge pangram>+7 p</PointsBadge>} />
+                </dl>
               </RulesCard>
 
               <RulesCard
@@ -74,19 +89,6 @@ export function QuickRulesModal({
                     samaa kennoa harjoitukseksi.
                   </RuleRow>
                 </IconRows>
-              </RulesCard>
-            </>
-          }
-          second={
-            <>
-              <WordRules />
-
-              <RulesCard id="quick-rules-scoring" icon={TrophyIcon} flat="rating" title="Pisteytys">
-                <dl className="m-0">
-                  <SplitRow label="4 kirjaimen sana" value={<PointsBadge>1 p</PointsBadge>} />
-                  <SplitRow label="Pidempi sana" value={<PointsBadge>1 p / kirjain</PointsBadge>} />
-                  <SplitRow label="Pangrammi" value={<PointsBadge pangram>+7 p</PointsBadge>} />
-                </dl>
               </RulesCard>
 
               <GeneralRules hasArchive={hasArchive} />

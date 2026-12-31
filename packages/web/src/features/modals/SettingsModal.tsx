@@ -39,7 +39,7 @@ export interface SettingsModalProps {
   onOpenVersionHistory?: () => void;
   sessionCount?: number;
   syncSlot?: ReactNode;
-  /** Pikakenno has a setting of its own, shown while it is open. */
+  /** Whether Pikakenno is open to players, which offers the choice of the game that opens first. */
   quickGameOpen?: boolean;
   /** Opened in Pikakenno, whose keys have settings of their own. */
   inQuickGame?: boolean;
@@ -189,7 +189,7 @@ export function SettingsModal({
                   />
                 )}
 
-                {quickGameOpen && (
+                {inQuickGame && (
                   <SettingSwitch
                     label="Punainen hehku lopussa"
                     description="Kirjaimet hehkuvat Pikakennon viimeiset 5 sekuntia."

@@ -6,8 +6,8 @@ import { shouldWelcome, type WelcomeGame } from './welcome-storage.js';
 export function useWelcome(game: WelcomeGame, isReady: boolean): void {
   useEffect(() => {
     if (!isReady || !shouldWelcome(game)) return;
-    useUiStore.setState({ showWelcome: true });
+    useUiStore.setState({ showWelcome: true, welcomeFromRules: false });
     // The other game shares the store, and must not open with this welcome
-    return () => useUiStore.setState({ showWelcome: false });
+    return () => useUiStore.setState({ showWelcome: false, welcomeFromRules: false });
   }, [game, isReady]);
 }
