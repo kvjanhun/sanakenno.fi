@@ -109,7 +109,7 @@ export function SideKey({
             style={{
               fill: 'none',
               stroke: TINTS[tint].border,
-              strokeWidth: 3,
+              strokeWidth: 2,
               pointerEvents: 'none',
             }}
           />
