@@ -57,7 +57,6 @@ const firstSuggestion = {
   score: 900,
   overlaps: {
     previous: { slot: 1, shared_letters: 2, shared_short_words: 1 },
-    next: { slot: 2, shared_letters: 1, shared_short_words: 0 },
   },
   variations: [],
   reasons: ['sanamäärä tuo vaihtelua (tavallinen)'],
@@ -158,6 +157,10 @@ describe('Spec 57 Admin Rotation Headroom, Whole-Set Rejections & Rapid Queue UI
       expect(onAddSuggestion).toHaveBeenCalledWith('e,i,l,m,o,r,s', 'e');
       expect(mockAdminGetSuggestion).toHaveBeenCalledTimes(3);
       expect(screen.getByText('52')).toBeInTheDocument();
+    });
+    // The added set is not declined as well, which would skip a suggestion target
+    expect(mockAdminGetSuggestion).toHaveBeenNthCalledWith(3, 'test-csrf-token', {
+      declined: ['aekmnos:*'],
     });
   });
 

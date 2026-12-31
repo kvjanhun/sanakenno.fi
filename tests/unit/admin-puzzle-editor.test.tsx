@@ -265,7 +265,6 @@ describe('Admin Puzzle Editor UI Components', () => {
         score: 900,
         overlaps: {
           previous: { slot: 9, shared_letters: 2, shared_short_words: 0 },
-          next: { slot: 0, shared_letters: 1, shared_short_words: 0 },
         },
         variations: [],
         reasons: ['sanamäärä tuo vaihtelua'],

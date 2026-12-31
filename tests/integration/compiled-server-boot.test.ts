@@ -36,24 +36,24 @@ afterEach(() => {
 });
 
 describe('Compiled Server Runtime (node packages/server/dist/*)', () => {
-  it('resolves kotus_words.txt and pangram-quality.json from compiled dist/ under plain node', () => {
+  it('resolves kotus_words.txt and pangram-ratings.json from compiled dist/ under plain node', () => {
     const wordlistUrl = pathToFileURL(
       path.join(SERVER_DIR, 'dist/features/puzzle/wordlist.js'),
     ).href;
-    const scorerUrl = pathToFileURL(
-      path.join(SERVER_DIR, 'dist/features/admin-suggestions/suggestion-scorer.js'),
+    const qualityUrl = pathToFileURL(
+      path.join(SERVER_DIR, 'dist/features/admin-suggestions/pangram-quality.js'),
     ).href;
 
     const stdout = runPlainNodeModule(`
       const { loadWordlist } = await import(${JSON.stringify(wordlistUrl)});
-      const { loadCuratedPangramQuality } = await import(${JSON.stringify(scorerUrl)});
+      const { loadPangramRatings } = await import(${JSON.stringify(qualityUrl)});
       const words = loadWordlist();
-      const grades = loadCuratedPangramQuality();
-      console.log(JSON.stringify({ wordCount: words.size, gradeCount: Object.keys(grades).length }));
+      const { ratings } = loadPangramRatings();
+      console.log(JSON.stringify({ wordCount: words.size, ratingCount: Object.keys(ratings).length }));
     `);
-    const result = JSON.parse(stdout) as { wordCount: number; gradeCount: number };
+    const result = JSON.parse(stdout) as { wordCount: number; ratingCount: number };
     expect(result.wordCount).toBeGreaterThan(50000);
-    expect(result.gradeCount).toBeGreaterThan(0);
+    expect(result.ratingCount).toBeGreaterThan(0);
   });
 
   it('loads compiled dist/index.js and serves MAINTENANCE_MODE /api/health under plain node', () => {
