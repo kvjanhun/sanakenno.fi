@@ -10,7 +10,7 @@ import {
   type PreviewTargetParams,
   type PuzzleTargetParams,
 } from './usePuzzleEditorQueries.js';
-import { blockedWordMessage } from './word-change-message.js';
+import { useWordBlocking } from './useWordBlocking.js';
 
 interface PuzzleEditorProps {
   initialSlot?: number | null;
@@ -54,7 +54,6 @@ export function PuzzleEditor({
     saveMutation,
     deleteMutation,
     swapMutation,
-    blockWordMutation,
     saving,
   } = usePuzzleEditorQueries(csrfToken, selectedTarget, previewTarget);
 
@@ -115,6 +114,12 @@ export function PuzzleEditor({
   const usingLivePreview = previewTarget !== null;
   const words = usingLivePreview ? (previewQuery.data?.words ?? []) : savedWords;
   const displayedMaxScore = usingLivePreview ? previewQuery.data?.max_score : savedMaxScore;
+  const wordBlocking = useWordBlocking(
+    csrfToken,
+    previewTarget
+      ? `${previewTarget.letters}:${previewTarget.center}`
+      : `${currentSlot}:${savedLetters}:${savedCenter}`,
+  );
   const wordsLetters = previewTarget?.letters || activeLetters || newLetters;
   const wordsLoading = usingLivePreview ? previewQuery.isLoading : false;
   const loading = puzzleQuery.isFetching;
@@ -326,19 +331,6 @@ export function PuzzleEditor({
     await savePuzzlePayload(payload, () => 'Peli tallennettu onnistuneesti!');
   };
 
-  const handleBlockWord = async (word: string) => {
-    if (!csrfToken) return;
-    if (!window.confirm(`Estä sana "${word}" tulevista peleistä?`)) return;
-    try {
-      const res = await blockWordMutation.mutateAsync(word);
-      setStatusMessage(blockedWordMessage(word, res));
-      setStatusType('success');
-    } catch (err: unknown) {
-      setStatusMessage(err instanceof Error ? err.message : 'Sanan esto epäonnistui');
-      setStatusType('error');
-    }
-  };
-
   return (
     <div className="space-y-6 text-sm" style={{ color: 'var(--color-text-primary)' }}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -432,16 +424,29 @@ export function PuzzleEditor({
 
         <div className="lg:col-span-5 flex flex-col">
           <AdminWordListPanel
-            words={words}
+            words={wordBlocking.withTouched(words)}
+            blockedWords={wordBlocking.blockedWords}
             letters={wordsLetters}
             maxScore={displayedMaxScore}
             loading={wordsLoading}
-            onBlock={(word) => void handleBlockWord(word)}
+            onBlock={(word) => {
+              setStatusMessage(null);
+              wordBlocking.block(word);
+            }}
+            onUnblock={wordBlocking.unblock}
             preview={isDraftPreview ? null : previewTarget}
             onClosePreview={loaded ? showPuzzleWords : undefined}
           />
         </div>
       </div>
+
+      {wordBlocking.status && (
+        <div className="sticky bottom-3 z-20 h-0 mt-0!">
+          <div className="absolute inset-x-0 bottom-0">
+            <AdminStatus {...wordBlocking.status} onDismiss={wordBlocking.dismissStatus} />
+          </div>
+        </div>
+      )}
 
       {alertMessage && (
         <AdminStatus

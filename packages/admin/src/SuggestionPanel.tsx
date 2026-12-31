@@ -194,9 +194,7 @@ export function SuggestionPanel({
 
   const preview = previewQuery.data;
   const { blockedWords } = wordBlocking;
-  const listedWords = preview
-    ? [...new Set([...preview.words, ...wordBlocking.touchedWords])]
-    : wordBlocking.touchedWords;
+  const listedWords = wordBlocking.withTouched(preview?.words ?? []);
   const letterSet = new Set(suggestion?.letters);
   const pangrams =
     preview && listedWords.filter((word) => !blockedWords.has(word) && isPangram(word, letterSet));

@@ -11,7 +11,6 @@ const mockAdminPreview = vi.fn();
 const mockAdminSavePuzzle = vi.fn();
 const mockAdminDeletePuzzle = vi.fn();
 const mockAdminSwapPuzzles = vi.fn();
-const mockAdminBlockWord = vi.fn();
 
 vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
   adminGetSlots: (...args: unknown[]) => mockAdminGetSlots(...args),
@@ -22,7 +21,7 @@ vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
   adminRejectSuggestion: vi.fn(),
   adminDeletePuzzle: (...args: unknown[]) => mockAdminDeletePuzzle(...args),
   adminSwapPuzzles: (...args: unknown[]) => mockAdminSwapPuzzles(...args),
-  adminBlockWord: (...args: unknown[]) => mockAdminBlockWord(...args),
+  adminBlockWord: vi.fn(),
 }));
 
 function renderWithQuery(ui: ReactElement) {
@@ -204,22 +203,19 @@ describe('PuzzleEditor Frozen Controls, Saved Words & Clone Flow (Specs 62 & 70)
     expect(mockAdminSwapPuzzles.mock.calls).toEqual([['test-csrf', 8, 12]]);
   });
 
-  it.each([
-    { button: 'Poista kierrosta', mutation: mockAdminDeletePuzzle, target: 8 },
-    { button: 'Estä kala', mutation: mockAdminBlockWord, target: 'kala' },
-  ])('runs "$button" only after the confirmation', async ({ button, mutation, target }) => {
+  it('deletes a game only after the confirmation', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     await renderUnfrozenGameTwo();
 
-    fireEvent.click(screen.getByRole('button', { name: button }));
+    fireEvent.click(screen.getByRole('button', { name: 'Poista kierrosta' }));
     // The mutation starts asynchronously: let it run before asserting that nothing did
     await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
-    expect(mutation).not.toHaveBeenCalled();
+    expect(mockAdminDeletePuzzle).not.toHaveBeenCalled();
 
     confirm.mockReturnValue(true);
-    fireEvent.click(screen.getByRole('button', { name: button }));
-    await waitFor(() => expect(mutation).toHaveBeenCalled());
-    expect(mutation.mock.calls).toEqual([['test-csrf', target]]);
+    fireEvent.click(screen.getByRole('button', { name: 'Poista kierrosta' }));
+    await waitFor(() => expect(mockAdminDeletePuzzle).toHaveBeenCalled());
+    expect(mockAdminDeletePuzzle.mock.calls).toEqual([['test-csrf', 8]]);
     confirm.mockRestore();
   });
 });

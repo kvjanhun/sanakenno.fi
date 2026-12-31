@@ -65,7 +65,8 @@ export function useWordBlocking(csrfToken: string | null, gameKey: string) {
 
   const words = touched.gameKey === gameKey ? touched.words : new Map<string, boolean>();
   return {
-    touchedWords: [...words.keys()],
+    /** The words of the game, with those blocked here still in the list. */
+    withTouched: (listed: string[]) => [...new Set([...listed, ...words.keys()])],
     blockedWords: new Set([...words].filter(([, blocked]) => blocked).map(([word]) => word)),
     status,
     dismissStatus: () => setStatus(null),
