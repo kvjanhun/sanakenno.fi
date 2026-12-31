@@ -13,6 +13,7 @@ import {
   adminButtonStyle,
 } from './AdminPrimitives.js';
 import { useAdminStore } from './useAdminStore.js';
+import { blockedWordMessage, unblockedWordMessage } from './word-change-message.js';
 
 export function BlockedWords(): React.JSX.Element {
   const csrfToken = useAdminStore((s) => s.csrfToken);
@@ -30,20 +31,10 @@ export function BlockedWords(): React.JSX.Element {
 
   const blockMutation = useMutation({
     mutationFn: (word: string) => adminBlockWord(csrfToken!, word),
-    onSuccess: async (res, word) => {
+    onSuccess: async (res) => {
       setNewWord('');
       setMutationError(null);
-      const count =
-        res && typeof res === 'object' && typeof res.affected_puzzles === 'number'
-          ? res.affected_puzzles
-          : null;
-      const blockedWord =
-        res && typeof res === 'object' && typeof res.word === 'string' ? res.word : word;
-      setStatusMessage(
-        count !== null
-          ? `Sana "${blockedWord}" estetty (${count} tulevaa peliä päivitetty; jäädytetyt pelit säilyvät ennallaan).`
-          : `Sana "${blockedWord}" estetty tulevista peleistä.`,
-      );
+      setStatusMessage(blockedWordMessage(res.word, res));
       await queryClient.invalidateQueries({ queryKey: ['admin', 'blocked'] });
     },
     onError: (err: unknown) => {
@@ -56,15 +47,7 @@ export function BlockedWords(): React.JSX.Element {
     mutationFn: (id: number) => adminUnblockWord(csrfToken!, id),
     onSuccess: async (res) => {
       setMutationError(null);
-      const count =
-        res && typeof res === 'object' && 'affected_puzzles' in res
-          ? Number((res as { affected_puzzles?: number }).affected_puzzles ?? 0)
-          : null;
-      setStatusMessage(
-        count !== null
-          ? `Esto poistettu (${count} tulevaa peliä päivitetty; jäädytetyt pelit säilyvät ennallaan).`
-          : 'Esto poistettu tulevista peleistä.',
-      );
+      setStatusMessage(unblockedWordMessage(res));
       await queryClient.invalidateQueries({ queryKey: ['admin', 'blocked'] });
     },
     onError: (err: unknown) => {

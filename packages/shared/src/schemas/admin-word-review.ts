@@ -36,6 +36,7 @@ export const AdminWordReviewDecisionResponseSchema = z.object({
   word: z.string(),
   decision: WordDecisionSchema,
   affected_puzzles: z.number(),
+  affected_quick_games: z.number(),
 });
 
 export const AdminWordReviewListQuerySchema = z

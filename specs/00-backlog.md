@@ -135,6 +135,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 128 | [Horizontal Mode for Phones](archive/128-phone-landscape.md) | `shipped` | Give the installed app a two-column board on a phone on its side, and put the page back in its place after a turn. |
 | 129 | [Rules on the First Visit](archive/129-first-visit-rules.md) | `shipped` | Show new players the rules of each game once, in one picture, before the first game. |
 | 130 | [Pangram Ratings per Word and Better Game Suggestions](archive/130-suggestion-quality.md) | `shipped` | Grade suggested games from a rating per pangram and fix the target steps, the neighbor and the letter balance. |
+| 131 | [Lock Pikakenno Days Like Sanakenno Games](archive/131-lock-pikakenno-days.md) | `shipped` | Lock a Pikakenno day's words at midnight, and name both games in the admin's popup about a changed word. |
 
 ## Future Ideas
 

@@ -3,11 +3,16 @@ import {
   AdminWordReviewDecisionPayloadSchema,
   AdminWordReviewListQuerySchema,
   AdminWordReviewNextQuerySchema,
+  getHelsinkiDateString,
 } from '@sanakenno/shared';
 import { Hono } from 'hono';
 import type { Kysely } from 'kysely';
 import { runImmediateTransactionWithRetry } from '../../db/connection.js';
 import { recomputeActivePuzzlesAffectedByWordsAsync } from '../puzzle/puzzle-freeze.queries.js';
+import {
+  countUpcomingQuickGamesWithWord,
+  lockReachedQuickGames,
+} from '../quick-game/quick-game.queries.js';
 import type { Database } from '../../db/schema.js';
 import { zodErrorHook } from '../../lib/zod-validator.js';
 import {
@@ -96,6 +101,8 @@ export function createAdminWordReviewRoutes(db: Kysely<Database>) {
         }
 
         const adminUser = c.get('admin');
+        const today = getHelsinkiDateString();
+        await lockReachedQuickGames(db, today);
         const previousDecision = await runImmediateTransactionWithRetry(db, async (trx) => {
           const prev = await getWordDecision(trx, word);
           await upsertWordDecision(trx, word, parsed.decision);
@@ -109,8 +116,12 @@ export function createAdminWordReviewRoutes(db: Kysely<Database>) {
         });
 
         let affectedPuzzles = 0;
+        let affectedQuickGames = 0;
         if (parsed.decision === 'accepted' || previousDecision === 'accepted') {
-          affectedPuzzles = await recomputeActivePuzzlesAffectedByWordsAsync(db, [word]);
+          [affectedPuzzles, affectedQuickGames] = await Promise.all([
+            recomputeActivePuzzlesAffectedByWordsAsync(db, [word]),
+            countUpcomingQuickGamesWithWord(db, word, today),
+          ]);
         }
 
         return c.json(
@@ -118,6 +129,7 @@ export function createAdminWordReviewRoutes(db: Kysely<Database>) {
             word,
             decision: parsed.decision,
             affected_puzzles: affectedPuzzles,
+            affected_quick_games: affectedQuickGames,
           },
           200,
         );
@@ -143,6 +155,8 @@ export function createAdminWordReviewRoutes(db: Kysely<Database>) {
       }
 
       const adminUser = c.get('admin');
+      const today = getHelsinkiDateString();
+      await lockReachedQuickGames(db, today);
       const deletedDecision = await runImmediateTransactionWithRetry(db, async (trx) => {
         const decision = await deleteWordDecision(trx, word);
         if (!decision) return null;
@@ -160,10 +174,22 @@ export function createAdminWordReviewRoutes(db: Kysely<Database>) {
       }
 
       let affectedPuzzles = 0;
+      let affectedQuickGames = 0;
       if (deletedDecision === 'accepted') {
-        affectedPuzzles = await recomputeActivePuzzlesAffectedByWordsAsync(db, [word]);
+        [affectedPuzzles, affectedQuickGames] = await Promise.all([
+          recomputeActivePuzzlesAffectedByWordsAsync(db, [word]),
+          countUpcomingQuickGamesWithWord(db, word, today),
+        ]);
       }
 
-      return c.json({ status: 'deleted' as const, word, affected_puzzles: affectedPuzzles }, 200);
+      return c.json(
+        {
+          status: 'deleted' as const,
+          word,
+          affected_puzzles: affectedPuzzles,
+          affected_quick_games: affectedQuickGames,
+        },
+        200,
+      );
     });
 }
