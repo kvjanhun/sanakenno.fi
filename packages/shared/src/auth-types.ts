@@ -68,7 +68,7 @@ export interface DisplaySettings {
   leftHanded?: DisplayChoice<boolean>;
   /** The letters of Pikakenno glow red when the time is about to end. */
   lastSecondsGlow?: DisplayChoice<boolean>;
-  /** The green border of accept and the red one of delete in Pikakenno. */
+  /** The green color of accept and the red one of delete in Pikakenno, borders at first. */
   acceptBorder?: DisplayChoice<boolean>;
   deleteBorder?: DisplayChoice<boolean>;
 }

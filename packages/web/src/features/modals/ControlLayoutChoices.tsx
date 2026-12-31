@@ -210,12 +210,12 @@ export function ControlLayoutChoices({
       {inQuickGame && (
         <>
           <SettingSwitch
-            label="Hyväksy-painikkeen vihreä reuna"
+            label="Hyväksy-painikkeen vihreä väri"
             checked={acceptBorder}
             onChange={setAcceptBorder}
           />
           <SettingSwitch
-            label="Poista-painikkeen punainen reuna"
+            label="Poista-painikkeen punainen väri"
             checked={deleteBorder}
             onChange={setDeleteBorder}
           />

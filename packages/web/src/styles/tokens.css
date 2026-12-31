@@ -46,6 +46,11 @@
   --color-hex-hi: #fbfbfb;
   --color-hex-lo: #ececec;
   --color-hex-stroke: #e0e0e0;
+  /* Pikakenno's delete and accept keys, with the icons in on-message-error and on-message-ok */
+  --color-key-delete-hi: #fdeaea;
+  --color-key-delete-lo: #f9cfcf;
+  --color-key-accept-hi: #dff5e5;
+  --color-key-accept-lo: #c3e6cd;
   --color-button-shadow: #1a1a1a26;
   --color-message-ok: #dcf3e2;
   --color-on-message-ok: #1b7a3a;
@@ -119,6 +124,10 @@
     --color-hex-hi: #343434;
     --color-hex-lo: #252525;
     --color-hex-stroke: #3e3e3e;
+    --color-key-delete-hi: #552a2e;
+    --color-key-delete-lo: #3f1c20;
+    --color-key-accept-hi: #22452f;
+    --color-key-accept-lo: #17301f;
     --color-button-shadow: #0000005c;
     --color-message-ok: #1d3a28;
     --color-on-message-ok: #63d488;
@@ -164,6 +173,10 @@
   --color-hex-hi: #343434;
   --color-hex-lo: #252525;
   --color-hex-stroke: #3e3e3e;
+  --color-key-delete-hi: #552a2e;
+  --color-key-delete-lo: #3f1c20;
+  --color-key-accept-hi: #22452f;
+  --color-key-accept-lo: #17301f;
   --color-button-shadow: #0000005c;
   --color-message-ok: #1d3a28;
   --color-on-message-ok: #63d488;

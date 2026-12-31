@@ -40,7 +40,7 @@ export function CombKeys({
         label="Poista"
         shape="cell"
         look="quiet"
-        border={deleteBorder && 'var(--color-time-red-fill)'}
+        tint={deleteBorder && 'delete'}
         mirrored={mirrored}
         Icon={DeleteIcon}
         iconSize={26}
@@ -53,7 +53,7 @@ export function CombKeys({
         label="OK"
         shape="cell"
         look="quiet"
-        border={acceptBorder && 'var(--color-time-green-fill)'}
+        tint={acceptBorder && 'accept'}
         mirrored={mirrored}
         Icon={CheckIcon}
         iconSize={28}

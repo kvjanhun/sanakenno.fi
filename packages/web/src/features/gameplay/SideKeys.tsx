@@ -14,6 +14,11 @@ import { ShareCopied } from './ShareCopied.js';
 import { usePhoneLandscape } from './usePhoneLandscape.js';
 import { usePreventTouch, usePressAction, type PressAction } from './usePressAction.js';
 
+const TINT_ICON_COLORS = {
+  delete: 'var(--color-on-message-error)',
+  accept: 'var(--color-on-message-ok)',
+} as const;
+
 interface SideKeyProps extends PressAction {
   label: string;
   shape: keyof typeof SIDE_KEY_SHAPES;
@@ -21,8 +26,8 @@ interface SideKeyProps extends PressAction {
   iconSize: number;
   /** Like a letter, like the center, or a tone apart from the letters. */
   look?: 'cell' | 'accent' | 'quiet';
-  /** The color of a wide border, only for a quiet key. */
-  border?: string | false;
+  /** A soft red or green in place of the quiet look. */
+  tint?: keyof typeof TINT_ICON_COLORS | false;
   /** Drawn the other way round, for the left hand. */
   mirrored: boolean;
   style: CSSProperties;
@@ -35,7 +40,7 @@ export function SideKey({
   Icon,
   iconSize,
   look = 'cell',
-  border = false,
+  tint = false,
   mirrored,
   style,
   ...action
@@ -45,6 +50,8 @@ export function SideKey({
   const { width, height, path, iconX } = SIDE_KEY_SHAPES[shape];
   const accent = look === 'accent';
   const plainFill = look === 'cell' ? 'url(#hex-outer-grad)' : 'var(--color-bg-secondary)';
+  const tintGradient = `key-${tint}-grad`;
+  const iconColor = accent ? 'var(--color-on-key)' : 'var(--color-text-primary)';
   return (
     <button
       ref={ref}
@@ -57,13 +64,13 @@ export function SideKey({
       style={{
         width,
         height,
-        color: accent ? 'var(--color-on-key)' : 'var(--color-text-primary)',
+        color: tint ? TINT_ICON_COLORS[tint] : iconColor,
         outlineColor: 'var(--color-link)',
         touchAction: 'none',
         ...style,
       }}
     >
-      {/* The gradients are those of the honeycomb, which is always on the same page */}
+      {/* The other gradients are those of the honeycomb, which is always on the same page */}
       <svg
         aria-hidden="true"
         width={width}
@@ -71,24 +78,34 @@ export function SideKey({
         className="absolute inset-0 overflow-visible"
         style={{ transform: mirrored ? 'scaleX(-1)' : undefined }}
       >
+        {tint && (
+          <defs>
+            <linearGradient id={tintGradient} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" style={{ stopColor: `var(--color-key-${tint}-hi)` }} />
+              <stop offset="100%" style={{ stopColor: `var(--color-key-${tint}-lo)` }} />
+            </linearGradient>
+          </defs>
+        )}
         <path
           d={path}
           className="pointer-events-auto"
           style={{
             cursor: press.disabled ? 'default' : 'pointer',
-            fill: accent ? 'var(--color-key)' : plainFill,
-            stroke: accent ? 'var(--color-key)' : 'var(--color-hex-stroke)',
+            fill: tint ? `url(#${tintGradient})` : accent ? 'var(--color-key)' : plainFill,
+            stroke: tint
+              ? `var(--color-key-${tint}-lo)`
+              : accent
+                ? 'var(--color-key)'
+                : 'var(--color-hex-stroke)',
             strokeWidth: 'var(--border-width)',
           }}
         />
-        {look === 'quiet' && (
+        {look === 'quiet' && !tint && (
           <path
             d={path}
             style={{
               fill: 'url(#hex-outer-grad)',
               fillOpacity: 0.55,
-              stroke: border || 'none',
-              strokeWidth: 3,
               pointerEvents: 'none',
             }}
           />

@@ -88,11 +88,11 @@ describe('The game that the installed app opens (Spec 123)', () => {
     expect(screen.queryAllByRole('radiogroup', { name: 'Aloituspeli' })).toHaveLength(count);
   });
 
-  it('has the layouts of the keys in the settings of Sanakenno only, and the borders in Pikakenno', () => {
+  it('has the layouts of the keys in the settings of Sanakenno only, and the key colors in Pikakenno', () => {
     const { rerender } = render(<SettingsModal show onClose={() => undefined} quickGameOpen />);
     const shown = () => [
       screen.queryAllByRole('radiogroup', { name: 'Pelipainikkeet' }).length,
-      screen.queryAllByRole('switch', { name: /painikkeen .* reuna/ }).length,
+      screen.queryAllByRole('switch', { name: /painikkeen .* väri/ }).length,
       screen.queryAllByRole('radiogroup', { name: 'Kätisyys' }).length,
     ];
     expect(shown()).toEqual([1, 0, 1]);

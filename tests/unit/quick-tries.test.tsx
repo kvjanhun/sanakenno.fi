@@ -415,12 +415,11 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     expect(stats.getByText('Yrityksiä päivässä').parentElement).toHaveTextContent('2,0');
   });
 
-  it('has a green border on accept and a red one on delete, each until turned off (Spec 124)', async () => {
-    const borders = () =>
+  it('has a green accept and a red delete key, each until turned off', async () => {
+    const colors = () =>
       ['OK', 'Poista'].map((name) => {
         const key = screen.getByRole('button', { name });
-        const paths = [...key.querySelectorAll('path')].map((path) => path.style.stroke);
-        return paths.find((stroke) => stroke.includes('--color-time')) ?? null;
+        return key.style.color;
       });
     const turn = async (name: RegExp) => {
       fireEvent.click(screen.getByRole('button', { name: 'Asetukset' }));
@@ -431,16 +430,17 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     expect(await screen.findByRole('radiogroup', { name: 'Kätisyys' })).toBeInTheDocument();
     expect(screen.queryByRole('radiogroup', { name: 'Pelipainikkeet' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Sulje/ }));
-    const [green, red] = ['var(--color-time-green-fill)', 'var(--color-time-red-fill)'];
+    const [green, red] = ['var(--color-on-message-ok)', 'var(--color-on-message-error)'];
+    const plain = 'var(--color-text-primary)';
     await play('Aloita');
-    expect(borders()).toEqual([green, red]);
-    await turn(/Hyväksy-painikkeen vihreä reuna/);
-    expect(borders()).toEqual([null, red]);
-    await turn(/Poista-painikkeen punainen reuna/);
-    expect(borders()).toEqual([null, null]);
-    await turn(/Hyväksy-painikkeen vihreä reuna/);
+    expect(colors()).toEqual([green, red]);
+    await turn(/Hyväksy-painikkeen vihreä väri/);
+    expect(colors()).toEqual([plain, red]);
+    await turn(/Poista-painikkeen punainen väri/);
+    expect(colors()).toEqual([plain, plain]);
+    await turn(/Hyväksy-painikkeen vihreä väri/);
     act(() => useDisplaySettingsStore.getState().hydrate());
-    expect(borders()).toEqual([green, null]);
+    expect(colors()).toEqual([green, plain]);
   });
 
   it('glows red for the last five seconds of the clock (Spec 116)', async () => {

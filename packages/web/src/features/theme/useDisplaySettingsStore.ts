@@ -37,7 +37,7 @@ export interface DisplaySettingsState {
   leftHanded: boolean;
   /** The letters of Pikakenno glow red when the time is about to end. */
   lastSecondsGlow: boolean;
-  /** The green border of accept and the red one of delete in Pikakenno. */
+  /** The green color of accept and the red one of delete in Pikakenno, borders at first. */
   acceptBorder: boolean;
   deleteBorder: boolean;
   /** The color that "Oma väri" brings back. */
