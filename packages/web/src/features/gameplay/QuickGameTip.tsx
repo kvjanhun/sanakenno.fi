@@ -91,11 +91,11 @@ export function QuickGameTip({
       role="status"
       aria-live="polite"
       data-testid="quick-game-tip"
-      className="hint-bubble animate-announcement-in absolute top-full left-[-60px] z-10 mt-3 flex w-[270px] flex-col gap-2 rounded-xl px-3 py-2.5"
+      className="hint-bubble animate-announcement-in absolute top-full left-0 z-10 mt-3 flex w-[270px] flex-col gap-2 rounded-xl px-3 py-2.5"
     >
       <span
         aria-hidden="true"
-        className="hint-bubble-arrow pointer-events-none absolute -top-1.5 left-[71px] h-2.5 w-2.5 rotate-45"
+        className="hint-bubble-arrow pointer-events-none absolute -top-1.5 left-[11px] h-2.5 w-2.5 rotate-45"
       />
       <div className="flex items-center gap-2.5 pr-5">
         <IconTile
