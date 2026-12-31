@@ -159,6 +159,10 @@ describe('Spec 57 Admin Rotation Headroom, Whole-Set Rejections & Rapid Queue UI
       expect(mockAdminGetSuggestion).toHaveBeenCalledTimes(3);
       expect(screen.getByText('52')).toBeInTheDocument();
     });
+    // The added set is not declined as well, which would skip a suggestion target
+    expect(mockAdminGetSuggestion).toHaveBeenNthCalledWith(3, 'test-csrf-token', {
+      declined: ['aekmnos:*'],
+    });
   });
 
   it('renders "Kaikki" badge for wildcard (*) rejections in SuggestionRejections', async () => {
