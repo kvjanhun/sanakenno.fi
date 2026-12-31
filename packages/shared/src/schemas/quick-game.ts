@@ -6,8 +6,8 @@ export const QuickGameDateQuerySchema = z.object({ date: isoDate.optional() });
 
 /** A day's Pikakenno. The words are plain text, because the game is played on the device. */
 export const DailyQuickGameSchema = z.object({
-  /** 1 on the first day of the calendar, and one more on every day after it. */
-  number: z.number().int().positive(),
+  /** 0 on 31 December 2026, and one more on every day after it. */
+  number: z.number().int().nonnegative(),
   date: isoDate,
   center: z.string(),
   letters: z.array(z.string()),

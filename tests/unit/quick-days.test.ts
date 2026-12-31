@@ -35,8 +35,8 @@ describe('mergeQuickDays', () => {
   it('keeps the run with the most points as a whole, and the larger number of tries', () => {
     const best = { score: 9, elapsed_ms: 60_000, found: ['sakila'], finished_at: 8 };
     const longer = { score: 2, elapsed_ms: 90_000, found: ['aika', 'kala'], finished_at: 5 };
-    expect(both({ ...best, tries: 2 }, { ...longer, tries: 5 })).toEqual(
-      day({ ...best, tries: 5 }),
+    expect(both({ ...best, tries: 2 }, { ...longer, tries: 3 })).toEqual(
+      day({ ...best, tries: 3 }),
     );
     // The first of equal ones stays, and an unfinished day has no run to offer
     expect(both({ ...best, finished_at: 3 }, best).finished_at).toBe(3);
@@ -55,7 +55,7 @@ describe('mergeQuickDays', () => {
       day({ score: 1, finished_at: 5, tries: 3 }),
       day({ score: 1, finished_at: 5, tries: 3, revealed_at: 6 }),
       day({ score: 9, finished_at: 8, tries: 2 }),
-      day({ score: 4, finished_at: 7, tries: 4 }),
+      day({ score: 4, finished_at: 7, tries: 5 }), // More than there are
     ];
     const orders = (rest: QuickDay[]): QuickDay[][] =>
       rest.length === 0
@@ -66,7 +66,7 @@ describe('mergeQuickDays', () => {
     expect(orders(copies)).toHaveLength(24);
     for (const order of orders(copies)) {
       expect(order.reduce(mergeQuickDays)).toEqual(
-        day({ score: 9, finished_at: 8, tries: 4, revealed_at: 6 }),
+        day({ score: 9, finished_at: 8, tries: 3, revealed_at: 6 }),
       );
     }
   });
@@ -165,6 +165,12 @@ describe('computeQuickStats', () => {
       longestMs: 12_000,
     });
     expect(stats.ranks['Täysi kenno']).toBe(1);
+
+    // A word of today would help in the next try
+    const today = (over: Partial<QuickDay>) =>
+      computeQuickStats([day('2027-01-10', { found: ['sakila'], ...over })], '2027-01-10');
+    expect(today({})).toMatchObject({ words: 1, longestWord: '' });
+    expect(today({ revealed_at: 5 }).longestWord).toBe('sakila');
   });
 });
 
@@ -191,7 +197,7 @@ describe('evaluateQuickAchievements', () => {
         fullGames: 25,
         most: { words: 250, pangrams: 50 },
         longestMs: 240_000,
-        tries: 150,
+        tries: 75,
       }),
     ).toEqual({
       quick_streak: 1,

@@ -45,6 +45,8 @@ export interface AchievementAnnouncement {
   achievementId: AchievementId;
   title: string;
   subtitle: string;
+  /** Shown in bold after the subtitle. */
+  amount?: string;
   tierKey: AchievementTierKey;
   tierName: AchievementTierName;
 }
@@ -79,12 +81,16 @@ export function achievementUnlocked(
   { id, title, unit }: Pick<AchievementDefinition, 'id' | 'title' | 'unit'>,
   tier: AchievementTier,
 ): Omit<AchievementAnnouncement, 'id'> {
+  const amount = formatAchievementAmount(tier.target, unit);
   return {
     kind: 'achievement',
     category: 'achievement_unlocked',
     achievementId: id,
     title,
-    subtitle: `Uusi saavutus · ${formatAchievementAmount(tier.target, unit)}`,
+    // Pikakenno sets the amount apart with its weight
+    ...(id.startsWith('quick_')
+      ? { subtitle: 'Uusi saavutus', amount }
+      : { subtitle: `Uusi saavutus · ${amount}` }),
     tierKey: tier.key,
     tierName: tier.name,
   };
@@ -129,15 +135,7 @@ export function triggerConsoleAnnouncement(
   if (kindKey === 'achievement' || kindKey === 'unlock') {
     const def = findAchievementDef(args[0] ?? 'total_words');
     const tier = findTier(def, args[1] ?? 'gold');
-    item = {
-      kind: 'achievement',
-      category: 'achievement_unlocked',
-      achievementId: def.id,
-      title: def.title,
-      subtitle: `Uusi saavutus · ${formatAchievementAmount(tier.target, def.unit)}`,
-      tierKey: tier.key,
-      tierName: tier.name,
-    };
+    item = achievementUnlocked(def, tier);
   } else if (kindKey === 'milestone') {
     const pct = Number(args[0]) === 25 ? 25 : 50;
     const title = pct === 25 ? 'Omin avuin' : 'Avuitta taitava';

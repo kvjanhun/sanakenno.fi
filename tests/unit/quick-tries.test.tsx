@@ -56,6 +56,8 @@ const reveal = () => {
   const dialog = within(screen.getByRole('alertdialog'));
   fireEvent.click(dialog.getByRole('button', { name: 'Paljasta vastaukset' }));
 };
+const dayFigures = () => screen.getByTestId('quick-day-figures').textContent;
+const found = () => screen.queryByRole('region', { name: 'Löysit' });
 const missed = () => screen.queryByRole('region', { name: 'Jäi löytämättä' });
 
 describe('Tries of Pikakenno (Spec 115)', () => {
@@ -74,7 +76,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('keeps the best run as a whole, counts the tries and hides the missed words', async () => {
+  it('keeps the best run as a whole, counts the tries and hides the words until the last one', async () => {
     const writeText = vi.fn(async () => undefined);
     vi.stubGlobal(
       'navigator',
@@ -82,7 +84,10 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     );
     await play('Aloita', 'kala');
     await timeOut();
-    expect(screen.getByText('Päivän paras: 1 p. · 1 yritys')).toBeInTheDocument();
+    expect(dayFigures()).toBe('1/3yritystä1 p.päivän paras');
+    expect(found()).toBeNull();
+    expect(document.body.textContent).not.toContain('kala');
+    expect(screen.getByText(/^Näet sanat kolmannen yrityksen jälkeen/)).toBeInTheDocument();
 
     await play('Yritä uudestaan', 'sakila');
     expect(stored()).toMatchObject({ tries: 2, found: ['kala'], score: 1 });
@@ -90,15 +95,32 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     const best = stored()!;
     expect(best).toMatchObject({ tries: 2, found: ['sakila'], score: 13, elapsed_ms: 75_000 });
 
+    expect(document.body.textContent).not.toContain('sakila');
+    fireEvent.click(screen.getByRole('button', { name: 'Tilastot' }));
+    await screen.findByRole('dialog');
+    for (const tab of ['Kaikki pelit', 'Tänään']) {
+      fireEvent.click(screen.getByRole('tab', { name: tab }));
+      expect(document.body.textContent).not.toContain('sakila');
+    }
+    act(() => useUiStore.getState().setShowStats(false));
+
     // Lasts longer than the best run in nothing that counts on its own
     await play('Yritä uudestaan', 'aika', 'kala', 'lasi');
     await timeOut();
     expect(screen.getByTestId('quick-score')).toHaveTextContent('3 p.');
-    expect(screen.getByText('Päivän paras: 13 p. · 3 yritystä')).toBeInTheDocument();
+    expect(dayFigures()).toBe('3/3yritystä13 p.päivän paras');
     // But it had the most words, which the achievements count
-    expect(stored()).toEqual({ ...best, tries: 3, most_words: 3 });
-    expect(missed()).toBeNull();
-    expect(document.body.textContent).not.toContain('sakila');
+    expect(stored()).toEqual({
+      ...best,
+      tries: 3,
+      most_words: 3,
+      revealed_at: expect.any(Number) as number,
+    });
+    // It was the last one, so the day has ended
+    expect(found()).toHaveTextContent('aikakalalasi');
+    expect(missed()).toHaveTextContent('sakila');
+    expect(screen.queryByRole('button', { name: 'Paljasta vastaukset' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Yritä uudestaan' })).toBeNull();
 
     // The best run and the most of any run are apart in today's statistics
     fireEvent.click(screen.getByRole('button', { name: 'Tilastot' }));
@@ -115,9 +137,14 @@ describe('Tries of Pikakenno (Spec 115)', () => {
 
     await act(async () => fireEvent.click(screen.getByRole('button', { name: /Jaa päivän/ })));
     expect(writeText).toHaveBeenCalledWith(
-      'Pikakenno #12\n\u{1F3C6} Ällistyttävä · 13 p.\n⚡ 1 sana · 1:15 · 3 yritystä\nsanakenno.fi/pikakenno',
+      'Pikakenno #12\n\u{1F3C6} Ällistyttävä - 13 p.\n⚡ 1 sana - 1:15 - 3 yritystä\nsanakenno.fi/pikakenno',
     );
     vi.unstubAllGlobals();
+
+    const ended = stored();
+    await play('Pelaa harjoitukseksi', 'sakila', 'aika');
+    await timeOut();
+    expect(stored()).toEqual(ended);
   });
 
   it('ends the day with the best run when the answers are revealed', async () => {
@@ -138,7 +165,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     expect(missed()).toHaveTextContent('aikakalalasi');
     expect(screen.queryByRole('button', { name: 'Paljasta vastaukset' })).toBeNull();
 
-    await play('Pelaa huviksesi', ...GAME.words);
+    await play('Pelaa harjoitukseksi', ...GAME.words);
     expect(await screen.findByText('Harjoitus: Kaikki sanat löydetty!')).toBeInTheDocument();
     expect(stored()).toEqual(ended);
   });
@@ -147,7 +174,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     await play('Aloita', ...GAME.words);
     expect(await screen.findByText('Kaikki sanat löydetty!')).toBeInTheDocument();
     expect(stored()!.revealed_at).toBe(stored()!.finished_at);
-    expect(screen.getByRole('button', { name: 'Pelaa huviksesi' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pelaa harjoitukseksi' })).toBeInTheDocument();
   });
 
   it('goes on with the same try after a reload', async () => {
@@ -158,11 +185,22 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     cleanup();
     queryClient.clear();
     render(<App />);
-    expect(await screen.findByText('Pelisi on kesken', undefined, SLOW)).toBeInTheDocument();
+    expect(await screen.findByText('Pelisi jäi kesken.', undefined, SLOW)).toBeInTheDocument();
     await press('Jatka');
     expect(screen.getByRole('timer').textContent).toMatch(/^0:4[45]$/);
     expect(useQuickGameStore.getState().found).toEqual(['aika']);
     expect(stored()!.tries).toBe(2);
+    await timeOut();
+
+    // The last try ends the day also when it was continued
+    await play('Yritä uudestaan');
+    cleanup();
+    queryClient.clear();
+    render(<App />);
+    await press('Jatka');
+    await timeOut();
+    expect(stored()!.tries).toBe(3);
+    expect(stored()!.revealed_at).not.toBeNull();
   });
 
   it('does not count a run that another device ended by revealing the answers', async () => {
@@ -215,9 +253,9 @@ describe('Tries of Pikakenno (Spec 115)', () => {
       await timeOut();
       await play('Yritä uudestaan', 'kala');
       await timeOut();
-      expect(screen.getByText('Päivän paras: 13 p. · 2 yritystä')).toBeInTheDocument();
+      expect(dayFigures()).toBe('2/3yritystä13 p.päivän paras');
       reveal();
-      await press('Pelaa huviksesi');
+      await press('Pelaa harjoitukseksi');
       expect(useQuickGameStore.getState().isReplay).toBe(true);
     } finally {
       setItem.mockRestore();
@@ -236,10 +274,9 @@ describe('Tries of Pikakenno (Spec 115)', () => {
       refreshQuickDay();
       await press('Yritä uudestaan');
       await timeOut();
-      expect(screen.getByText('Päivän paras: 13 p. · 3 yritystä')).toBeInTheDocument();
-      reveal();
+      expect(dayFigures()).toBe('3/3yritystä13 p.päivän paras');
       refreshQuickDay();
-      await press('Pelaa huviksesi');
+      await press('Pelaa harjoitukseksi');
       expect(useQuickGameStore.getState().isReplay).toBe(true);
     } finally {
       setItem.mockRestore();
@@ -285,7 +322,24 @@ describe('Tries of Pikakenno (Spec 115)', () => {
       elsewhere({ score: 1, found: ['kala'], finished_at: 5, tries: 2 }, theirs);
       window.dispatchEvent(new Event('pagehide'));
       expect(run()).toEqual(theirs);
-      expect(await screen.findByText('Pelisi on kesken')).toBeInTheDocument();
+      expect(await screen.findByText('Pelisi jäi kesken.')).toBeInTheDocument();
+    });
+
+    it('starts no fourth try while the last one runs elsewhere', async () => {
+      await play('Aloita', 'kala');
+      await timeOut();
+      await play('Yritä uudestaan', 'aika');
+      // Another device began the last try, and its number arrives during this one
+      elsewhere({ tries: 3 }, run());
+      await timeOut();
+      expect(stored()).toMatchObject({ tries: 3, revealed_at: null });
+      expect(found()).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Yritä uudestaan' })).toBeNull();
+      act(() => useQuickGameStore.getState().start());
+      expect(useQuickGameStore.getState().phase).toBe('over');
+      expect(stored()!.tries).toBe(3);
+      reveal();
+      expect(found()).toBeInTheDocument();
     });
 
     it('does not count a run that goes on after the answers were revealed there', async () => {
@@ -322,6 +376,34 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     expect(stats.getByText('Yrityksiä').parentElement).toHaveTextContent('2');
     fireEvent.click(stats.getByRole('tab', { name: 'Kaikki pelit' }));
     expect(stats.getByText('Yrityksiä päivässä').parentElement).toHaveTextContent('2,0');
+  });
+
+  it('has a green border on accept and a red one on delete, each until turned off (Spec 124)', async () => {
+    const borders = () =>
+      ['OK', 'Poista'].map((name) => {
+        const key = screen.getByRole('button', { name });
+        const paths = [...key.querySelectorAll('path')].map((path) => path.style.stroke);
+        return paths.find((stroke) => stroke.includes('--color-time')) ?? null;
+      });
+    const turn = async (name: RegExp) => {
+      fireEvent.click(screen.getByRole('button', { name: 'Asetukset' }));
+      fireEvent.click(await screen.findByRole('switch', { name }));
+      fireEvent.click(screen.getByRole('button', { name: /Sulje/ }));
+    };
+    fireEvent.click(await screen.findByRole('button', { name: 'Asetukset' }));
+    expect(await screen.findByRole('radiogroup', { name: 'Kätisyys' })).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup', { name: 'Pelipainikkeet' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Sulje/ }));
+    const [green, red] = ['var(--color-time-green-fill)', 'var(--color-time-red-fill)'];
+    await play('Aloita');
+    expect(borders()).toEqual([green, red]);
+    await turn(/Hyväksy-painikkeen vihreä reuna/);
+    expect(borders()).toEqual([null, red]);
+    await turn(/Poista-painikkeen punainen reuna/);
+    expect(borders()).toEqual([null, null]);
+    await turn(/Hyväksy-painikkeen vihreä reuna/);
+    act(() => useDisplaySettingsStore.getState().hydrate());
+    expect(borders()).toEqual([green, null]);
   });
 
   it('glows red for the last five seconds of the clock (Spec 116)', async () => {

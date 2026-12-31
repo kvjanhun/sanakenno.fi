@@ -63,35 +63,51 @@ describe('Extra words of Pikakenno (Spec 113)', () => {
   };
 
   it('gives the hashes of words that fit the day and are not its own', async () => {
-    const res = await hashes(1);
+    const res = await hashes(10);
     expect(res.headers.get('Cache-Control')).toBe('no-store');
-    expect(await res.json()).toEqual({ puzzle_number: 1, word_hashes: [hashWord(fits)] });
+    expect(await res.json()).toEqual({ puzzle_number: 10, word_hashes: [hashWord(fits)] });
 
     await harness.db.insertInto('blocked_words').values({ word: fits }).execute();
-    expect(await (await hashes(1)).json()).toEqual({ puzzle_number: 1, word_hashes: [] });
+    expect(await (await hashes(10)).json()).toEqual({ puzzle_number: 10, word_hashes: [] });
+  });
+
+  it('works for game #0 of 31 December 2026', async () => {
+    await harness.db.deleteFrom('quick_games').execute();
+    at('2026-12-31');
+    game = (await (await harness.app.request('/api/quick-game')).json()) as DailyQuickGame;
+    expect(game.number).toBe(0);
+    fits = game.center.repeat(8);
+    await harness.db
+      .insertInto('word_decisions')
+      .values({ word: fits, decision: 'bonus' })
+      .execute();
+    const { word_hashes: found } = (await (await hashes(0)).json()) as { word_hashes: string[] };
+    expect(found).toContain(hashWord(fits));
+    const day = { game: 'pikakenno' as const, puzzle_number: 0, words: [fits] };
+    expect(await (await newPlayer())([day])).toEqual([day]);
   });
 
   it('refuses days that have not arrived, bad numbers, and a closed game or lock', async () => {
-    expect((await hashes(2)).status).toBe(404);
+    expect((await hashes(11)).status).toBe(404);
     expect((await hashes(0)).status).toBe(404);
     expect((await hashes('1x')).status).toBe(400);
     at('2027-01-11');
-    expect((await hashes(2)).status).toBe(200);
+    expect((await hashes(11)).status).toBe(200);
     vi.stubEnv('QUICK_GAME_OPEN', 'false');
-    expect((await hashes(1)).status).toBe(403);
+    expect((await hashes(10)).status).toBe(403);
     vi.stubEnv('QUICK_GAME_OPEN', 'true');
     vi.stubEnv('SUPPORTER_PREVIEW', '');
-    expect((await hashes(1)).status).toBe(403);
+    expect((await hashes(10)).status).toBe(403);
   });
 
   it('saves the words of a day that has arrived, apart from those of Sanakenno', async () => {
     const sync = await newPlayer();
     const words = [fits, noCenter, otherLetter, game.words[0]!];
-    const day = { game: 'pikakenno' as const, puzzle_number: 1, words: [fits] };
+    const day = { game: 'pikakenno' as const, puzzle_number: 10, words: [fits] };
     expect(
       await sync([
         { ...day, words },
-        { ...day, puzzle_number: 2 },
+        { ...day, puzzle_number: 11 },
       ]),
     ).toEqual([day]);
 

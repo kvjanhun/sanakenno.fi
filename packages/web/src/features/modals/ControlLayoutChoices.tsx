@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { CONTROL_LAYOUTS, type ControlLayout } from '@sanakenno/shared';
 import { computeHexes, hexPath, SIDE_KEY_SHAPES } from '../gameplay/key-geometry.js';
 import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
+import { SettingSwitch } from './SettingSwitch.js';
 
 const LABELS: Record<ControlLayout, string> = {
   below: 'Kennon alla',
@@ -135,7 +136,7 @@ function LayoutDrawing({ layout, accent, mirrored }: LayoutDrawingProps) {
   );
 }
 
-function choiceStyle(selected: boolean): CSSProperties {
+export function choiceStyle(selected: boolean): CSSProperties {
   return {
     backgroundColor: selected ? 'var(--color-selected)' : 'var(--color-raised)',
     border: `var(--border-width) solid ${selected ? 'var(--color-selected-border)' : 'var(--color-outline)'}`,
@@ -144,37 +145,50 @@ function choiceStyle(selected: boolean): CSSProperties {
   };
 }
 
-/** "Pelipainikkeet" in the settings: where the keys of the game are, and for which hand. */
-export function ControlLayoutChoices(): React.JSX.Element {
+/**
+ * "Pelipainikkeet" in the settings: where the keys of the game are, and for which hand. The keys of
+ * Pikakenno are always in the honeycomb, and their borders can be turned off.
+ */
+export function ControlLayoutChoices({
+  inQuickGame = false,
+}: {
+  inQuickGame?: boolean;
+}): React.JSX.Element {
   const layout = useDisplaySettingsStore((s) => s.controlLayout);
   const setLayout = useDisplaySettingsStore((s) => s.setControlLayout);
   const leftHanded = useDisplaySettingsStore((s) => s.leftHanded);
   const setLeftHanded = useDisplaySettingsStore((s) => s.setLeftHanded);
+  const acceptBorder = useDisplaySettingsStore((s) => s.acceptBorder);
+  const setAcceptBorder = useDisplaySettingsStore((s) => s.setAcceptBorder);
+  const deleteBorder = useDisplaySettingsStore((s) => s.deleteBorder);
+  const setDeleteBorder = useDisplaySettingsStore((s) => s.setDeleteBorder);
   return (
     <div className="space-y-2">
-      <div role="radiogroup" aria-label="Pelipainikkeet" className="grid grid-cols-3 gap-1.5">
-        {CONTROL_LAYOUTS.map((id) => {
-          const selected = id === layout;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => setLayout(id)}
-              className="flex flex-col items-center gap-2 rounded-lg px-1 pt-2.5 text-center pb-2 cursor-pointer text-[11px] font-semibold leading-tight transition-transform active:scale-95"
-              style={choiceStyle(selected)}
-            >
-              <LayoutDrawing
-                layout={id}
-                mirrored={leftHanded}
-                accent={selected ? 'var(--color-selected-mark)' : 'var(--color-center)'}
-              />
-              {LABELS[id]}
-            </button>
-          );
-        })}
-      </div>
+      {!inQuickGame && (
+        <div role="radiogroup" aria-label="Pelipainikkeet" className="grid grid-cols-3 gap-1.5">
+          {CONTROL_LAYOUTS.map((id) => {
+            const selected = id === layout;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setLayout(id)}
+                className="flex flex-col items-center gap-2 rounded-lg px-1 pt-2.5 text-center pb-2 cursor-pointer text-[11px] font-semibold leading-tight transition-transform active:scale-95"
+                style={choiceStyle(selected)}
+              >
+                <LayoutDrawing
+                  layout={id}
+                  mirrored={leftHanded}
+                  accent={selected ? 'var(--color-selected-mark)' : 'var(--color-center)'}
+                />
+                {LABELS[id]}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div role="radiogroup" aria-label="Kätisyys" className="grid grid-cols-2 gap-1.5">
         {HANDS.map(({ label, left }) => {
           const selected = left === leftHanded;
@@ -193,6 +207,20 @@ export function ControlLayoutChoices(): React.JSX.Element {
           );
         })}
       </div>
+      {inQuickGame && (
+        <>
+          <SettingSwitch
+            label="Hyväksy-painikkeen vihreä reuna"
+            checked={acceptBorder}
+            onChange={setAcceptBorder}
+          />
+          <SettingSwitch
+            label="Poista-painikkeen punainen reuna"
+            checked={deleteBorder}
+            onChange={setDeleteBorder}
+          />
+        </>
+      )}
     </div>
   );
 }

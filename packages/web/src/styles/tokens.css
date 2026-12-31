@@ -905,7 +905,7 @@ html {
 .landscape-play {
   container-type: size;
 }
-[data-landscape]:not([data-keys='side']) .honeycomb {
+[data-landscape]:not([data-keys='side'], [data-keys='comb']) .honeycomb {
   width: auto;
   height: min(264px, 100cqh);
 }
@@ -913,7 +913,7 @@ html {
   height: min(264px, 100cqh - 60px);
 }
 @media (max-height: 312px) {
-  [data-landscape] .side-keys {
+  [data-landscape] :is(.side-keys, .comb-keys) {
     zoom: 0.88;
   }
 }
@@ -1021,6 +1021,16 @@ details[open] > .collapsible-content {
   }
   100% {
     transform: rotate(60deg);
+  }
+}
+
+/* The four outer cells of Pikakenno */
+@keyframes hex-shuffle-spread {
+  0% {
+    transform: scale(0.55);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 

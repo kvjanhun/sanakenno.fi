@@ -19,6 +19,7 @@ import { ColorChoices } from '../theme/ThemeSelector.js';
 import { useColorIcons, useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { RANK_THEME_ID, usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
+import { isInstalledApp } from '../quick-game/start-game.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { Collapsible } from './Collapsible.js';
 import { ControlLayoutChoices } from './ControlLayoutChoices.js';
@@ -27,6 +28,7 @@ import { MenuRow } from './MenuRow.js';
 import { ModalShell } from './ModalShell.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
 import { PrivacySection } from './PrivacySection.js';
+import { StartGameChoice } from './StartGameChoice.js';
 import { SettingSwitch } from './SettingSwitch.js';
 
 export interface SettingsModalProps {
@@ -38,6 +40,8 @@ export interface SettingsModalProps {
   syncSlot?: ReactNode;
   /** Pikakenno has a setting of its own, shown while it is open. */
   quickGameOpen?: boolean;
+  /** Opened in Pikakenno, whose keys have settings of their own. */
+  inQuickGame?: boolean;
 }
 
 const THEME_CHOICES: readonly {
@@ -64,6 +68,7 @@ export function SettingsModal({
   sessionCount = 1,
   syncSlot,
   quickGameOpen = false,
+  inQuickGame = false,
 }: SettingsModalProps): React.JSX.Element {
   const themeId = usePaletteStore((s) => s.themeId);
   const setThemeId = usePaletteStore((s) => s.setThemeId);
@@ -195,9 +200,11 @@ export function SettingsModal({
             className="p-2.5 rounded-xl"
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
-            <ControlLayoutChoices />
+            <ControlLayoutChoices inQuickGame={inQuickGame} />
           </div>
         </div>
+
+        {quickGameOpen && isInstalledApp() && <StartGameChoice />}
 
         <div className="space-y-1.5">
           <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>

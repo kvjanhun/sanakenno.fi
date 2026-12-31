@@ -18,7 +18,7 @@ describe('Today in the statistics of Pikakenno (Spec 122)', () => {
           elapsed_ms: 80_000,
           played_on: '2027-01-10',
           finished_at: 1,
-          tries: 5,
+          tries: 3,
           revealed_at: null,
           most_words: 3,
           most_pangrams: 2,
@@ -32,7 +32,8 @@ describe('Today in the statistics of Pikakenno (Spec 122)', () => {
     expect(texts('Sanoja')).toEqual(['Sanoja2', 'Sanoja3']);
     expect(texts('Pangrammeja')).toEqual(['Pangrammeja1', 'Pangrammeja2']);
     expect(texts('Peliaika')).toEqual(['Peliaika1:20', 'Peliaika1:35']);
-    expect(texts('Yrityksiä')).toEqual(['Yrityksiä5']);
+    expect(texts('Yrityksiä')).toEqual(['Yrityksiä3']);
     expect(screen.getByText('88 %')).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('kalalasi');
   });
 });

@@ -23,15 +23,16 @@ export function QuickGameClock(): React.JSX.Element | null {
           {formatClock(seconds)}
         </span>
         <span
-          className="flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold tabular-nums"
+          className="flex items-baseline gap-2 rounded-full px-3 py-1 text-sm tabular-nums"
           style={{
             backgroundColor: 'var(--color-rank-button)',
             color: 'var(--color-on-rank-button)',
             boxShadow: 'inset 0 0 0 var(--border-width) var(--color-rank-button-border)',
           }}
         >
-          <span data-testid="quick-score">{score} p.</span>
-          <span aria-hidden="true">·</span>
+          <span className="font-bold" data-testid="quick-score">
+            {score} p.
+          </span>
           <span data-testid="quick-rank">{quickRankForScore(score, game.max_score)}</span>
         </span>
       </div>

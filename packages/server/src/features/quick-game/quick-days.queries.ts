@@ -1,6 +1,7 @@
 import {
   countQuickPangrams,
   mergeQuickDays,
+  QUICK_GAME_MAX_TRIES,
   quickGameTotalMs,
   recalcScore,
   type AdminQuickStatsDay,
@@ -10,7 +11,7 @@ import { sql, type Kysely } from 'kysely';
 import type { Database, PlayerQuickDaysTable } from '../../db/schema.js';
 import { chunkArray, parseStringArray } from '../player-sync/player-sync-bulk.queries.js';
 import { parseComputedPuzzleData } from '../puzzle/wordlist-helpers.js';
-import { dayNumber, getFirstQuickGameDate, getReachedQuickGame } from './quick-game.queries.js';
+import { dayNumber, getReachedQuickGame } from './quick-game.queries.js';
 
 const UPSERT_CHUNK_SIZE = 50;
 const DATE_CHUNK_SIZE = 500;
@@ -69,6 +70,7 @@ function sanitizeQuickDay(day: QuickDay, facts: QuickGameFacts, nowMs: number): 
     Math.max(best, Math.min(claimed, limit));
   return {
     ...day,
+    tries: Math.min(day.tries, QUICK_GAME_MAX_TRIES),
     found,
     score: recalcScore(found, facts.letters),
     max_score: facts.maxScore,
@@ -106,9 +108,9 @@ type QuickDayRow = Pick<
   | 'longest_ms'
 >;
 
-const toQuickDay = (row: QuickDayRow, first: string | null): QuickDay => ({
+const toQuickDay = (row: QuickDayRow): QuickDay => ({
   date: row.date,
-  number: dayNumber(first ?? row.date, row.date),
+  number: dayNumber(row.date),
   found: parseStringArray(row.found_words),
   score: Number(row.score),
   max_score: Number(row.max_score),
@@ -132,8 +134,7 @@ export async function fetchQuickDays(db: Kysely<Database>, playerId: number): Pr
     .orderBy('date', 'asc')
     .execute();
   if (rows.length === 0) return [];
-  const first = await getFirstQuickGameDate(db);
-  return rows.map((row) => toQuickDay(row, first));
+  return rows.map(toQuickDay);
 }
 
 /** Merge days into the player's saved ones. Days without a game are left out. */
@@ -146,13 +147,12 @@ export async function mergePlayerQuickDays(
   const known = incoming.filter((day) => facts.has(day.date));
   if (known.length === 0) return [];
   const days = new Map((await fetchQuickDays(db, playerId)).map((day) => [day.date, day]));
-  const first = await getFirstQuickGameDate(db);
   const nowMs = Date.now();
   const merged = new Map<string, QuickDay>();
   for (const day of known) {
     const checked = {
       ...sanitizeQuickDay(day, facts.get(day.date)!, nowMs),
-      number: dayNumber(first ?? day.date, day.date),
+      number: dayNumber(day.date),
     };
     const saved = days.get(day.date);
     const winner = saved ? mergeQuickDays(saved, checked) : checked;
@@ -208,30 +208,27 @@ export async function getQuickGameStats(
   start: string,
 ): Promise<AdminQuickStatsDay[]> {
   const finished = sql`finished_at IS NOT NULL`;
-  const [rows, first] = await Promise.all([
-    db
-      .selectFrom('player_quick_days')
-      .select([
-        'date',
-        sql<number>`COUNT(*)`.as('started'),
-        sql<number>`SUM(${finished})`.as('finished'),
-        sql<number>`SUM(${finished} AND max_score > 0 AND score >= max_score)`.as('full'),
-        sql<number | null>`AVG(CASE WHEN ${finished} AND max_score > 0
+  const rows = await db
+    .selectFrom('player_quick_days')
+    .select([
+      'date',
+      sql<number>`COUNT(*)`.as('started'),
+      sql<number>`SUM(${finished})`.as('finished'),
+      sql<number>`SUM(${finished} AND max_score > 0 AND score >= max_score)`.as('full'),
+      sql<number | null>`AVG(CASE WHEN ${finished} AND max_score > 0
           THEN score * 100.0 / max_score END)`.as('average_result'),
-        sql<number | null>`AVG(CASE WHEN ${finished}
+      sql<number | null>`AVG(CASE WHEN ${finished}
           THEN json_array_length(found_words) END)`.as('average_words'),
-        sql<number | null>`AVG(CASE WHEN ${finished} THEN elapsed_ms END)`.as('average_ms'),
-        sql<number | null>`AVG(CASE WHEN ${finished} THEN tries END)`.as('average_tries'),
-      ])
-      .where('date', '>=', start)
-      .groupBy('date')
-      .orderBy('date', 'desc')
-      .execute(),
-    getFirstQuickGameDate(db),
-  ]);
+      sql<number | null>`AVG(CASE WHEN ${finished} THEN elapsed_ms END)`.as('average_ms'),
+      sql<number | null>`AVG(CASE WHEN ${finished} THEN tries END)`.as('average_tries'),
+    ])
+    .where('date', '>=', start)
+    .groupBy('date')
+    .orderBy('date', 'desc')
+    .execute();
   return rows.map((row) => ({
     date: row.date,
-    number: dayNumber(first ?? row.date, row.date),
+    number: dayNumber(row.date),
     started: Number(row.started),
     finished: Number(row.finished),
     full: Number(row.full),

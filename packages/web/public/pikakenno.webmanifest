@@ -1,0 +1,33 @@
+{
+  "id": "/pikakenno",
+  "name": "Pikakenno",
+  "short_name": "Pikakenno",
+  "description": "Suomalainen sanapeli kelloa vastaan",
+  "start_url": "/?app=pikakenno",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#3A3A3A",
+  "background_color": "#3A3A3A",
+  "lang": "fi",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "/icons/sanakenno-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/sanakenno-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/sanakenno-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

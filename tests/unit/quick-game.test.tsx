@@ -186,7 +186,7 @@ describe('Pikakenno (Spec 108)', () => {
     pass(600_000);
 
     open('/pikakenno');
-    expect(await screen.findByText('Pelisi on kesken', undefined, SLOW)).toBeInTheDocument();
+    expect(await screen.findByText('Pelisi jäi kesken.', undefined, SLOW)).toBeInTheDocument();
     await startGame('Jatka');
     expect(clock()).toMatch(/^0:(35|34)$/);
     expect(screen.getByTestId('quick-score')).toHaveTextContent('1 p.');
@@ -302,25 +302,58 @@ describe('Pikakenno (Spec 108)', () => {
     expect(useUiStore.getState().pressedHexIndex).toBeNull();
   });
 
-  it('has the keys of every layout, without a share key during the game', async () => {
+  it('has its keys in the comb whatever the layout of Sanakenno is', async () => {
     open('/pikakenno');
     await startGame('Aloita');
+    const typed = () => useQuickGameStore.getState().typed;
+    const key = (name: string) => screen.getByRole('button', { name });
+    const press = (target: HTMLElement) => fireEvent.pointerDown(target, { button: 0 });
+    const spell = (word: string) => {
+      for (const letter of word) press(screen.getByTestId(`hex-cell-${letter}`));
+    };
     for (const layout of ['below', 'side', 'word'] as const) {
       act(() => useDisplaySettingsStore.setState({ controlLayout: layout }));
-      for (const letter of 'aika') {
-        fireEvent.pointerDown(screen.getByTestId(`hex-cell-${letter}`), { button: 0 });
-        fireEvent.pointerUp(screen.getByTestId(`hex-cell-${letter}`), { button: 0 });
-      }
-      expect(useQuickGameStore.getState().typed).toBe('aika');
-      fireEvent.pointerDown(screen.getByRole('button', { name: 'OK' }), { button: 0 });
-      expect(useQuickGameStore.getState().typed === '' || useUiStore.getState().wordRejected).toBe(
-        true,
-      );
-      act(() => useQuickGameStore.getState().clearWord());
+      const keys = within(screen.getByTestId('comb-keys'))
+        .getAllByRole('button')
+        .filter((button) => button.tagName === 'BUTTON');
+      expect(keys).toHaveLength(3);
       expect(screen.queryByRole('button', { name: 'Jaa' })).toBeNull();
+
+      spell('kala');
+      press(key('Poista'));
+      expect(typed()).toBe('kal');
+      fireEvent.pointerUp(key('Poista'));
+      fireEvent.click(key('Poista')); // The click that follows the press
+      expect(typed()).toBe('kal');
+      fireEvent.click(key('Poista')); // From the keyboard
+      expect(typed()).toBe('ka');
+      press(key('Poista'));
+      pass(500);
+      expect(typed()).toBe('');
+
+      const spins = screen.getByTestId('outer-hex-group');
+      press(key('Sekoita'));
+      expect(screen.getByTestId('outer-hex-group')).not.toBe(spins);
+      // A turn would put four cells where there are none
+      expect(screen.getByTestId('outer-hex-group').style.animation).toContain('spread');
+      expect(screen.getByTestId('outer-hex-group').innerHTML).not.toContain('spin');
     }
+    spell('aika');
+    press(key('OK'));
     expect(useQuickGameStore.getState().found).toEqual(['aika']);
     act(() => useDisplaySettingsStore.setState({ controlLayout: 'below' }));
+  });
+
+  it('mirrors the keys in the comb for the left hand', async () => {
+    open('/pikakenno');
+    await startGame('Aloita');
+    const left = (name: string) => parseFloat(screen.getByRole('button', { name }).style.left);
+    expect(left('Sekoita')).toBeLessThan(left('Poista'));
+    expect(left('Poista')).toBeLessThan(left('OK'));
+    act(() => useDisplaySettingsStore.setState({ leftHanded: true }));
+    expect(left('OK')).toBeLessThan(left('Poista'));
+    expect(left('Poista')).toBeLessThan(left('Sekoita'));
+    act(() => useDisplaySettingsStore.setState({ leftHanded: false }));
   });
 
   it('moves between the games from the top bars, and leaves the daily board alone', async () => {
@@ -438,10 +471,10 @@ describe('Pikakenno (Spec 108)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Arkisto' }));
     const archive = within(await screen.findByRole('dialog'));
-    expect(archive.getByText('Pelattu 1 / 12')).toBeInTheDocument();
+    expect(archive.getByText('Pelattu 1 / 13')).toBeInTheDocument();
     fireEvent.click(archive.getByTestId('archive-entry-11'));
     expect(archive.getByTestId('quick-archive-result')).toHaveTextContent(
-      '14 p. · 2/4 sanaa · 1:20 · 2 yritystä',
+      '14 p.2/4 sanaa1:202 yritystä',
     );
     fireEvent.click(archive.getByRole('button', { name: 'Seuraava pelaamaton' }));
     expect(archive.getByText('Pikakenno #10')).toBeInTheDocument();

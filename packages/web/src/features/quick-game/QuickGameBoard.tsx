@@ -51,6 +51,7 @@ export function QuickGameBoard({ paused }: { paused: boolean }): React.JSX.Eleme
       allLetters={allLetters}
       currentWord={typed}
       canRecall={canRecall}
+      keysInComb
       onLetter={store.addLetter}
       onRecall={store.recallWord}
       controls={{

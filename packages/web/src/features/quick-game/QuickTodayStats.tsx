@@ -65,7 +65,7 @@ export function QuickTodayStats({ day }: { day: QuickDay | undefined }): React.J
           />
           <Stat icon="keyboard" label="Yrityksiä" value={formatFinnishNumber(day.tries)} />
         </div>
-        <LongestWord word={longestWord} />
+        {day.revealed_at !== null && <LongestWord word={longestWord} />}
       </div>
       <Heading>Päivän ennätykset</Heading>
       <div className={`grid grid-cols-[1fr_1.35fr_1fr] ${panel.className}`} style={panel.style}>

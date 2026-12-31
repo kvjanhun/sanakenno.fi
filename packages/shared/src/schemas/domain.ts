@@ -70,6 +70,8 @@ const DisplaySettingsSchema = z.object({
   rankBar: displayChoice(z.boolean()),
   leftHanded: displayChoice(z.boolean()),
   lastSecondsGlow: displayChoice(z.boolean()),
+  acceptBorder: displayChoice(z.boolean()),
+  deleteBorder: displayChoice(z.boolean()),
 });
 
 export const PlayerPreferencesSchema = z.object({

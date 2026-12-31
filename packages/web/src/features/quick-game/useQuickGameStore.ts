@@ -11,6 +11,7 @@ import {
   MIN_WORD_LENGTH,
   newlyReachedTiers,
   normalizeWord,
+  QUICK_GAME_MAX_TRIES,
   QUICK_GAME_START_MS,
   quickGameExtraMs,
   quickGameTotalMs,
@@ -68,7 +69,7 @@ export interface QuickGameState {
   remainingSeconds: number;
   /** Put a day on screen, as it was left. */
   load: (game: DailyQuickGame) => void;
-  /** Start a new try, continue an unfinished one, or play a revealed day for fun. */
+  /** Start a new try if any is left, continue an unfinished one, or play a revealed day for fun. */
   start: () => void;
   /** Add time played. */
   tick: (ms: number) => void;
@@ -103,6 +104,8 @@ const EMPTY_TRY = {
 
 /** The id of the try on screen, or null when the browser refuses to store it. */
 let runId: string | null = null;
+/** Which try of the day is on screen. Another device may have begun a later one. */
+let runNumber = 1;
 
 /** A stored run for the screen, with only the words that the game has. */
 function showRun(game: DailyQuickGame, run: Pick<QuickRun, 'found' | 'elapsed_ms'> | null) {
@@ -118,6 +121,10 @@ function showRun(game: DailyQuickGame, run: Pick<QuickRun, 'found' | 'elapsed_ms
 }
 
 const isRevealed = (day: QuickDay | null): boolean => day !== null && day.revealed_at !== null;
+
+/** Whether every try has begun. The last one may still be running on another device. */
+export const hasNoTriesLeft = (day: QuickDay | null): boolean =>
+  day !== null && day.finished_at !== null && day.tries >= QUICK_GAME_MAX_TRIES;
 
 const readAchievements = () => evaluateQuickAchievements(computeQuickStats(readAllQuickDays()));
 
@@ -207,7 +214,12 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     if (!game || phase !== 'playing' || !isSaved() || !isUpToDate(game)) return;
     const { found, elapsedMs } = get();
     if (runId === null) return;
-    saveQuickRun(game.date, { id: runId, found, elapsed_ms: Math.round(elapsedMs) });
+    saveQuickRun(game.date, {
+      id: runId,
+      number: runNumber,
+      found,
+      elapsed_ms: Math.round(elapsedMs),
+    });
   };
   /** Save the day, send it to the player's other devices and announce new achievements. */
   const saveDay = (day: QuickDay) => {
@@ -259,6 +271,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
       marker = readClearMarker();
       const isReplay = isRevealed(day);
       const run = isReplay ? null : readQuickRun(game.date);
+      if (!isReplay && !run && hasNoTriesLeft(day)) return get().load(game);
       set({
         ...showRun(game, run),
         day,
@@ -269,9 +282,11 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
       });
       if (isReplay) return;
       runId = run?.id ?? null;
+      const tries = run ? (day?.tries ?? 1) : Math.min(QUICK_GAME_MAX_TRIES, (day?.tries ?? 0) + 1);
+      runNumber = run?.number ?? tries;
       if (run) return;
       const id = `${Date.now()}-${Math.random()}`;
-      saveQuickRun(game.date, { id, found: [], elapsed_ms: 0 });
+      saveQuickRun(game.date, { id, number: tries, found: [], elapsed_ms: 0 });
       if (readQuickRun(game.date)?.id === id) runId = id;
       saveDay({
         ...(day ?? {
@@ -289,7 +304,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
           most_pangrams: 0,
           longest_ms: 0,
         }),
-        tries: (day?.tries ?? 0) + 1,
+        tries,
       });
     },
 
@@ -336,8 +351,9 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
         score,
         elapsed_ms: Math.round(elapsedMs),
         finished_at: now,
-        // Nothing is left to reveal
-        revealed_at: found.length === game.words.length ? now : null,
+        // Nothing is left to find, or no tries to find it with
+        revealed_at:
+          found.length === game.words.length || runNumber >= QUICK_GAME_MAX_TRIES ? now : null,
         most_words: found.length,
         most_pangrams: countQuickPangrams(found),
         longest_ms: Math.round(elapsedMs),

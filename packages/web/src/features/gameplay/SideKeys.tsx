@@ -19,19 +19,23 @@ interface SideKeyProps extends PressAction {
   shape: keyof typeof SIDE_KEY_SHAPES;
   Icon: ComponentType<IconProps>;
   iconSize: number;
-  accent?: boolean;
+  /** Like a letter, like the center, or a tone apart from the letters. */
+  look?: 'cell' | 'accent' | 'quiet';
+  /** The color of a wide border, only for a quiet key. */
+  border?: string | false;
   /** Drawn the other way round, for the left hand. */
   mirrored: boolean;
   style: CSSProperties;
 }
 
 /** A key drawn like the cells. Only its shape can be pressed, not the corners around it. */
-function SideKey({
+export function SideKey({
   label,
   shape,
   Icon,
   iconSize,
-  accent = false,
+  look = 'cell',
+  border = false,
   mirrored,
   style,
   ...action
@@ -39,6 +43,8 @@ function SideKey({
   const ref = usePreventTouch<HTMLButtonElement>();
   const press = usePressAction(action);
   const { width, height, path, iconX } = SIDE_KEY_SHAPES[shape];
+  const accent = look === 'accent';
+  const plainFill = look === 'cell' ? 'url(#hex-outer-grad)' : 'var(--color-bg-secondary)';
   return (
     <button
       ref={ref}
@@ -70,11 +76,23 @@ function SideKey({
           className="pointer-events-auto"
           style={{
             cursor: press.disabled ? 'default' : 'pointer',
-            fill: accent ? 'var(--color-key)' : 'url(#hex-outer-grad)',
+            fill: accent ? 'var(--color-key)' : plainFill,
             stroke: accent ? 'var(--color-key)' : 'var(--color-hex-stroke)',
             strokeWidth: 'var(--border-width)',
           }}
         />
+        {look === 'quiet' && (
+          <path
+            d={path}
+            style={{
+              fill: 'url(#hex-outer-grad)',
+              fillOpacity: 0.55,
+              stroke: border || 'none',
+              strokeWidth: 3,
+              pointerEvents: 'none',
+            }}
+          />
+        )}
         {accent && (
           <path d={path} style={{ fill: 'url(#hex-center-overlay)', pointerEvents: 'none' }} />
         )}
@@ -177,7 +195,7 @@ export function SideKeys({
         mirrored={mirrored}
         Icon={CheckIcon}
         iconSize={26}
-        accent
+        look="accent"
         style={{ [largeSide]: 0, top: 169 }}
         onAction={onSubmit}
         disabled={disabled}

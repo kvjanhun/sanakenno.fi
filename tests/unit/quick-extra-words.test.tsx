@@ -118,6 +118,8 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     expect(screen.getByText('Aika loppui!')).toBeInTheDocument();
     expect(day()).toMatchObject({ found: ['aika'], score: 1, elapsed_ms: 65_000 });
     expect(day()).not.toHaveProperty('extra_words');
+    expect(extraWords()).toBeNull(); // They would help in the next try
+    act(() => useQuickGameStore.getState().reveal());
     expect(extraWords()).toBe('Lisäsanat+14 palas, sakila');
   });
 
@@ -158,7 +160,7 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     await type('alas');
     await pass(61_000);
     act(() => useQuickGameStore.getState().reveal());
-    await press('Pelaa huviksesi');
+    await press('Pelaa harjoitukseksi');
     server.postSyncExtraWords.mockClear();
     expect(extraWords()).toBeNull();
 
@@ -174,7 +176,7 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     expect(server.postSyncExtraWords).not.toHaveBeenCalled();
 
     // The next replay starts from nothing, and the day still has its own
-    await press('Pelaa huviksesi');
+    await press('Pelaa harjoitukseksi');
     expect(extraWords()).toBeNull();
     close();
     window.history.replaceState(null, '', '/pikakenno');

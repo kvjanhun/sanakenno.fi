@@ -127,7 +127,11 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 120 | [Balanced Top Bar and a Tip about Pikakenno](archive/120-top-bar-and-pikakenno-tip.md) | `shipped` | Put the game's name back in the middle, and point Sanakenno's players to Pikakenno at most once a day. |
 | 121 | [Pikakenno: Refinements before the Release](archive/121-pikakenno-release-refinements.md) | `shipped` | Make earned achievements permanent, keep replaced games away, and finish the button between the games. |
 | 122 | [Pikakenno: Statistics of Today and of All Games](archive/122-pikakenno-stats-today.md) | `shipped` | Give today's result a tab of its own in Pikakenno's statistics. |
-| 123 | [Horizontal Mode for Phones](archive/123-phone-landscape.md) | `shipped` | Give the installed app a two-column board on a phone on its side, and put the page back in its place after a turn. |
+| 123 | [The Game That the Installed App Opens](archive/123-installed-app-start-game.md) | `shipped` | Open the game that the app was installed from, with a choice in the settings. |
+| 124 | [Keys in Pikakenno's Comb](archive/124-keys-in-the-comb.md) | `shipped` | Try delete and accept in the two empty places of the comb, with shuffle beside them. |
+| 125 | [Pikakenno: Three Tries a Day](archive/125-three-tries.md) | `shipped` | Limit the day to three tries and hide the words until it has ended. |
+| 126 | [Pikakenno: Numbers From Zero](archive/126-pikakenno-numbers.md) | `shipped` | Number the games from 31 December 2026 as #0, so that 1 January 2027 is #1. |
+| 127 | [Horizontal Mode for Phones](archive/127-phone-landscape.md) | `shipped` | Give the installed app a two-column board on a phone on its side, and put the page back in its place after a turn. |
 
 ## Future Ideas
 

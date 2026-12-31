@@ -39,6 +39,8 @@ export function Honeycomb({
 
   const pangramRipple = useUiStore((s) => s.pangramRipple);
   const shuffleCount = useUiStore((s) => s.shuffleCount);
+  // A sixth of a turn puts six cells in each other's places. Four come out from the center instead.
+  const spins = outerLetters.length === 6;
 
   const ariaLabel = `Kirjainkenno: kirjaimet ${hexes.map((h) => h.letter.toUpperCase()).join(', ')}, keskuskirjain ${center.toUpperCase()}`;
 
@@ -153,7 +155,7 @@ export function Honeycomb({
           ))}
         </linearGradient>
       </defs>
-      {/* Outer hexagon cells: rotate around center during shuffle */}
+      {/* Outer hexagon cells: rotate around center, or spread from it, during shuffle */}
       <g
         key={shuffleCount}
         data-testid="outer-hex-group"
@@ -161,7 +163,9 @@ export function Honeycomb({
         style={{
           transformOrigin: '150px 150px',
           animation:
-            shuffleCount > 0 ? 'hex-shuffle-spin 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)' : 'none',
+            shuffleCount > 0
+              ? `${spins ? 'hex-shuffle-spin' : 'hex-shuffle-spread'} 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)`
+              : 'none',
         }}
       >
         {hexes.map((hex, i) => {
@@ -201,7 +205,7 @@ export function Honeycomb({
                   pointerEvents: 'none',
                   transformOrigin: `${hex.x}px ${hex.y}px`,
                   animation:
-                    shuffleCount > 0
+                    spins && shuffleCount > 0
                       ? 'letter-counter-spin 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)'
                       : 'none',
                 }}

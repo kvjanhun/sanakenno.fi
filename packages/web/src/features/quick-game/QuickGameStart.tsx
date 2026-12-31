@@ -20,12 +20,12 @@ export function QuickGameStart(): React.JSX.Element {
       </p>
       <div>
         <p className="m-0 text-lg font-semibold">
-          {unfinished ? 'Pelisi on kesken' : 'Viisi kirjainta, minuutti aikaa'}
+          {unfinished ? 'Pelisi jäi kesken.' : 'Viisi kirjainta, minuutti aikaa!'}
         </p>
         <p className="m-0 mx-auto mt-1 max-w-[300px] text-sm">
           {unfinished
-            ? 'Kello jatkaa siitä, mihin jäit.'
-            : 'Jokainen sana antaa lisäaikaa. Yritä niin monta kertaa kuin haluat, paras yritys jää voimaan.'}
+            ? 'Peli jatkuu siitä, mihin jäit.'
+            : 'Jokainen sana antaa lisäaikaa. Sinulla on kolme yritystä, ja paras niistä jää voimaan.'}
         </p>
       </div>
       <button

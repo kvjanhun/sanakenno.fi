@@ -16,16 +16,16 @@ import { readAllQuickDays, readQuickRun } from './quick-storage.js';
 
 const DAY_MS = 86_400_000;
 
-/** One entry for each day of the calendar, which has a game for every date up to today. */
+/** One entry for each day from game #0 to today. */
 function listDays(today: DailyQuickGame, tries: Map<string, QuickDay>): CalendarEntry[] {
   const last = Date.parse(`${today.date}T00:00:00Z`);
-  return Array.from({ length: today.number }, (_, i) => {
-    const date = new Date(last - (today.number - 1 - i) * DAY_MS).toISOString().slice(0, 10);
+  return Array.from({ length: today.number + 1 }, (_, i) => {
+    const date = new Date(last - (today.number - i) * DAY_MS).toISOString().slice(0, 10);
     const day = tries.get(date);
     return {
       date,
-      puzzle_number: i + 1,
-      display_number: i + 1,
+      puzzle_number: i,
+      display_number: i,
       is_today: date === getHelsinkiDateString(),
       word_count: day?.word_count ?? 0,
       max_score: day?.max_score ?? 0,
@@ -45,7 +45,7 @@ function statusOf(day: QuickDay | undefined): ArchivePlayStatus {
 }
 
 export interface QuickArchiveModalProps {
-  /** Today's game, whose number tells when the calendar began. */
+  /** Today's game, whose number tells how many days there have been. */
   today: DailyQuickGame | undefined;
   /** The date of the game on screen. */
   current: string | null;
@@ -140,8 +140,14 @@ export function QuickArchiveModal({
                     <RankDot rank={status.rank ?? ''} />
                     {status.rank}
                   </span>
-                  {day.score} p. · {status.wordsFound}/{day.word_count} sanaa ·{' '}
-                  {formatClock(Math.round(day.elapsed_ms / 1000))} · {formatTries(day.tries)}
+                  <span className="flex justify-end gap-2.5 tabular-nums">
+                    <strong>{day.score} p.</strong>
+                    <span>
+                      {status.wordsFound}/{day.word_count} sanaa
+                    </span>
+                    <span>{formatClock(Math.round(day.elapsed_ms / 1000))}</span>
+                    <span>{formatTries(day.tries)}</span>
+                  </span>
                 </span>
               ) : (
                 <span style={{ color: 'var(--color-text-tertiary)' }}>

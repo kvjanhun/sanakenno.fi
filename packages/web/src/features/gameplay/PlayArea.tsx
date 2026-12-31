@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { usePaletteStore } from '../theme/usePaletteStore.js';
 import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
+import { CombKeys } from './CombKeys.js';
 import { GameControls, type GameControlsProps } from './GameControls.js';
 import { Honeycomb } from './Honeycomb.js';
 import { MessageBar } from './MessageBar.js';
@@ -24,6 +25,8 @@ export interface PlayAreaLayoutProps {
   onLetter: (letter: string) => void;
   onRecall: () => void;
   controls: Omit<GameControlsProps, 'shareCopied' | 'disabled'>;
+  /** Puts the keys in the honeycomb of five letters, whatever layout the player has chosen. */
+  keysInComb?: boolean;
   /** The points and the progress or the clock, always in sight. */
   status: ReactNode;
   /** A passing announcement, which hangs below what is above it. */
@@ -42,12 +45,13 @@ const LANDSCAPE_PLAY_WIDTH = {
   below: '300px',
   side: 'max(312px, min(370px, 54%))',
   word: '280px',
+  comb: '280px',
 } as const;
 
 /**
- * The board of both games, with the keys in the layout the player has chosen: one column, or two on
- * a phone on its side. There the honeycomb and its keys are at the side of the chosen hand and never move,
- * and only the hints and the found words scroll.
+ * The board of both games, with the keys in the layout the player has chosen or in the
+ * honeycomb: one column, or two on a phone on its side. There the honeycomb and its keys are at the side
+ * of the chosen hand and never move, and only the hints and the found words scroll.
  */
 export function PlayAreaLayout({
   center,
@@ -60,6 +64,7 @@ export function PlayAreaLayout({
   onLetter,
   onRecall,
   controls: actions,
+  keysInComb = false,
   status,
   banner,
   hints,
@@ -67,7 +72,8 @@ export function PlayAreaLayout({
   cover,
   isEnding = false,
 }: PlayAreaLayoutProps): React.JSX.Element {
-  const layout = useDisplaySettingsStore((s) => s.controlLayout);
+  const chosenLayout = useDisplaySettingsStore((s) => s.controlLayout);
+  const layout = keysInComb ? 'comb' : chosenLayout;
   const leftHanded = useDisplaySettingsStore((s) => s.leftHanded);
   const landscape = usePhoneLandscape();
   const themeId = usePaletteStore((s) => s.themeId);
@@ -129,14 +135,17 @@ export function PlayAreaLayout({
     </>
   );
 
-  const letters =
-    layout === 'side' ? (
-      <SideKeys {...controls} onRecall={onRecall} canRecall={canRecall}>
-        {honeycomb}
-      </SideKeys>
-    ) : (
-      honeycomb
-    );
+  const letters = (
+    <>
+      {layout === 'comb' && <CombKeys {...controls}>{honeycomb}</CombKeys>}
+      {layout === 'side' && (
+        <SideKeys {...controls} onRecall={onRecall} canRecall={canRecall}>
+          {honeycomb}
+        </SideKeys>
+      )}
+      {(layout === 'below' || layout === 'word') && honeycomb}
+    </>
+  );
 
   const covered = cover ? { 'aria-hidden': true, style: { visibility: 'hidden' } as const } : {};
   const play = { 'data-testid': 'play-area', 'data-last-seconds': isEnding ? '' : undefined };

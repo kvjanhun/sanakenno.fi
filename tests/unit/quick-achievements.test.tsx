@@ -72,7 +72,9 @@ describe('Achievements of Pikakenno (Spec 112)', () => {
     type('aika');
     expect(await screen.findByText('Kaikki sanat löydetty!')).toBeInTheDocument();
     expect(banner()).toHaveTextContent('Putipuhdas');
-    expect(screen.getByTestId('announcement-subtitle')).toHaveTextContent(/1 kerta$/);
+    expect(screen.getByTestId('announcement-subtitle')).toHaveTextContent(
+      /^Uusi saavutus 1 kerta$/,
+    );
     expect(useUiStore.getState().announcementQueue).toEqual([]);
     pass(5_000);
     expect(banner()).toBeNull();
@@ -90,7 +92,7 @@ describe('Achievements of Pikakenno (Spec 112)', () => {
     pass(66_000);
     expect(await screen.findByText('Aika loppui!')).toBeInTheDocument();
     act(() => useQuickGameStore.getState().reveal());
-    await press('Pelaa huviksesi');
+    await press('Pelaa harjoitukseksi');
     GAME.words.forEach(type);
     expect(await screen.findByText('Harjoitus: Kaikki sanat löydetty!')).toBeInTheDocument();
     expect(banner()).toBeNull();
@@ -103,7 +105,11 @@ describe('Achievements of Pikakenno (Spec 112)', () => {
     await press('Aloita');
     pass(61_000);
     const day = JSON.parse(window.localStorage.getItem(DAY_KEY)!) as QuickDay;
-    window.localStorage.setItem(DAY_KEY, JSON.stringify({ ...day, tries: 9 }));
+    window.localStorage.setItem(DAY_KEY, JSON.stringify({ ...day, tries: 1 }));
+    for (const date of ['2027-01-07', '2027-01-08', '2027-01-09']) {
+      const earlier = { ...day, date, played_on: date, tries: 1 };
+      window.localStorage.setItem(`sanakenno_quick_${date}`, JSON.stringify(earlier));
+    }
     await press('Yritä uudestaan');
     expect(banner()).toHaveTextContent('Sisupussi');
   });

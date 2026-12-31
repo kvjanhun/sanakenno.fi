@@ -7,11 +7,17 @@ import { useScrollBoundaryGuard } from './useScrollBoundaryGuard.js';
 export interface GameSurfaceProps {
   /** Whether the board is on screen, which fills the width of a phone on its side. */
   hasBoard: boolean;
+  /** Whether the keys are in the honeycomb, whatever layout the player has chosen. */
+  keysInComb?: boolean;
   children: ReactNode;
 }
 
 /** The scrolling area below the top bar of both games. */
-export function GameSurface({ hasBoard, children }: GameSurfaceProps): React.JSX.Element {
+export function GameSurface({
+  hasBoard,
+  keysInComb = false,
+  children,
+}: GameSurfaceProps): React.JSX.Element {
   const controlLayout = useDisplaySettingsStore((s) => s.controlLayout);
   const landscape = usePhoneLandscape();
   const scrollRef = useRef<HTMLElement | null>(null);
@@ -22,7 +28,7 @@ export function GameSurface({ hasBoard, children }: GameSurfaceProps): React.JSX
     <main
       ref={scrollRef}
       data-game-scroll
-      data-keys={controlLayout}
+      data-keys={keysInComb ? 'comb' : controlLayout}
       data-landscape={landscape || undefined}
       className="absolute left-0 right-0 bottom-0 z-10 overflow-y-auto overscroll-contain game-scroll-surface"
       style={{
