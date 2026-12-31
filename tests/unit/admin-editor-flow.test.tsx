@@ -98,7 +98,7 @@ describe('Admin puzzle editor flow', () => {
       reasons: [],
       pangrams: [],
     });
-    mockAdminBlockWord.mockResolvedValue({ affected_puzzles: 1 });
+    mockAdminBlockWord.mockResolvedValue({ affected_puzzles: 1, affected_quick_games: 2 });
   });
 
   it('announces an action once and lets it be dismissed', async () => {

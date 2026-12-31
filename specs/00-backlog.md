@@ -133,7 +133,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 126 | [Pikakenno: Numbers From Zero](archive/126-pikakenno-numbers.md) | `shipped` | Number the games from 31 December 2026 as #0, so that 1 January 2027 is #1. |
 | 127 | [Pikakenno: Space for Notifications and Ending Early](archive/127-notification-space-and-ending-early.md) | `shipped` | Keep an empty space for banners in the game and its result, and let the player end a run before the time is up. |
 | 130 | [Pangram Ratings per Word and Better Game Suggestions](archive/130-suggestion-quality.md) | `shipped` | Grade suggested games from a rating per pangram and fix the target steps, the neighbor and the letter balance. |
-| 131 | [Lock Pikakenno Days Like Sanakenno Games](131-lock-pikakenno-days.md) | `draft` | Lock a Pikakenno day's words at midnight, and name both games in the admin's popup about a changed word. |
+| 131 | [Lock Pikakenno Days Like Sanakenno Games](archive/131-lock-pikakenno-days.md) | `shipped` | Lock a Pikakenno day's words at midnight, and name both games in the admin's popup about a changed word. |
 
 ## Future Ideas
 

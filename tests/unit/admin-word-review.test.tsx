@@ -83,16 +83,19 @@ describe('WordReview admin queue UI', () => {
         word: 'kalske',
         decision: 'accepted',
         affected_puzzles: 1,
+        affected_quick_games: 1,
       })
       .mockResolvedValueOnce({
         word: 'säilö',
         decision: 'rejected',
         affected_puzzles: 0,
+        affected_quick_games: 0,
       });
     mockDeleteDecision.mockResolvedValueOnce({
       status: 'deleted',
       word: 'pitsa',
       affected_puzzles: 2,
+      affected_quick_games: 2,
     });
 
     renderWithQuery(<WordReview csrfToken="test-csrf-token" />);

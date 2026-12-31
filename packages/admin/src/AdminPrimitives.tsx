@@ -113,10 +113,10 @@ export function AdminAlert({
   );
 }
 
-/** Action feedback that stays in view. Render as the last child of the view's root. */
 /** How long a success message stays on screen. Warnings and errors stay until they are closed. */
 const SUCCESS_VISIBLE_MS = 3000;
 
+/** Action feedback that stays in view. Render as the last child of the view's root. */
 export function AdminStatus({
   variant,
   message,

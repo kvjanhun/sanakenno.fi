@@ -1,6 +1,6 @@
 # Spec 131: Lock Pikakenno Days Like Sanakenno Games
 
-Status: draft
+Status: shipped
 Branch: spec/131-lock-pikakenno-days
 Execution: isolated
 
@@ -26,11 +26,11 @@ Lock the words of a Pikakenno day when the day begins, as Sanakenno's are, and t
 
 ### New / Updated Tests
 
-- [ ] **Integration (`tests/integration/quick-game-lock.test.ts`):** blocking, unblocking, accepting and undoing a word leave today's and an earlier unopened day unchanged, change a coming day, and return the number of coming days.
-- [ ] **UI (`tests/unit/admin-status.test.tsx`):** a success message closes after 3 seconds, an error and a warning do not.
-- [ ] **UI (`tests/unit/admin-components.test.tsx`):** the popup names both games.
+- [x] **Integration (`tests/integration/quick-game-lock.test.ts`):** blocking, unblocking, accepting and undoing a word leave today's and an earlier unopened day unchanged, change a coming day, and return the number of coming days.
+- [x] **UI (`tests/unit/admin-status.test.tsx`):** a success message closes after 3 seconds, an error and a warning do not.
+- [x] **UI (`tests/unit/admin-components.test.tsx`):** the popup names both games.
 
 ### Visual & Mechanical Gate
 
-- [ ] **Visual Inspection:** the popup at 390px and 1280px
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Visual Inspection:** the popup at 390px and 1280px
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

@@ -104,7 +104,11 @@ describe('Admin UI Components', () => {
           { id: 2, word: 'rumasana', blocked_at: '2026-04-11' },
         ],
       });
-      mockAdminBlockWord.mockResolvedValue({ status: 'ok' });
+      mockAdminBlockWord.mockResolvedValue({
+        word: 'uudensana',
+        affected_puzzles: 3,
+        affected_quick_games: 2,
+      });
 
       renderWithQuery(<BlockedWords />);
 
@@ -122,13 +126,16 @@ describe('Admin UI Components', () => {
       await waitFor(() => {
         expect(mockAdminBlockWord).toHaveBeenCalledWith('test-csrf-token', 'uudensana');
       });
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Sana "uudensana" estetty: poistuu 3 tulevasta Sanakennosta ja 2 Pikakennosta.',
+      );
     });
 
     it('unblocks a word when delete button is clicked', async () => {
       mockAdminGetBlocked.mockResolvedValue({
         blocked: [{ id: 42, word: 'poistettava', blocked_at: '2026-04-10' }],
       });
-      mockAdminUnblockWord.mockResolvedValue({ status: 'ok' });
+      mockAdminUnblockWord.mockResolvedValue({ affected_puzzles: 1, affected_quick_games: 0 });
 
       renderWithQuery(<BlockedWords />);
 
@@ -142,6 +149,9 @@ describe('Admin UI Components', () => {
       await waitFor(() => {
         expect(mockAdminUnblockWord).toHaveBeenCalledWith('test-csrf-token', 42);
       });
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Esto poistettu: sana palaa 1 tulevaan Sanakennoon ja 0 Pikakennoon.',
+      );
     });
   });
 
