@@ -319,6 +319,7 @@ describe('Admin Auth & Puzzle Editor (Kysely + Hono integration)', () => {
         status: 'blocked',
         word: 'kana',
         affected_puzzles: 1,
+        affected_quick_games: 0,
       });
 
       const dupBlockRes = await harness.client.api.admin.block.$post(

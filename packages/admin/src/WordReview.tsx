@@ -22,6 +22,7 @@ import {
   adminButtonClass,
   adminButtonStyle,
 } from './AdminPrimitives.js';
+import { acceptedWordMessage } from './word-change-message.js';
 
 interface WordReviewProps {
   csrfToken: string | null;
@@ -70,7 +71,7 @@ export function WordReview({ csrfToken }: WordReviewProps): React.JSX.Element {
     onSuccess: async (res) => {
       const label =
         res.decision === 'accepted'
-          ? `Sana "${res.word}" hyväksytty sanastoon (${res.affected_puzzles} tulevaa peliä päivitetty).`
+          ? acceptedWordMessage(res.word, res)
           : res.decision === 'bonus'
             ? `Sana "${res.word}" lisätty tukijoiden lisäsanoihin.`
             : `Sana "${res.word}" hylätty.`;

@@ -191,7 +191,12 @@ describe('Admin Word Review Queue & Custom Words (Kysely + Hono integration)', (
       decision: string;
       affected_puzzles: number;
     };
-    expect(accepted).toEqual({ word: 'alasi', decision: 'accepted', affected_puzzles: 1 });
+    expect(accepted).toEqual({
+      word: 'alasi',
+      decision: 'accepted',
+      affected_puzzles: 1,
+      affected_quick_games: 0,
+    });
     expect(getWordlist().has('alasi')).toBe(false); // Global Kotus wordlist never mutated
 
     // Verify future slot 2 computed_data now includes 'alasi' and its hash, while frozen slot 1 stays untouched

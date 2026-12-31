@@ -15,6 +15,7 @@ import {
   adminButtonStyle,
   useIsDesktop,
 } from './AdminPrimitives.js';
+import { blockedWordMessage } from './word-change-message.js';
 
 interface HardestWordsProps {
   csrfToken: string | null;
@@ -55,15 +56,7 @@ export function HardestWords({ csrfToken }: HardestWordsProps): React.JSX.Elemen
       return { word, res };
     },
     onSuccess: async ({ word, res }) => {
-      const count =
-        res && typeof res === 'object' && 'affected_puzzles' in res
-          ? Number((res as { affected_puzzles?: number }).affected_puzzles ?? 0)
-          : null;
-      setStatusMessage(
-        count !== null
-          ? `Sana "${word}" estetty (${count} tulevaa peliä päivitetty; jäädytetyt pelit säilyvät ennallaan).`
-          : `Sana "${word}" estetty tulevista peleistä.`,
-      );
+      setStatusMessage(blockedWordMessage(word, res));
       await queryClient.invalidateQueries({ queryKey: ['admin', 'hardest-words'] });
       void queryClient.invalidateQueries({ queryKey: ['admin', 'blocked'] });
       void queryClient.invalidateQueries({ queryKey: ['admin', 'word-finds'] });

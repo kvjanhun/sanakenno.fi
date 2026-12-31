@@ -300,6 +300,7 @@ describe('Scheduled Puzzle Freezing & Retroactive Rollback (Spec 62)', () => {
         word: 'alasi',
         decision: 'accepted',
         affected_puzzles: 1,
+        affected_quick_games: 0,
       });
 
       const afterAccept = await harness.db
@@ -327,6 +328,7 @@ describe('Scheduled Puzzle Freezing & Retroactive Rollback (Spec 62)', () => {
         status: 'blocked',
         word: 'kana',
         affected_puzzles: 1,
+        affected_quick_games: 0,
       });
 
       const afterBlock = await harness.db
@@ -390,6 +392,7 @@ describe('Scheduled Puzzle Freezing & Retroactive Rollback (Spec 62)', () => {
         status: 'deleted',
         word: 'alasi',
         affected_puzzles: 1,
+        affected_quick_games: 0,
       });
 
       // Unblock 'kana' -> restores on future slot 3 only
@@ -407,6 +410,7 @@ describe('Scheduled Puzzle Freezing & Retroactive Rollback (Spec 62)', () => {
         status: 'unblocked',
         id: Number(blockedList.id),
         affected_puzzles: 1,
+        affected_quick_games: 0,
       });
 
       const finalSlot3 = await harness.db
