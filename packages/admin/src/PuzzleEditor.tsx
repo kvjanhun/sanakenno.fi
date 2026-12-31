@@ -116,7 +116,7 @@ export function PuzzleEditor({
   const words = usingLivePreview ? (previewQuery.data?.words ?? []) : savedWords;
   const displayedMaxScore = usingLivePreview ? previewQuery.data?.max_score : savedMaxScore;
   const wordsLetters = previewTarget?.letters || activeLetters || newLetters;
-  const wordsLoading = usingLivePreview ? previewQuery.isFetching : false;
+  const wordsLoading = usingLivePreview ? previewQuery.isLoading : false;
   const loading = puzzleQuery.isFetching;
 
   const queryError =
