@@ -2,7 +2,13 @@ import type { ReactNode } from 'react';
 import { CheckIcon, CloseIcon } from '../gameplay/icons.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { useModalDialog } from '../modals/useModalDialog.js';
-import { ExampleComb, HexagonRow, LetterCell, PangramComb } from './WelcomeDrawings.js';
+import {
+  ExampleComb,
+  ExampleWord,
+  HexagonRow,
+  LetterCell,
+  PangramComb,
+} from './WelcomeDrawings.js';
 import { markWelcomeSeen, type WelcomeGame } from './welcome-storage.js';
 
 function Rule({ picture, children }: { picture: ReactNode; children: ReactNode }) {
@@ -169,15 +175,7 @@ export function WelcomeModal({
           {title}
         </h2>
         <div className="welcome-example">
-          <div className="flex h-9 items-center justify-center gap-2.5">
-            <span className="text-[26px] font-bold tracking-wide">KENNO</span>
-            <span
-              className="rounded-md px-2 py-0.5 text-[15px] font-bold"
-              style={{ backgroundColor: 'var(--color-rank-track)' }}
-            >
-              {reward}
-            </span>
-          </div>
+          <ExampleWord reward={reward} />
           <ExampleComb outer={outer} />
         </div>
         <ul className="welcome-rules">{rules}</ul>

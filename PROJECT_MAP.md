@@ -191,7 +191,7 @@ Daily puzzle rotation strictly follows `Europe/Helsinki` midnight.
 
 ### 16. Rules on the First Visit
 
-- Each game shows its rules once in one picture (`WelcomeModal`) before the first game. Closing it in any way stores the Helsinki date in `sanakenno_welcome_seen_<game>`, on the device only.
+- Each game shows its rules once in one picture (`WelcomeModal`) before the first game. When it opens, the letters of KENNO are pressed and numbered in order, once in about three seconds, and the numbers stay. With reduced motion they are there at once. Closing it in any way stores the Helsinki date in `sanakenno_welcome_seen_<game>`, on the device only.
 - Sanakenno's is for a player with no found words, hints, revealed answers, statistics or account on the device, and it gives way to a `?connect=` link. Pikakenno's is for everyone who has not begun a try, also those who know Sanakenno.
 - `"Aloita"` in Pikakenno's starts the clock, and closing it another way does not. `"Kaikki ohjeet"` opens the full rules.
 - `"Säännöt lyhyesti"` (`ShortRulesRow`) at the top of each game's full rules shows it again. Its button is then `"Sulje"` and never starts a try, and nothing is stored.

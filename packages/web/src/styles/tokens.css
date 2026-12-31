@@ -1301,3 +1301,35 @@ dialog::backdrop {
     padding-inline: 1rem;
   }
 }
+
+/* The example is spelled out once, a letter every half a second, and then stays as it is. */
+.welcome-pop,
+.welcome-press {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: welcome-pop 0.35s ease-out calc(0.1s + var(--step) * 0.5s) backwards;
+}
+.welcome-press {
+  animation-name: welcome-press;
+}
+@keyframes welcome-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+@keyframes welcome-press {
+  40% {
+    transform: scale(0.84);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-pop,
+  .welcome-press {
+    animation: none;
+  }
+}

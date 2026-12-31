@@ -225,6 +225,11 @@ async function captureTarget(
     if (step.delayAfterMs) await sleep(step.delayAfterMs);
   }
 
+  // The example in the short rules is spelled out over three seconds
+  await cdp.send('Runtime.evaluate', {
+    expression: `document.getAnimations().filter((a) => a.animationName?.startsWith('welcome-')).forEach((a) => a.finish())`,
+  });
+
   const shot = (await cdp.send('Page.captureScreenshot', {
     format: 'png',
     clip: { x: 0, y: 0, width: target.width, height: target.height, scale: 1 },

@@ -1,8 +1,36 @@
+import type { CSSProperties } from 'react';
 import { computeHexes, hexPoints } from '../gameplay/key-geometry.js';
 
 const EXAMPLE = [...'KENNO'];
 
-/** A honeycomb with the letters of KENNO numbered in the order they are pressed. */
+/** When a part of the example moves: from 1 for the first letter to 6 for the reward. */
+const atStep = (step: number) => ({ '--step': step }) as CSSProperties;
+
+/** KENNO and its reward. The letters come one at a time, together with their presses below. */
+export function ExampleWord({ reward }: { reward: string }): React.JSX.Element {
+  return (
+    <div className="flex h-9 items-center justify-center gap-2.5">
+      <span className="text-[26px] font-bold tracking-wide">
+        <span className="sr-only">{EXAMPLE.join('')}</span>
+        <span aria-hidden="true" className="flex">
+          {EXAMPLE.map((letter, i) => (
+            <span key={i} className="welcome-pop" style={atStep(i + 1)}>
+              {letter}
+            </span>
+          ))}
+        </span>
+      </span>
+      <span
+        className="welcome-pop rounded-md px-2 py-0.5 text-[15px] font-bold"
+        style={{ backgroundColor: 'var(--color-rank-track)', ...atStep(EXAMPLE.length + 1) }}
+      >
+        {reward}
+      </span>
+    </div>
+  );
+}
+
+/** A honeycomb with the letters of KENNO pressed and numbered in order. The numbers stay. */
 export function ExampleComb({ outer }: { outer: readonly string[] }): React.JSX.Element {
   return (
     <svg
@@ -13,8 +41,8 @@ export function ExampleComb({ outer }: { outer: readonly string[] }): React.JSX.
     >
       {computeHexes('N', [...outer]).map(({ x, y, letter, isCenter }) => {
         const steps = EXAMPLE.flatMap((l, i) => (l === letter ? [i + 1] : []));
-        return (
-          <g key={letter}>
+        const cell = (
+          <>
             <polygon
               points={hexPoints(x, y, 46)}
               style={{
@@ -33,10 +61,22 @@ export function ExampleComb({ outer }: { outer: readonly string[] }): React.JSX.
             >
               {letter}
             </text>
+          </>
+        );
+        return (
+          <g key={letter}>
+            {steps.reduce(
+              (pressed, step) => (
+                <g className="welcome-press" style={atStep(step)}>
+                  {pressed}
+                </g>
+              ),
+              cell,
+            )}
             {steps.map((step, i) => {
               const cx = x + (i - (steps.length - 1) / 2) * 27;
               return (
-                <g key={step}>
+                <g key={step} className="welcome-pop" style={atStep(step)}>
                   <circle
                     cx={cx}
                     cy={y + 26}
