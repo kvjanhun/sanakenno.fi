@@ -16,7 +16,6 @@ const mockAdminGetSlots = vi.fn();
 const mockAdminGetPuzzleVariations = vi.fn();
 const mockAdminPreview = vi.fn();
 const mockAdminSavePuzzle = vi.fn();
-const mockAdminGetSuggestion = vi.fn();
 const mockAdminDeletePuzzle = vi.fn();
 
 vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
@@ -24,8 +23,6 @@ vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
   adminGetPuzzleVariations: (...args: unknown[]) => mockAdminGetPuzzleVariations(...args),
   adminPreview: (...args: unknown[]) => mockAdminPreview(...args),
   adminSavePuzzle: (...args: unknown[]) => mockAdminSavePuzzle(...args),
-  adminGetSuggestion: (...args: unknown[]) => mockAdminGetSuggestion(...args),
-  adminRejectSuggestion: vi.fn(),
   adminDeletePuzzle: (...args: unknown[]) => mockAdminDeletePuzzle(...args),
   adminSwapPuzzles: vi.fn(),
   adminBlockWord: vi.fn(),
@@ -186,7 +183,7 @@ describe('Admin Puzzle Editor UI Components', () => {
       });
     });
 
-    it('defaults to today_slot on mount, keeps pangram count accurate on suggestion preview, and saves suggestion on "Lisää peli"', async () => {
+    it('defaults to today_slot on mount, keeps pangram count accurate on a preview of the form, and saves the form', async () => {
       mockAdminGetSlots.mockResolvedValue({
         slots: [
           { slot: 0, display_number: 1 },
@@ -253,24 +250,6 @@ describe('Admin Puzzle Editor UI Components', () => {
         },
       );
 
-      mockAdminGetSuggestion.mockResolvedValueOnce({
-        letters: ['a', 'e', 'k', 'm', 'n', 'o', 's'],
-        letters_key: 'aekmnos',
-        center: 'a',
-        word_count: 30,
-        pangram_count: 1,
-        max_score: 110,
-        quality_grade: 'good',
-        quality_label: 'Hyvä pangrammilaatu',
-        score: 900,
-        overlaps: {
-          previous: { slot: 9, shared_letters: 2, shared_short_words: 0 },
-        },
-        variations: [],
-        reasons: ['sanamäärä tuo vaihtelua'],
-        pangrams: ['kaamoksen'],
-      });
-
       mockAdminSavePuzzle.mockResolvedValueOnce({
         status: 'saved',
         slot: 10,
@@ -285,26 +264,24 @@ describe('Admin Puzzle Editor UI Components', () => {
         expect(screen.getByText('Peli 2 / 3')).toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByRole('button', { name: 'Ehdota peliä' }));
-      await waitFor(() => {
-        expect(screen.getByText('kaamoksen')).toBeInTheDocument();
+      fireEvent.change(screen.getByLabelText(/Kirjaimet \(7/), {
+        target: { value: 'a,e,k,m,n,o,s' },
       });
-
-      fireEvent.click(screen.getByRole('button', { name: 'Esikatsele ehdotus' }));
+      fireEvent.change(screen.getByLabelText('Keskuskirjain'), { target: { value: 'a' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Esikatsele' }));
       await waitFor(() => {
         expect(screen.getByText('kaamo')).toBeInTheDocument();
         expect(screen.getByText('2 sanaa, 1 pangrammi')).toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByRole('button', { name: 'Lisää peli' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tallenna peli' }));
       await waitFor(() => {
         expect(mockAdminSavePuzzle).toHaveBeenCalledWith('test-csrf', {
           letters: 'a,e,k,m,n,o,s',
           center: 'a',
+          force: false,
         });
-        expect(
-          screen.getByText('Ehdotettu peli lisätty kiertoon (peli #4, slotti 10)!'),
-        ).toBeInTheDocument();
+        expect(screen.getByText('Peli tallennettu onnistuneesti!')).toBeInTheDocument();
       });
     });
 

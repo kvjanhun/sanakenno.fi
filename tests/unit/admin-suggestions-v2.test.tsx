@@ -8,6 +8,7 @@ import {
   SuggestionRejections,
   useAdminStore,
 } from '@sanakenno/admin';
+import { useSuggestionStore } from '../../packages/admin/src/useSuggestionStore.js';
 
 const mockAdminGetHealth = vi.fn();
 const mockAdminGetSuggestion = vi.fn();
@@ -17,9 +18,11 @@ const mockAdminDeleteSuggestionRejection = vi.fn();
 const mockAdminGetSlots = vi.fn();
 const mockAdminGetPuzzleVariations = vi.fn();
 const mockAdminPreview = vi.fn();
+const mockAdminSavePuzzle = vi.fn();
+const mockAdminBlockWord = vi.fn();
 
 vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
-  adminCheckSession: vi.fn().mockResolvedValue({ username: 'admin', csrfToken: 'test-csrf-token' }),
+  adminCheckSession: async () => ({ username: 'admin', csrfToken: 'test-csrf-token' }),
   adminLogout: vi.fn(),
   adminGetHealth: (...args: unknown[]) => mockAdminGetHealth(...args),
   adminGetSuggestion: (...args: unknown[]) => mockAdminGetSuggestion(...args),
@@ -30,10 +33,10 @@ vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
   adminGetSlots: (...args: unknown[]) => mockAdminGetSlots(...args),
   adminGetPuzzleVariations: (...args: unknown[]) => mockAdminGetPuzzleVariations(...args),
   adminPreview: (...args: unknown[]) => mockAdminPreview(...args),
-  adminSavePuzzle: vi.fn(),
+  adminSavePuzzle: (...args: unknown[]) => mockAdminSavePuzzle(...args),
   adminDeletePuzzle: vi.fn(),
   adminSwapPuzzles: vi.fn(),
-  adminBlockWord: vi.fn(),
+  adminBlockWord: (...args: unknown[]) => mockAdminBlockWord(...args),
 }));
 
 function renderWithQuery(ui: ReactElement) {
@@ -58,7 +61,12 @@ const firstSuggestion = {
   overlaps: {
     previous: { slot: 1, shared_letters: 2, shared_short_words: 1 },
   },
-  variations: [],
+  variations: ['a', 'e', 'k', 'm', 'n', 'o', 's'].map((center) => ({
+    center,
+    word_count: 30,
+    max_score: 110,
+    pangrams: 1,
+  })),
   reasons: ['sanamäärä tuo vaihtelua (tavallinen)'],
   pangrams: ['kaamoksen'],
 };
@@ -72,11 +80,40 @@ const secondSuggestion = {
   pangram_count: 2,
   max_score: 160,
   pangrams: ['reilomies', 'mielisero'],
+  variations: ['e', 'i', 'l', 'm', 'o', 'r', 's'].map((center) => ({
+    center,
+    word_count: 45,
+    max_score: 160,
+    pangrams: 2,
+  })),
 };
 
-describe('Spec 57 Admin Rotation Headroom, Whole-Set Rejections & Rapid Queue UI', () => {
+/** The word list of a game names its letters and center, so a test can tell which one is shown. */
+const wordOf = (letters: string, center: string) =>
+  `${letters.replaceAll(',', '').slice(0, 3)}-${center}`;
+
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+
+async function renderPanel(onOpenSlot = vi.fn()) {
+  const view = renderWithQuery(
+    <SuggestionPanel csrfToken="test-csrf-token" onOpenSlot={onOpenSlot} />,
+  );
+  await screen.findByText(wordOf('aekmnos', 'a'));
+  return view;
+}
+
+describe('Spec 57 Admin Rotation Headroom, Rejections & Suggestions Tab', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    useSuggestionStore.setState({ items: [], index: 0, rejectedKeys: [] });
+    window.sessionStorage.clear();
+    mockAdminGetHealth.mockResolvedValue({ status: 'ok', days_remaining: 90, total_puzzles: 389 });
+    mockAdminPreview.mockImplementation(
+      async (_token: string, { letters, center }: { letters: string; center: string }) => ({
+        words: [wordOf(letters, center)],
+        max_score: 20,
+      }),
+    );
     mockAdminGetSlots.mockResolvedValue({
       slots: [],
       active_slots: [],
@@ -121,47 +158,244 @@ describe('Spec 57 Admin Rotation Headroom, Whole-Set Rejections & Rapid Queue UI
     expect(screen.queryByText(/Kierto päättyy/)).not.toBeInTheDocument();
   });
 
-  it('supports "Hylkää koko yhdistelmä" (center = *) and "Lisää ja seuraava" in SuggestionPanel', async () => {
+  it('shows the words of another center and adds the game with it', async () => {
     mockAdminGetSuggestion
       .mockResolvedValueOnce(firstSuggestion)
-      .mockResolvedValueOnce(secondSuggestion)
-      .mockResolvedValueOnce({ ...firstSuggestion, letters_key: 'abiklot', word_count: 52 });
+      .mockResolvedValueOnce(secondSuggestion);
+    mockAdminSavePuzzle.mockResolvedValueOnce({ slot: 12, display_number: 7 });
+    const onOpenSlot = vi.fn();
+    await renderPanel(onOpenSlot);
+    expect(mockAdminGetSuggestion).toHaveBeenCalledWith('test-csrf-token', { declined: [] });
+
+    fireEvent.click(screen.getByTitle('Valitse K keskuskirjaimeksi'));
+    await screen.findByText(wordOf('aekmnos', 'k'));
+
+    click('Lisää peli');
+    await screen.findByText(wordOf('eilmors', 'e'));
+    expect(mockAdminSavePuzzle).toHaveBeenCalledWith('test-csrf-token', {
+      letters: 'a,e,k,m,n,o,s',
+      center: 'k',
+    });
+    // The added set is in rotation, so declining it as well would skip a suggestion target
+    expect(mockAdminGetSuggestion).toHaveBeenLastCalledWith('test-csrf-token', { declined: [] });
+
+    expect(screen.getByText('Lisätty peliksi 7 (keskus K).')).toBeInTheDocument();
+    click('Avaa editorissa');
+    expect(onOpenSlot).toHaveBeenCalledWith(12);
+  });
+
+  it('keeps the suggestion when adding fails, and adds with force once the server asks', async () => {
+    mockAdminGetSuggestion
+      .mockResolvedValueOnce(firstSuggestion)
+      .mockResolvedValueOnce(secondSuggestion);
+    mockAdminSavePuzzle
+      .mockRejectedValueOnce(Object.assign(new Error('Samat kirjaimet'), { requires_force: true }))
+      .mockResolvedValueOnce({ slot: 12, display_number: 7 });
+    await renderPanel();
+
+    click('Lisää peli');
+    await screen.findByText('Samat kirjaimet');
+    expect(screen.getByText(wordOf('aekmnos', 'a'))).toBeInTheDocument();
+    expect(mockAdminGetSuggestion).toHaveBeenCalledTimes(1);
+
+    // The confirmation is for one center only
+    fireEvent.click(screen.getByTitle('Valitse K keskuskirjaimeksi'));
+    expect(screen.getByRole('button', { name: 'Lisää peli' })).toBeInTheDocument();
+    fireEvent.click(screen.getByTitle('Valitse A keskuskirjaimeksi'));
+
+    click('Lisää silti');
+    await screen.findByText(wordOf('eilmors', 'e'));
+    expect(mockAdminSavePuzzle).toHaveBeenLastCalledWith('test-csrf-token', {
+      letters: 'a,e,k,m,n,o,s',
+      center: 'a',
+      force: true,
+    });
+  });
+
+  it('returns to a skipped suggestion with its chosen center', async () => {
+    mockAdminGetSuggestion
+      .mockResolvedValueOnce(firstSuggestion)
+      .mockResolvedValueOnce(secondSuggestion);
+    await renderPanel();
+    expect(screen.getByRole('button', { name: 'Edellinen' })).toBeDisabled();
+
+    fireEvent.click(screen.getByTitle('Valitse K keskuskirjaimeksi'));
+    click('Ohita');
+    await screen.findByText(wordOf('eilmors', 'e'));
+    expect(mockAdminGetSuggestion).toHaveBeenLastCalledWith('test-csrf-token', {
+      declined: ['aekmnos:a'],
+    });
+    expect(mockAdminRejectSuggestion).not.toHaveBeenCalled();
+
+    click('Edellinen');
+    await screen.findByText(wordOf('aekmnos', 'k'));
+    click('Ohita');
+    await screen.findByText(wordOf('eilmors', 'e'));
+    expect(mockAdminGetSuggestion).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects a whole set and brings it back on "Kumoa"', async () => {
+    mockAdminGetSuggestion
+      .mockResolvedValueOnce(firstSuggestion)
+      .mockResolvedValueOnce(secondSuggestion);
     mockAdminRejectSuggestion.mockResolvedValueOnce({ id: 5 });
+    mockAdminDeleteSuggestionRejection.mockResolvedValueOnce({ status: 'restored' });
+    await renderPanel();
 
-    const onAddSuggestion = vi.fn().mockResolvedValue(undefined);
-
-    renderWithQuery(
-      <SuggestionPanel csrfToken="test-csrf-token" onAddSuggestion={onAddSuggestion} />,
+    click('Hylkää');
+    await screen.findByText(wordOf('eilmors', 'e'));
+    expect(mockAdminRejectSuggestion).toHaveBeenCalledWith(
+      'test-csrf-token',
+      firstSuggestion.letters,
+      '*',
     );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ehdota peliä' }));
-    await waitFor(() => {
-      expect(screen.getByText('30')).toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Hylkää koko yhdistelmä' }));
-    await waitFor(() => {
-      expect(mockAdminRejectSuggestion).toHaveBeenCalledWith(
-        'test-csrf-token',
-        firstSuggestion.letters,
-        '*',
-      );
-      expect(screen.getByText('45')).toBeInTheDocument();
-    });
-    expect(mockAdminGetSuggestion).toHaveBeenNthCalledWith(2, 'test-csrf-token', {
+    expect(mockAdminGetSuggestion).toHaveBeenLastCalledWith('test-csrf-token', {
       declined: ['aekmnos:*'],
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Lisää ja seuraava' }));
-    await waitFor(() => {
-      expect(onAddSuggestion).toHaveBeenCalledWith('e,i,l,m,o,r,s', 'e');
-      expect(mockAdminGetSuggestion).toHaveBeenCalledTimes(3);
-      expect(screen.getByText('52')).toBeInTheDocument();
+    click('Kumoa');
+    await screen.findByText(wordOf('aekmnos', 'a'));
+    expect(mockAdminDeleteSuggestionRejection).toHaveBeenCalledWith('test-csrf-token', 5);
+    expect(useSuggestionStore.getState().rejectedKeys).toEqual([]);
+
+    // What was loaded after the rejection is still next
+    click('Ohita');
+    await screen.findByText(wordOf('eilmors', 'e'));
+    expect(mockAdminGetSuggestion).toHaveBeenCalledTimes(2);
+  });
+
+  it('declines the suggested center too when another center is rejected', async () => {
+    mockAdminGetSuggestion
+      .mockResolvedValueOnce(firstSuggestion)
+      .mockResolvedValueOnce(secondSuggestion);
+    mockAdminRejectSuggestion.mockResolvedValueOnce({ id: 5 });
+    await renderPanel();
+
+    fireEvent.click(screen.getByTitle('Valitse K keskuskirjaimeksi'));
+    click('Hylkää vain keskus K');
+    await screen.findByText(wordOf('eilmors', 'e'));
+    expect(mockAdminRejectSuggestion).toHaveBeenCalledWith(
+      'test-csrf-token',
+      firstSuggestion.letters,
+      'k',
+    );
+    expect(mockAdminGetSuggestion).toHaveBeenLastCalledWith('test-csrf-token', {
+      declined: ['aekmnos:k', 'aekmnos:a'],
     });
-    // The added set is not declined as well, which would skip a suggestion target
-    expect(mockAdminGetSuggestion).toHaveBeenNthCalledWith(3, 'test-csrf-token', {
-      declined: ['aekmnos:*'],
+  });
+
+  it('blocks a word from the list and stays on the same suggestion', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    mockAdminGetSuggestion.mockResolvedValueOnce(firstSuggestion);
+    mockAdminBlockWord.mockResolvedValueOnce({ affected_puzzles: 2, affected_quick_games: 3 });
+    await renderPanel();
+
+    mockAdminPreview.mockResolvedValue({ words: ['kaamos'], max_score: 6 });
+    fireEvent.click(screen.getByLabelText(`Estä ${wordOf('aekmnos', 'a')}`));
+    await screen.findByText('kaamos');
+    expect(mockAdminBlockWord).toHaveBeenCalledWith('test-csrf-token', wordOf('aekmnos', 'a'));
+    expect(screen.queryByText(wordOf('aekmnos', 'a'))).not.toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'poistuu 2 tulevasta Sanakennosta ja 3 Pikakennosta',
+    );
+    expect(mockAdminGetSuggestion).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps "Kumoa" when loading the next suggestion fails after a rejection', async () => {
+    mockAdminGetSuggestion
+      .mockResolvedValueOnce(firstSuggestion)
+      .mockRejectedValueOnce(new Error('Ei ehdotuksia saatavilla'));
+    mockAdminRejectSuggestion.mockResolvedValueOnce({ id: 5 });
+    mockAdminDeleteSuggestionRejection
+      .mockRejectedValueOnce(new Error('Verkkovirhe'))
+      .mockResolvedValueOnce({ status: 'restored' });
+    await renderPanel();
+
+    click('Hylkää');
+    await screen.findByText('Ei ehdotuksia saatavilla');
+    expect(screen.getByText('Hylätty: AEKMNOS.')).toBeInTheDocument();
+
+    click('Kumoa');
+    await screen.findByText('Verkkovirhe');
+    click('Kumoa');
+    await screen.findByText(wordOf('aekmnos', 'a'));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('can suggest a set again after its rejection is deleted in "Hylätyt"', async () => {
+    useSuggestionStore.setState({ rejectedKeys: ['aekmnos:*', 'eilmors:e'] });
+    mockAdminGetSuggestionRejections.mockResolvedValue({
+      rejections: [
+        {
+          id: 5,
+          letters_key: 'aekmnos',
+          letters: firstSuggestion.letters,
+          center: '*',
+          rejected_at: '2026-12-20 12:00:00',
+        },
+      ],
     });
+    mockAdminDeleteSuggestionRejection.mockResolvedValue({
+      status: 'restored',
+      letters_key: 'aekmnos',
+    });
+    renderWithQuery(<SuggestionRejections csrfToken="test-csrf-token" />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Palauta/ }));
+    await waitFor(() => expect(useSuggestionStore.getState().rejectedKeys).toEqual(['eilmors:e']));
+  });
+
+  it('opens the tab from "Lisää pelejä" in the headroom warning', async () => {
+    mockAdminGetHealth.mockResolvedValue({ status: 'ok', days_remaining: 10, total_puzzles: 9 });
+    mockAdminGetSuggestion.mockResolvedValueOnce(firstSuggestion);
+    renderWithQuery(<AdminLayout />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Lisää pelejä' }));
+    await screen.findByText(wordOf('aekmnos', 'a'));
+    expect(screen.queryByRole('button', { name: 'Lisää pelejä' })).not.toBeInTheDocument();
+  });
+
+  it('offers a retry when no suggestion could be loaded', async () => {
+    mockAdminGetSuggestion
+      .mockRejectedValueOnce(new Error('Ei ehdotuksia saatavilla'))
+      .mockResolvedValueOnce(firstSuggestion);
+    renderWithQuery(<SuggestionPanel csrfToken="test-csrf-token" onOpenSlot={vi.fn()} />);
+
+    await screen.findByText('Ei ehdotuksia saatavilla');
+    click('Hae ehdotus');
+    await screen.findByText(wordOf('aekmnos', 'a'));
+    expect(screen.queryByText('Ei ehdotuksia saatavilla')).not.toBeInTheDocument();
+  });
+
+  it('keeps the suggestion over a change of tab and opens an added game in the editor', async () => {
+    mockAdminGetSuggestion
+      .mockResolvedValueOnce(firstSuggestion)
+      .mockResolvedValueOnce(secondSuggestion);
+    mockAdminSavePuzzle.mockResolvedValueOnce({ slot: 12, display_number: 7 });
+    mockAdminGetSuggestionRejections.mockResolvedValue({ rejections: [] });
+    mockAdminGetPuzzleVariations.mockResolvedValue({
+      slot: 12,
+      display_number: 7,
+      total_puzzles: 7,
+      letters: firstSuggestion.letters,
+      center: 'k',
+      variations: [],
+    });
+    renderWithQuery(<AdminLayout />);
+
+    fireEvent.click(await screen.findByRole('tab', { name: 'Ehdotukset' }));
+    fireEvent.click(await screen.findByTitle('Valitse K keskuskirjaimeksi'));
+    fireEvent.click(screen.getByRole('tab', { name: 'Hylätyt' }));
+    expect(screen.queryByText(wordOf('aekmnos', 'k'))).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Ehdotukset' }));
+    await screen.findByText(wordOf('aekmnos', 'k'));
+    expect(mockAdminGetSuggestion).toHaveBeenCalledTimes(1);
+
+    click('Lisää peli');
+    fireEvent.click(await screen.findByRole('button', { name: 'Avaa editorissa' }));
+    await screen.findByText('Peli 7 / 7');
+    expect(mockAdminGetPuzzleVariations).toHaveBeenLastCalledWith('test-csrf-token', { slot: 12 });
   });
 
   it('renders "Kaikki" badge for wildcard (*) rejections in SuggestionRejections', async () => {

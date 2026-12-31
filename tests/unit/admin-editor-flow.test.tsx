@@ -6,17 +6,14 @@ import { PuzzleEditor, useAdminStore } from '@sanakenno/admin';
 const mockAdminGetSlots = vi.fn();
 const mockAdminGetPuzzleVariations = vi.fn();
 const mockAdminPreview = vi.fn();
-const mockAdminGetSuggestion = vi.fn();
 const mockAdminBlockWord = vi.fn();
 
 vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
   adminGetSlots: (...args: unknown[]) => mockAdminGetSlots(...args),
   adminGetPuzzleVariations: (...args: unknown[]) => mockAdminGetPuzzleVariations(...args),
   adminPreview: (...args: unknown[]) => mockAdminPreview(...args),
-  adminGetSuggestion: (...args: unknown[]) => mockAdminGetSuggestion(...args),
   adminBlockWord: (...args: unknown[]) => mockAdminBlockWord(...args),
   adminSavePuzzle: vi.fn(),
-  adminRejectSuggestion: vi.fn(),
   adminDeletePuzzle: vi.fn(),
   adminSwapPuzzles: vi.fn(),
 }));
@@ -45,9 +42,10 @@ async function renderLoaded() {
   await screen.findByText('kala');
 }
 
-async function previewSuggestion() {
-  fireEvent.click(screen.getByRole('button', { name: 'Ehdota peliä' }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Esikatsele ehdotus' }));
+async function previewForm() {
+  fireEvent.change(screen.getByLabelText(/Kirjaimet \(7/), { target: { value: 'a,e,k,m,n,o,s' } });
+  fireEvent.change(screen.getByLabelText('Keskuskirjain'), { target: { value: 'a' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Esikatsele' }));
   await screen.findByText('kaamo');
 }
 
@@ -88,16 +86,6 @@ describe('Admin puzzle editor flow', () => {
       max_score: 10,
       variations: [],
     }));
-    mockAdminGetSuggestion.mockResolvedValue({
-      letters: ['a', 'e', 'k', 'm', 'n', 'o', 's'],
-      center: 'a',
-      word_count: 30,
-      pangram_count: 1,
-      max_score: 110,
-      quality_label: 'Hyvä',
-      reasons: [],
-      pangrams: [],
-    });
     mockAdminBlockWord.mockResolvedValue({ affected_puzzles: 1, affected_quick_games: 2 });
   });
 
@@ -138,7 +126,7 @@ describe('Admin puzzle editor flow', () => {
 
   it('labels a preview and returns to the saved words', async () => {
     await renderLoaded();
-    await previewSuggestion();
+    await previewForm();
     expect(screen.getByText('Esikatselu: A E K M N O S, keskus A')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Takaisin peliin' }));
@@ -149,7 +137,7 @@ describe('Admin puzzle editor flow', () => {
 
   it('restores the saved words when "+ Uusi peli" follows a preview', async () => {
     await renderLoaded();
-    await previewSuggestion();
+    await previewForm();
 
     fireEvent.click(screen.getByRole('button', { name: '+ Uusi peli' }));
     expect(screen.getByText('kala')).toBeInTheDocument();

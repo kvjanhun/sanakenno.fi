@@ -1,292 +1,399 @@
-import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { AdminSuggestionResponse } from '@sanakenno/shared';
-import { adminGetSuggestion, adminRejectSuggestion } from './api/admin-client.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { isPangram, type AdminSuggestionResponse } from '@sanakenno/shared';
+import {
+  adminDeleteSuggestionRejection,
+  adminGetSuggestion,
+  adminRejectSuggestion,
+} from './api/admin-client.js';
 import {
   ADMIN_CARD_CLASS,
   ADMIN_CARD_STYLE,
-  ADMIN_SUBCARD_CLASS,
-  ADMIN_SUBCARD_STYLE,
   AdminAlert,
-  LetterTile,
+  AdminStatus,
   adminButtonClass,
   adminButtonStyle,
+  type AdminAlertVariant,
 } from './AdminPrimitives.js';
+import { AdminWordListPanel } from './AdminWordListPanel.js';
+import { usePuzzleEditorQueries } from './usePuzzleEditorQueries.js';
+import { declinedKeys, useSuggestionStore } from './useSuggestionStore.js';
+import { VariationsGrid } from './VariationsGrid.js';
+import { blockedWordMessage } from './word-change-message.js';
 
 interface SuggestionPanelProps {
   csrfToken: string | null;
-  onAddSuggestion: (letters: string, center: string) => Promise<void>;
-  onPreviewSuggestion?: (letters: string, center: string) => void;
+  onOpenSlot: (slot: number) => void;
 }
+
+interface Notice {
+  variant: AdminAlertVariant;
+  message: string;
+  action?: { label: string; run: () => void };
+}
+
+const errorNotice = (err: unknown, fallback: string): Notice => ({
+  variant: 'error',
+  message: err instanceof Error ? err.message : fallback,
+});
+
+const actionClass = `${adminButtonClass('md')} min-h-11 flex-auto sm:flex-none`;
 
 export function SuggestionPanel({
   csrfToken,
-  onAddSuggestion,
-  onPreviewSuggestion,
+  onOpenSlot,
 }: SuggestionPanelProps): React.JSX.Element {
   const queryClient = useQueryClient();
-  const [suggestion, setSuggestion] = useState<AdminSuggestionResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [declined, setDeclined] = useState<string[]>([]);
-  const [adding, setAdding] = useState(false);
+  const items = useSuggestionStore((s) => s.items);
+  const index = useSuggestionStore((s) => s.index);
+  const { append, goTo, selectCenter, removeAdded, removeRejected, restore } =
+    useSuggestionStore.getState();
+  const current = items[index] ?? null;
+  const suggestion = current?.suggestion ?? null;
+  const center = current?.center ?? '';
+  const letters = suggestion?.letters.join(',') ?? '';
+  const gameKey = `${letters}:${center}`;
 
-  const suggestMutation = useMutation({
-    mutationFn: async (declinedList: string[]) => {
-      return (await adminGetSuggestion(csrfToken!, {
-        declined: declinedList,
-      })) as AdminSuggestionResponse;
-    },
-    onSuccess: (res) => {
-      setSuggestion(res);
-      setError(null);
-    },
-    onError: (err: unknown) => {
-      setError(err instanceof Error ? err.message : 'Ehdotuksen haku epäonnistui');
-      setSuggestion(null);
-    },
-  });
+  const [working, setBusy] = useState(false);
+  // Apart from the notice, so that a failed load keeps "Kumoa" of the rejection before it
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [forceKey, setForceKey] = useState<string | null>(null);
+  const forceRequired = forceKey === gameKey;
 
-  const rejectMutation = useMutation({
-    mutationFn: async ({
-      item,
-      allCenters,
-    }: {
-      item: AdminSuggestionResponse;
-      allCenters: boolean;
-    }) => {
-      await adminRejectSuggestion(csrfToken!, item.letters, allCenters ? '*' : item.center);
-      return { item, allCenters };
-    },
-    onSuccess: async ({ item, allCenters }) => {
-      const nextDeclined = appendDeclined(item, allCenters);
-      setSuggestion(null);
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'suggestion-rejections'] });
-      await suggestMutation.mutateAsync(nextDeclined).catch(() => undefined);
-    },
-    onError: (err: unknown) => {
-      setError(err instanceof Error ? err.message : 'Ehdotuksen hylkäys epäonnistui');
-    },
-  });
+  const { previewQuery, saveMutation, blockWordMutation } = usePuzzleEditorQueries(
+    csrfToken,
+    null,
+    suggestion ? { letters, center } : null,
+  );
 
-  const loading = suggestMutation.isPending || rejectMutation.isPending || adding;
+  const busy = working || blockWordMutation.isPending;
 
-  const appendDeclined = (item: AdminSuggestionResponse, allCenters = false): string[] => {
-    const key = `${item.letters_key}:${allCenters ? '*' : item.center}`;
-    if (declined.includes(key)) return declined;
-    const next = [...declined, key];
-    setDeclined(next);
-    return next;
-  };
-
-  const handleSuggestClick = () => {
+  const loadNext = useCallback(async () => {
     if (!csrfToken) return;
-    const nextDeclined = suggestion ? appendDeclined(suggestion) : declined;
-    setError(null);
-    suggestMutation.mutate(nextDeclined);
+    setBusy(true);
+    setLoadError(null);
+    try {
+      const declined = declinedKeys(useSuggestionStore.getState());
+      append((await adminGetSuggestion(csrfToken, { declined })) as AdminSuggestionResponse);
+    } catch (err: unknown) {
+      setLoadError(err instanceof Error ? err.message : 'Ehdotuksen haku epäonnistui');
+    } finally {
+      setBusy(false);
+    }
+  }, [csrfToken, append]);
+
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !csrfToken) return;
+    started.current = true;
+    const session = useSuggestionStore.getState();
+    if (!session.items[session.index]) void loadNext();
+  }, [csrfToken, loadNext]);
+
+  // On a phone the word list may have been scrolled into view, so a new suggestion starts at its top.
+  const topRef = useRef<HTMLDivElement>(null);
+  const shownLetters = useRef(letters);
+  useEffect(() => {
+    if (!letters || letters === shownLetters.current) return;
+    shownLetters.current = letters;
+    topRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [letters]);
+
+  const showNext = async () => {
+    const session = useSuggestionStore.getState();
+    if (!session.items[session.index]) await loadNext();
   };
 
-  const handleAdd = async (loadNext = false) => {
-    if (!csrfToken || !suggestion) return;
-    setAdding(true);
-    setError(null);
+  const handleSkip = async () => {
+    setNotice(null);
+    setLoadError(null);
+    if (index < items.length - 1) goTo(index + 1);
+    else await loadNext();
+  };
+
+  const handlePrevious = () => {
+    setNotice(null);
+    setLoadError(null);
+    goTo(index - 1);
+  };
+
+  const handleAdd = async () => {
+    if (!csrfToken || !current) return;
+    setBusy(true);
+    setNotice(null);
     try {
-      await onAddSuggestion(suggestion.letters.join(','), suggestion.center);
-      // The added set is in rotation now, so the server leaves it out. Declining it too would
-      // move the suggestion target two steps for one game.
-      setSuggestion(null);
-      void queryClient.invalidateQueries({ queryKey: ['health'] });
-      if (loadNext) {
-        await suggestMutation.mutateAsync(declined).catch(() => undefined);
-      }
+      const res = await saveMutation.mutateAsync(
+        forceRequired ? { letters, center, force: true } : { letters, center },
+      );
+      removeAdded(current);
+      setNotice({
+        variant: 'success',
+        message: `Lisätty peliksi ${res.display_number} (keskus ${center.toUpperCase()}).`,
+        action: { label: 'Avaa editorissa', run: () => onOpenSlot(res.slot) },
+      });
+      await showNext();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Pelin lisäys epäonnistui');
+      if ((err as { requires_force?: boolean }).requires_force) setForceKey(gameKey);
+      setNotice(errorNotice(err, 'Pelin lisäys epäonnistui'));
     } finally {
-      setAdding(false);
+      setBusy(false);
     }
   };
 
-  const handleReject = (allCenters: boolean) => {
-    if (!csrfToken || !suggestion) return;
-    setError(null);
-    rejectMutation.mutate({ item: suggestion, allCenters });
+  const handleUndoReject = async (id: number, undo: () => void) => {
+    setBusy(true);
+    try {
+      await adminDeleteSuggestionRejection(csrfToken!, id);
+      undo();
+      setNotice(null);
+      setLoadError(null);
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'suggestion-rejections'] });
+    } catch (err: unknown) {
+      setNotice({
+        ...errorNotice(err, 'Hylkäyksen kumoaminen epäonnistui'),
+        action: { label: 'Kumoa', run: () => void handleUndoReject(id, undo) },
+      });
+    } finally {
+      setBusy(false);
+    }
   };
 
+  const handleReject = async (rejectedCenter: string) => {
+    if (!csrfToken || !current) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const { items, index, rejectedKeys } = useSuggestionStore.getState();
+      const { id } = await adminRejectSuggestion(
+        csrfToken,
+        current.suggestion.letters,
+        rejectedCenter,
+      );
+      removeRejected(current, rejectedCenter);
+      const name = current.suggestion.letters.join('').toUpperCase();
+      setNotice({
+        variant: 'success',
+        message:
+          rejectedCenter === '*'
+            ? `Hylätty: ${name}.`
+            : `Hylätty: ${name}, keskus ${rejectedCenter.toUpperCase()}.`,
+        action: {
+          label: 'Kumoa',
+          run: () => void handleUndoReject(id, () => restore({ items, index, rejectedKeys })),
+        },
+      });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'suggestion-rejections'] });
+      await showNext();
+    } catch (err: unknown) {
+      setNotice(errorNotice(err, 'Ehdotuksen hylkäys epäonnistui'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleBlockWord = async (word: string) => {
+    if (!csrfToken || busy || !window.confirm(`Estä sana "${word}" tulevista peleistä?`)) return;
+    try {
+      const res = await blockWordMutation.mutateAsync(word);
+      setNotice({
+        variant: 'success',
+        message: blockedWordMessage(word, res),
+      });
+    } catch (err: unknown) {
+      setNotice(errorNotice(err, 'Sanan esto epäonnistui'));
+    }
+  };
+
+  const preview = previewQuery.data;
+  const letterSet = new Set(suggestion?.letters);
+  const pangrams = preview?.words.filter((word) => isPangram(word, letterSet));
+  const shownPangrams = pangrams ?? suggestion?.pangrams ?? [];
+  // The grade was given to the pangrams of the suggestion, so blocking one of them outdates it.
+  const gradeIsCurrent = !pangrams || pangrams.length === suggestion?.pangram_count;
+  const variations =
+    preview?.variations ??
+    suggestion?.variations.map(({ pangrams: pangram_count, ...v }) => ({ ...v, pangram_count })) ??
+    [];
+
   return (
-    <div className={`${ADMIN_CARD_CLASS} space-y-4`} style={ADMIN_CARD_STYLE}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 className="font-bold text-base tracking-tight">Peliavustaja</h3>
-          <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
-            Ehdota automaattisesti laadukkaita pelejä kiertoon
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={handleSuggestClick}
-          disabled={loading}
-          className={adminButtonClass('md')}
-          style={adminButtonStyle('primary')}
+    <div className="space-y-4 text-sm" style={{ color: 'var(--color-text-primary)' }}>
+      <div ref={topRef} className="scroll-mt-60 sm:scroll-mt-44" />
+      {previewQuery.error && (
+        <AdminAlert variant="error" role="alert">
+          {previewQuery.error.message}
+        </AdminAlert>
+      )}
+
+      {!suggestion && (
+        <div
+          className={`${ADMIN_CARD_CLASS} text-center`}
+          style={{ ...ADMIN_CARD_STYLE, color: 'var(--color-text-secondary)' }}
         >
-          {loading ? 'Haetaan...' : suggestion ? 'Ehdota toista' : 'Ehdota peliä'}
-        </button>
-      </div>
-
-      {error && <AdminAlert variant="error">{error}</AdminAlert>}
-
-      {suggestion && (
-        <div className={`${ADMIN_SUBCARD_CLASS} space-y-4`} style={ADMIN_SUBCARD_STYLE}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span
-                className="text-[11px] uppercase font-semibold tracking-wide"
-                style={{ color: 'var(--color-text-secondary)' }}
-              >
-                Kirjaimet:
-              </span>
-              <div className="flex flex-wrap gap-1">
-                {suggestion.letters.map((ch) => (
-                  <LetterTile
-                    key={ch}
-                    letter={ch}
-                    isCenter={ch.toLowerCase() === suggestion.center.toLowerCase()}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => void handleAdd(false)}
-                disabled={loading}
-                className={adminButtonClass('sm')}
-                style={adminButtonStyle('primary')}
-              >
-                Lisää peli
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleAdd(true)}
-                disabled={loading}
-                className={adminButtonClass('sm')}
-                style={adminButtonStyle('secondary', 'primary')}
-              >
-                Lisää ja seuraava
-              </button>
-              {onPreviewSuggestion && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onPreviewSuggestion(suggestion.letters.join(','), suggestion.center)
-                  }
-                  disabled={loading}
-                  className={adminButtonClass('sm')}
-                  style={adminButtonStyle('secondary', 'secondary')}
-                >
-                  Esikatsele ehdotus
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => handleReject(false)}
-                disabled={loading}
-                className={adminButtonClass('sm')}
-                style={adminButtonStyle('danger')}
-              >
-                Hylkää keskuskirjain
-              </button>
-              <button
-                type="button"
-                onClick={() => handleReject(true)}
-                disabled={loading}
-                className={adminButtonClass('sm')}
-                style={adminButtonStyle('danger')}
-              >
-                Hylkää koko yhdistelmä
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <div
-              className="p-2.5 rounded-lg border"
-              style={{
-                backgroundColor: 'var(--color-bg-secondary)',
-                borderColor: 'var(--color-border)',
-              }}
+          {busy ? (
+            'Haetaan ehdotusta...'
+          ) : (
+            <button
+              type="button"
+              onClick={() => void loadNext()}
+              className={actionClass}
+              style={adminButtonStyle('primary')}
             >
-              <div style={{ color: 'var(--color-text-secondary)' }}>Sanoja</div>
-              <div className="font-bold text-sm tabular-nums">{suggestion.word_count}</div>
-            </div>
-            <div
-              className="p-2.5 rounded-lg border"
-              style={{
-                backgroundColor: 'var(--color-bg-secondary)',
-                borderColor: 'var(--color-border)',
-              }}
-            >
-              <div style={{ color: 'var(--color-text-secondary)' }}>Maksimipisteet</div>
-              <div className="font-bold text-sm tabular-nums">{suggestion.max_score}</div>
-            </div>
-            <div
-              className="p-2.5 rounded-lg border"
-              style={{
-                backgroundColor: 'var(--color-bg-secondary)',
-                borderColor: 'var(--color-border)',
-              }}
-            >
-              <div style={{ color: 'var(--color-text-secondary)' }}>Pangrammeja</div>
-              <div className="font-bold text-sm tabular-nums">{suggestion.pangram_count}</div>
-            </div>
-            <div
-              className="p-2.5 rounded-lg border"
-              style={{
-                backgroundColor: 'var(--color-bg-secondary)',
-                borderColor: 'var(--color-border)',
-              }}
-            >
-              <div style={{ color: 'var(--color-text-secondary)' }}>Laatu</div>
-              <div className="font-bold text-xs">{suggestion.quality_label}</div>
-            </div>
-          </div>
-
-          {suggestion.reasons.length > 0 && (
-            <div className="space-y-1">
-              <span
-                className="text-xs font-semibold"
-                style={{ color: 'var(--color-text-secondary)' }}
-              >
-                Perusteet:
-              </span>
-              <ul
-                className="list-disc list-inside text-xs space-y-0.5"
-                style={{ color: 'var(--color-text-secondary)' }}
-              >
-                {suggestion.reasons.map((r, i) => (
-                  <li key={i}>{r}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {suggestion.pangrams && suggestion.pangrams.length > 0 && (
-            <div
-              className="pt-2.5 border-t space-y-1"
-              style={{ borderColor: 'var(--color-border)' }}
-            >
-              <span
-                className="text-xs font-semibold"
-                style={{ color: 'var(--color-text-secondary)' }}
-              >
-                Pangrammit:
-              </span>
-              <div className="text-sm font-bold" style={{ color: 'var(--color-accent)' }}>
-                {suggestion.pangrams.join(', ')}
-              </div>
-            </div>
+              Hae ehdotus
+            </button>
           )}
         </div>
       )}
+
+      {suggestion && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+          <div
+            className={`lg:col-span-7 min-w-0 ${ADMIN_CARD_CLASS} max-sm:p-4 space-y-4`}
+            style={ADMIN_CARD_STYLE}
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-base font-bold tracking-tight">Valitse keskuskirjain</h2>
+              {gradeIsCurrent && (
+                <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+                  {suggestion.quality_label}
+                </span>
+              )}
+            </div>
+
+            <VariationsGrid
+              variations={variations}
+              activeCenter={center}
+              suggestedCenter={suggestion.center}
+              onSelect={(next) => {
+                if (busy) return;
+                setNotice(null);
+                selectCenter(next);
+              }}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+                  Pangrammit
+                </div>
+                <div className="font-bold break-words" style={{ color: 'var(--color-accent)' }}>
+                  {shownPangrams.join(', ') || '–'}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleReject(center)}
+                disabled={busy}
+                className={`${adminButtonClass('sm')} max-sm:min-h-9`}
+                style={adminButtonStyle('danger')}
+              >
+                Hylkää vain keskus {center.toUpperCase()}
+              </button>
+            </div>
+
+            {suggestion.reasons.length > 0 && (
+              <div className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+                <div className="font-semibold">
+                  Miksi ehdotus on keskus {suggestion.center.toUpperCase()}
+                </div>
+                <ul className="list-disc list-inside mt-1 space-y-0.5">
+                  {suggestion.reasons.map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          <div className="lg:col-span-5 min-w-0">
+            <AdminWordListPanel
+              words={preview?.words ?? []}
+              letters={letters}
+              maxScore={preview?.max_score}
+              loading={previewQuery.isFetching}
+              onBlock={(word) => void handleBlockWord(word)}
+            />
+          </div>
+        </div>
+      )}
+
+      <div
+        className="sticky bottom-0 z-20 -mx-4 sm:mx-0 px-4 py-3 space-y-2 border-t"
+        style={{
+          backgroundColor: 'var(--color-bg-primary)',
+          borderColor: 'var(--color-border)',
+          paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+        }}
+      >
+        {loadError && (
+          <AdminAlert variant="error" role="alert">
+            {loadError}
+          </AdminAlert>
+        )}
+        {notice &&
+          (notice.action ? (
+            <div className="flex items-stretch gap-1">
+              <div className="flex-1 min-w-0 grid">
+                <AdminAlert variant={notice.variant} role="alert">
+                  {notice.message}
+                </AdminAlert>
+              </div>
+              <button
+                type="button"
+                onClick={notice.action.run}
+                disabled={busy}
+                className={`${adminButtonClass('sm')} shrink-0`}
+                style={adminButtonStyle('secondary', 'secondary')}
+              >
+                {notice.action.label}
+              </button>
+            </div>
+          ) : (
+            <AdminStatus
+              variant={notice.variant}
+              message={notice.message}
+              onDismiss={() => setNotice(null)}
+            />
+          ))}
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={handlePrevious}
+            disabled={busy || index === 0}
+            className={actionClass}
+            style={adminButtonStyle('secondary', 'secondary')}
+          >
+            Edellinen
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleSkip()}
+            disabled={busy || !suggestion}
+            className={actionClass}
+            style={adminButtonStyle('secondary', 'secondary')}
+          >
+            Ohita
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleReject('*')}
+            disabled={busy || !suggestion}
+            className={actionClass}
+            style={adminButtonStyle('danger')}
+          >
+            Hylkää
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleAdd()}
+            disabled={busy || !suggestion}
+            className={`${actionClass} sm:ml-auto`}
+            style={adminButtonStyle('primary')}
+          >
+            {forceRequired ? 'Lisää silti' : 'Lisää peli'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
