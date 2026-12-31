@@ -250,7 +250,7 @@ describe('Admin Suggestions & Combinations (Kysely + Hono integration)', () => {
       );
     });
 
-    it('queries puzzles in a single wave, reuses single-active-puzzle neighbor overlaps (previousSlot === nextSlot), and adjusts counts/pangrams for blocked words', async () => {
+    it('queries puzzles in a single wave, compares with the last active puzzle, and adjusts counts/pangrams for blocked words', async () => {
       setWordlist(['kamo', 'sako', 'kaamoksen', 'omena']);
       await harness.db.deleteFrom('combinations').execute();
       await harness.db
@@ -308,16 +308,10 @@ describe('Admin Suggestions & Combinations (Kysely + Hono integration)', () => {
         reasons: string[];
         overlaps: {
           previous: { slot: number | null; shared_short_words: number };
-          next: { slot: number | null; shared_short_words: number };
         };
       };
       expect(suggestion.letters_key).toBe('aekmnos');
-      // Only slot 1 is active -> previousSlot === nextSlot === 1
       expect(suggestion.overlaps.previous.slot).toBe(1);
-      expect(suggestion.overlaps.next.slot).toBe(1);
-      expect(suggestion.overlaps.previous.shared_short_words).toBe(
-        suggestion.overlaps.next.shared_short_words,
-      );
       // 'sako' was blocked, leaving 'kamo', 'omena', 'kaamoksen' (3 words -> 'lyhyt' band, 1 pangram)
       expect(suggestion.word_count).toBe(3);
       expect(suggestion.pangram_count).toBe(1);
@@ -325,7 +319,7 @@ describe('Admin Suggestions & Combinations (Kysely + Hono integration)', () => {
       expect(suggestion.reasons).toHaveLength(4);
       expect(suggestion.reasons[0]).toContain('(lyhyt)');
       expect(suggestion.reasons[2]).toBe('Hyvä pangrammilaatu');
-      expect(suggestion.reasons[3]).toContain('lyhyiden sanojen naapuri-osumat');
+      expect(suggestion.reasons[3]).toContain('lyhyiden sanojen osumat edelliseen peliin');
     });
 
     it('skips top candidate invalidated by blocked_words, recomputes variations with custom words, and re-suggests soft-deleted sets', async () => {

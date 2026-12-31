@@ -326,7 +326,7 @@ export function candidateReasons(
   );
   reasons.push(candidate.quality_label);
   reasons.push(
-    `lyhyiden sanojen naapuri-osumat ${candidate.overlaps.previous.shared_short_words} + ${candidate.overlaps.next.shared_short_words}`,
+    `lyhyiden sanojen osumat edelliseen peliin ${candidate.overlaps.previous.shared_short_words}`,
   );
   if (balancePenalty < 0) {
     reasons.push('tasapainottaa harvinaisten kirjainten jakaumaa');

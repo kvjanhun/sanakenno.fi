@@ -57,7 +57,6 @@ const firstSuggestion = {
   score: 900,
   overlaps: {
     previous: { slot: 1, shared_letters: 2, shared_short_words: 1 },
-    next: { slot: 2, shared_letters: 1, shared_short_words: 0 },
   },
   variations: [],
   reasons: ['sanamäärä tuo vaihtelua (tavallinen)'],

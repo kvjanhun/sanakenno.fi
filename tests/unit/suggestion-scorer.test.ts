@@ -51,7 +51,6 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
           score: 800,
           overlaps: {
             previous: { slot: 1, shared_letters: 2, shared_short_words: 1 },
-            next: { slot: 2, shared_letters: 1, shared_short_words: 0 },
           },
           variations: [],
           reasons: [],
@@ -257,7 +256,6 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
           score: 800,
           overlaps: {
             previous: { slot: 1, shared_letters: 0, shared_short_words: 0 },
-            next: { slot: 2, shared_letters: 0, shared_short_words: 0 },
           },
           variations: [],
           reasons: [],

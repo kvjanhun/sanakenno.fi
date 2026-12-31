@@ -193,6 +193,46 @@ describe('Admin Suggestions v2: Whole-Set Rejections & Sibling Penalty (integrat
     }
   });
 
+  describe('neighbor overlap', () => {
+    it('scores a suggestion against the last game only, not the first one in rotation', async () => {
+      setPangramRatingsForTesting({ kaamoksen: 4 });
+      const similar = { letters: 'a,e,k,m,n,o,u', center: 'a' };
+      const different = { letters: 'p,r,t,u,v,y,ä', center: 'p' };
+      // Eight later games keep the first two out of the recent-games penalty
+      const later = Array.from({ length: 8 }, (_, i) => ({
+        slot: i + 3,
+        letters: 'b,c,d,f,g,h,j',
+        center: 'b',
+        is_active: 1,
+      }));
+      const scoreWithOrder = async (first: typeof similar, second: typeof similar) => {
+        await harness.db.deleteFrom('puzzles').execute();
+        await harness.db
+          .insertInto('puzzles')
+          .values([
+            { slot: 1, ...first, is_active: 1 },
+            { slot: 2, ...second, is_active: 1 },
+            ...later,
+          ])
+          .execute();
+        const res = await harness.app.request(
+          '/api/admin/suggestion?min_words=3&declined=eilmors%3A*',
+          { headers: adminHeaders() },
+        );
+        expect(res.status).toBe(200);
+        return (await res.json()) as {
+          score: number;
+          overlaps: { previous: { slot: number } };
+        };
+      };
+
+      const similarFirst = await scoreWithOrder(similar, different);
+      const differentFirst = await scoreWithOrder(different, similar);
+      expect(similarFirst.overlaps.previous.slot).toBe(10);
+      expect(similarFirst.score).toBe(differentFirst.score);
+    });
+  });
+
   describe('live pangram grades', () => {
     it('drops a grade as soon as the pangram behind it is blocked', async () => {
       setWordlist([...SUGGESTION_V2_WORDS, 'seomakan', 'seokaman']);

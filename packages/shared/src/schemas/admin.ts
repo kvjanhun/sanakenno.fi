@@ -112,7 +112,6 @@ export const AdminSuggestionResponseSchema = z.object({
   score: z.number(),
   overlaps: z.object({
     previous: AdminSuggestionOverlapSchema,
-    next: AdminSuggestionOverlapSchema,
   }),
   variations: z.array(AdminCombinationVariationSchema),
   reasons: z.array(z.string()),

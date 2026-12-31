@@ -175,26 +175,18 @@ export async function suggestPuzzle(
 
   if (eligible.length === 0) return null;
 
+  // A suggestion goes to the end of the rotation, so the last game is its only neighbor
   const previousPuzzle = activePuzzles.length > 0 ? activePuzzles[activePuzzles.length - 1]! : null;
-  const nextPuzzle = activePuzzles.length > 0 ? activePuzzles[0]! : null;
   const previousSlot = previousPuzzle ? previousPuzzle.slot : null;
-  const nextSlot = nextPuzzle ? nextPuzzle.slot : null;
 
   const previousLetters = previousPuzzle
     ? Array.from(normalizeLettersKey(previousPuzzle.letters))
     : null;
-  const nextLetters = nextPuzzle ? Array.from(normalizeLettersKey(nextPuzzle.letters)) : null;
 
   const previousShortWords =
     previousPuzzle && previousLetters
       ? shortWordSet(previousLetters, previousPuzzle.center, blockedWords, extraWords)
       : null;
-  const nextShortWords =
-    previousSlot !== null && previousSlot === nextSlot
-      ? previousShortWords
-      : nextPuzzle && nextLetters
-        ? shortWordSet(nextLetters, nextPuzzle.center, blockedWords, extraWords)
-        : null;
 
   const scoredCandidates: Array<{
     suggestion: AdminSuggestionResponse;
@@ -216,19 +208,11 @@ export async function suggestPuzzle(
       previousShortWords,
       previousLetters,
     );
-    const next = neighborOverlap(
-      nextSlot,
-      candidate.letters,
-      candidateShorts,
-      nextShortWords,
-      nextLetters,
-    );
 
     const finalScore =
       candidate.score -
-      (previous.shared_short_words + next.shared_short_words) * 34 -
-      Math.max(0, previous.shared_letters - 3) * 14 -
-      Math.max(0, next.shared_letters - 3) * 14;
+      previous.shared_short_words * 34 -
+      Math.max(0, previous.shared_letters - 3) * 14;
 
     const balPenalty = candidate.balancePenalty ?? 0;
     const suggestion: AdminSuggestionResponse = {
@@ -243,7 +227,6 @@ export async function suggestPuzzle(
       score: Math.round(finalScore),
       overlaps: {
         previous,
-        next,
       },
       variations: candidate.variations,
       reasons: [],
