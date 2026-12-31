@@ -14,9 +14,9 @@ import { ShareCopied } from './ShareCopied.js';
 import { usePhoneLandscape } from './usePhoneLandscape.js';
 import { usePreventTouch, usePressAction, type PressAction } from './usePressAction.js';
 
-const TINT_ICON_COLORS = {
-  delete: 'var(--color-on-message-error)',
-  accept: 'var(--color-on-message-ok)',
+const TINTS = {
+  delete: { icon: 'var(--color-on-message-error)', border: 'var(--color-time-red-fill)' },
+  accept: { icon: 'var(--color-on-message-ok)', border: 'var(--color-time-green-fill)' },
 } as const;
 
 interface SideKeyProps extends PressAction {
@@ -26,8 +26,10 @@ interface SideKeyProps extends PressAction {
   iconSize: number;
   /** Like a letter, like the center, or a tone apart from the letters. */
   look?: 'cell' | 'accent' | 'quiet';
-  /** A soft red or green in place of the quiet look. */
-  tint?: keyof typeof TINT_ICON_COLORS | false;
+  /** A soft red or green in place of the look. */
+  tint?: keyof typeof TINTS;
+  /** A wide border in the color of the tint. */
+  border?: boolean;
   /** Drawn the other way round, for the left hand. */
   mirrored: boolean;
   style: CSSProperties;
@@ -40,7 +42,8 @@ export function SideKey({
   Icon,
   iconSize,
   look = 'cell',
-  tint = false,
+  tint,
+  border = false,
   mirrored,
   style,
   ...action
@@ -64,7 +67,7 @@ export function SideKey({
       style={{
         width,
         height,
-        color: tint ? TINT_ICON_COLORS[tint] : iconColor,
+        color: tint ? TINTS[tint].icon : iconColor,
         outlineColor: 'var(--color-link)',
         touchAction: 'none',
         ...style,
@@ -100,6 +103,17 @@ export function SideKey({
             strokeWidth: 'var(--border-width)',
           }}
         />
+        {tint && border && (
+          <path
+            d={path}
+            style={{
+              fill: 'none',
+              stroke: TINTS[tint].border,
+              strokeWidth: 3,
+              pointerEvents: 'none',
+            }}
+          />
+        )}
         {look === 'quiet' && !tint && (
           <path
             d={path}

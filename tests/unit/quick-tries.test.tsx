@@ -418,11 +418,12 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     expect(stats.getByText('Yrityksiä päivässä').parentElement).toHaveTextContent('2,0');
   });
 
-  it('has a green accept and a red delete key, each until turned off', async () => {
-    const colors = () =>
+  it('has a green border on accept and a red one on delete, each until turned off, and always their colors', async () => {
+    const borders = () =>
       ['OK', 'Poista'].map((name) => {
         const key = screen.getByRole('button', { name });
-        return key.style.color;
+        const paths = [...key.querySelectorAll('path')].map((path) => path.style.stroke);
+        return paths.find((stroke) => stroke.includes('--color-time')) ?? null;
       });
     const turn = async (name: RegExp) => {
       fireEvent.click(screen.getByRole('button', { name: 'Asetukset' }));
@@ -433,17 +434,18 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     expect(await screen.findByRole('radiogroup', { name: 'Kätisyys' })).toBeInTheDocument();
     expect(screen.queryByRole('radiogroup', { name: 'Pelipainikkeet' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Sulje/ }));
-    const [green, red] = ['var(--color-on-message-ok)', 'var(--color-on-message-error)'];
-    const plain = 'var(--color-text-primary)';
+    const [green, red] = ['var(--color-time-green-fill)', 'var(--color-time-red-fill)'];
     await play('Aloita');
-    expect(colors()).toEqual([green, red]);
-    await turn(/Hyväksy-painikkeen vihreä väri/);
-    expect(colors()).toEqual([plain, red]);
-    await turn(/Poista-painikkeen punainen väri/);
-    expect(colors()).toEqual([plain, plain]);
-    await turn(/Hyväksy-painikkeen vihreä väri/);
+    expect(borders()).toEqual([green, red]);
+    await turn(/Hyväksy-painikkeen vihreä reuna/);
+    expect(borders()).toEqual([null, red]);
+    await turn(/Poista-painikkeen punainen reuna/);
+    expect(borders()).toEqual([null, null]);
+    const icons = ['OK', 'Poista'].map((name) => screen.getByRole('button', { name }).style.color);
+    expect(icons).toEqual(['var(--color-on-message-ok)', 'var(--color-on-message-error)']);
+    await turn(/Hyväksy-painikkeen vihreä reuna/);
     act(() => useDisplaySettingsStore.getState().hydrate());
-    expect(colors()).toEqual([green, plain]);
+    expect(borders()).toEqual([green, null]);
   });
 
   it('glows red for the last five seconds of the clock (Spec 116)', async () => {

@@ -39,8 +39,8 @@ export function CombKeys({
       <SideKey
         label="Poista"
         shape="cell"
-        look="quiet"
-        tint={deleteBorder && 'delete'}
+        tint="delete"
+        border={deleteBorder}
         mirrored={mirrored}
         Icon={DeleteIcon}
         iconSize={26}
@@ -52,8 +52,8 @@ export function CombKeys({
       <SideKey
         label="OK"
         shape="cell"
-        look="quiet"
-        tint={acceptBorder && 'accept'}
+        tint="accept"
+        border={acceptBorder}
         mirrored={mirrored}
         Icon={CheckIcon}
         iconSize={28}
