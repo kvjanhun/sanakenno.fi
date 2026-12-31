@@ -76,6 +76,43 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     window.history.replaceState(null, '', '/');
   });
 
+  it('ends a run early after a question that stops the clock, and counts the try (Spec 127)', async () => {
+    const ask = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Lopeta peli' }));
+      return within(screen.getByRole('alertdialog'));
+    };
+    await play('Aloita', 'kala');
+    pass(10_000);
+    const dialog = ask();
+    const before = useQuickGameStore.getState().elapsedMs;
+    expect(dialog.getByText(/lasketaan yhdeksi yritykseksi/)).toBeInTheDocument();
+    pass(20_000);
+    type('sakila');
+    expect(useQuickGameStore.getState()).toMatchObject({ elapsedMs: before, found: ['kala'] });
+    fireEvent.click(dialog.getByRole('button', { name: 'Takaisin' }));
+    pass(5_000);
+    expect(useQuickGameStore.getState().elapsedMs).toBeGreaterThan(before);
+    type('sakila');
+
+    fireEvent.click(ask().getByRole('button', { name: 'Lopeta peli' }));
+    expect(await screen.findByText('Peli päättyi!')).toBeInTheDocument();
+    expect(dayFigures()).toBe('1/3yritystä14 p.päivän paras');
+    expect(stored()).toMatchObject({ tries: 1, found: ['kala', 'sakila'], revealed_at: null });
+    expect(stored()!.elapsed_ms).toBeLessThan(20_000);
+    expect(stored()!.finished_at).not.toBeNull();
+
+    // The third one ends the day also when it is ended early
+    await play('Yritä uudestaan');
+    fireEvent.click(ask().getByRole('button', { name: 'Lopeta peli' }));
+    await play('Yritä uudestaan');
+    const last = ask();
+    expect(last.getByText(/viimeinen yritys/)).toBeInTheDocument();
+    fireEvent.click(last.getByRole('button', { name: 'Lopeta peli' }));
+    expect(stored()).toMatchObject({ tries: 3, found: ['kala', 'sakila'] });
+    expect(stored()!.revealed_at).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Yritä uudestaan' })).toBeNull();
+  });
+
   it('keeps the best run as a whole, counts the tries and hides the words until the last one', async () => {
     const writeText = vi.fn(async () => undefined);
     vi.stubGlobal(
@@ -362,7 +399,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
       window.localStorage.setItem(DAY_KEY, JSON.stringify(revealed));
       act(() => useQuickGameStore.getState().finish());
       expect(stored()).toEqual(revealed);
-      expect(screen.getByText('Harjoitus: Aika loppui!')).toBeInTheDocument();
+      expect(screen.getByText('Harjoitus: Peli päättyi!')).toBeInTheDocument();
     });
   });
 

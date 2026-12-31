@@ -1,18 +1,26 @@
-import { useMemo } from 'react';
-import { QUICK_GAME_LAST_SECONDS } from '@sanakenno/shared';
+import { useMemo, useState } from 'react';
+import { QUICK_GAME_LAST_SECONDS, QUICK_GAME_MAX_TRIES } from '@sanakenno/shared';
 import { BonusWords } from '../bonus-words/BonusWords.js';
-import { AnnouncementBanner } from '../gameplay/AnnouncementBanner.js';
 import { FoundWords } from '../gameplay/FoundWords.js';
 import { PlayAreaLayout } from '../gameplay/PlayArea.js';
 import { useKeyboard } from '../gameplay/useKeyboard.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
+import { ConfirmDialog } from '../modals/ConfirmDialog.js';
 import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
+import { NotificationSpace, TOP_CLASS } from './NotificationSpace.js';
 import { QuickGameClock } from './QuickGameClock.js';
+import { readQuickRun } from './quick-storage.js';
 import { useQuickClock } from './useQuickClock.js';
 import { useQuickGameStore } from './useQuickGameStore.js';
 
 /** The game on the clock. While `paused` the time stands still and the letters are covered. */
-export function QuickGameBoard({ paused }: { paused: boolean }): React.JSX.Element | null {
+export function QuickGameBoard({
+  paused: pausedOutside,
+}: {
+  paused: boolean;
+}): React.JSX.Element | null {
+  const [asking, setAsking] = useState(false);
+  const paused = pausedOutside || asking;
   const game = useQuickGameStore((s) => s.game);
   const outerLetters = useQuickGameStore((s) => s.outerLetters);
   const typed = useQuickGameStore((s) => s.typed);
@@ -44,14 +52,16 @@ export function QuickGameBoard({ paused }: { paused: boolean }): React.JSX.Eleme
   const recentWords = useMemo(() => [...found].reverse(), [found]);
 
   if (!game) return null;
+  const isLastTry = asking && readQuickRun(game.date)?.number === QUICK_GAME_MAX_TRIES;
   return (
     <>
       <div
-        className="sticky top-0 z-20 py-1 mb-2"
+        className={`sticky top-0 z-20 py-1 ${TOP_CLASS}`}
         style={{ backgroundColor: 'var(--color-bg-primary)' }}
       >
         <QuickGameClock />
       </div>
+      <NotificationSpace />
       <div className="relative">
         <div
           style={{ visibility: paused ? 'hidden' : undefined }}
@@ -91,16 +101,26 @@ export function QuickGameBoard({ paused }: { paused: boolean }): React.JSX.Eleme
         )}
       </div>
       <div className="min-h-[56px] w-full">
-        {/* Over the found words, so that it hides neither the typed word nor the keys */}
-        <div className="relative -top-1.5 z-10">
-          <AnnouncementBanner />
-        </div>
         <FoundWords
           foundWords={found}
           recentWords={recentWords}
           allLetters={allLetters}
           lastResubmittedWord={lastResubmittedWord}
           customWords={customWords}
+          action={
+            <button
+              type="button"
+              onClick={(e) => {
+                // Without focus here, Enter submits a word again after the question
+                e.currentTarget.blur();
+                setAsking(true);
+              }}
+              className="-mx-2 -my-2 cursor-pointer border-none bg-transparent px-2 py-2 text-sm font-medium"
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
+              Lopeta peli
+            </button>
+          }
         />
         <BonusWords
           number={game.number}
@@ -109,6 +129,22 @@ export function QuickGameBoard({ paused }: { paused: boolean }): React.JSX.Eleme
           unsaved={isReplay ? replayExtraWords : undefined}
         />
       </div>
+      <ConfirmDialog
+        open={asking}
+        title="Lopetetaanko peli?"
+        confirmLabel="Lopeta peli"
+        onClose={() => setAsking(false)}
+        onConfirm={() => {
+          setAsking(false);
+          store.finish();
+        }}
+      >
+        {isReplay
+          ? 'Harjoitus päättyy tähän.'
+          : isLastTry
+            ? 'Tämä on päivän viimeinen yritys, joten päivän tulos lukittuu.'
+            : 'Pisteet jäävät voimaan, ja tämä lasketaan yhdeksi yritykseksi.'}
+      </ConfirmDialog>
     </>
   );
 }

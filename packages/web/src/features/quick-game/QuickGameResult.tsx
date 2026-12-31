@@ -6,12 +6,12 @@ import {
   type DailyQuickGame,
 } from '@sanakenno/shared';
 import { BonusWords } from '../bonus-words/BonusWords.js';
-import { AnnouncementBanner } from '../gameplay/AnnouncementBanner.js';
 import { DictionaryWord } from '../gameplay/DictionaryWord.js';
 import { EyeIcon, ShareIcon } from '../gameplay/icons.js';
 import { ShareCopied } from '../gameplay/ShareCopied.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { RevealDialog } from '../modals/RevealDialog.js';
+import { NotificationSpace, TOP_CLASS } from './NotificationSpace.js';
 import { DaySummary, RunSummary } from './QuickResultSummary.js';
 import { hasNoTriesLeft, useQuickGameStore } from './useQuickGameStore.js';
 
@@ -95,8 +95,19 @@ export function QuickGameResult({
   /** Opens the new day's game when one has arrived while this result is on screen. */
   onNext?: () => void;
 }): React.JSX.Element | null {
-  const { game, day, found, score, elapsedMs, isReplay, replayExtraWords, start, share, reveal } =
-    useQuickGameStore();
+  const {
+    game,
+    day,
+    found,
+    score,
+    elapsedMs,
+    remainingSeconds,
+    isReplay,
+    replayExtraWords,
+    start,
+    share,
+    reveal,
+  } = useQuickGameStore();
   const shareCopied = useUiStore((s) => s.shareCopied);
   const [asking, setAsking] = useState(false);
   const takesTaps = useTakesTaps();
@@ -115,13 +126,17 @@ export function QuickGameResult({
       }}
       data-testid="quick-result"
     >
-      <div className="pt-4 pb-3 text-center" role="status">
-        <p className="m-0 text-base font-semibold">
+      <div className={`flex flex-col items-center justify-center ${TOP_CLASS}`} role="status">
+        <p className="m-0 text-sm font-semibold leading-tight">
           {isReplay && 'Harjoitus: '}
-          {missed.length === 0 ? 'Kaikki sanat löydetty!' : 'Aika loppui!'}
+          {missed.length === 0
+            ? 'Kaikki sanat löydetty!'
+            : remainingSeconds > 0
+              ? 'Peli päättyi!'
+              : 'Aika loppui!'}
         </p>
         <p
-          className="m-0 text-5xl font-bold tabular-nums"
+          className="m-0 text-[40px] leading-none font-bold tabular-nums"
           style={{ fontFamily: 'var(--font-game)' }}
           data-testid="quick-score"
         >
@@ -130,6 +145,7 @@ export function QuickGameResult({
         <p className="sr-only">{quickRankForScore(score, game.max_score)}</p>
       </div>
 
+      <NotificationSpace />
       <RunSummary game={game} found={found} score={score} elapsedMs={elapsedMs} />
       {day && <DaySummary day={day} />}
 
@@ -193,10 +209,6 @@ export function QuickGameResult({
           </button>
         </div>
       )}
-      {/* Over the word lists, so that it hides neither the result nor the buttons */}
-      <div className="relative z-10">
-        <AnnouncementBanner />
-      </div>
       {revealed && (
         <>
           <WordSection
