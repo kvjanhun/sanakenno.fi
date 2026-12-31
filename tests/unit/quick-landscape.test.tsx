@@ -27,7 +27,7 @@ vi.mock('../../packages/web/src/api/client.js', async (importOriginal) => ({
 const SLOW = { timeout: 4000 };
 const pass = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
-describe('Pikakenno on a phone on its side (Spec 127)', () => {
+describe('Pikakenno on a phone on its side (Spec 128)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date('2027-01-10T10:00:00Z'));

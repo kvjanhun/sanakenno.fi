@@ -292,7 +292,7 @@ export function GameplayView(): React.JSX.Element {
                   }
                   lastResubmittedWord={lastResubmittedWord}
                   customWordHashes={board.custom_word_hashes}
-                  shareButton={
+                  action={
                     controlLayout === 'word' && (
                       <InlineShareButton onShare={handleShare} shareCopied={shareCopied} />
                     )

@@ -29,6 +29,10 @@ export interface PlayAreaLayoutProps {
   keysInComb?: boolean;
   /** The points and the progress or the clock, always in sight. */
   status: ReactNode;
+  /** The height and margin of the points or the clock in the upright layout. */
+  statusClass?: string;
+  /** An empty space for announcements, in place of `banner`. */
+  notifications?: ReactNode;
   /** A passing announcement, which hangs below what is above it. */
   banner?: ReactNode;
   hints?: ReactNode;
@@ -66,6 +70,8 @@ export function PlayAreaLayout({
   controls: actions,
   keysInComb = false,
   status,
+  statusClass,
+  notifications,
   banner,
   hints,
   found,
@@ -157,6 +163,7 @@ export function PlayAreaLayout({
         <div className="shrink-0" {...covered}>
           {typedWord}
         </div>
+        {notifications && <div className="shrink-0">{notifications}</div>}
         <div className="relative min-h-0 flex-1">
           {banner && <div className="absolute inset-x-0 -top-1.5 z-10">{banner}</div>}
           <div
@@ -193,12 +200,13 @@ export function PlayAreaLayout({
   return (
     <>
       <div
-        className={`sticky top-0 z-20 py-1 ${hints ? '' : 'mb-2'}`}
+        className={`sticky top-0 z-20 py-1 ${statusClass ?? (hints ? '' : 'mb-2')}`}
         style={{ backgroundColor: 'var(--color-bg-primary)' }}
       >
         {status}
         {banner}
       </div>
+      {notifications}
       {hints}
       <div className="relative">
         <div {...play} {...covered}>

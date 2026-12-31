@@ -169,7 +169,8 @@ describe('Pikakenno (Spec 108)', () => {
     expect(shares()[1]).toBeLessThan(10);
     pass(61_000);
     expect(screen.getByText('Aika loppui!')).toBeInTheDocument();
-    expect(shares()).toEqual([0, 100]);
+    // The result is green again, although the time ran out
+    expect(shares()).toEqual([100, 0]);
 
     cleanup();
     expect(root).not.toHaveAttribute('data-time-color');

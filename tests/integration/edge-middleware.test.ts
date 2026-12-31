@@ -75,7 +75,7 @@ describe('Cloud Run Edge Middleware & Static Serving', () => {
     expect(wwwRes.headers.get('cache-control')).toBe('no-store');
   });
 
-  it('allows /api/health without redirect on *.run.app and omits X-Robots-Tag and /robots.txt in production', async () => {
+  it("allows /api/health without redirect on *.run.app and leaves out staging's X-Robots-Tag and /robots.txt in production", async () => {
     const prodApp = createServerApp(db, tempStaticDir, 'kysely-sqlite', 'production');
 
     const runAppHealth = await prodApp.request(
@@ -132,6 +132,50 @@ describe('Cloud Run Edge Middleware & Static Serving', () => {
       expect(html).toContain('<title>Pikakenno</title>');
       expect(html).not.toMatch(/title" content="Sanakenno"/);
     }
+  });
+
+  it('gives Pikakenno its own details for search engines and link previews', async () => {
+    const web = path.resolve('packages/web');
+    fs.copyFileSync(path.join(web, 'index.html'), path.join(tempStaticDir, 'index.html'));
+    const realApp = createServerApp(db, tempStaticDir);
+    const details = async (pathname: string) => {
+      const html = await (await realApp.request(`https://sanakenno.fi${pathname}`)).text();
+      const tags = [...html.matchAll(/<meta\s+(?:name|property)="(.+?)"\s+content="(.*?)"/g)];
+      return {
+        canonical: /rel="canonical" href="(.+?)"/.exec(html)?.[1],
+        ...Object.fromEntries(tags.map(([, name, content]) => [name, content])),
+      } as Record<string, string | undefined>;
+    };
+    const description = 'Viisi kirjainta, minuutti aikaa! Uusi Pikakenno joka päivä.';
+    const image = 'https://sanakenno.fi/icons/pikakenno-preview-1200x630.jpg';
+    for (const pathname of ['/pikakenno', '/pika']) {
+      expect(await details(pathname)).toMatchObject({
+        canonical: 'https://sanakenno.fi/pikakenno',
+        description,
+        'og:title': 'Pikakenno',
+        'og:description': description,
+        'og:url': 'https://sanakenno.fi/pikakenno',
+        'og:image': image,
+        'og:image:width': '1200',
+        'og:image:height': '630',
+        'twitter:card': 'summary_large_image',
+        'twitter:title': 'Pikakenno',
+        'twitter:description': description,
+        'twitter:image': image,
+      });
+    }
+    expect(fs.existsSync(path.join(web, 'public', new URL(image).pathname))).toBe(true);
+
+    const main = await details('/');
+    expect(main.canonical).toBe('https://sanakenno.fi/');
+    expect(main['og:title']).toBe('Sanakenno');
+    expect(main.description).toContain('Suomenkielinen sanapeli');
+    expect(main['twitter:card']).toBe('summary');
+    const sitemap = fs.readFileSync(path.join(web, 'public/sitemap.xml'), 'utf8');
+    expect([...sitemap.matchAll(/<loc>(.+)<\/loc>/g)].map((match) => match[1])).toEqual([
+      main.canonical,
+      'https://sanakenno.fi/pikakenno',
+    ]);
   });
 
   it('serves /, /index.html, and /sw.js with Cache-Control: no-cache and /manifest.webmanifest with manifest MIME type', async () => {

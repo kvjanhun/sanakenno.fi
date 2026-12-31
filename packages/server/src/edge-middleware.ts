@@ -8,6 +8,7 @@ import { createApp } from './app.js';
 import type { DbEngine } from './db/connection.js';
 import type { Database } from './db/schema.js';
 import { isQuickGameOpen } from './features/quick-game/quick-game-access.js';
+import { toQuickGameHtml } from './features/quick-game/quick-game-html.js';
 import { extractRequestHost } from './lib/request-host.js';
 
 /** Addresses of Pikakenno. The rest of the app is at `/`. */
@@ -239,21 +240,7 @@ export function createServerApp(
         c.header('Cache-Control', 'no-cache');
         return c.html(indexHtml);
       });
-      const quickGameHtml = indexHtml
-        .replace('<title>Sanakenno</title>', '<title>Pikakenno</title>')
-        .replace(
-          'property="og:title" content="Sanakenno"',
-          'property="og:title" content="Pikakenno"',
-        )
-        .replace(
-          'name="twitter:title" content="Sanakenno"',
-          'name="twitter:title" content="Pikakenno"',
-        )
-        .replace(
-          'name="apple-mobile-web-app-title" content="Sanakenno"',
-          'name="apple-mobile-web-app-title" content="Pikakenno"',
-        )
-        .replace('content="https://sanakenno.fi"', 'content="https://sanakenno.fi/pikakenno"');
+      const quickGameHtml = toQuickGameHtml(indexHtml);
       app.on('GET', QUICK_GAME_PATHS, (c) => {
         c.header('Cache-Control', 'no-cache');
         return isQuickGameOpen() ? c.html(quickGameHtml) : c.redirect('/', 302);

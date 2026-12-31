@@ -84,6 +84,9 @@ describe('PWA configuration', () => {
       (entry) => entry instanceof RegExp && entry.test('/api/puzzle'),
     );
     expect(hasApiPattern).toBe(true);
+    for (const file of ['/robots.txt', '/sitemap.xml']) {
+      expect(denylist?.some((entry) => entry.test(file))).toBe(true);
+    }
   });
 
   it('disables devOptions service worker and scopes /api/ rule via URL pathname matcher', () => {

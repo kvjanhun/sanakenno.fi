@@ -98,7 +98,7 @@ const renderGame = async () => {
 const isBefore = (a: HTMLElement, b: HTMLElement) =>
   Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
-describe('The game on a phone on its side (Spec 127)', () => {
+describe('The game on a phone on its side (Spec 128)', () => {
   it('keeps the game going when the phone is turned and turned back', async () => {
     await renderGame();
     fireEvent.click(screen.getByTestId('show-hints-button'));
@@ -130,7 +130,7 @@ describe('The game on a phone on its side (Spec 127)', () => {
   });
 });
 
-describe('The place of the page after a turn (Spec 127)', () => {
+describe('The place of the page after a turn (Spec 128)', () => {
   it('puts a page that iOS moved back, also when it moves after the turn', async () => {
     await renderGame();
     vi.useFakeTimers();

@@ -14,7 +14,7 @@ import { useUiStore } from './useUiStore.js';
 
 const BUTTON_CLASS =
   'h-10 w-10 max-[374px]:w-8 rounded-lg bg-transparent border-none cursor-pointer flex items-center justify-center';
-/** Both sides are as wide, so that the name of the game is in the middle. */
+/** Without a link both sides are as wide, so that the name of the game is in the middle. */
 const SIDE_CLASS = 'flex shrink-0 items-center min-w-20 max-[374px]:min-w-16';
 const BUTTON_STYLE = { color: 'var(--color-text-primary)' };
 
@@ -58,7 +58,7 @@ export interface GameHeaderProps {
   children: ReactNode;
 }
 
-/** The top bar of both games: archive, statistics, a link to the other game beside the name, rules and settings. */
+/** The top bar of both games: a link to the other game at the left edge, archive, statistics, rules and settings. */
 export function GameHeader({
   gameLink,
   tip,
@@ -78,6 +78,7 @@ export function GameHeader({
       {number}
     </span>
   );
+  const isLeftWider = Boolean(gameLink && onArchive && onStats);
   return (
     <header
       className="fixed top-0 left-0 right-0 z-50 border-b"
@@ -93,20 +94,8 @@ export function GameHeader({
         }`}
       >
         <div className={`${SIDE_CLASS} -ml-2.5`}>
-          {onArchive && (
-            <HeaderButton label="Arkisto" line={CalendarIcon} flat="calendar" onClick={onArchive} />
-          )}
-          {onStats && (
-            <HeaderButton label="Tilastot" line={StatsIcon} flat="bar-chart" onClick={onStats} />
-          )}
-        </div>
-
-        <div className="flex min-w-0 flex-1 items-center justify-center">
-          {/* The space after the name is wider by the link and its margin, so that the name is in the
-              middle when there is room. On a narrow screen that space gives way first. */}
-          {gameLink && <div aria-hidden="true" className="min-w-0 flex-[1_1_12px]" />}
           {gameLink && (
-            <div className="relative mr-3.5 shrink-0 max-[374px]:mr-2.5">
+            <div className="relative ml-2.5 mr-1 shrink-0 max-[374px]:mr-0.5">
               <a
                 href={gameLink.path}
                 aria-label={gameLink.label}
@@ -126,6 +115,20 @@ export function GameHeader({
               </a>
               {tip}
             </div>
+          )}
+          {onArchive && (
+            <HeaderButton label="Arkisto" line={CalendarIcon} flat="calendar" onClick={onArchive} />
+          )}
+          {onStats && (
+            <HeaderButton label="Tilastot" line={StatsIcon} flat="bar-chart" onClick={onStats} />
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-1 items-center justify-center">
+          {/* With all three buttons the left side is wider by the link, so the same space after the name keeps it in the middle
+              when there is room. On a narrow screen that space gives way first. */}
+          {isLeftWider && (
+            <div aria-hidden="true" className="min-w-2.5 flex-1 max-[374px]:min-w-1" />
           )}
           <div
             className="shrink-0 text-center text-lg max-[374px]:text-base font-semibold whitespace-nowrap"
@@ -158,7 +161,7 @@ export function GameHeader({
               </>
             )}
           </div>
-          {gameLink && <div aria-hidden="true" className="min-w-0 flex-[1_1000_58px]" />}
+          {isLeftWider && <div aria-hidden="true" className="min-w-0 flex-[1_1000_36px]" />}
         </div>
 
         <div className={`${SIDE_CLASS} justify-end -mr-2.5`}>

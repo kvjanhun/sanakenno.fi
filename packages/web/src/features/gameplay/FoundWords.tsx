@@ -18,8 +18,8 @@ export interface FoundWordsProps {
   customWordHashes?: string[];
   /** The words without a Kotus entry, when they are known as such. */
   customWords?: ReadonlySet<string>;
-  /** The share key, when the layout of the keys has it here. */
-  shareButton?: React.ReactNode;
+  /** Beside the count: the share key when the layout of the keys has it here, or ending Pikakenno. */
+  action?: React.ReactNode;
 }
 
 export function FoundWords({
@@ -31,7 +31,7 @@ export function FoundWords({
   lastResubmittedWord,
   customWordHashes,
   customWords: knownCustomWords,
-  shareButton,
+  action,
 }: FoundWordsProps): React.JSX.Element | null {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -67,7 +67,7 @@ export function FoundWords({
   }, [lastResubmittedWord, showAll]);
 
   if (foundWords.length === 0) {
-    return shareButton ? <div className="flex justify-end">{shareButton}</div> : null;
+    return action ? <div className="flex justify-end">{action}</div> : null;
   }
 
   const countText = foundWords.length === 1 ? 'löydetty sana' : 'löydettyä sanaa';
@@ -90,7 +90,7 @@ export function FoundWords({
           <span>{countText}</span>
         </div>
         <div className="flex items-center gap-2">
-          {shareButton}
+          {action}
           {onToggleShowAll && (
             <button
               type="button"
