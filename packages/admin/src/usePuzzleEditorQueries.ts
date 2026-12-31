@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  adminBlockWord,
   adminDeletePuzzle,
   adminGetPuzzleVariations,
   adminGetSlots,
@@ -109,22 +108,7 @@ export function usePuzzleEditorQueries(
     },
   });
 
-  const blockWordMutation = useMutation({
-    mutationFn: async (word: string) => {
-      return await adminBlockWord(csrfToken!, word);
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'blocked'] });
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'puzzle-variations'] });
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'preview'] });
-    },
-  });
-
-  const saving =
-    saveMutation.isPending ||
-    deleteMutation.isPending ||
-    swapMutation.isPending ||
-    blockWordMutation.isPending;
+  const saving = saveMutation.isPending || deleteMutation.isPending || swapMutation.isPending;
 
   return {
     slotsQuery,
@@ -133,7 +117,6 @@ export function usePuzzleEditorQueries(
     saveMutation,
     deleteMutation,
     swapMutation,
-    blockWordMutation,
     saving,
   };
 }

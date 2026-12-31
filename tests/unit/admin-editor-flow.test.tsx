@@ -90,15 +90,32 @@ describe('Admin puzzle editor flow', () => {
   });
 
   it('announces an action once and lets it be dismissed', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const confirm = vi.spyOn(window, 'confirm');
     await renderLoaded();
 
     fireEvent.click(screen.getByLabelText('Estä kala'));
+    expect(screen.getByLabelText('Palauta kala')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Sana "kala" estetty'));
     expect(screen.getAllByRole('alert')).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Sulje ilmoitus' }));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('keeps blocked words in the list until another game or center is shown', async () => {
+    await renderLoaded();
+    fireEvent.click(screen.getByTitle('Valitse K keskuskirjaimeksi'));
+    await screen.findByText('kilta');
+
+    mockAdminPreview.mockResolvedValue({ words: ['laki'], max_score: 1, variations: [] });
+    fireEvent.click(screen.getByLabelText('Estä kilta'));
+    await screen.findByText('laki');
+    expect(screen.getByLabelText('Palauta kilta')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTitle('Valitse A keskuskirjaimeksi'));
+    await screen.findByText('kala');
+    expect(screen.queryByText('kilta')).not.toBeInTheDocument();
   });
 
   it('names the game number and the slot when confirming a delete', async () => {

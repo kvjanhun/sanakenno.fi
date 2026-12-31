@@ -20,6 +20,8 @@ const mockAdminGetPuzzleVariations = vi.fn();
 const mockAdminPreview = vi.fn();
 const mockAdminSavePuzzle = vi.fn();
 const mockAdminBlockWord = vi.fn();
+const mockAdminGetBlocked = vi.fn();
+const mockAdminUnblockWord = vi.fn();
 
 vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
   adminCheckSession: async () => ({ username: 'admin', csrfToken: 'test-csrf-token' }),
@@ -36,6 +38,8 @@ vi.mock('../../packages/admin/src/api/admin-client.js', () => ({
   adminSavePuzzle: (...args: unknown[]) => mockAdminSavePuzzle(...args),
   adminDeletePuzzle: vi.fn(),
   adminSwapPuzzles: vi.fn(),
+  adminGetBlocked: (...args: unknown[]) => mockAdminGetBlocked(...args),
+  adminUnblockWord: (...args: unknown[]) => mockAdminUnblockWord(...args),
   adminBlockWord: (...args: unknown[]) => mockAdminBlockWord(...args),
 }));
 
@@ -284,21 +288,58 @@ describe('Spec 57 Admin Rotation Headroom, Rejections & Suggestions Tab', () => 
     });
   });
 
-  it('blocks a word from the list and stays on the same suggestion', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+  it('blocks words with one tap each, keeps the list in place and brings a word back', async () => {
+    const confirm = vi.spyOn(window, 'confirm');
     mockAdminGetSuggestion.mockResolvedValueOnce(firstSuggestion);
-    mockAdminBlockWord.mockResolvedValueOnce({ affected_puzzles: 2, affected_quick_games: 3 });
-    await renderPanel();
+    mockAdminPreview.mockResolvedValueOnce({ words: ['kaamos', 'kamose', 'kosme'], max_score: 9 });
+    renderWithQuery(<SuggestionPanel csrfToken="test-csrf-token" onOpenSlot={vi.fn()} />);
+    const list = (await screen.findByText('kosme')).closest('section')!;
 
-    mockAdminPreview.mockResolvedValue({ words: ['kaamos'], max_score: 6 });
-    fireEvent.click(screen.getByLabelText(`Estä ${wordOf('aekmnos', 'a')}`));
-    await screen.findByText('kaamos');
-    expect(mockAdminBlockWord).toHaveBeenCalledWith('test-csrf-token', wordOf('aekmnos', 'a'));
-    expect(screen.queryByText(wordOf('aekmnos', 'a'))).not.toBeInTheDocument();
-    expect(await screen.findByRole('alert')).toHaveTextContent(
+    let answerFirst = (_: unknown) => {};
+    mockAdminBlockWord
+      .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
+      .mockResolvedValueOnce({ affected_puzzles: 2, affected_quick_games: 3 });
+    mockAdminPreview.mockResolvedValue({ words: ['kosme'], max_score: 5 });
+
+    click('Estä kaamos');
+    click('Estä kamose');
+    // Both show at once, and the second is sent only after the first is done
+    expect(list).toHaveTextContent('1 sana, 0 pangrammia');
+    await waitFor(() => expect(mockAdminBlockWord).toHaveBeenCalledTimes(1));
+    answerFirst({ affected_puzzles: 1, affected_quick_games: 0 });
+
+    expect(await screen.findByText(/"kamose" estetty/)).toHaveTextContent(
       'poistuu 2 tulevasta Sanakennosta ja 3 Pikakennosta',
     );
-    expect(mockAdminGetSuggestion).toHaveBeenCalledTimes(1);
+    expect(mockAdminBlockWord.mock.calls.map(([, word]) => word)).toEqual(['kaamos', 'kamose']);
+    await screen.findByText('5 p');
+    expect(list).toHaveTextContent(/kaamos.*kamose.*kosme/);
+    expect(confirm).not.toHaveBeenCalled();
+
+    mockAdminGetBlocked.mockResolvedValueOnce({
+      blocked: [
+        { id: 8, word: 'kaamos' },
+        { id: 9, word: 'kamose' },
+      ],
+    });
+    mockAdminUnblockWord.mockResolvedValueOnce({ affected_puzzles: 2, affected_quick_games: 3 });
+    click('Palauta kamose');
+    await screen.findByText(/Esto poistettu/);
+    expect(mockAdminUnblockWord).toHaveBeenCalledWith('test-csrf-token', 9);
+    expect(screen.getByRole('button', { name: 'Estä kamose' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Palauta kaamos' })).toBeInTheDocument();
+  });
+
+  it('shows a word as allowed again when blocking it fails', async () => {
+    mockAdminGetSuggestion.mockResolvedValueOnce(firstSuggestion);
+    mockAdminBlockWord.mockRejectedValueOnce(new Error('Verkkovirhe'));
+    await renderPanel();
+    const word = wordOf('aekmnos', 'a');
+
+    click(`Estä ${word}`);
+    expect(screen.getByRole('button', { name: `Palauta ${word}` })).toBeInTheDocument();
+    await screen.findByText('Verkkovirhe');
+    expect(screen.getByRole('button', { name: `Estä ${word}` })).toBeInTheDocument();
   });
 
   it('keeps "Kumoa" when loading the next suggestion fails after a rejection', async () => {

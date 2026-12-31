@@ -9,6 +9,9 @@ interface AdminWordListPanelProps {
   maxScore?: number;
   loading: boolean;
   onBlock: (word: string) => void;
+  /** Words of the list that are blocked now. They stay in place with a button to bring them back. */
+  blockedWords?: ReadonlySet<string>;
+  onUnblock?: (word: string) => void;
   /** Set while the list shows something other than the loaded puzzle. */
   preview?: { letters: string; center: string } | null;
   onClosePreview?: () => void;
@@ -20,6 +23,8 @@ export function AdminWordListPanel({
   maxScore,
   loading,
   onBlock,
+  blockedWords,
+  onUnblock,
   preview = null,
   onClosePreview,
 }: AdminWordListPanelProps): React.JSX.Element {
@@ -94,7 +99,14 @@ export function AdminWordListPanel({
       <div
         className={`p-4 flex-1 overflow-y-auto max-h-96 lg:max-h-[600px] ${preview ? 'min-h-96 lg:min-h-0' : ''}`}
       >
-        <WordList words={words} letters={letters} loading={loading} onBlock={onBlock} />
+        <WordList
+          words={words}
+          letters={letters}
+          loading={loading}
+          onBlock={onBlock}
+          blockedWords={blockedWords}
+          onUnblock={onUnblock}
+        />
       </div>
     </section>
   );

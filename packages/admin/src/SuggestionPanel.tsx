@@ -18,8 +18,8 @@ import {
 import { AdminWordListPanel } from './AdminWordListPanel.js';
 import { usePuzzleEditorQueries } from './usePuzzleEditorQueries.js';
 import { declinedKeys, useSuggestionStore } from './useSuggestionStore.js';
+import { useWordBlocking } from './useWordBlocking.js';
 import { VariationsGrid } from './VariationsGrid.js';
-import { blockedWordMessage } from './word-change-message.js';
 
 interface SuggestionPanelProps {
   csrfToken: string | null;
@@ -54,20 +54,20 @@ export function SuggestionPanel({
   const letters = suggestion?.letters.join(',') ?? '';
   const gameKey = `${letters}:${center}`;
 
-  const [working, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);
   // Apart from the notice, so that a failed load keeps "Kumoa" of the rejection before it
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [forceKey, setForceKey] = useState<string | null>(null);
   const forceRequired = forceKey === gameKey;
 
-  const { previewQuery, saveMutation, blockWordMutation } = usePuzzleEditorQueries(
+  const { previewQuery, saveMutation } = usePuzzleEditorQueries(
     csrfToken,
     null,
     suggestion ? { letters, center } : null,
   );
 
-  const busy = working || blockWordMutation.isPending;
+  const wordBlocking = useWordBlocking(csrfToken, gameKey);
 
   const loadNext = useCallback(async () => {
     if (!csrfToken) return;
@@ -192,22 +192,12 @@ export function SuggestionPanel({
     }
   };
 
-  const handleBlockWord = async (word: string) => {
-    if (!csrfToken || busy || !window.confirm(`Estä sana "${word}" tulevista peleistä?`)) return;
-    try {
-      const res = await blockWordMutation.mutateAsync(word);
-      setNotice({
-        variant: 'success',
-        message: blockedWordMessage(word, res),
-      });
-    } catch (err: unknown) {
-      setNotice(errorNotice(err, 'Sanan esto epäonnistui'));
-    }
-  };
-
   const preview = previewQuery.data;
+  const { blockedWords } = wordBlocking;
+  const listedWords = wordBlocking.withTouched(preview?.words ?? []);
   const letterSet = new Set(suggestion?.letters);
-  const pangrams = preview?.words.filter((word) => isPangram(word, letterSet));
+  const pangrams =
+    preview && listedWords.filter((word) => !blockedWords.has(word) && isPangram(word, letterSet));
   const shownPangrams = pangrams ?? suggestion?.pangrams ?? [];
   // The grade was given to the pangrams of the suggestion, so blocking one of them outdates it.
   const gradeIsCurrent = !pangrams || pangrams.length === suggestion?.pangram_count;
@@ -307,11 +297,13 @@ export function SuggestionPanel({
 
           <div className="lg:col-span-5 min-w-0">
             <AdminWordListPanel
-              words={preview?.words ?? []}
+              words={listedWords}
+              blockedWords={blockedWords}
               letters={letters}
               maxScore={preview?.max_score}
-              loading={previewQuery.isFetching}
-              onBlock={(word) => void handleBlockWord(word)}
+              loading={previewQuery.isLoading}
+              onBlock={wordBlocking.block}
+              onUnblock={wordBlocking.unblock}
             />
           </div>
         </div>
@@ -325,6 +317,11 @@ export function SuggestionPanel({
           paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
         }}
       >
+        {wordBlocking.status && (
+          <div className="absolute inset-x-4 bottom-full mb-2">
+            <AdminStatus {...wordBlocking.status} onDismiss={wordBlocking.dismissStatus} />
+          </div>
+        )}
         {loadError && (
           <AdminAlert variant="error" role="alert">
             {loadError}
