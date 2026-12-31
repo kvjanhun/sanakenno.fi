@@ -13,6 +13,8 @@ import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
 import { useSupporterStatus } from '../supporter/useSupporterStatus.js';
 import { useTimeColor } from '../theme/time-color.js';
+import { useWelcome } from '../welcome/useWelcome.js';
+import { WelcomeModal } from '../welcome/WelcomeModal.js';
 import { QuickArchiveModal } from './QuickArchiveModal.js';
 import { QuickGameBoard } from './QuickGameBoard.js';
 import { QuickGameResult } from './QuickGameResult.js';
@@ -50,11 +52,13 @@ export function QuickGameView(): React.JSX.Element {
     ),
   );
   const showRules = useUiStore((s) => s.showRules);
+  const showWelcome = useUiStore((s) => s.showWelcome);
   const showArchive = useUiStore((s) => s.showArchive);
   const showStats = useUiStore((s) => s.showStats);
   const modalOpen = useUiStore(
     (s) =>
       s.showRules ||
+      s.showWelcome ||
       s.showArchive ||
       s.showStats ||
       s.showSettings ||
@@ -105,6 +109,7 @@ export function QuickGameView(): React.JSX.Element {
   });
 
   const onScreen = game !== null && (isHeld || game.date === data?.date);
+  useWelcome('pikakenno', onScreen && phase === 'start');
   return (
     <div
       className="fixed inset-0 overflow-hidden"
@@ -121,6 +126,9 @@ export function QuickGameView(): React.JSX.Element {
         Pikakenno
       </GameHeader>
 
+      {showWelcome && (
+        <WelcomeModal game="pikakenno" onStart={() => useQuickGameStore.getState().start()} />
+      )}
       {showRules && (
         <QuickRulesModal
           show

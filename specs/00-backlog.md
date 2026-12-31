@@ -133,6 +133,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 126 | [Pikakenno: Numbers From Zero](archive/126-pikakenno-numbers.md) | `shipped` | Number the games from 31 December 2026 as #0, so that 1 January 2027 is #1. |
 | 127 | [Pikakenno: Space for Notifications and Ending Early](archive/127-notification-space-and-ending-early.md) | `shipped` | Keep an empty space for banners in the game and its result, and let the player end a run before the time is up. |
 | 128 | [Horizontal Mode for Phones](archive/128-phone-landscape.md) | `shipped` | Give the installed app a two-column board on a phone on its side, and put the page back in its place after a turn. |
+| 129 | [Rules on the First Visit](archive/129-first-visit-rules.md) | `shipped` | Show new players the rules of each game once, in one picture, before the first game. |
 
 ## Future Ideas
 

@@ -9,6 +9,7 @@ import { QUICK_GAME_PATH } from '../quick-game/quick-game-route.js';
 import { useQuickGameOpen, useSupporterStatus } from '../supporter/useSupporterStatus.js';
 import { applyRankToRoot } from '../theme/rank-colors.js';
 import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
+import { useWelcome } from '../welcome/useWelcome.js';
 import { AnnouncementBanner } from './AnnouncementBanner.js';
 import { Celebration } from './Celebration.js';
 import { FoundWords } from './FoundWords.js';
@@ -45,6 +46,7 @@ export function GameplayView(): React.JSX.Element {
   const showRanks = useUiStore((s) => s.showRanks);
   const showRules = useUiStore((s) => s.showRules);
   const showAllFoundWords = useUiStore((s) => s.showAllFoundWords);
+  const showWelcome = useUiStore((s) => s.showWelcome);
   const showArchive = useUiStore((s) => s.showArchive);
   const showStats = useUiStore((s) => s.showStats);
   const showSettings = useUiStore((s) => s.showSettings);
@@ -126,10 +128,13 @@ export function GameplayView(): React.JSX.Element {
     }
   }, []);
 
+  useWelcome('sanakenno', board !== null && connectToken === null);
+
   const handleEscape = useCallback(() => {
     const ui = useUiStore.getState();
     const hasModal =
       ui.showRules ||
+      ui.showWelcome ||
       ui.showArchive ||
       ui.showStats ||
       ui.showSettings ||
@@ -157,6 +162,7 @@ export function GameplayView(): React.JSX.Element {
     onEscape: handleEscape,
     enabled:
       !showRules &&
+      !showWelcome &&
       !showArchive &&
       !showStats &&
       !showSettings &&

@@ -14,6 +14,7 @@ import { GameplayView } from '../../packages/web/src/features/gameplay/GameplayV
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { useAuthStore } from '../../packages/web/src/features/player-sync/useAuthStore.js';
+import { skipWelcome } from '../skip-welcome.js';
 
 const mockPuzzleGet = vi.fn();
 
@@ -112,6 +113,7 @@ describe('The board always belongs to the requested puzzle', () => {
     vi.clearAllMocks();
     mockPuzzleGet.mockReset();
     window.localStorage.clear();
+    skipWelcome();
     useGameStore.getState().reset();
     useUiStore.setState({ viewingPuzzleDate: null });
     useAuthStore.setState({
@@ -239,6 +241,7 @@ describe('The board always belongs to the requested puzzle', () => {
 
     serve({ today: offline });
     window.localStorage.clear();
+    skipWelcome();
     await act(() => queryClient.refetchQueries({ queryKey: ['puzzle', 'today'] }));
 
     await waitFor(() => {

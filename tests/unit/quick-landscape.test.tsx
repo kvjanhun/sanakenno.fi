@@ -5,6 +5,7 @@ import { App, queryClient } from '../../packages/web/src/App.js';
 import { PHONE_LANDSCAPE_QUERY } from '../../packages/web/src/features/gameplay/usePhoneLandscape.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { useQuickGameStore } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
+import { skipWelcome } from '../skip-welcome.js';
 
 const GAME: DailyQuickGame = {
   number: 12,
@@ -32,6 +33,7 @@ describe('Pikakenno on a phone on its side (Spec 128)', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date('2027-01-10T10:00:00Z'));
     window.localStorage.clear();
+    skipWelcome();
   });
   afterEach(() => {
     cleanup();

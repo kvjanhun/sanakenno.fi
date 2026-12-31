@@ -44,6 +44,8 @@ export interface UiState {
   pressedHexIndex: number | null;
   showRanks: boolean;
   showRules: boolean;
+  /** Whether the rules for the first visit are on screen. */
+  showWelcome: boolean;
   showAllFoundWords: boolean;
   showArchive: boolean;
   showStats: boolean;
@@ -155,6 +157,7 @@ function initialUiState() {
     pressedHexIndex: null,
     showRanks: false,
     showRules: false,
+    showWelcome: false,
     showAllFoundWords: false,
     showArchive: false,
     showStats: false,

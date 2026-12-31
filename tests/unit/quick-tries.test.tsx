@@ -9,6 +9,7 @@ import {
 } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
+import { skipWelcome } from '../skip-welcome.js';
 
 const GAME: DailyQuickGame = {
   number: 12,
@@ -65,6 +66,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date('2027-01-10T10:00:00Z'));
     window.localStorage.clear();
+    skipWelcome();
     postSyncQuickDay.mockReset().mockImplementation(async (_token: string, day: QuickDay) => day);
     window.history.replaceState(null, '', '/pikakenno');
     render(<App />);
@@ -393,6 +395,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
       cleanup();
       queryClient.clear();
       window.localStorage.clear();
+      skipWelcome();
       render(<App />);
       await play('Aloita', 'kala');
       const revealed = { ...stored()!, finished_at: 5, revealed_at: 6 };

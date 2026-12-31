@@ -8,6 +8,7 @@ import { shareText } from '../../packages/web/src/features/gameplay/storage.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
 import { SettingsModal } from '../../packages/web/src/features/modals/SettingsModal.js';
 import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
+import { skipWelcome } from '../skip-welcome.js';
 
 let puzzle: PuzzleResponse;
 
@@ -56,6 +57,7 @@ describe('Layouts of the game keys (Spec 100)', () => {
 
   beforeEach(async () => {
     window.localStorage.clear();
+    skipWelcome();
     useGameStore.getState().reset();
     useDisplaySettingsStore.getState().hydrate();
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

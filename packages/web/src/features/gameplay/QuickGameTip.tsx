@@ -3,6 +3,7 @@ import { getHelsinkiDateString } from '@sanakenno/shared';
 import { openPath, QUICK_GAME_PATH } from '../quick-game/quick-game-route.js';
 import { readAllQuickDays } from '../quick-game/quick-storage.js';
 import { IconTile } from '../theme/ColorIcon.js';
+import { wasWelcomedToday } from '../welcome/welcome-storage.js';
 import { CloseIcon, ZapIcon } from './icons.js';
 import { loadFromStorage, saveToStorage } from './storage.js';
 import { useUiStore } from './useUiStore.js';
@@ -31,6 +32,7 @@ export function QuickGameTip({
       isBehind ||
       s.showRanks ||
       s.showRules ||
+      s.showWelcome ||
       s.showArchive ||
       s.showStats ||
       s.showSettings ||
@@ -46,13 +48,17 @@ export function QuickGameTip({
 
   useEffect(() => {
     if (isBusy) return;
-    /** At most once a day, and never to a player who has tried Pikakenno or does not want the tip. */
+    /**
+     * At most once a day, not on the day of a welcome, and never to a player who has tried
+     * Pikakenno or does not want the tip.
+     */
     const isWanted = () => {
       const today = getHelsinkiDateString();
       return (
         document.visibilityState !== 'hidden' &&
         !isDismissed.current &&
         shownDate.current !== today &&
+        !wasWelcomedToday() &&
         loadFromStorage<boolean>(DISMISSED_KEY) !== true &&
         loadFromStorage<string>(SHOWN_DATE_KEY) !== today &&
         readAllQuickDays().length === 0
