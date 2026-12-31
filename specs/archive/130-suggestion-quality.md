@@ -1,6 +1,6 @@
 # Spec 130: Pangram Ratings per Word and Better Game Suggestions
 
-Status: approved
+Status: shipped
 Branch: spec/130-suggestion-quality
 Execution: isolated
 
@@ -36,12 +36,12 @@ Replace the unreliable pangram grades of the admin suggestion tool with a rating
 
 ### New / Updated Tests
 
-- [ ] **Unit (`tests/unit/pangram-quality.test.ts`):** each grade rule, the 50 % limit, sensitive words, blocked words, unrated sets.
-- [ ] **Unit (`tests/unit/suggestion-scorer.test.ts`):** the bonus for best-known pangrams; a rare letter that is as common in the rotation as among the candidates gets no penalty, and an over-represented one does.
-- [ ] **Integration (`tests/integration/admin-suggestions*.test.ts`):** blocking a word changes the grade in the next response; the first game in rotation does not affect the score.
-- [ ] **Integration (`tests/integration/compiled-server-boot.test.ts`):** the asset resolves from `dist/`.
-- [ ] **UI (`tests/unit/admin-suggestions-v2.test.tsx`):** "Lisää ja seuraava" does not send the added game as declined.
+- [x] **Unit (`tests/unit/pangram-quality.test.ts`):** each grade rule, the 50 % limit, sensitive words, blocked words, unrated sets.
+- [x] **Unit (`tests/unit/suggestion-scorer.test.ts`):** the bonus for best-known pangrams; a rare letter that is as common in the rotation as among the candidates gets no penalty, and an over-represented one does.
+- [x] **Integration (`tests/integration/admin-suggestions*.test.ts`):** blocking a word changes the grade in the next response; the first game in rotation does not affect the score.
+- [x] **Integration (`tests/integration/compiled-server-boot.test.ts`):** the asset resolves from `dist/`.
+- [x] **UI (`tests/unit/admin-suggestions-v2.test.tsx`):** "Lisää ja seuraava" does not send the added game as declined.
 
 ### Visual & Mechanical Gate
 
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%

@@ -132,6 +132,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 125 | [Pikakenno: Three Tries a Day](archive/125-three-tries.md) | `shipped` | Limit the day to three tries and hide the words until it has ended. |
 | 126 | [Pikakenno: Numbers From Zero](archive/126-pikakenno-numbers.md) | `shipped` | Number the games from 31 December 2026 as #0, so that 1 January 2027 is #1. |
 | 127 | [Pikakenno: Space for Notifications and Ending Early](archive/127-notification-space-and-ending-early.md) | `shipped` | Keep an empty space for banners in the game and its result, and let the player end a run before the time is up. |
+| 130 | [Pangram Ratings per Word and Better Game Suggestions](archive/130-suggestion-quality.md) | `shipped` | Grade suggested games from a rating per pangram and fix the target steps, the neighbor and the letter balance. |
 
 ## Future Ideas
 
