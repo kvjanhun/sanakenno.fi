@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
-  formatClock,
   getCanonicalLemma,
   isPangram,
-  QUICK_GAME_MAX_TRIES,
   quickRankForScore,
   type DailyQuickGame,
 } from '@sanakenno/shared';
@@ -14,6 +12,7 @@ import { EyeIcon, ShareIcon } from '../gameplay/icons.js';
 import { ShareCopied } from '../gameplay/ShareCopied.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { RevealDialog } from '../modals/RevealDialog.js';
+import { DaySummary, RunSummary } from './QuickResultSummary.js';
 import { hasNoTriesLeft, useQuickGameStore } from './useQuickGameStore.js';
 
 function WordSection({
@@ -63,27 +62,12 @@ function WordSection({
   );
 }
 
-function Figure({
-  value,
-  label,
-  large = false,
-}: {
-  value: string;
-  label: string;
-  large?: boolean;
-}): React.JSX.Element {
-  return (
-    <div
-      className="flex-1 rounded-xl px-2 py-2.5 text-center"
-      style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-    >
-      <p className={`m-0 font-bold tabular-nums leading-tight ${large ? 'text-2xl' : 'text-lg'}`}>
-        {value}
-      </p>
-      <p className="m-0 text-xs">{label}</p>
-    </div>
-  );
-}
+const PRIMARY = { backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' };
+const SECONDARY = {
+  backgroundColor: 'var(--color-chip)',
+  color: 'var(--color-text-primary)',
+  boxShadow: 'inset 0 0 0 var(--border-width) var(--color-outline)',
+};
 
 /** Longer than the pause between two taps of a fast player. */
 const TAP_GUARD_MS = 800;
@@ -119,6 +103,8 @@ export function QuickGameResult({
   if (!game) return null;
   const revealed = day !== null && day.revealed_at !== null;
   const canStart = revealed || !hasNoTriesLeft(day);
+  /** The next try is then the main action, and otherwise sharing is. */
+  const triesLeft = canStart && !revealed;
   const missed = game.words.filter((word) => !found.includes(word));
   return (
     <div
@@ -129,7 +115,7 @@ export function QuickGameResult({
       }}
       data-testid="quick-result"
     >
-      <div className="pt-5 pb-2 text-center" role="status">
+      <div className="pt-4 pb-3 text-center" role="status">
         <p className="m-0 text-base font-semibold">
           {isReplay && 'Harjoitus: '}
           {missed.length === 0 ? 'Kaikki sanat löydetty!' : 'Aika loppui!'}
@@ -141,34 +127,18 @@ export function QuickGameResult({
         >
           {score} p.
         </p>
-        <p className="m-0 mt-1 text-lg font-bold" style={{ color: 'var(--color-link)' }}>
-          {quickRankForScore(score, game.max_score)}
-        </p>
+        <p className="sr-only">{quickRankForScore(score, game.max_score)}</p>
       </div>
 
-      {day && (
-        <div className="flex gap-2" data-testid="quick-day-figures">
-          <Figure
-            large
-            value={`${Math.min(day.tries, QUICK_GAME_MAX_TRIES)}/${QUICK_GAME_MAX_TRIES}`}
-            label="yritystä"
-          />
-          <Figure large value={`${day.score} p.`} label="päivän paras" />
-        </div>
-      )}
-
-      <div className="flex gap-2">
-        <Figure value={`${found.length}/${game.words.length}`} label="sanaa" />
-        <Figure value={formatClock(Math.round(elapsedMs / 1000))} label="peliaika" />
-        <Figure value={`${score}/${game.max_score}`} label="pistettä" />
-      </div>
+      <RunSummary game={game} found={found} score={score} elapsedMs={elapsedMs} />
+      {day && <DaySummary day={day} />}
 
       {onNext && (
         <button
           type="button"
           onClick={onNext}
           className="h-11 w-full cursor-pointer rounded-xl border-none font-semibold"
-          style={{ backgroundColor: 'var(--color-chip)', color: 'var(--color-text-primary)' }}
+          style={SECONDARY}
         >
           Avaa uusi Pikakenno
         </button>
@@ -177,8 +147,8 @@ export function QuickGameResult({
         <button
           type="button"
           onClick={() => void share()}
-          className="relative flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border-none font-semibold"
-          style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
+          className="relative flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border-none font-semibold whitespace-nowrap max-[374px]:gap-1.5 max-[374px]:text-[13px]"
+          style={triesLeft ? SECONDARY : PRIMARY}
         >
           <ShareIcon size={18} strokeWidth={2.2} />
           Jaa päivän tulos
@@ -188,25 +158,13 @@ export function QuickGameResult({
           <button
             type="button"
             onClick={start}
-            className="h-11 flex-1 cursor-pointer rounded-xl border-none font-semibold"
-            style={{ backgroundColor: 'var(--color-chip)', color: 'var(--color-text-primary)' }}
+            className="h-11 flex-1 cursor-pointer rounded-xl border-none font-semibold whitespace-nowrap max-[374px]:text-[13px]"
+            style={triesLeft ? PRIMARY : SECONDARY}
           >
             {revealed ? 'Pelaa harjoitukseksi' : 'Yritä uudestaan'}
           </button>
         )}
       </div>
-      {!revealed && (
-        <button
-          type="button"
-          onClick={() => setAsking(true)}
-          data-testid="quick-reveal"
-          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-none font-semibold"
-          style={{ backgroundColor: 'var(--color-chip)', color: 'var(--color-text-primary)' }}
-        >
-          <EyeIcon size={18} />
-          Paljasta vastaukset
-        </button>
-      )}
       <RevealDialog
         open={asking}
         onClose={() => setAsking(false)}
@@ -218,11 +176,28 @@ export function QuickGameResult({
         Paljastaminen lukitsee päivän tuloksen. Sen jälkeen voit pelata tätä kennoa harjoitukseksi.
       </RevealDialog>
 
+      {!revealed && (
+        <div className="pt-1 text-center">
+          <p className="m-0 px-2 text-sm text-balance">
+            Näet sanat kolmannen yrityksen jälkeen tai kun paljastat vastaukset.
+          </p>
+          <button
+            type="button"
+            onClick={() => setAsking(true)}
+            data-testid="quick-reveal"
+            className="mx-auto flex h-11 cursor-pointer items-center justify-center gap-2 border-none bg-transparent px-4 text-sm font-semibold"
+            style={{ color: 'var(--color-link)' }}
+          >
+            <EyeIcon size={18} />
+            Paljasta vastaukset
+          </button>
+        </div>
+      )}
       {/* Over the word lists, so that it hides neither the result nor the buttons */}
       <div className="relative z-10">
         <AnnouncementBanner />
       </div>
-      {revealed ? (
+      {revealed && (
         <>
           <WordSection
             title="Löysit"
@@ -237,10 +212,6 @@ export function QuickGameResult({
           />
           <WordSection title="Jäi löytämättä" words={missed} game={game} muted />
         </>
-      ) : (
-        <p className="m-0 px-2 text-center text-sm">
-          Näet sanat kolmannen yrityksen jälkeen tai kun paljastat vastaukset.
-        </p>
       )}
     </div>
   );

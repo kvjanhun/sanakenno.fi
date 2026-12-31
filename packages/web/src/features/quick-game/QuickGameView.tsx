@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { QUICK_GAME_START_MS } from '@sanakenno/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useBonusWordsSync } from '../bonus-words/bonus-sync.js';
 import { useBonusWords } from '../bonus-words/useBonusWords.js';
@@ -43,7 +44,12 @@ export function QuickGameView(): React.JSX.Element {
   const phase = useQuickGameStore((s) => s.phase);
   const game = useQuickGameStore((s) => s.game);
   const justFinished = useQuickGameStore((s) => s.justFinished);
-  useTimeColor(useQuickGameStore((s) => s.remainingSeconds));
+  // When the run is over, the time that ran out no longer colors the screen red
+  useTimeColor(
+    useQuickGameStore((s) =>
+      s.phase === 'over' ? QUICK_GAME_START_MS / 1000 : s.remainingSeconds,
+    ),
+  );
   const controlLayout = useDisplaySettingsStore((s) => s.controlLayout);
   const showRules = useUiStore((s) => s.showRules);
   const showArchive = useUiStore((s) => s.showArchive);
