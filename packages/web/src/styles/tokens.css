@@ -1302,7 +1302,7 @@ dialog::backdrop {
   }
 }
 
-/* The example is spelled out once, a letter every half a second, and then stays as it is. */
+/* The example is spelled out a letter every half a second. */
 .welcome-pop,
 .welcome-press {
   transform-box: fill-box;

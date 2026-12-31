@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { Fragment, useEffect, useState, type CSSProperties } from 'react';
 import { computeHexes, hexPoints } from '../gameplay/key-geometry.js';
 
 const EXAMPLE = [...'KENNO'];
@@ -7,7 +7,13 @@ const EXAMPLE = [...'KENNO'];
 const atStep = (step: number) => ({ '--step': step }) as CSSProperties;
 
 /** KENNO and its reward. The letters come one at a time, together with their presses below. */
-export function ExampleWord({ reward }: { reward: string }): React.JSX.Element {
+function ExampleWord({
+  reward,
+  onSpelled,
+}: {
+  reward: string;
+  onSpelled: () => void;
+}): React.JSX.Element {
   return (
     <div className="flex h-9 items-center justify-center gap-2.5">
       <span className="text-[26px] font-bold tracking-wide">
@@ -21,6 +27,7 @@ export function ExampleWord({ reward }: { reward: string }): React.JSX.Element {
         </span>
       </span>
       <span
+        onAnimationEnd={onSpelled}
         className="welcome-pop rounded-md px-2 py-0.5 text-[15px] font-bold"
         style={{ backgroundColor: 'var(--color-rank-track)', ...atStep(EXAMPLE.length + 1) }}
       >
@@ -30,8 +37,8 @@ export function ExampleWord({ reward }: { reward: string }): React.JSX.Element {
   );
 }
 
-/** A honeycomb with the letters of KENNO pressed and numbered in order. The numbers stay. */
-export function ExampleComb({ outer }: { outer: readonly string[] }): React.JSX.Element {
+/** A honeycomb with the letters of KENNO pressed and numbered in order. */
+function ExampleComb({ outer }: { outer: readonly string[] }): React.JSX.Element {
   return (
     <svg
       viewBox="18 26 264 248"
@@ -101,6 +108,38 @@ export function ExampleComb({ outer }: { outer: readonly string[] }): React.JSX.
         );
       })}
     </svg>
+  );
+}
+
+/** How long the whole example stays before it is spelled out again. */
+export const EXAMPLE_BREAK_MS = 5_000;
+
+/** KENNO spelled out again and again. With reduced motion no animation ends, so it stays still. */
+export function Example({
+  outer,
+  reward,
+}: {
+  outer: readonly string[];
+  reward: string;
+}): React.JSX.Element {
+  const [round, setRound] = useState(0);
+  const [isSpelled, setSpelled] = useState(false);
+
+  useEffect(() => {
+    if (!isSpelled) return;
+    const timer = setTimeout(() => {
+      setSpelled(false);
+      setRound((r) => r + 1);
+    }, EXAMPLE_BREAK_MS);
+    return () => clearTimeout(timer);
+  }, [isSpelled]);
+
+  // A new key starts every animation from the beginning at the same moment
+  return (
+    <Fragment key={round}>
+      <ExampleWord reward={reward} onSpelled={() => setSpelled(true)} />
+      <ExampleComb outer={outer} />
+    </Fragment>
   );
 }
 

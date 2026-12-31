@@ -2,13 +2,7 @@ import type { ReactNode } from 'react';
 import { CheckIcon, CloseIcon } from '../gameplay/icons.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { useModalDialog } from '../modals/useModalDialog.js';
-import {
-  ExampleComb,
-  ExampleWord,
-  HexagonRow,
-  LetterCell,
-  PangramComb,
-} from './WelcomeDrawings.js';
+import { Example, HexagonRow, LetterCell, PangramComb } from './WelcomeDrawings.js';
 import { markWelcomeSeen, type WelcomeGame } from './welcome-storage.js';
 
 function Rule({ picture, children }: { picture: ReactNode; children: ReactNode }) {
@@ -175,8 +169,7 @@ export function WelcomeModal({
           {title}
         </h2>
         <div className="welcome-example">
-          <ExampleWord reward={reward} />
-          <ExampleComb outer={outer} />
+          <Example outer={outer} reward={reward} />
         </div>
         <ul className="welcome-rules">{rules}</ul>
       </div>

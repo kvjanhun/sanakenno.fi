@@ -9,6 +9,7 @@ import {
 import { App, queryClient as queryCache } from '../../packages/web/src/App.js';
 import { hashWord } from '../../packages/web/src/features/gameplay/hash.js';
 import { QUICK_TIP_DELAY_MS } from '../../packages/web/src/features/gameplay/QuickGameTip.js';
+import { EXAMPLE_BREAK_MS } from '../../packages/web/src/features/welcome/WelcomeDrawings.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
 import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.js';
 import { readAllQuickDays } from '../../packages/web/src/features/quick-game/quick-storage.js';
@@ -53,6 +54,9 @@ const welcome = (name: string) => screen.queryByRole('dialog', { name });
 const findWelcome = (name: string) => screen.findByRole('dialog', { name }, SLOW);
 const seen = (game: string) => window.localStorage.getItem(`sanakenno_welcome_seen_${game}`);
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+/** React listens to the prefixed event in jsdom, which has no `animation` style. */
+const endAnimation = (element: HTMLElement) =>
+  fireEvent(element, new Event('webkitAnimationEnd', { bubbles: true }));
 const board = () => screen.findByRole('group', { name: /Kirjainkenno/i }, SLOW);
 const quickStart = () => screen.findByTestId('quick-start', undefined, SLOW);
 const open = (path: string) => {
@@ -160,6 +164,22 @@ describe('Rules on the first visit (Spec 129)', () => {
     expect(welcome(PIKAKENNO)).toBeNull();
     expect(await quickStart()).toBeInTheDocument();
     expect(screen.queryByRole('timer')).toBeNull();
+  });
+
+  it('spells the example out again after a break', async () => {
+    open('/');
+    const dialog = within(await findWelcome(SANAKENNO));
+    const reward = dialog.getByText('+5 p');
+    endAnimation(reward);
+    act(() => vi.advanceTimersByTime(EXAMPLE_BREAK_MS - 500));
+    expect(dialog.getByText('+5 p')).toBe(reward);
+    act(() => vi.advanceTimersByTime(500));
+    const again = dialog.getByText('+5 p');
+    expect(again).not.toBe(reward);
+
+    endAnimation(again);
+    act(() => vi.advanceTimersByTime(EXAMPLE_BREAK_MS));
+    expect(dialog.getByText('+5 p')).not.toBe(again);
   });
 
   it('opens the whole rules', async () => {
