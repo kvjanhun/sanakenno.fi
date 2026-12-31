@@ -72,7 +72,9 @@ describe('Achievements of Pikakenno (Spec 112)', () => {
     type('aika');
     expect(await screen.findByText('Kaikki sanat löydetty!')).toBeInTheDocument();
     expect(banner()).toHaveTextContent('Putipuhdas');
-    expect(screen.getByTestId('announcement-subtitle')).toHaveTextContent(/1 kerta$/);
+    expect(screen.getByTestId('announcement-subtitle')).toHaveTextContent(
+      /^Uusi saavutus 1 kerta$/,
+    );
     expect(useUiStore.getState().announcementQueue).toEqual([]);
     pass(5_000);
     expect(banner()).toBeNull();

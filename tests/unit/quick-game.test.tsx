@@ -436,7 +436,7 @@ describe('Pikakenno (Spec 108)', () => {
     expect(archive.getByText('Pelattu 1 / 13')).toBeInTheDocument();
     fireEvent.click(archive.getByTestId('archive-entry-11'));
     expect(archive.getByTestId('quick-archive-result')).toHaveTextContent(
-      '14 p. · 2/4 sanaa · 1:20 · 2 yritystä',
+      '14 p.2/4 sanaa1:202 yritystä',
     );
     fireEvent.click(archive.getByRole('button', { name: 'Seuraava pelaamaton' }));
     expect(archive.getByText('Pikakenno #10')).toBeInTheDocument();

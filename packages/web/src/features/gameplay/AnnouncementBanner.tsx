@@ -116,6 +116,12 @@ export function AnnouncementBanner(): React.JSX.Element | null {
               style={{ color: 'var(--color-text-primary)' }}
             >
               {activeAnnouncement.subtitle}
+              {isAchievement && activeAnnouncement.amount && (
+                <>
+                  {' '}
+                  <strong className="ml-1">{activeAnnouncement.amount}</strong>
+                </>
+              )}
             </div>
           )}
         </div>

@@ -140,8 +140,14 @@ export function QuickArchiveModal({
                     <RankDot rank={status.rank ?? ''} />
                     {status.rank}
                   </span>
-                  {day.score} p. · {status.wordsFound}/{day.word_count} sanaa ·{' '}
-                  {formatClock(Math.round(day.elapsed_ms / 1000))} · {formatTries(day.tries)}
+                  <span className="flex justify-end gap-2.5 tabular-nums">
+                    <strong>{day.score} p.</strong>
+                    <span>
+                      {status.wordsFound}/{day.word_count} sanaa
+                    </span>
+                    <span>{formatClock(Math.round(day.elapsed_ms / 1000))}</span>
+                    <span>{formatTries(day.tries)}</span>
+                  </span>
                 </span>
               ) : (
                 <span style={{ color: 'var(--color-text-tertiary)' }}>

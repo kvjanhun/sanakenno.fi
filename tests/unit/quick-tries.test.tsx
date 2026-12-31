@@ -56,6 +56,7 @@ const reveal = () => {
   const dialog = within(screen.getByRole('alertdialog'));
   fireEvent.click(dialog.getByRole('button', { name: 'Paljasta vastaukset' }));
 };
+const dayFigures = () => screen.getByTestId('quick-day-figures').textContent;
 const found = () => screen.queryByRole('region', { name: 'Löysit' });
 const missed = () => screen.queryByRole('region', { name: 'Jäi löytämättä' });
 
@@ -83,7 +84,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     );
     await play('Aloita', 'kala');
     await timeOut();
-    expect(screen.getByText('Päivän paras: 1 p. · yritys 1/3')).toBeInTheDocument();
+    expect(dayFigures()).toBe('1/3yritystä1 p.päivän paras');
     expect(found()).toBeNull();
     expect(document.body.textContent).not.toContain('kala');
     expect(screen.getByText(/^Näet sanat kolmannen yrityksen jälkeen/)).toBeInTheDocument();
@@ -107,7 +108,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     await play('Yritä uudestaan', 'aika', 'kala', 'lasi');
     await timeOut();
     expect(screen.getByTestId('quick-score')).toHaveTextContent('3 p.');
-    expect(screen.getByText('Päivän paras: 13 p. · yritys 3/3')).toBeInTheDocument();
+    expect(dayFigures()).toBe('3/3yritystä13 p.päivän paras');
     // But it had the most words, which the achievements count
     expect(stored()).toEqual({
       ...best,
@@ -136,7 +137,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
 
     await act(async () => fireEvent.click(screen.getByRole('button', { name: /Jaa päivän/ })));
     expect(writeText).toHaveBeenCalledWith(
-      'Pikakenno #12\n\u{1F3C6} Ällistyttävä · 13 p.\n⚡ 1 sana · 1:15 · 3 yritystä\nsanakenno.fi/pikakenno',
+      'Pikakenno #12\n\u{1F3C6} Ällistyttävä - 13 p.\n⚡ 1 sana - 1:15 - 3 yritystä\nsanakenno.fi/pikakenno',
     );
     vi.unstubAllGlobals();
 
@@ -252,7 +253,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
       await timeOut();
       await play('Yritä uudestaan', 'kala');
       await timeOut();
-      expect(screen.getByText('Päivän paras: 13 p. · yritys 2/3')).toBeInTheDocument();
+      expect(dayFigures()).toBe('2/3yritystä13 p.päivän paras');
       reveal();
       await press('Pelaa harjoitukseksi');
       expect(useQuickGameStore.getState().isReplay).toBe(true);
@@ -273,7 +274,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
       refreshQuickDay();
       await press('Yritä uudestaan');
       await timeOut();
-      expect(screen.getByText('Päivän paras: 13 p. · yritys 3/3')).toBeInTheDocument();
+      expect(dayFigures()).toBe('3/3yritystä13 p.päivän paras');
       refreshQuickDay();
       await press('Pelaa harjoitukseksi');
       expect(useQuickGameStore.getState().isReplay).toBe(true);

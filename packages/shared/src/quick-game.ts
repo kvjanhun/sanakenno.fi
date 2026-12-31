@@ -169,8 +169,8 @@ export function buildQuickShareText(day: QuickDay): string {
   const trophy = rank === 'Ällistyttävä' || rank === 'Täysi kenno' ? '\u{1F3C6} ' : '';
   return [
     `Pikakenno #${day.number}`,
-    `${trophy}${rank} \u00B7 ${day.score} p.`,
-    `\u26A1 ${day.found.length} ${day.found.length === 1 ? 'sana' : 'sanaa'} \u00B7 ${formatClock(Math.round(day.elapsed_ms / 1000))} \u00B7 ${formatTries(day.tries)}`,
+    `${trophy}${rank} - ${day.score} p.`,
+    `\u26A1 ${day.found.length} ${day.found.length === 1 ? 'sana' : 'sanaa'} - ${formatClock(Math.round(day.elapsed_ms / 1000))} - ${formatTries(day.tries)}`,
     'sanakenno.fi/pikakenno',
   ].join('\n');
 }

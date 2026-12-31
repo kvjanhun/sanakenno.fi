@@ -63,13 +63,23 @@ function WordSection({
   );
 }
 
-function Figure({ value, label }: { value: string; label: string }): React.JSX.Element {
+function Figure({
+  value,
+  label,
+  large = false,
+}: {
+  value: string;
+  label: string;
+  large?: boolean;
+}): React.JSX.Element {
   return (
     <div
       className="flex-1 rounded-xl px-2 py-2.5 text-center"
       style={{ backgroundColor: 'var(--color-bg-secondary)' }}
     >
-      <p className="m-0 text-lg font-bold tabular-nums leading-tight">{value}</p>
+      <p className={`m-0 font-bold tabular-nums leading-tight ${large ? 'text-2xl' : 'text-lg'}`}>
+        {value}
+      </p>
       <p className="m-0 text-xs">{label}</p>
     </div>
   );
@@ -134,13 +144,18 @@ export function QuickGameResult({
         <p className="m-0 mt-1 text-lg font-bold" style={{ color: 'var(--color-link)' }}>
           {quickRankForScore(score, game.max_score)}
         </p>
-        {day && (
-          <p className="m-0 mt-1 text-sm">
-            Päivän paras: {day.score} p. · yritys {Math.min(day.tries, QUICK_GAME_MAX_TRIES)}/
-            {QUICK_GAME_MAX_TRIES}
-          </p>
-        )}
       </div>
+
+      {day && (
+        <div className="flex gap-2" data-testid="quick-day-figures">
+          <Figure
+            large
+            value={`${Math.min(day.tries, QUICK_GAME_MAX_TRIES)}/${QUICK_GAME_MAX_TRIES}`}
+            label="yritystä"
+          />
+          <Figure large value={`${day.score} p.`} label="päivän paras" />
+        </div>
+      )}
 
       <div className="flex gap-2">
         <Figure value={`${found.length}/${game.words.length}`} label="sanaa" />
