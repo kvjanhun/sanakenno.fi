@@ -3,6 +3,7 @@ import { TabletSmartphoneIcon, TrashIcon, UnlinkIcon, type IconProps } from '../
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { MenuRow } from '../modals/MenuRow.js';
 import { ModalShell } from '../modals/ModalShell.js';
+import { SideBySide } from '../modals/SideBySide.js';
 import { pairIcons } from '../theme/ColorIcon.js';
 import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 import { playerErrorMessage } from './player-error-message.js';
@@ -168,246 +169,259 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
       onEscape={isOptionsMode ? (onBack ?? onClose) : returnToOptions}
     >
       {isOptionsMode ? (
-        <div className="space-y-4 text-sm" style={{ color: 'var(--color-text-primary)' }}>
-          <p style={{ color: 'var(--color-text-primary)' }}>
-            Pelitilanteesi tallentuu pilveen. Voit yhdistää toisen laitteen jakamalla koodin tai
-            linkin.
-          </p>
-
-          {optionsError && (
-            <div
-              role="alert"
-              className="p-3 rounded-lg text-sm font-medium"
-              style={{
-                backgroundColor: 'var(--color-bg-secondary)',
-                color: 'var(--color-error)',
-              }}
-            >
-              {optionsError}
-            </div>
-          )}
-
-          <div
-            className="p-3 rounded-xl space-y-2.5"
-            style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-          >
-            <span
-              className="text-sm font-bold block"
-              style={{ color: 'var(--color-text-primary)' }}
-            >
-              Tämän laitteen yhdistämiskoodi
-            </span>
-            {!ticketData && !isTicketLoading ? (
+        <div className="text-sm" style={{ color: 'var(--color-text-primary)' }}>
+          <SideBySide
+            gap="gap-4"
+            first={
               <>
-                <p className="text-xs" style={{ color: 'var(--color-text-primary)' }}>
-                  Luo yhdistämiskoodi tai -linkki, jos haluat siirtää tämän laitteen pelitiedot
-                  toiselle laitteelle.
+                <p style={{ color: 'var(--color-text-primary)' }}>
+                  Pelitilanteesi tallentuu pilveen. Voit yhdistää toisen laitteen jakamalla koodin
+                  tai linkin.
                 </p>
-                <div className="flex flex-wrap gap-2 pt-0.5">
-                  <button
-                    type="button"
-                    onClick={fetchTransferTicket}
-                    className="flex-1 min-h-9 px-3 py-2 rounded-lg border-none text-xs font-semibold whitespace-nowrap cursor-pointer transition-opacity hover:opacity-90"
+
+                {optionsError && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-lg text-sm font-medium"
                     style={{
-                      backgroundColor: 'var(--color-action)',
-                      color: 'var(--color-on-action)',
+                      backgroundColor: 'var(--color-bg-secondary)',
+                      color: 'var(--color-error)',
                     }}
                   >
-                    Luo yhdistämiskoodi
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openSubView('email')}
-                    className="flex-1 min-h-9 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap cursor-pointer transition-opacity hover:opacity-85"
-                    style={{
-                      backgroundColor: 'var(--color-raised)',
-                      borderColor: 'var(--color-outline)',
-                      color: 'var(--color-text-primary)',
-                    }}
+                    {optionsError}
+                  </div>
+                )}
+
+                <div
+                  className="p-3 rounded-xl space-y-2.5"
+                  style={{ backgroundColor: 'var(--color-bg-secondary)' }}
+                >
+                  <span
+                    className="text-sm font-bold block"
+                    style={{ color: 'var(--color-text-primary)' }}
                   >
-                    Lähetä sähköpostitse
-                  </button>
+                    Tämän laitteen yhdistämiskoodi
+                  </span>
+                  {!ticketData && !isTicketLoading ? (
+                    <>
+                      <p className="text-xs" style={{ color: 'var(--color-text-primary)' }}>
+                        Luo yhdistämiskoodi tai -linkki, jos haluat siirtää tämän laitteen
+                        pelitiedot toiselle laitteelle.
+                      </p>
+                      <div className="flex flex-wrap gap-2 pt-0.5">
+                        <button
+                          type="button"
+                          onClick={fetchTransferTicket}
+                          className="flex-1 min-h-9 px-3 py-2 rounded-lg border-none text-xs font-semibold whitespace-nowrap cursor-pointer transition-opacity hover:opacity-90"
+                          style={{
+                            backgroundColor: 'var(--color-action)',
+                            color: 'var(--color-on-action)',
+                          }}
+                        >
+                          Luo yhdistämiskoodi
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openSubView('email')}
+                          className="flex-1 min-h-9 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap cursor-pointer transition-opacity hover:opacity-85"
+                          style={{
+                            backgroundColor: 'var(--color-raised)',
+                            borderColor: 'var(--color-outline)',
+                            color: 'var(--color-text-primary)',
+                          }}
+                        >
+                          Lähetä sähköpostitse
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex gap-2 items-center">
+                        <div
+                          tabIndex={0}
+                          role="region"
+                          aria-label="Tämän laitteen yhdistämiskoodi"
+                          className="flex-1 min-w-0 h-10 px-3 rounded-lg text-sm font-mono font-bold tracking-widest border overflow-x-auto whitespace-nowrap flex items-center justify-center select-all cursor-text focus:outline-none focus:ring-1 focus:ring-[var(--color-link)]"
+                          style={{
+                            backgroundColor: 'var(--color-raised)',
+                            borderColor: 'var(--color-outline)',
+                            color: 'var(--color-link)',
+                            scrollbarWidth: 'thin',
+                            scrollbarColor: 'var(--color-border) transparent',
+                            WebkitOverflowScrolling: 'touch',
+                          }}
+                        >
+                          {isTicketLoading ? (
+                            <span className="text-xs font-normal text-[var(--color-text-primary)]">
+                              Luodaan koodia...
+                            </span>
+                          ) : (
+                            ticketData?.code
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyText(ticketData?.code ?? '', 'code')}
+                          disabled={isTicketLoading || !ticketData}
+                          aria-label={copiedTarget === 'code' ? 'Kopioitu!' : 'Kopioi koodi'}
+                          className="h-10 px-3 rounded-lg border-none text-xs font-semibold cursor-pointer shrink-0 transition-opacity hover:opacity-90 disabled:opacity-50"
+                          style={{
+                            backgroundColor: 'var(--color-action)',
+                            color: 'var(--color-on-action)',
+                          }}
+                        >
+                          <span className="inline-grid [grid-template-areas:'stack'] items-center justify-center">
+                            <span
+                              aria-hidden="true"
+                              className="invisible [grid-area:stack] select-none pointer-events-none"
+                            >
+                              Kopioitu!
+                            </span>
+                            <span className="[grid-area:stack]">
+                              {copiedTarget === 'code' ? 'Kopioitu!' : 'Kopioi'}
+                            </span>
+                          </span>
+                        </button>
+                      </div>
+                      <p className="text-[11px]" style={{ color: 'var(--color-text-primary)' }}>
+                        Kertakäyttöinen koodi ja linkki ovat voimassa 15 minuuttia.
+                      </p>
+                      <div className="flex flex-wrap gap-2 pt-0.5">
+                        {connectUrl && (
+                          <button
+                            type="button"
+                            onClick={() => copyText(connectUrl, 'link')}
+                            disabled={isTicketLoading}
+                            className="flex-1 min-h-9 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap cursor-pointer transition-opacity hover:opacity-85 disabled:opacity-50"
+                            style={{
+                              backgroundColor: 'var(--color-raised)',
+                              borderColor: 'var(--color-outline)',
+                              color: 'var(--color-text-primary)',
+                            }}
+                          >
+                            <span className="inline-grid [grid-template-areas:'stack'] items-center justify-center">
+                              <span
+                                aria-hidden="true"
+                                className="invisible [grid-area:stack] select-none pointer-events-none"
+                              >
+                                Linkki kopioitu!
+                              </span>
+                              <span className="[grid-area:stack]">
+                                {copiedTarget === 'link' ? 'Linkki kopioitu!' : 'Kopioi linkki'}
+                              </span>
+                            </span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => openSubView('email')}
+                          className="flex-1 min-h-9 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap cursor-pointer transition-opacity hover:opacity-85"
+                          style={{
+                            backgroundColor: 'var(--color-raised)',
+                            borderColor: 'var(--color-outline)',
+                            color: 'var(--color-text-primary)',
+                          }}
+                        >
+                          Lähetä sähköpostitse
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               </>
-            ) : (
+            }
+            second={
               <>
-                <div className="flex gap-2 items-center">
-                  <div
-                    tabIndex={0}
-                    role="region"
-                    aria-label="Tämän laitteen yhdistämiskoodi"
-                    className="flex-1 min-w-0 h-10 px-3 rounded-lg text-sm font-mono font-bold tracking-widest border overflow-x-auto whitespace-nowrap flex items-center justify-center select-all cursor-text focus:outline-none focus:ring-1 focus:ring-[var(--color-link)]"
-                    style={{
-                      backgroundColor: 'var(--color-raised)',
-                      borderColor: 'var(--color-outline)',
-                      color: 'var(--color-link)',
-                      scrollbarWidth: 'thin',
-                      scrollbarColor: 'var(--color-border) transparent',
-                      WebkitOverflowScrolling: 'touch',
-                    }}
+                <div
+                  className="p-3 rounded-xl space-y-2"
+                  style={{ backgroundColor: 'var(--color-bg-secondary)' }}
+                >
+                  <span
+                    className="text-sm font-bold block"
+                    style={{ color: 'var(--color-text-primary)' }}
                   >
-                    {isTicketLoading ? (
-                      <span className="text-xs font-normal text-[var(--color-text-primary)]">
-                        Luodaan koodia...
-                      </span>
-                    ) : (
-                      ticketData?.code
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => copyText(ticketData?.code ?? '', 'code')}
-                    disabled={isTicketLoading || !ticketData}
-                    aria-label={copiedTarget === 'code' ? 'Kopioitu!' : 'Kopioi koodi'}
-                    className="h-10 px-3 rounded-lg border-none text-xs font-semibold cursor-pointer shrink-0 transition-opacity hover:opacity-90 disabled:opacity-50"
-                    style={{
-                      backgroundColor: 'var(--color-action)',
-                      color: 'var(--color-on-action)',
-                    }}
+                    Yhdistä toinen laite
+                  </span>
+                  <label
+                    htmlFor="sync-pairing-code-input"
+                    className="text-xs block"
+                    style={{ color: 'var(--color-text-primary)' }}
                   >
-                    <span className="inline-grid [grid-template-areas:'stack'] items-center justify-center">
-                      <span
-                        aria-hidden="true"
-                        className="invisible [grid-area:stack] select-none pointer-events-none"
-                      >
-                        Kopioitu!
-                      </span>
-                      <span className="[grid-area:stack]">
-                        {copiedTarget === 'code' ? 'Kopioitu!' : 'Kopioi'}
-                      </span>
-                    </span>
-                  </button>
-                </div>
-                <p className="text-[11px]" style={{ color: 'var(--color-text-primary)' }}>
-                  Kertakäyttöinen koodi ja linkki ovat voimassa 15 minuuttia.
-                </p>
-                <div className="flex flex-wrap gap-2 pt-0.5">
-                  {connectUrl && (
-                    <button
-                      type="button"
-                      onClick={() => copyText(connectUrl, 'link')}
-                      disabled={isTicketLoading}
-                      className="flex-1 min-h-9 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap cursor-pointer transition-opacity hover:opacity-85 disabled:opacity-50"
+                    Syötä toisen laitteen 6-numeroinen koodi tai liitä yhdistämislinkki tähän:
+                  </label>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void handleUseCode();
+                    }}
+                    className="flex gap-2"
+                  >
+                    <input
+                      id="sync-pairing-code-input"
+                      name="pairingCode"
+                      type="text"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      enterKeyHint="go"
+                      placeholder="Esim. 123-456"
+                      value={codeInput}
+                      onChange={(e) => setCodeInput(e.target.value)}
+                      className="flex-1 min-w-0 min-h-9 px-3 py-1.5 rounded-lg text-base sm:text-xs font-mono border focus:border-[var(--color-link)]"
                       style={{
                         backgroundColor: 'var(--color-raised)',
                         borderColor: 'var(--color-outline)',
                         color: 'var(--color-text-primary)',
                       }}
+                    />
+                    <button
+                      type="submit"
+                      disabled={isLoading || !codeInput.trim()}
+                      className="min-h-9 px-3 py-1.5 rounded-lg border-none text-xs font-semibold cursor-pointer shrink-0 transition-opacity hover:opacity-90 disabled:opacity-50"
+                      style={
+                        codeInput.trim()
+                          ? {
+                              backgroundColor: 'var(--color-action)',
+                              color: 'var(--color-on-action)',
+                            }
+                          : EMPTY_FIELD_ACTION_STYLE
+                      }
                     >
-                      <span className="inline-grid [grid-template-areas:'stack'] items-center justify-center">
-                        <span
-                          aria-hidden="true"
-                          className="invisible [grid-area:stack] select-none pointer-events-none"
-                        >
-                          Linkki kopioitu!
-                        </span>
-                        <span className="[grid-area:stack]">
-                          {copiedTarget === 'link' ? 'Linkki kopioitu!' : 'Kopioi linkki'}
-                        </span>
-                      </span>
+                      {isLoading ? 'Yhdistetään...' : 'Yhdistä'}
                     </button>
+                  </form>
+                </div>
+
+                <div
+                  className="p-2.5 rounded-xl space-y-1.5"
+                  style={{ backgroundColor: 'var(--color-bg-secondary)' }}
+                >
+                  {sessionCount > 1 && (
+                    <MenuRow
+                      icon={UnlinkDeviceIcon}
+                      label="Irrota tämä laite"
+                      onClick={() => openSubView('confirmUnlink')}
+                      signsOut
+                    />
                   )}
-                  <button
-                    type="button"
-                    onClick={() => openSubView('email')}
-                    className="flex-1 min-h-9 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap cursor-pointer transition-opacity hover:opacity-85"
-                    style={{
-                      backgroundColor: 'var(--color-raised)',
-                      borderColor: 'var(--color-outline)',
-                      color: 'var(--color-text-primary)',
-                    }}
-                  >
-                    Lähetä sähköpostitse
-                  </button>
+                  {isLoggedIn && (
+                    <MenuRow
+                      icon={OtherDevicesIcon}
+                      label="Poista muut laitteet"
+                      onClick={() => openSubView('confirmRemoveOthers')}
+                      signsOut
+                    />
+                  )}
+                  <MenuRow
+                    icon={ResetIcon}
+                    label="Nollaa tämän laitteen pelitiedot"
+                    onClick={() => openSubView('confirmReset')}
+                    destructive
+                  />
                 </div>
               </>
-            )}
-          </div>
-
-          <div
-            className="p-3 rounded-xl space-y-2"
-            style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-          >
-            <span
-              className="text-sm font-bold block"
-              style={{ color: 'var(--color-text-primary)' }}
-            >
-              Yhdistä toinen laite
-            </span>
-            <label
-              htmlFor="sync-pairing-code-input"
-              className="text-xs block"
-              style={{ color: 'var(--color-text-primary)' }}
-            >
-              Syötä toisen laitteen 6-numeroinen koodi tai liitä yhdistämislinkki tähän:
-            </label>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void handleUseCode();
-              }}
-              className="flex gap-2"
-            >
-              <input
-                id="sync-pairing-code-input"
-                name="pairingCode"
-                type="text"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                enterKeyHint="go"
-                placeholder="Esim. 123-456"
-                value={codeInput}
-                onChange={(e) => setCodeInput(e.target.value)}
-                className="flex-1 min-w-0 min-h-9 px-3 py-1.5 rounded-lg text-base sm:text-xs font-mono border focus:border-[var(--color-link)]"
-                style={{
-                  backgroundColor: 'var(--color-raised)',
-                  borderColor: 'var(--color-outline)',
-                  color: 'var(--color-text-primary)',
-                }}
-              />
-              <button
-                type="submit"
-                disabled={isLoading || !codeInput.trim()}
-                className="min-h-9 px-3 py-1.5 rounded-lg border-none text-xs font-semibold cursor-pointer shrink-0 transition-opacity hover:opacity-90 disabled:opacity-50"
-                style={
-                  codeInput.trim()
-                    ? { backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }
-                    : EMPTY_FIELD_ACTION_STYLE
-                }
-              >
-                {isLoading ? 'Yhdistetään...' : 'Yhdistä'}
-              </button>
-            </form>
-          </div>
-
-          <div
-            className="p-2.5 rounded-xl space-y-1.5"
-            style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-          >
-            {sessionCount > 1 && (
-              <MenuRow
-                icon={UnlinkDeviceIcon}
-                label="Irrota tämä laite"
-                onClick={() => openSubView('confirmUnlink')}
-                signsOut
-              />
-            )}
-            {isLoggedIn && (
-              <MenuRow
-                icon={OtherDevicesIcon}
-                label="Poista muut laitteet"
-                onClick={() => openSubView('confirmRemoveOthers')}
-                signsOut
-              />
-            )}
-            <MenuRow
-              icon={ResetIcon}
-              label="Nollaa tämän laitteen pelitiedot"
-              onClick={() => openSubView('confirmReset')}
-              destructive
-            />
-          </div>
+            }
+          />
         </div>
       ) : (
         <SyncModalSubViews

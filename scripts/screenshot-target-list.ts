@@ -22,6 +22,15 @@ const mob = (name: string, action?: string): ScreenshotTarget => ({
   action,
 });
 
+/** A phone on its side. The runner shows it as the installed app. */
+const land = (name: string, action?: string): ScreenshotTarget => ({
+  name,
+  width: 852,
+  height: 393,
+  mobile: true,
+  action,
+});
+
 export const BASELINE_TARGET_NAMES = new Set([
   'desktop',
   'desktop-light',
@@ -99,6 +108,17 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   mob('mobile-puzzle-words-light', 'view-puzzle-words-light'),
   mob('mobile-bonus-words', 'view-bonus-words'),
   mob('mobile-bonus-words-light', 'view-bonus-words-light'),
+  land('landscape'),
+  land('landscape-light', 'theme-light'),
+  { ...land('landscape-small'), width: 667, height: 375 },
+  land('landscape-matrix', 'unlock-matrix'),
+  land('landscape-clues-open', 'view-clues-open'),
+  land('landscape-settings', 'view-settings'),
+  land('landscape-archive', 'view-archive'),
+  land('landscape-stats', 'view-stats-summary'),
+  land('landscape-rules', 'view-rules'),
+  land('landscape-puzzle-words', 'view-puzzle-words'),
+  land('landscape-announcement', 'view-announcement-letter'),
   mob('mobile-quick-start', 'view-quick-start'),
   mob('mobile-quick-game', 'view-quick-game'),
   mob('mobile-quick-result', 'view-quick-result'),
@@ -123,4 +143,19 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   desk('desktop-quick-unlock', 'view-quick-unlock-announcement'),
   mob('mobile-quick-game-light', 'view-quick-game-light'),
   mob('mobile-quick-result-light', 'view-quick-result-light'),
+  land('landscape-quick-start', 'view-quick-start'),
+  land('landscape-quick-game', 'view-quick-game'),
+  land('landscape-quick-result', 'view-quick-result'),
+  mob('mobile-welcome', 'view-welcome'),
+  mob('mobile-welcome-light', 'view-welcome-light'),
+  { ...mob('mobile-welcome-small', 'view-welcome'), width: 375, height: 667 },
+  desk('desktop-welcome', 'view-welcome'),
+  land('landscape-welcome', 'view-welcome'),
+  { ...land('landscape-welcome-small', 'view-welcome'), width: 667, height: 375 },
+  mob('mobile-quick-welcome', 'view-quick-start-welcome'),
+  mob('mobile-quick-welcome-light', 'view-quick-start-welcome-light'),
+  { ...mob('mobile-quick-welcome-small', 'view-quick-start-welcome'), width: 375, height: 667 },
+  desk('desktop-quick-welcome', 'view-quick-start-welcome'),
+  land('landscape-quick-welcome', 'view-quick-start-welcome'),
+  { ...land('landscape-quick-welcome-small', 'view-quick-start-welcome'), width: 667, height: 375 },
 ];

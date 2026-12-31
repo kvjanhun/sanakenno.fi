@@ -11,7 +11,7 @@ export function QuickGameStart(): React.JSX.Element {
   const seconds = useQuickGameStore((s) => s.remainingSeconds);
   return (
     <div
-      className="space-y-4 py-10 text-center"
+      className="space-y-4 py-10 text-center phone-side:py-4"
       style={{ color: 'var(--color-text-primary)' }}
       data-testid="quick-start"
     >
@@ -31,19 +31,17 @@ export function QuickGameStart(): React.JSX.Element {
             : 'Jokainen sana antaa lisäaikaa. Sinulla on kolme yritystä, ja paras niistä jää voimaan.'}
         </p>
       </div>
-      <button
-        type="button"
-        onClick={start}
-        className="h-12 cursor-pointer rounded-xl border-none px-10 text-base font-semibold"
-        style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
-      >
-        {unfinished ? 'Jatka' : 'Aloita'}
-      </button>
-      {unfinished && (
-        <div>
-          <EndGameButton onClick={() => setAsking(true)} />
-        </div>
-      )}
+      <div className="flex flex-col items-center gap-4 phone-side:flex-row phone-side:justify-center">
+        <button
+          type="button"
+          onClick={start}
+          className="h-12 cursor-pointer rounded-xl border-none px-10 text-base font-semibold"
+          style={{ backgroundColor: 'var(--color-action)', color: 'var(--color-on-action)' }}
+        >
+          {unfinished ? 'Jatka' : 'Aloita'}
+        </button>
+        {unfinished && <EndGameButton onClick={() => setAsking(true)} />}
+      </div>
       <EndGameDialog open={asking && unfinished} onClose={() => setAsking(false)} />
     </div>
   );

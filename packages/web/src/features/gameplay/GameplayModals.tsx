@@ -6,6 +6,7 @@ import { RulesModal } from '../modals/RulesModal.js';
 import { StatsModal } from '../modals/StatsModal.js';
 import { ConnectBanner } from '../player-sync/ConnectBanner.js';
 import { usePaletteStore } from '../theme/usePaletteStore.js';
+import { WelcomeModal } from '../welcome/WelcomeModal.js';
 import type { CelebrationOverlayType } from './Celebration.js';
 import { SharedModals } from './SharedModals.js';
 import { useGameStore } from './useGameStore.js';
@@ -36,6 +37,7 @@ export function GameplayModals({
   onSetRevealPuzzle,
 }: GameplayModalsProps): React.JSX.Element {
   const showRules = useUiStore((s) => s.showRules);
+  const showWelcome = useUiStore((s) => s.showWelcome);
   const showArchive = useUiStore((s) => s.showArchive);
   const showStats = useUiStore((s) => s.showStats);
 
@@ -67,6 +69,7 @@ export function GameplayModals({
 
   return (
     <>
+      {showWelcome && <WelcomeModal game="sanakenno" />}
       {showRules && (
         <RulesModal show={showRules} onClose={() => useUiStore.getState().setShowRules(false)} />
       )}

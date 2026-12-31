@@ -349,13 +349,13 @@ describe('ArchiveModal and PuzzleWordsModal', () => {
       expect(screen.getByText('1 täysi kenno')).toBeInTheDocument();
     });
     // Today (word_count 18) displays Lyhyt
-    expect(screen.getByText('· Lyhyt')).toBeInTheDocument();
+    expect(screen.getByText('Lyhyt')).toBeInTheDocument();
 
     // Seuraava pelaamaton skips today (20), played (19), revealed (18) -> selects slot 17 (#2, Pitkä)
     const nextUnplayedBtn = screen.getByRole('button', { name: 'Seuraava pelaamaton' });
     fireEvent.click(nextUnplayedBtn);
     expect(screen.getByText('Kenno #2')).toBeInTheDocument();
-    expect(screen.getByText('· Pitkä')).toBeInTheDocument();
+    expect(screen.getByText('Pitkä')).toBeInTheDocument();
   });
 
   it('hides Seuraava pelaamaton when all past puzzles are played or revealed', async () => {

@@ -22,6 +22,7 @@ import { useColorIcons } from '../theme/useDisplaySettingsStore.js';
 import { AchievementsList } from './AchievementsList.js';
 import { TrophyIcon } from './achievementIcons.js';
 import { ModalShell } from './ModalShell.js';
+import { SideBySide } from './SideBySide.js';
 import {
   AverageBar,
   LongestWord,
@@ -130,60 +131,66 @@ export function StatsModal({
               </div>
             </div>
 
-            {/* Compact 3-metric summary */}
-            <div
-              data-stats-all-summary
-              className={`grid grid-cols-3 ${panel.className}`}
-              style={panel.style}
-            >
-              <Stat
-                icon="puzzle"
-                label={inColor ? 'Pelejä' : 'Pelattuja pelejä'}
-                value={formatFinnishNumber(records.length)}
-                divider
-              />
-              <Stat
-                icon="planner"
-                label="Putki"
-                value={formatFinnishNumber(currentStreak)}
-                tone="var(--color-game)"
-                divider
-              />
-              <Stat
-                icon="positive-dynamic"
-                label="Pisin putki"
-                value={formatFinnishNumber(bestStreak)}
-              />
-            </div>
+            <SideBySide
+              first={
+                <>
+                  {/* Compact 3-metric summary */}
+                  <div
+                    data-stats-all-summary
+                    className={`grid grid-cols-3 ${panel.className}`}
+                    style={panel.style}
+                  >
+                    <Stat
+                      icon="puzzle"
+                      label={inColor ? 'Pelejä' : 'Pelattuja pelejä'}
+                      value={formatFinnishNumber(records.length)}
+                      divider
+                    />
+                    <Stat
+                      icon="planner"
+                      label="Putki"
+                      value={formatFinnishNumber(currentStreak)}
+                      tone="var(--color-game)"
+                      divider
+                    />
+                    <Stat
+                      icon="positive-dynamic"
+                      label="Pisin putki"
+                      value={formatFinnishNumber(bestStreak)}
+                    />
+                  </div>
 
-            {/* Average completion track */}
-            <AverageBar percent={avgCompletion} />
+                  {/* Average completion track */}
+                  <AverageBar percent={avgCompletion} />
 
-            {/* Word and pangram totals */}
-            <div
-              data-stats-all-totals
-              className={`flex flex-col gap-1.5 ${inColor ? '' : 'py-1.5 px-2 rounded-lg'}`}
-              style={panel.style}
-            >
-              <div className={`grid grid-cols-2 ${inColor ? 'gap-1.5' : 'gap-1 text-center'}`}>
-                <Stat
-                  icon="alphabetical-sorting-az"
-                  label="Sanoja löydetty"
-                  value={formatFinnishNumber(lifetime.totalWords)}
-                  divider
-                />
-                <Stat
-                  icon="flash-on"
-                  label="Pangrammeja"
-                  value={formatFinnishNumber(lifetime.totalPangrams)}
-                />
-              </div>
+                  {/* Word and pangram totals */}
+                  <div
+                    data-stats-all-totals
+                    className={`flex flex-col gap-1.5 ${inColor ? '' : 'py-1.5 px-2 rounded-lg'}`}
+                    style={panel.style}
+                  >
+                    <div
+                      className={`grid grid-cols-2 ${inColor ? 'gap-1.5' : 'gap-1 text-center'}`}
+                    >
+                      <Stat
+                        icon="alphabetical-sorting-az"
+                        label="Sanoja löydetty"
+                        value={formatFinnishNumber(lifetime.totalWords)}
+                        divider
+                      />
+                      <Stat
+                        icon="flash-on"
+                        label="Pangrammeja"
+                        value={formatFinnishNumber(lifetime.totalPangrams)}
+                      />
+                    </div>
 
-              <LongestWord word={lifetime.longestWord} />
-            </div>
-
-            {/* Saavutetut tasot (ranks) across all games */}
-            <RankCounts counts={rankDist} />
+                    <LongestWord word={lifetime.longestWord} />
+                  </div>
+                </>
+              }
+              second={<RankCounts counts={rankDist} />}
+            />
           </div>
 
           {/* 2. ILMAN APUJA — Distinct Hintless Card */}

@@ -127,8 +127,10 @@ export function WordReview({ csrfToken }: WordReviewProps): React.JSX.Element {
           <div>
             <h3 className="font-bold text-base tracking-tight">Sanatarkistus</h3>
             <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
-              Käy läpi pelaajien yleisimmät hylätyt arvaukset sana kerrallaan · Jäljellä{' '}
-              <strong className="tabular-nums">{remainingCount}</strong> sanaa
+              Käy läpi pelaajien yleisimmät hylätyt arvaukset sana kerrallaan
+            </p>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
+              Jäljellä <strong className="tabular-nums">{remainingCount}</strong> sanaa
             </p>
           </div>
           <SegmentedControl

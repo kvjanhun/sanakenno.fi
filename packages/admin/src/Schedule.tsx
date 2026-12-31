@@ -112,11 +112,14 @@ export function Schedule({
                     </span>
                   )}
                 </div>
-                <span style={{ color: 'var(--color-text-secondary)' }}>
+                <span
+                  className="flex items-baseline gap-2"
+                  style={{ color: 'var(--color-text-secondary)' }}
+                >
                   <strong style={{ color: 'var(--color-text-primary)' }}>
                     #{entry.display_number}
-                  </strong>{' '}
-                  · Slotti {entry.slot}
+                  </strong>
+                  <span>Slotti {entry.slot}</span>
                 </span>
               </div>
 
@@ -139,10 +142,10 @@ export function Schedule({
                 className="flex items-center gap-3 text-[11px]"
                 style={{ color: 'var(--color-text-secondary)' }}
               >
-                <span>{entry.word_count} sanaa</span>
-                <span>·</span>
+                <strong style={{ color: 'var(--color-text-primary)' }}>
+                  {entry.word_count} sanaa
+                </strong>
                 <span>{entry.max_score} p</span>
-                <span>·</span>
                 <span>{entry.pangram_count} pg</span>
                 {entry.letters && (
                   <span className="ml-auto">

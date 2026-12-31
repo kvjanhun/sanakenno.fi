@@ -116,7 +116,12 @@ function GameEditor({
           value={center}
           options={preview.data.variations.map((v) => ({
             value: v.center,
-            label: `${v.center.toUpperCase()} · ${v.word_count} sanaa`,
+            label: (
+              <>
+                <strong className="mr-1 font-extrabold">{v.center.toUpperCase()}</strong>{' '}
+                <span className="font-normal">{v.word_count} sanaa</span>
+              </>
+            ),
           }))}
           onChange={(value) => {
             setCenter(value);
@@ -321,10 +326,14 @@ export function QuickGames({ csrfToken }: { csrfToken: string | null }): React.J
                   ))}
                 </span>
                 <span
-                  className="text-xs tabular-nums"
+                  className="flex gap-3 text-xs tabular-nums"
                   style={{ color: 'var(--color-text-secondary)' }}
                 >
-                  {game.words.length} sanaa · {game.max_score} p · {game.pangram_count} pg
+                  <strong style={{ color: 'var(--color-text-primary)' }}>
+                    {game.words.length} sanaa
+                  </strong>
+                  <span>{game.max_score} p</span>
+                  <span>{game.pangram_count} pg</span>
                 </span>
                 {game.editable && open?.date !== game.date && (
                   <span className="ml-auto flex flex-wrap gap-2">
@@ -360,10 +369,12 @@ export function QuickGames({ csrfToken }: { csrfToken: string | null }): React.J
               </div>
               {concerns.length > 0 && (
                 <p
-                  className="m-0 mt-2 text-xs font-semibold"
+                  className="m-0 mt-2 flex flex-wrap gap-x-4 text-xs font-semibold"
                   style={{ color: 'var(--color-error)' }}
                 >
-                  {concerns.join(' · ')}
+                  {concerns.map((concern) => (
+                    <span key={concern}>{concern}</span>
+                  ))}
                 </p>
               )}
               {open?.date === game.date && open.form === 'move' && (

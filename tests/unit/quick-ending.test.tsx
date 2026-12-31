@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DailyQuickGame, QuickDay } from '@sanakenno/shared';
 import { App, queryClient } from '../../packages/web/src/App.js';
 import { useQuickGameStore } from '../../packages/web/src/features/quick-game/useQuickGameStore.js';
+import { skipWelcome } from '../skip-welcome.js';
 
 const GAME: DailyQuickGame = {
   number: 12,
@@ -46,6 +47,7 @@ describe('Ending Pikakenno from the pause (Spec 127)', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date('2027-01-10T10:00:00Z'));
     window.localStorage.clear();
+    skipWelcome();
     postSyncQuickDay.mockReset().mockImplementation(async (_token: string, day: QuickDay) => day);
     window.history.replaceState(null, '', '/pikakenno');
     render(<App />);

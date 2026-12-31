@@ -199,6 +199,10 @@ const RANK_TOKENS = RANKS.map((rank) => rankColor(rank.name).replace(/^var\(--co
 const MARK_PAIRS = [
   ['on-center', 'center'],
   ['on-key', 'key'],
+  ['on-message-error', 'key-delete-hi'],
+  ['on-message-error', 'key-delete-lo'],
+  ['on-message-ok', 'key-accept-hi'],
+  ['on-message-ok', 'key-accept-lo'],
   ['center', 'bg-primary'],
   ['progress', 'bg-primary'],
   ['meter', 'bg-primary'],

@@ -9,6 +9,7 @@ import {
   StatsIcon,
   type IconProps,
 } from './icons.js';
+import { usePhoneLandscape } from './usePhoneLandscape.js';
 import { useUiStore } from './useUiStore.js';
 
 const BUTTON_CLASS =
@@ -68,6 +69,7 @@ export function GameHeader({
   number,
   children,
 }: GameHeaderProps): React.JSX.Element {
+  const landscape = usePhoneLandscape();
   const numberBadge = number !== undefined && (
     <span
       className="ml-3 max-[374px]:ml-1.5"
@@ -86,7 +88,11 @@ export function GameHeader({
         paddingTop: 'env(safe-area-inset-top)',
       }}
     >
-      <div className="w-full max-w-[440px] mx-auto h-12 px-3.5 sm:px-4 flex items-center justify-between">
+      <div
+        className={`flex items-center justify-between ${
+          landscape ? 'landscape-sides h-11' : 'w-full max-w-[440px] mx-auto h-12 px-3.5 sm:px-4'
+        }`}
+      >
         <div className={`${SIDE_CLASS} -ml-2.5`}>
           {gameLink && (
             <div className="relative ml-2.5 mr-1 shrink-0 max-[374px]:mr-0.5">

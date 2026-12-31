@@ -1,5 +1,10 @@
 import { useEffect, useRef, type MouseEvent, type SyntheticEvent } from 'react';
 
+function isWithin(element: Element, { clientX, clientY }: MouseEvent): boolean {
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  return clientX > left && clientX < right && clientY > top && clientY < bottom;
+}
+
 /**
  * Show a native `<dialog>` as a modal while `open` is truthy, restore focus to the opener on
  * close, and call `onClose` on a backdrop click. A new `open` value reopens the dialog.
@@ -35,7 +40,8 @@ export function useModalDialog(open: unknown, onClose: () => void) {
     pointerDownTargetRef.current = e.target;
   };
 
-  // A drag that starts inside the dialog and ends on the backdrop must not close it.
+  // A drag that starts inside the dialog and ends on the backdrop must not close it, nor a press on
+  // the dialog's own padding, which has the same target as the backdrop.
   const backdropProps = {
     onPointerDown: rememberPressTarget,
     onMouseDown: rememberPressTarget,
@@ -43,7 +49,7 @@ export function useModalDialog(open: unknown, onClose: () => void) {
       const startedInside =
         pointerDownTargetRef.current !== null && pointerDownTargetRef.current !== e.currentTarget;
       pointerDownTargetRef.current = null;
-      if (e.target === e.currentTarget && !startedInside) {
+      if (e.target === e.currentTarget && !startedInside && !isWithin(e.currentTarget, e)) {
         onClose();
       }
     },

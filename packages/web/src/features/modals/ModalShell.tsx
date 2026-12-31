@@ -49,7 +49,7 @@ export function ModalShell({
       ref={dialogRef}
       aria-labelledby={titleId}
       tabIndex={-1}
-      className={`m-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-sm rounded-2xl overflow-hidden open:flex flex-col max-h-[88dvh] shadow-xl outline-none backdrop:bg-black/60 p-0 ${className}`}
+      className={`m-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-sm phone-side-modal rounded-2xl overflow-hidden open:flex flex-col max-h-[88dvh] shadow-xl outline-none backdrop:bg-black/60 p-0 ${className}`}
       style={{
         backgroundColor: 'var(--color-bg-primary)',
         border: 'var(--border-width) solid var(--color-outline)',

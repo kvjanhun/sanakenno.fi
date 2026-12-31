@@ -123,7 +123,15 @@ describe('Color icons (Spec 88)', () => {
     const rules = screen.getByRole('dialog', { name: 'Peliohjeet' });
     const files = [...rules.querySelectorAll('img')].map((img) => img.dataset.flat);
 
-    expect(files).toEqual(['rules', 'rating', 'flash-on', 'idea', 'multiple-devices', 'keyboard']);
+    expect(files).toEqual([
+      'full-comb',
+      'rules',
+      'rating',
+      'flash-on',
+      'idea',
+      'multiple-devices',
+      'keyboard',
+    ]);
     for (const guide of rules.querySelectorAll('details details')) {
       expect(guide.querySelector('img')).not.toBeInTheDocument();
     }
