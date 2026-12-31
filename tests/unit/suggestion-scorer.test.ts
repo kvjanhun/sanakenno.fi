@@ -1,11 +1,10 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   buildGlobalLetterBalanceStats,
   buildRecentPenaltyStats,
   candidateReasons,
   globalLetterBalancePenalty,
   letterOverlap,
-  loadCuratedPangramQuality,
   neighborOverlap,
   normalizeLettersKey,
   pangramPenalty,
@@ -15,7 +14,6 @@ import {
   qualityScore,
   recentPenaltyFromStats,
   selectCandidatePool,
-  setSuggestionQualityForTesting,
   SIBLING_CENTER_REJECTION_PENALTY,
   siblingRejectionPenalty,
   suggestionKey,
@@ -26,10 +24,6 @@ import {
 } from '../../packages/server/src/features/admin-suggestions/suggestion-scorer.js';
 
 describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
-  afterEach(() => {
-    setSuggestionQualityForTesting(null);
-  });
-
   describe('Key normalization and formatting', () => {
     it('normalizes letters to sorted, trimmed unique strings', () => {
       expect(normalizeLettersKey('k,a,n,s,a,l,i')).toBe('aiklns');
@@ -115,6 +109,10 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
       expect(qualityScore('ok')).toBe(15);
       expect(qualityScore('risky')).toBe(-80);
       expect(qualityScore('unreviewed')).toBe(-10);
+      // Only good sets gain from a pangram that everyone knows
+      expect(qualityScore('good', 5)).toBeGreaterThan(qualityScore('good', 4));
+      expect(qualityScore('ok', 5)).toBe(qualityScore('ok'));
+      expect(qualityScore('risky', 5)).toBe(qualityScore('risky'));
     });
   });
 
@@ -160,17 +158,7 @@ describe('Admin Suggestion Scorer (Pure Unit Tests)', () => {
     });
   });
 
-  describe('Pangram quality grades and candidate pool selection', () => {
-    it('loads curated pangram quality overrides for testing', () => {
-      setSuggestionQualityForTesting({
-        'aeiklns:a': 'good',
-        'aeiklns:k': 'reject',
-      });
-      const grades = loadCuratedPangramQuality();
-      expect(grades['aeiklns:a']).toBe('good');
-      expect(grades['aeiklns:k']).toBe('reject');
-    });
-
+  describe('Candidate pool selection', () => {
     it('filters candidate pools preferring higher quality grades and target bands', () => {
       const regularBand = WORD_COUNT_BANDS.find((b) => b.id === 'regular')!;
 

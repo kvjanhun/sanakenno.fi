@@ -61,10 +61,7 @@ export const AdminBlockWordPayloadSchema = z.object({
   word: z.string().trim().min(1),
 });
 
-export const PangramQualityGradeSchema = z.enum(['reject', 'risky', 'ok', 'good']);
-export type PangramQualityGrade = z.infer<typeof PangramQualityGradeSchema>;
-
-export const SuggestionQualityGradeSchema = z.enum(['reject', 'risky', 'ok', 'good', 'unreviewed']);
+export const SuggestionQualityGradeSchema = z.enum(['risky', 'ok', 'good', 'unreviewed']);
 export type SuggestionQualityGrade = z.infer<typeof SuggestionQualityGradeSchema>;
 
 export const AdminCombinationVariationSchema = z.object({

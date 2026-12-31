@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { setSuggestionQualityForTesting } from '../../packages/server/src/features/admin-suggestions/suggestion-scorer.js';
+import { setPangramRatingsForTesting } from '../../packages/server/src/features/admin-suggestions/pangram-quality.js';
 import {
   DEFAULT_SEED_WORDS,
   setWordlist,
@@ -80,7 +80,7 @@ describe('Admin Suggestions v2: Whole-Set Rejections & Sibling Penalty (integrat
   });
 
   afterEach(async () => {
-    setSuggestionQualityForTesting(null);
+    setPangramRatingsForTesting(null);
     await harness.destroy();
   });
 
@@ -92,12 +92,7 @@ describe('Admin Suggestions v2: Whole-Set Rejections & Sibling Penalty (integrat
   }
 
   it('rejects whole sets with center="*" (and reject_all_centers), excludes all centers, and restores cleanly', async () => {
-    setSuggestionQualityForTesting({
-      'aekmnos:a': 'good',
-      'aekmnos:m': 'good',
-      'eilmors:e': 'good',
-      'eilmors:o': 'good',
-    });
+    setPangramRatingsForTesting({ kaamoksen: 4, reilomies: 4 });
 
     // Reject whole set eilmors:*
     const rejectWholeRes = await harness.app.request('/api/admin/suggestion-rejections', {
@@ -146,12 +141,7 @@ describe('Admin Suggestions v2: Whole-Set Rejections & Sibling Penalty (integrat
   });
 
   it('penalizes sibling centers of a partially rejected set by exactly -45 points (when target holds constant)', async () => {
-    setSuggestionQualityForTesting({
-      'aekmnos:a': 'good',
-      'aekmnos:m': 'good',
-      'eilmors:e': 'good',
-      'eilmors:o': 'good',
-    });
+    setPangramRatingsForTesting({ kaamoksen: 4, reilomies: 4 });
 
     // Reject aekmnos:a via persisted rejection
     await harness.app.request('/api/admin/suggestion-rejections', {
@@ -201,5 +191,22 @@ describe('Admin Suggestions v2: Whole-Set Rejections & Sibling Penalty (integrat
     } else {
       expect(sibling.score).toBeLessThan(baseline.score);
     }
+  });
+
+  describe('live pangram grades', () => {
+    it('drops a grade as soon as the pangram behind it is blocked', async () => {
+      setWordlist([...SUGGESTION_V2_WORDS, 'seomakan', 'seokaman']);
+      setPangramRatingsForTesting({ kaamoksen: 5, seomakan: 1, seokaman: 1 });
+      const url = '/api/admin/suggestion?min_words=3&declined=eilmors%3A*';
+      const fetchGrade = async () => {
+        const res = await harness.app.request(url, { headers: adminHeaders() });
+        expect(res.status).toBe(200);
+        return ((await res.json()) as { quality_grade: string }).quality_grade;
+      };
+      expect(await fetchGrade()).toBe('ok');
+
+      await harness.db.insertInto('blocked_words').values({ word: 'kaamoksen' }).execute();
+      expect(await fetchGrade()).toBe('risky');
+    });
   });
 });

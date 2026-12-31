@@ -1,19 +1,12 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   normalizeLettersKey,
   type AdminCombinationVariation,
   type AdminSuggestionOverlap,
   type AdminSuggestionResponse,
-  type PangramQualityGrade,
   type SuggestionQualityGrade,
 } from '@sanakenno/shared';
 
 export { normalizeLettersKey };
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const QUALITY_PATH = join(__dirname, '..', '..', '..', 'assets', 'pangram-quality.json');
 
 export interface WordCountBand {
   id: 'short' | 'regular' | 'open' | 'long';
@@ -53,31 +46,6 @@ const SUGGESTION_TARGET_SEQUENCE: SuggestionTarget[] = [
   { wordBand: 'regular', pangrams: 2 },
   { wordBand: 'long', pangrams: 5 },
 ];
-
-let qualityOverride: Record<string, PangramQualityGrade> | null = null;
-let cachedCuratedQuality: Record<string, PangramQualityGrade> | null = null;
-
-export function setSuggestionQualityForTesting(
-  quality: Record<string, PangramQualityGrade> | null,
-): void {
-  qualityOverride = quality;
-  cachedCuratedQuality = null;
-}
-
-export function loadCuratedPangramQuality(): Record<string, PangramQualityGrade> {
-  if (qualityOverride) return qualityOverride;
-  if (cachedCuratedQuality) return cachedCuratedQuality;
-  if (!existsSync(QUALITY_PATH)) return {};
-  try {
-    const raw = JSON.parse(readFileSync(QUALITY_PATH, 'utf-8')) as {
-      grades?: Record<string, PangramQualityGrade>;
-    };
-    cachedCuratedQuality = raw.grades ?? {};
-    return cachedCuratedQuality;
-  } catch {
-    return {};
-  }
-}
 
 export function suggestionKey(letters: string | string[], center: string): string {
   return `${normalizeLettersKey(letters)}:${center.trim().toLowerCase()}`;
@@ -129,10 +97,13 @@ export function pangramPenalty(count: number, preferred: number): number {
   return 38 + distance * 12 + onePangramPenalty;
 }
 
-export function qualityScore(grade: SuggestionQualityGrade): number {
+const BEST_KNOWN_RATING = 5;
+const BEST_KNOWN_BONUS = 20;
+
+export function qualityScore(grade: SuggestionQualityGrade, bestRating = 0): number {
   switch (grade) {
     case 'good':
-      return 35;
+      return bestRating >= BEST_KNOWN_RATING ? 35 + BEST_KNOWN_BONUS : 35;
     case 'ok':
       return 15;
     case 'risky':

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../packages/server/src/app.js';
-import { setSuggestionQualityForTesting } from '../../packages/server/src/features/admin-suggestions/suggestion-scorer.js';
+import { setPangramRatingsForTesting } from '../../packages/server/src/features/admin-suggestions/pangram-quality.js';
 import {
   DEFAULT_SEED_WORDS,
   setWordlist,
@@ -95,7 +95,7 @@ describe('Admin Suggestions & Combinations (Kysely + Hono integration)', () => {
   });
 
   afterEach(async () => {
-    setSuggestionQualityForTesting(null);
+    setPangramRatingsForTesting(null);
     await harness.destroy();
   });
 
@@ -164,10 +164,7 @@ describe('Admin Suggestions & Combinations (Kysely + Hono integration)', () => {
 
   describe('GET /api/admin/suggestion', () => {
     it('returns a suggestion with pangrams (no full word list) skipping already used puzzles', async () => {
-      setSuggestionQualityForTesting({
-        'aekmnos:a': 'good',
-        'eilmors:e': 'ok',
-      });
+      setPangramRatingsForTesting({ kaamoksen: 4, reilomies: 3 });
 
       const res = await harness.app.request('/api/admin/suggestion?min_words=3', {
         headers: adminHeaders(),
@@ -227,10 +224,7 @@ describe('Admin Suggestions & Combinations (Kysely + Hono integration)', () => {
         ])
         .execute();
 
-      setSuggestionQualityForTesting({
-        'aekmnos:a': 'good',
-        'eilmors:e': 'good',
-      });
+      setPangramRatingsForTesting({ kaamoksen: 4, reilomies: 4 });
 
       const firstRes = await harness.app.request('/api/admin/suggestion?min_words=3', {
         headers: adminHeaders(),
@@ -282,7 +276,7 @@ describe('Admin Suggestions & Combinations (Kysely + Hono integration)', () => {
         .onConflict((oc) => oc.column('word').doNothing())
         .execute();
 
-      setSuggestionQualityForTesting({ 'aekmnos:a': 'good' });
+      setPangramRatingsForTesting({ kaamoksen: 4 });
 
       let puzzlesQueryCount = 0;
       const spiedDb = harness.db.withPlugin({
@@ -335,7 +329,7 @@ describe('Admin Suggestions & Combinations (Kysely + Hono integration)', () => {
     });
 
     it('skips top candidate invalidated by blocked_words, recomputes variations with custom words, and re-suggests soft-deleted sets', async () => {
-      setSuggestionQualityForTesting({ 'aekmnos:a': 'good', 'eilmors:e': 'ok' });
+      setPangramRatingsForTesting({ kaamoksen: 4, reilomies: 3 });
       // Block aekmnos's only pangram ('kaamoksen') and one eilmors word ('liesi'); accept custom eilmors word 'roimies'
       await harness.db
         .insertInto('blocked_words')
@@ -379,11 +373,7 @@ describe('Admin Suggestions & Combinations (Kysely + Hono integration)', () => {
 
   describe('POST & DELETE /api/admin/suggestion-rejections', () => {
     it('persists a suggestion rejection and omits both persisted and query-param rejections from future suggestions', async () => {
-      setSuggestionQualityForTesting({
-        'aekmnos:a': 'good',
-        'aekmnos:m': 'good',
-        'eilmors:e': 'good',
-      });
+      setPangramRatingsForTesting({ kaamoksen: 4, reilomies: 4 });
 
       // Reject suggestion aekmnos:a
       const rejectRes = await harness.app.request('/api/admin/suggestion-rejections', {

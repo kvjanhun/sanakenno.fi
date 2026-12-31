@@ -1,9 +1,4 @@
-import type {
-  AdminCombinationVariation,
-  AdminSuggestionResponse,
-  PangramQualityGrade,
-  SuggestionQualityGrade,
-} from '@sanakenno/shared';
+import type { AdminCombinationVariation, AdminSuggestionResponse } from '@sanakenno/shared';
 import type { Kysely } from 'kysely';
 import type { Database } from '../../db/schema.js';
 import { getAcceptedCustomWords, getBlockedWords } from '../puzzle/custom-words.queries.js';
@@ -13,12 +8,12 @@ import {
   getCombinationCandidateRows,
   persistedSuggestionRejectionKeys,
 } from './admin-suggestions.queries.js';
+import { buildPangramQualityLookup, loadPangramRatings } from './pangram-quality.js';
 import {
   buildGlobalLetterBalanceStats,
   buildRecentPenaltyStats,
   candidateReasons,
   globalLetterBalancePenalty,
-  loadCuratedPangramQuality,
   neighborOverlap,
   normalizeLettersKey,
   pangramPenalty,
@@ -81,7 +76,6 @@ export async function suggestPuzzle(
   const minWords = options.minWords ?? DEFAULT_MIN_WORDS;
   const maxWords = options.maxWords ?? DEFAULT_MAX_WORDS;
 
-  const curatedQuality = loadCuratedPangramQuality();
   const [allPuzzles, blockedWords, extraWords, rows, persistedDeclined] = await Promise.all([
     getAllPuzzlesSummary(db),
     getBlockedWords(db),
@@ -123,6 +117,7 @@ export async function suggestPuzzle(
   const preferredBand = preferredWordCountBand(preferredTarget);
   const preferredPangrams = preferredTarget.pangrams;
 
+  const pangramQuality = buildPangramQualityLookup(loadPangramRatings(), blockedWords);
   const preliminary: PreliminaryCandidate[] = [];
 
   for (const row of rows) {
@@ -131,6 +126,7 @@ export async function suggestPuzzle(
 
     const letters = Array.from(lettersKey);
     const variations = parseVariations(row.variations);
+    const { grade, bestRating } = pangramQuality(lettersKey);
     const siblingPenalty = siblingRejectionPenalty(lettersKey, rejectedSiblingKeys);
 
     for (const variation of variations) {
@@ -146,10 +142,6 @@ export async function suggestPuzzle(
         continue;
       }
 
-      const qualityGrade = curatedQuality[key];
-      if (qualityGrade === 'reject') continue;
-
-      const grade: SuggestionQualityGrade = (qualityGrade as PangramQualityGrade) || 'unreviewed';
       const balancePenalty = globalLetterBalancePenalty(
         letters,
         variation.center,
@@ -162,7 +154,7 @@ export async function suggestPuzzle(
         recentPenaltyFromStats(letters, variation.center, recentStats) -
         siblingPenalty -
         balancePenalty +
-        qualityScore(grade);
+        qualityScore(grade, bestRating);
 
       preliminary.push({
         letters,

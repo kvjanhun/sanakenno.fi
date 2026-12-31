@@ -15,7 +15,6 @@ export {
   AdminWordFindsQuerySchema,
   AdminHardestWordsQuerySchema,
   AdminHardestWordsResponseSchema,
-  type PangramQualityGrade,
   type SuggestionQualityGrade,
   type AdminCombinationVariation,
   type VariationData,
