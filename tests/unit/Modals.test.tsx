@@ -147,9 +147,17 @@ describe('SettingsModal, ModalShell native <dialog>, and live OS theme reactivit
     fireEvent.click(dialog);
     expect(onClose2).not.toHaveBeenCalled();
 
-    // Direct backdrop click (pointerDown + click on <dialog>) closes the modal
-    fireEvent.pointerDown(dialog);
-    fireEvent.click(dialog);
+    // A press on the dialog's own padding has the dialog as its target too, and must NOT close
+    vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 200, 200));
+    const pressAt = (clientX: number, clientY: number) => {
+      fireEvent.pointerDown(dialog, { clientX, clientY });
+      fireEvent.click(dialog, { clientX, clientY });
+    };
+    pressAt(110, 150);
+    expect(onClose2).not.toHaveBeenCalled();
+
+    // Direct backdrop click (pointerDown + click beside the <dialog>) closes the modal
+    pressAt(50, 150);
     expect(onClose2).toHaveBeenCalledTimes(1);
 
     // Escape / cancel event invokes onClose
