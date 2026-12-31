@@ -455,6 +455,7 @@ describe('Tries of Pikakenno (Spec 115)', () => {
     act(() => void window.dispatchEvent(new Event('blur')));
     expect(glows()).toBe(false);
     act(() => void window.dispatchEvent(new Event('focus')));
+    pass(200);
     expect(glows()).toBe(true);
     type('kala');
     expect(glows()).toBe(false);

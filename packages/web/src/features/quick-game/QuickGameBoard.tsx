@@ -1,15 +1,14 @@
 import { useMemo, useState } from 'react';
-import { QUICK_GAME_LAST_SECONDS, QUICK_GAME_MAX_TRIES } from '@sanakenno/shared';
+import { QUICK_GAME_LAST_SECONDS } from '@sanakenno/shared';
 import { BonusWords } from '../bonus-words/BonusWords.js';
 import { FoundWords } from '../gameplay/FoundWords.js';
 import { PlayAreaLayout } from '../gameplay/PlayArea.js';
 import { useKeyboard } from '../gameplay/useKeyboard.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
-import { ConfirmDialog } from '../modals/ConfirmDialog.js';
 import { useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
+import { EndGameButton, EndGameDialog } from './EndGame.js';
 import { NotificationSpace, TOP_CLASS } from './NotificationSpace.js';
 import { QuickGameClock } from './QuickGameClock.js';
-import { readQuickRun } from './quick-storage.js';
 import { useQuickClock } from './useQuickClock.js';
 import { useQuickGameStore } from './useQuickGameStore.js';
 
@@ -52,7 +51,6 @@ export function QuickGameBoard({
   const recentWords = useMemo(() => [...found].reverse(), [found]);
 
   if (!game) return null;
-  const isLastTry = asking && readQuickRun(game.date)?.number === QUICK_GAME_MAX_TRIES;
   return (
     <>
       <div
@@ -88,15 +86,17 @@ export function QuickGameBoard({
         </div>
         {paused && (
           <div
-            className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-2xl text-center"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-2xl text-center"
             style={{
               backgroundColor: 'var(--color-bg-secondary)',
               color: 'var(--color-text-primary)',
             }}
-            role="status"
           >
-            <p className="m-0 text-lg font-bold">Tauko</p>
-            <p className="m-0 text-sm">Kello jatkaa, kun palaat peliin.</p>
+            <div role="status">
+              <p className="m-0 text-lg font-bold">Tauko</p>
+              <p className="m-0 mt-1 text-sm">Kello jatkaa, kun palaat peliin.</p>
+            </div>
+            <EndGameButton onCard onClick={() => setAsking(true)} />
           </div>
         )}
       </div>
@@ -116,7 +116,10 @@ export function QuickGameBoard({
                 setAsking(true);
               }}
               className="-mx-2 -my-2 cursor-pointer border-none bg-transparent px-2 py-2 text-sm font-medium"
-              style={{ color: 'var(--color-text-secondary)' }}
+              style={{
+                color: 'var(--color-text-secondary)',
+                visibility: paused ? 'hidden' : undefined,
+              }}
             >
               Lopeta peli
             </button>
@@ -129,22 +132,7 @@ export function QuickGameBoard({
           unsaved={isReplay ? replayExtraWords : undefined}
         />
       </div>
-      <ConfirmDialog
-        open={asking}
-        title="Lopetetaanko peli?"
-        confirmLabel="Lopeta peli"
-        onClose={() => setAsking(false)}
-        onConfirm={() => {
-          setAsking(false);
-          store.finish();
-        }}
-      >
-        {isReplay
-          ? 'Harjoitus päättyy tähän.'
-          : isLastTry
-            ? 'Tämä on päivän viimeinen yritys, joten päivän tulos lukittuu.'
-            : 'Pisteet jäävät voimaan, ja tämä lasketaan yhdeksi yritykseksi.'}
-      </ConfirmDialog>
+      <EndGameDialog open={asking} onClose={() => setAsking(false)} />
     </>
   );
 }

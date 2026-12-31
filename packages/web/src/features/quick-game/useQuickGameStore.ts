@@ -76,6 +76,8 @@ export interface QuickGameState {
   /** Save the run when the clock stops for a while. */
   pause: () => void;
   finish: () => void;
+  /** End the run at the player's wish, also one that waits to be continued. */
+  endEarly: () => void;
   /** Show the answers, which ends the day with its best run. */
   reveal: () => void;
   reset: () => void;
@@ -323,6 +325,17 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     },
 
     pause: saveRun,
+
+    endEarly: () => {
+      const { phase, game } = get();
+      if (phase === 'start' && game) {
+        // Another tab may have ended it or revealed the answers, and then there is nothing to end
+        const isOver = isRevealed(readLatestDay(game.date)) || !readQuickRun(game.date);
+        if (isOver) return get().load(game);
+        get().start();
+      }
+      get().finish();
+    },
 
     finish: () => {
       const { phase, game, day, found, score, elapsedMs } = get();

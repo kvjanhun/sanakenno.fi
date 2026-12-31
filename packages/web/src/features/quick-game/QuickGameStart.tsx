@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { formatClock } from '@sanakenno/shared';
+import { EndGameButton, EndGameDialog } from './EndGame.js';
 import { useQuickGameStore } from './useQuickGameStore.js';
 
 /** Before the clock starts. The letters are shown only once it runs. */
 export function QuickGameStart(): React.JSX.Element {
   const start = useQuickGameStore((s) => s.start);
   const unfinished = useQuickGameStore((s) => s.isUnfinished);
+  const [asking, setAsking] = useState(false);
   const seconds = useQuickGameStore((s) => s.remainingSeconds);
   return (
     <div
@@ -36,6 +39,12 @@ export function QuickGameStart(): React.JSX.Element {
       >
         {unfinished ? 'Jatka' : 'Aloita'}
       </button>
+      {unfinished && (
+        <div>
+          <EndGameButton onClick={() => setAsking(true)} />
+        </div>
+      )}
+      <EndGameDialog open={asking && unfinished} onClose={() => setAsking(false)} />
     </div>
   );
 }
