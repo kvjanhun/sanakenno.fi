@@ -1,4 +1,11 @@
-import { EyeIcon, ListChecksIcon, RepeatIcon, TrophyIcon, ZapIcon } from '../gameplay/icons.js';
+import {
+  EyeIcon,
+  ListChecksIcon,
+  RepeatIcon,
+  SparklesIcon,
+  TrophyIcon,
+  ZapIcon,
+} from '../gameplay/icons.js';
 import { ModalShell } from '../modals/ModalShell.js';
 import { SideBySide } from '../modals/SideBySide.js';
 import { ShortRulesRow } from '../welcome/ShortRulesRow.js';
@@ -90,6 +97,22 @@ export function QuickRulesModal({
                   </RuleRow>
                 </IconRows>
               </RulesCard>
+
+              {hasArchive && (
+                <RulesCard
+                  id="quick-rules-bonus"
+                  icon={SparklesIcon}
+                  flat="flash-on"
+                  title="Lisäsanat"
+                  collapsible
+                >
+                  <p className="m-0">
+                    Lisäsanoista saat omat pisteet ja oman saavutuksen. Ne eivät anna lisäaikaa
+                    eivätkä vaikuta pelin pisteisiin, tasoon tai päivän tulokseen. Harjoituspelien
+                    lisäsanoja ei tallenneta.
+                  </p>
+                </RulesCard>
+              )}
 
               <GeneralRules hasArchive={hasArchive} />
             </>

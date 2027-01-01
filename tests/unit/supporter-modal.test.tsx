@@ -128,6 +128,9 @@ describe('SupporterModal, SupportModal & modal navigation (Spec 133)', () => {
     expect(screen.getByRole('heading', { name: 'Tue Sanakennoa' })).toBeInTheDocument();
     expect(screen.getByText('Omat väriteemat')).toBeInTheDocument();
     expect(screen.getByText('Lisäsanat')).toBeInTheDocument();
+    expect(
+      screen.getByText(/eivät vaikuta pelin pisteisiin, tasoon, apuihin, putkeen tai Pikakennon/),
+    ).toBeInTheDocument();
     expect(screen.getByText('Pikakennon arkisto')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('supporter-checkout-button'));

@@ -17,13 +17,18 @@ import {
 
 export interface RulesModalProps {
   show: boolean;
+  hasBonusWords?: boolean;
   onClose: () => void;
 }
 
 /**
  * Render a modal overlay presenting the Finnish game rules, app install steps and keyboard keys.
  */
-export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Element {
+export function RulesModal({
+  show,
+  hasBonusWords = false,
+  onClose,
+}: RulesModalProps): React.JSX.Element {
   return (
     <ModalShell
       show={show}
@@ -76,6 +81,21 @@ export function RulesModal({ show, onClose }: RulesModalProps): React.JSX.Elemen
                   </RuleRow>
                 </IconRows>
               </RulesCard>
+
+              {hasBonusWords && (
+                <RulesCard
+                  id="rules-bonus"
+                  icon={SparklesIcon}
+                  flat="flash-on"
+                  title="Lisäsanat"
+                  collapsible
+                >
+                  <p className="m-0">
+                    Lisäsanoista saat omat pisteet ja oman saavutuksen. Ne eivät vaikuta pelin
+                    pisteisiin, tasoon, apuihin tai putkeen.
+                  </p>
+                </RulesCard>
+              )}
 
               <GeneralRules />
             </>

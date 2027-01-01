@@ -16,11 +16,16 @@ const ACHIEVEMENTS: Record<ExtraWordsGame, AchievementDefinition> = {
 };
 
 /** Show the points of a bonus word that was just found. */
-export function showBonusWordPoints(word: string, allLetters: Set<string> | string[]): void {
+export function showBonusWordPoints(
+  word: string,
+  allLetters: Set<string> | string[],
+  game?: ExtraWordsGame,
+): void {
   const ui = useUiStore.getState();
   ui.clearWordRejection();
   ui.resetGuessNudge();
-  ui.showToast(`+${scoreWord(word, allLetters)}`, 'ok', 2500, 'Lisäsana!');
+  const label = game === 'pikakenno' ? 'Lisäsana, ei lisäaikaa' : 'Lisäsana!';
+  ui.showToast(`+${scoreWord(word, allLetters)}`, 'ok', 2500, label);
 }
 
 /** Show the points of a bonus word that was just saved, announce a new tier and send the word. */
@@ -29,7 +34,7 @@ export function handleBonusWordFound(
   word: string,
   allLetters: Set<string> | string[],
 ): void {
-  showBonusWordPoints(word, allLetters);
+  showBonusWordPoints(word, allLetters, puzzle.game);
 
   const count = countFoundBonusWords(puzzle.game);
   const achievement = ACHIEVEMENTS[puzzle.game];

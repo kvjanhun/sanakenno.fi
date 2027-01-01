@@ -151,7 +151,8 @@ export function SupporterModal({
                     style={{ color: 'var(--color-text-primary)' }}
                   >
                     Ylimääräiset hyväksytyt sanat omine pisteineen, synkronointeineen ja
-                    saavutuksineen molemmissa peleissä.
+                    saavutuksineen molemmissa peleissä. Ne eivät vaikuta pelin pisteisiin, tasoon,
+                    apuihin, putkeen tai Pikakennon aikaan.
                   </p>
                 </div>
               </li>

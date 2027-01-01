@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PuzzleResponse } from '@sanakenno/shared';
 import { saveFoundBonusWords } from '../../packages/web/src/features/bonus-words/bonus-storage.js';
@@ -107,10 +107,12 @@ describe('Bonus words in the game (Spec 105)', () => {
     expect(queueSync).not.toHaveBeenCalled();
     queueSync.mockRestore();
 
-    const list = within(screen.getByTestId('bonus-words'));
-    expect(list.getByText('alasi, kansaliike')).toBeInTheDocument();
+    const section = screen.getByTestId('bonus-words');
+    expect(section.style.border).toBe('var(--border-width) solid var(--color-outline)');
+    const list = within(section);
+    expect(section.querySelector('p')?.textContent).toBe('alasi, kansaliike');
     // 5 + (10 + 7 for using all the letters)
-    expect(list.getByText('+22 p')).toBeInTheDocument();
+    expect(list.getByText('+22 p.')).toBeInTheDocument();
 
     const { foundWords, score } = useGameStore.getState();
     expect([...foundWords]).toEqual(['kana']);
@@ -122,7 +124,10 @@ describe('Bonus words in the game (Spec 105)', () => {
 
     await submit('alasi');
     expect(useUiStore.getState().message).toBe('Löysit jo tämän!');
-    expect(list.getByText('+22 p')).toBeInTheDocument();
+    expect(useUiStore.getState().lastResubmittedWord).toBe('alasi');
+    expect(section.querySelectorAll('[data-refound="true"]')).toHaveLength(1);
+    expect(section.querySelector('[data-refound="true"]')?.textContent).toBe('alasi');
+    expect(list.getByText('+22 p.')).toBeInTheDocument();
   });
 
   it('keeps found words over an offline reload, and deletes them with the progress', async () => {
@@ -224,5 +229,26 @@ describe('Bonus words in the game (Spec 105)', () => {
     expect(useUiStore.getState().message).toBe('Löysit jo tämän!');
     await waitFor(() => expect(useBonusWordsStore.getState().found).toEqual(['alasi']));
     expect(within(screen.getByTestId('bonus-words')).getByText('alasi')).toBeInTheDocument();
+  });
+
+  it('shows the collapsible Lisäsanat rules card only for supporters', async () => {
+    await open();
+    await bonusLoaded();
+    act(() => useUiStore.getState().setShowRules(true));
+    const section = (await screen.findByText('Lisäsanat', { selector: 'h3' })).closest('details');
+    expect(section).not.toBeNull();
+    expect(section!.open).toBe(false);
+    fireEvent.click(screen.getByText('Lisäsanat', { selector: 'h3' }));
+    expect(section!.open).toBe(true);
+    expect(section).toHaveTextContent('omat pisteet ja oman saavutuksen');
+    act(() => useUiStore.getState().setShowRules(false));
+    cleanup();
+
+    unlocked = false;
+    await open();
+    act(() => useUiStore.getState().setShowRules(true));
+    await screen.findByRole('heading', { name: 'Peliohjeet' });
+    expect(screen.queryByText('Lisäsanat', { selector: 'h3' })).toBeNull();
+    act(() => useUiStore.getState().setShowRules(false));
   });
 });

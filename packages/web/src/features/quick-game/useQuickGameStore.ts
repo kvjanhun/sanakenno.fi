@@ -182,7 +182,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     if (result === 'found') {
       if (isReplay) {
         set({ replayExtraWords: [...now.replayExtraWords, word] });
-        showBonusWordPoints(word, game.letters);
+        showBonusWordPoints(word, game.letters, 'pikakenno');
       } else {
         handleBonusWordFound(puzzle!, word, game.letters);
       }
@@ -191,7 +191,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     }
     // A double Enter submits the same word twice, and the first one has emptied the field
     if (now.typed !== typed) return;
-    if (result === 'repeat') reject('Löysit jo tämän!', 'notice');
+    if (result === 'repeat') reject('Löysit jo tämän!', 'notice', word);
     else reject('Ei sanakirjassa', 'notice');
   };
   /** Whether the run on screen may still be saved. */

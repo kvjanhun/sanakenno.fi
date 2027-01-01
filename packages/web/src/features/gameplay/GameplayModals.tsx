@@ -71,7 +71,11 @@ export function GameplayModals({
     <>
       {showWelcome && <WelcomeModal game="sanakenno" />}
       {showRules && (
-        <RulesModal show={showRules} onClose={() => useUiStore.getState().setShowRules(false)} />
+        <RulesModal
+          show={showRules}
+          hasBonusWords={supporterUnlocked}
+          onClose={() => useUiStore.getState().setShowRules(false)}
+        />
       )}
       <SharedModals quickGameOpen={quickGameOpen} />
       {/* Stays mounted behind the answer list so that going back keeps the selected day. */}

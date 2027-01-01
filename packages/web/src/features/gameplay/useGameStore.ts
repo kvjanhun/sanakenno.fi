@@ -229,7 +229,9 @@ export const useGameStore = create<GameState>()((set, get) => ({
       const bonus = useBonusWordsStore.getState().submit(bonusPuzzle, normalized, wordHash);
       if (bonus === 'repeat') {
         // A double Enter submits the same word twice, as above.
-        if (fresh.currentWord === currentWord) rejectWord('Löysit jo tämän!', 'notice');
+        if (fresh.currentWord === currentWord) {
+          rejectWord('Löysit jo tämän!', 'notice', normalized);
+        }
         return;
       }
       if (bonus === 'found') {

@@ -175,7 +175,11 @@ describe('Extra words on several devices (Spec 110)', () => {
     saveFoundBonusWords(puzzleOf(SLOT), ['alasi']);
     saved = [entry(SLOT, ['kansaliike']), entry(2, ['eka', 'toka', 'kolmas', 'neljäs'])];
     await openUnlocked();
-    expect(await screen.findByText('alasi, kansaliike')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('bonus-words').querySelector('p')?.textContent).toBe(
+        'alasi, kansaliike',
+      ),
+    );
     expect(readFoundBonusWords(puzzleOf(SLOT))).toEqual(['alasi', 'kansaliike']);
 
     await openAchievements();
