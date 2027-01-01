@@ -2,8 +2,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PuzzleResponse } from '@sanakenno/shared';
+import { saveFoundBonusWords } from '../../packages/web/src/features/bonus-words/bonus-storage.js';
 import { useBonusWordsStore } from '../../packages/web/src/features/bonus-words/useBonusWordsStore.js';
 import { GameplayView } from '../../packages/web/src/features/gameplay/GameplayView.js';
+import { PROGRESS_CLEARED_AT_KEY } from '../../packages/web/src/features/gameplay/clear-marker.js';
 import { hashWord } from '../../packages/web/src/features/gameplay/hash.js';
 import { puzzleStateKey } from '../../packages/web/src/features/gameplay/storage.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
@@ -147,5 +149,80 @@ describe('Bonus words in the game (Spec 105)', () => {
     expect(useUiStore.getState().message).toBe('Ei sanakirjassa');
     expect(postFailedGuess).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('bonus-words')).toBeNull();
+  });
+
+  it('clears displayed bonus words when another tab writes PROGRESS_CLEARED_AT_KEY', async () => {
+    await open();
+    await bonusLoaded();
+    await submit('alasi');
+    expect(within(screen.getByTestId('bonus-words')).getByText('alasi')).toBeInTheDocument();
+
+    // Simulate another tab clearing progress and writing the clear marker.
+    window.localStorage.clear();
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: PROGRESS_CLEARED_AT_KEY, newValue: '123-abc' }),
+      );
+    });
+
+    await waitFor(() => expect(useBonusWordsStore.getState().found).toEqual([]));
+    await waitFor(() => expect(screen.queryByTestId('bonus-words')).toBeNull());
+  });
+
+  it('refreshes bonus words when another tab calls localStorage.clear() (key === null)', async () => {
+    await open();
+    await bonusLoaded();
+    await submit('alasi');
+    expect(within(screen.getByTestId('bonus-words')).getByText('alasi')).toBeInTheDocument();
+
+    // Simulate another tab calling localStorage.clear().
+    window.localStorage.clear();
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: null }));
+    });
+
+    await waitFor(() => expect(useBonusWordsStore.getState().found).toEqual([]));
+    await waitFor(() => expect(screen.queryByTestId('bonus-words')).toBeNull());
+  });
+
+  it('refreshes bonus words on visibilitychange and persisted pageshow', async () => {
+    await open();
+    await bonusLoaded();
+    expect(screen.queryByTestId('bonus-words')).toBeNull();
+
+    // Simulate another tab finding a word while this tab was hidden.
+    saveFoundBonusWords({ game: 'sanakenno', number: SLOT }, ['alasi']);
+    const visibilitySpy = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    try {
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await waitFor(() => expect(useBonusWordsStore.getState().found).toEqual(['alasi']));
+      expect(within(screen.getByTestId('bonus-words')).getByText('alasi')).toBeInTheDocument();
+    } finally {
+      visibilitySpy.mockRestore();
+    }
+
+    // Simulate another tab clearing progress before this tab returns from bfcache.
+    window.localStorage.clear();
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    });
+    await waitFor(() => expect(useBonusWordsStore.getState().found).toEqual([]));
+    await waitFor(() => expect(screen.queryByTestId('bonus-words')).toBeNull());
+  });
+
+  it('refreshes stale found list when submit hits a cross-tab repeat', async () => {
+    await open();
+    await bonusLoaded();
+    expect(useBonusWordsStore.getState().found).toEqual([]);
+
+    // Another tab saved 'alasi' before this tab received any storage event.
+    saveFoundBonusWords({ game: 'sanakenno', number: SLOT }, ['alasi']);
+
+    await submit('alasi');
+    expect(useUiStore.getState().message).toBe('Löysit jo tämän!');
+    await waitFor(() => expect(useBonusWordsStore.getState().found).toEqual(['alasi']));
+    expect(within(screen.getByTestId('bonus-words')).getByText('alasi')).toBeInTheDocument();
   });
 });
