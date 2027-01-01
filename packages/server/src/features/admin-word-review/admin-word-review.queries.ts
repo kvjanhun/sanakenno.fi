@@ -10,6 +10,7 @@ import {
   isWordFormableByPuzzle,
   listUnfrozenActivePuzzles,
 } from '../puzzle/puzzle-freeze.queries.js';
+import { getBonusWordlist } from '../puzzle/bonus-wordlist.js';
 import {
   getWordlist,
   isFinnishAlphabetOnly,
@@ -39,6 +40,7 @@ export async function getNextWordReviewCandidate(
     loadWordlist();
   }
   const kotusWords = getWordlist();
+  const bonusWords = getBonusWordlist();
 
   const [aggRows, decidedRows, blockedRows, unfrozenPuzzles] = await Promise.all([
     sql<{
@@ -79,6 +81,7 @@ export async function getNextWordReviewCandidate(
       if (row.word.length < MIN_WORD_LENGTH) return false;
       if (!isFinnishAlphabetOnly(row.word)) return false;
       if (kotusWords.has(row.word)) return false;
+      if (bonusWords.has(row.word)) return false;
       if (decidedSet.has(row.word)) return false;
       if (blockedSet.has(row.word)) return false;
       if (options.skipWords.has(row.word)) return false;

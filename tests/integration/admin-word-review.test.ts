@@ -1,6 +1,7 @@
 import { getHelsinkiDateString } from '@sanakenno/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../packages/server/src/app.js';
+import { setBonusWordlist } from '../../packages/server/src/features/puzzle/bonus-wordlist.js';
 import {
   computePuzzle,
   DEFAULT_SEED_WORDS,
@@ -19,6 +20,7 @@ describe('Admin Word Review Queue & Custom Words (Kysely + Hono integration)', (
   beforeEach(async () => {
     harness = await createTestHarness();
     setWordlist(DEFAULT_SEED_WORDS);
+    setBonusWordlist([]);
 
     const computedFrozen = computePuzzle('a,e,i,k,l,n,s', 'a');
     const computedFuture = computePuzzle('a,e,i,k,l,n,s', 'a');

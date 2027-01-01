@@ -22,6 +22,7 @@ import {
   type AdminVariables,
 } from '../admin-auth/admin-auth.middleware.js';
 import { insertAdminLog } from '../admin-auth/admin-auth.queries.js';
+import { getBonusWordlist } from '../puzzle/bonus-wordlist.js';
 import {
   getWordlist,
   isFinnishAlphabetOnly,
@@ -91,6 +92,9 @@ export function createAdminWordReviewRoutes(db: Kysely<Database>) {
           if (getWordlist().size === 0) loadWordlist();
           if (getWordlist().has(word)) {
             return c.json({ error: 'Sana löytyy jo Kotuksen sanalistasta' }, 400);
+          }
+          if (parsed.decision === 'bonus' && getBonusWordlist().has(word)) {
+            return c.json({ error: 'Sana löytyy jo lisäsanalistasta' }, 400);
           }
           if (await isWordBlocked(db, word)) {
             return c.json(

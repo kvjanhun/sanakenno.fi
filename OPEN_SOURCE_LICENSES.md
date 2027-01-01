@@ -14,6 +14,14 @@ Sanakenno incorporates open-source software libraries, build tooling, and open l
 - **Attribution Statement:**  
   Sanakennon sanasto pohjautuu Kotimaisten kielten keskuksen (Kotus) julkaisemaan Nykysuomen sanalistaan (2024), jota käytetään Creative Commons Nimeä 4.0 Kansainvälinen -lisenssillä (CC BY 4.0). Alkuperäisaineistosta on Sanakennon pelisääntöjen mukaisesti suodatettu etu- ja jälkiliitteet sekä alle 4-kirjaimiset sanat.
 
+### Kotus — Vuoden sanapoiminnot (2010–2026)
+
+- **Author / Source:** Kotimaisten kielten keskus (Kielitoimiston sanakirjan toimitus)
+- **License:** Lähdeviite (ei erillistä koneluettavaa CC-lisenssiä julkaistu; käytössä vain yksisanaiset hakusanat ilman selitystekstejä)
+- **URL:** [https://kotus.fi/ajankohtaista/vuoden-sanapoiminnot/](https://kotus.fi/ajankohtaista/vuoden-sanapoiminnot/)
+- **Attribution Statement:**  
+  Tukijoiden lisäsanalista pohjautuu Kotimaisten kielten keskuksen julkaisemiin Vuoden sanapoiminnot -koosteisiin vuosilta 2010–2026 (sekä koontijulkaisuun 2010–2025). Mukana on vain pelisääntöihin sopivia yksisanaisia hakusanoja, jotka eivät jo kuulu Nykysuomen sanalistaan; alkuperäiset selitystekstit eivät ole mukana.
+
 ---
 
 ## 2. Production Runtime & Shared Libraries

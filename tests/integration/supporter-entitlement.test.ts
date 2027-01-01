@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ASYNC_MIGRATIONS } from '../../packages/server/src/db/async-migrations.js';
 import type { Database } from '../../packages/server/src/db/schema.js';
 import { resetPlayerAuthRateLimits } from '../../packages/server/src/features/player-auth/player-auth.middleware.js';
+import { setBonusWordlist } from '../../packages/server/src/features/puzzle/bonus-wordlist.js';
 import {
   computePuzzle,
   DEFAULT_SEED_WORDS,
@@ -36,6 +37,7 @@ describe('Supporter entitlement & payment foundation (Spec 133)', () => {
     vi.stubEnv('NODE_ENV', 'test');
     harness = await createTestHarness();
     setWordlist(DEFAULT_SEED_WORDS);
+    setBonusWordlist([]);
 
     const today = getHelsinkiDateString();
     const computed = JSON.stringify(computePuzzle(LETTERS, 'a'));

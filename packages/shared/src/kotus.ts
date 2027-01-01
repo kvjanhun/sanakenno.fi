@@ -1,4 +1,5 @@
 import { normalizeWord } from './finnish.js';
+import BONUS_HYPHENATED_WORDS from './bonus-hyphenated-words.json' with { type: 'json' };
 import HYPHENATED_WORDS from './hyphenated-words.json' with { type: 'json' };
 
 /**
@@ -13,6 +14,9 @@ import HYPHENATED_WORDS from './hyphenated-words.json' with { type: 'json' };
 const KOTUS_BASE = 'https://www.kielitoimistonsanakirja.fi/#/';
 
 const LEMMA_MAP = new Map<string, string>();
+for (const lemma of BONUS_HYPHENATED_WORDS) {
+  LEMMA_MAP.set(normalizeWord(lemma), lemma);
+}
 for (const lemma of HYPHENATED_WORDS) {
   LEMMA_MAP.set(normalizeWord(lemma), lemma);
 }
