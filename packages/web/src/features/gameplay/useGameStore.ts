@@ -358,7 +358,6 @@ export const useGameStore = create<GameState>()((set, get) => ({
     });
     if ((await shareText(text)) === 'clipboard') {
       useUiStore.getState().setShareCopied(true);
-      setTimeout(() => useUiStore.getState().setShareCopied(false), 2000);
     }
   },
 

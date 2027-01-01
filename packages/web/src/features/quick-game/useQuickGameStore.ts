@@ -464,7 +464,6 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
       if (day?.finished_at == null) return;
       if ((await shareText(buildQuickShareText(day))) === 'clipboard') {
         useUiStore.getState().setShareCopied(true);
-        setTimeout(() => useUiStore.getState().setShareCopied(false), 2000);
       }
     },
   };

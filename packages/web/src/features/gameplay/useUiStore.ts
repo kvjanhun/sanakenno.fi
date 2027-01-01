@@ -125,6 +125,7 @@ let hintNudgeTimer: ReturnType<typeof setTimeout> | null = null;
 let messageTimer: ReturnType<typeof setTimeout> | null = null;
 let shakeTimer: ReturnType<typeof setTimeout> | null = null;
 let rippleTimer: ReturnType<typeof setTimeout> | null = null;
+let shareCopiedTimer: ReturnType<typeof setTimeout> | null = null;
 
 function clearAnnouncementTimer(): void {
   if (announcementTimer !== null) {
@@ -384,7 +385,19 @@ export const useUiStore = create<UiState>()((set, get) => ({
   },
 
   setCelebration: (celebration) => set({ celebration }),
-  setShareCopied: (shareCopied) => set({ shareCopied }),
+  setShareCopied: (shareCopied) => {
+    if (shareCopiedTimer !== null) {
+      clearTimeout(shareCopiedTimer);
+      shareCopiedTimer = null;
+    }
+    set({ shareCopied });
+    if (shareCopied) {
+      shareCopiedTimer = setTimeout(() => {
+        set({ shareCopied: false });
+        shareCopiedTimer = null;
+      }, 2000);
+    }
+  },
   setPressedHexIndex: (pressedHexIndex) => set({ pressedHexIndex }),
   setShowRanks: (showRanks) => set({ showRanks }),
   setShowRules: (showRules) => set({ showRules }),
@@ -448,6 +461,10 @@ export const useUiStore = create<UiState>()((set, get) => ({
     if (rippleTimer !== null) {
       clearTimeout(rippleTimer);
       rippleTimer = null;
+    }
+    if (shareCopiedTimer !== null) {
+      clearTimeout(shareCopiedTimer);
+      shareCopiedTimer = null;
     }
     set(initialUiState());
   },
