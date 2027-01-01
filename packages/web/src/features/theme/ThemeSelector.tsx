@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { RANKS, type ThemeId } from '@sanakenno/shared';
-import { CheckIcon, PaletteIcon } from '../gameplay/icons.js';
+import { CheckIcon, ChevronRightIcon, LockIcon, PaletteIcon } from '../gameplay/icons.js';
 import { rankColor } from './rank-colors.js';
 import { useDisplaySettingsStore } from './useDisplaySettingsStore.js';
 import {
@@ -16,26 +16,119 @@ const RANK_DOTS = RANKS.filter((_, i) => i % 2 === 1)
   .map((rank) => rank.name)
   .reverse();
 
+const LOCKED_PREVIEW_RANKS = RANKS.filter((_, i) => i % 2 === 1).map((rank) => rank.name);
+
 export interface ColorChoicesProps {
   themeId: ThemeId;
   onSelect: (id: ThemeId) => void;
   itemRole?: 'radio' | 'menuitemradio';
+  /** Called when the player taps the locked color themes hint button. */
+  onOpenSupporter?: () => void;
 }
 
 /**
- * The color choices of ThemeSelector and SettingsModal: "Pelin mukaan" or "Oma väri", and a swatch
- * for each own color while "Oma väri" is chosen. Nothing while choosing is locked.
+ * The color choices of ThemeSelector and SettingsModal:
+ * - Unlocked: "Pelin mukaan" or "Oma väri", and a swatch for each own color while "Oma väri" is chosen.
+ * - Locked: "Pelin mukaan" and "Hiili" stay free, plus a "Lisää värejä" button opening supporter info.
  */
 export function ColorChoices({
   themeId,
   onSelect,
   itemRole = 'radio',
-}: ColorChoicesProps): React.JSX.Element | null {
+  onOpenSupporter,
+}: ColorChoicesProps): React.JSX.Element {
   const locked = usePaletteStore((s) => s.locked);
   const ownColor = useDisplaySettingsStore((s) => s.ownColor);
   const byRank = themeId === RANK_THEME_ID;
-  if (locked) return null;
   const groupRole = itemRole === 'radio' ? 'radiogroup' : 'group';
+
+  if (locked) {
+    const freeChoices: readonly ThemeId[] = [RANK_THEME_ID, 'mono'];
+    return (
+      <div className="space-y-1.5">
+        <div role={groupRole} aria-label="Väri" className="grid grid-cols-2 gap-1.5">
+          {freeChoices.map((id) => {
+            const selected = id === themeId;
+            return (
+              <button
+                key={id}
+                type="button"
+                role={itemRole}
+                aria-checked={selected}
+                onClick={() => {
+                  if (!selected) onSelect(id);
+                }}
+                className="h-9 px-1.5 flex items-center justify-center gap-2 rounded-lg cursor-pointer text-xs font-semibold whitespace-nowrap transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
+                style={{
+                  backgroundColor: selected ? 'var(--color-selected)' : 'var(--color-raised)',
+                  border: `var(--border-width) solid ${selected ? 'var(--color-selected-border)' : 'var(--color-outline)'}`,
+                  boxShadow: selected ? 'var(--shadow-selected)' : undefined,
+                  color: selected ? 'var(--color-on-selected)' : 'var(--color-text-primary)',
+                }}
+              >
+                {id === RANK_THEME_ID ? (
+                  selected && (
+                    <span className="flex gap-0.5" aria-hidden="true">
+                      {RANK_DOTS.map((rank) => (
+                        <span
+                          key={rank}
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{ backgroundColor: rankColor(rank) }}
+                        />
+                      ))}
+                    </span>
+                  )
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{
+                      backgroundColor: 'var(--color-mono)',
+                      border: 'var(--border-width) solid var(--color-border)',
+                    }}
+                  />
+                )}
+                <span>{PALETTE_LABELS[id]}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          data-testid="locked-themes-button"
+          onClick={onOpenSupporter}
+          className="w-full h-9 px-2.5 flex items-center justify-between gap-2 rounded-lg cursor-pointer text-xs font-semibold transition-opacity hover:opacity-90 active:scale-[0.99] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
+          style={{
+            backgroundColor: 'var(--color-raised)',
+            border: 'var(--border-width) dashed var(--color-border)',
+            color: 'var(--color-text-primary)',
+          }}
+        >
+          <span className="flex items-center gap-2 min-w-0">
+            <span className="flex items-center gap-0.5 shrink-0" aria-hidden="true">
+              {LOCKED_PREVIEW_RANKS.map((rank) => (
+                <span
+                  key={rank}
+                  className="w-2 h-2 rounded-full"
+                  style={{ backgroundColor: rankColor(rank) }}
+                />
+              ))}
+            </span>
+            <span className="truncate">Lisää värejä</span>
+          </span>
+          <span
+            className="flex items-center gap-1 shrink-0"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
+            <LockIcon size={12} />
+            <ChevronRightIcon size={14} strokeWidth={2.5} />
+          </span>
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-2">
       <div role={groupRole} aria-label="Väri" className="grid grid-cols-2 gap-1.5">
@@ -116,6 +209,7 @@ export function ColorChoices({
 export interface ThemeSelectorProps {
   themeId?: ThemeId;
   setThemeId?: (id: ThemeId) => void;
+  onOpenSupporter?: () => void;
 }
 
 /**
@@ -124,6 +218,7 @@ export interface ThemeSelectorProps {
 export function ThemeSelector({
   themeId: propThemeId,
   setThemeId: propSetThemeId,
+  onOpenSupporter,
 }: ThemeSelectorProps = {}): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -181,7 +276,19 @@ export function ThemeSelector({
           }}
         >
           <div className="w-64">
-            <ColorChoices themeId={themeId} itemRole="menuitemradio" onSelect={setThemeId} />
+            <ColorChoices
+              themeId={themeId}
+              itemRole="menuitemradio"
+              onSelect={setThemeId}
+              onOpenSupporter={
+                onOpenSupporter
+                  ? () => {
+                      setOpen(false);
+                      onOpenSupporter();
+                    }
+                  : undefined
+              }
+            />
           </div>
         </div>
       )}

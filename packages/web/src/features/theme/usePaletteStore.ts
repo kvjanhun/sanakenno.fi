@@ -110,10 +110,18 @@ export function readStoredPalette(): PalettePreference {
   return {};
 }
 
+/** Palettes available to everyone even when other colors are reserved for supporters. */
+export const FREE_THEME_IDS = [RANK_THEME_ID, 'mono'] as const satisfies readonly ThemeId[];
+
+export function isFreeTheme(id: ThemeId): boolean {
+  return (FREE_THEME_IDS as readonly string[]).includes(id);
+}
+
 function resolveStoredThemeId(locked: boolean): ThemeId {
-  if (locked) return RANK_THEME_ID;
   const { themeId, themeChosen } = readStoredPalette();
-  return resolveThemeId(themeId, themeChosen);
+  const resolved = resolveThemeId(themeId, themeChosen);
+  if (locked && !isFreeTheme(resolved)) return RANK_THEME_ID;
+  return resolved;
 }
 
 function persistPalette(id: ThemeId, chosen: boolean, chosenAt?: string): void {
@@ -155,13 +163,15 @@ export const usePaletteStore = create<PaletteState>()((set, get) => ({
   setLocal: (id: ThemeId, chosen = false, chosenAt?: string) => {
     if (!isValidThemeId(id)) return;
     persistPalette(id, chosen, chosenAt);
-    const resolved = get().locked ? RANK_THEME_ID : resolveThemeId(id, chosen);
-    applyPaletteToRoot(resolved);
-    set({ themeId: resolved });
+    const resolved = resolveThemeId(id, chosen);
+    const displayed = get().locked && !isFreeTheme(resolved) ? RANK_THEME_ID : resolved;
+    applyPaletteToRoot(displayed);
+    set({ themeId: displayed });
   },
 
   setThemeId: (id: ThemeId) => {
-    if (!isValidThemeId(id) || get().locked) return;
+    if (!isValidThemeId(id)) return;
+    if (get().locked && !isFreeTheme(id)) return;
     const now = new Date().toISOString();
     persistPalette(id, true, now);
     stampPreferencesChanged(now);

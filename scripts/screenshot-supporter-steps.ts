@@ -1,10 +1,67 @@
 import type { TargetEvalStep } from './screenshot-targets.js';
 
 export const isSupporterAction = (action: string): boolean =>
-  action.startsWith('view-bonus-words') || action.startsWith('view-quick');
+  action.startsWith('view-bonus-words') ||
+  action.startsWith('view-quick') ||
+  action.startsWith('view-settings-locked') ||
+  action.startsWith('view-supporter') ||
+  action.startsWith('view-support');
 
 /** Steps for the supporter features. The modules come from the dev server that runs the page. */
 export function supporterSteps(action: string): TargetEvalStep[] {
+  if (action.startsWith('view-settings-locked')) {
+    return [
+      {
+        expression: `(async () => {
+          const { usePaletteStore } = await import('/src/features/theme/usePaletteStore.ts');
+          const { useSupporterStore } = await import('/src/features/supporter/useSupporterStatus.ts');
+          const { useUiStore } = await import('/src/features/gameplay/useUiStore.ts');
+          useSupporterStore.setState({ unlocked: false, themesLocked: true, checkoutAvailable: true, supporterSince: null });
+          usePaletteStore.getState().setLocked(true);
+          useUiStore.getState().setShowSettings(true);
+        })()`,
+        awaitPromise: true,
+        delayAfterMs: 300,
+      },
+    ];
+  }
+
+  if (action.startsWith('view-supporter')) {
+    const unlocked = action.includes('unlocked');
+    return [
+      {
+        expression: `(async () => {
+          const { usePaletteStore } = await import('/src/features/theme/usePaletteStore.ts');
+          const { useSupporterStore } = await import('/src/features/supporter/useSupporterStatus.ts');
+          const { useUiStore } = await import('/src/features/gameplay/useUiStore.ts');
+          useSupporterStore.setState({
+            unlocked: ${unlocked},
+            themesLocked: ${!unlocked},
+            checkoutAvailable: true,
+            supporterSince: ${unlocked ? "'2027-01-01 10:00:00'" : 'null'},
+          });
+          usePaletteStore.getState().setLocked(${!unlocked});
+          useUiStore.getState().openSupporter('settings');
+        })()`,
+        awaitPromise: true,
+        delayAfterMs: 300,
+      },
+    ];
+  }
+
+  if (action.startsWith('view-support')) {
+    return [
+      {
+        expression: `(async () => {
+          const { useUiStore } = await import('/src/features/gameplay/useUiStore.ts');
+          useUiStore.getState().openSupport('settings');
+        })()`,
+        awaitPromise: true,
+        delayAfterMs: 300,
+      },
+    ];
+  }
+
   if (action.startsWith('view-bonus-words')) {
     // The seed has no bonus words, so put found ones straight into the store
     return [

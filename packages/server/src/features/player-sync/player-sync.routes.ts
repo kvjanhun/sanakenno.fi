@@ -14,7 +14,7 @@ import { zodErrorHook } from '../../lib/zod-validator.js';
 import { requirePlayerAuth, type PlayerVariables } from '../player-auth/player-auth.middleware.js';
 import { getPuzzleForSync } from '../puzzle/puzzle.queries.js';
 import { loadQuickGameFacts, mergePlayerQuickDays } from '../quick-game/quick-days.queries.js';
-import { isSupporterUnlocked } from '../supporter/supporter-access.js';
+import { isPlayerSupporter } from '../supporter/supporter-access.js';
 import { syncExtraWords } from './extra-words.queries.js';
 import {
   fetchPlayerData,
@@ -77,8 +77,10 @@ export function createPlayerSyncRoutes(db: Kysely<Database>) {
       authMiddleware,
       zValidator('json', ExtraWordsSyncSchema, zodErrorHook('Virheellinen pyyntö')),
       async (c) => {
-        if (!isSupporterUnlocked()) return c.json({ error: 'Supporters only' }, 403);
         const player = c.get('player');
+        if (!(await isPlayerSupporter(db, player.playerId))) {
+          return c.json({ error: 'Supporters only' }, 403);
+        }
         const saved = await syncExtraWords(db, player.playerId, c.req.valid('json'));
         return c.json(saved, 200);
       },

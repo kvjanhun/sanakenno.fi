@@ -5,6 +5,7 @@ import {
   BookOpen,
   Calendar,
   Check,
+  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -18,6 +19,8 @@ import {
   ExternalLink,
   Eye,
   Grid3x3,
+  Heart,
+  HelpCircle,
   Hexagon,
   History,
   Keyboard,
@@ -25,6 +28,7 @@ import {
   Lightbulb,
   Link,
   ListChecks,
+  Lock,
   Monitor,
   MonitorDown,
   Moon,
@@ -344,4 +348,20 @@ export function UnlinkIcon(props: IconProps): React.JSX.Element {
 
 export function ZapIcon(props: IconProps): React.JSX.Element {
   return <Zap size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function CheckCircleIcon(props: IconProps): React.JSX.Element {
+  return <CheckCircle2 size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function HeartIcon(props: IconProps): React.JSX.Element {
+  return <Heart size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function HelpCircleIcon(props: IconProps): React.JSX.Element {
+  return <HelpCircle size={16} strokeWidth={2.25} aria-hidden="true" {...props} />;
+}
+
+export function LockIcon(props: IconProps): React.JSX.Element {
+  return <Lock size={14} strokeWidth={2.25} aria-hidden="true" {...props} />;
 }

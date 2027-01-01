@@ -377,6 +377,29 @@ export const ASYNC_MIGRATIONS: readonly AsyncMigration[] = [
       `.execute(db);
     },
   },
+  {
+    version: '0021-player-supporter',
+    description: 'Add players.supporter_since and player_payments table for supporter entitlements',
+    async up(db) {
+      await ensureColumnAsync(db, 'players', 'supporter_since', 'TEXT DEFAULT NULL');
+      await sql`
+        CREATE TABLE IF NOT EXISTS player_payments (
+          id                  TEXT PRIMARY KEY,
+          player_id           INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          provider            TEXT NOT NULL,
+          provider_payment_id TEXT NOT NULL,
+          amount_cents        INTEGER DEFAULT NULL,
+          currency            TEXT DEFAULT NULL,
+          status              TEXT NOT NULL CHECK (status IN ('completed', 'refunded')),
+          created_at          TEXT NOT NULL DEFAULT (datetime('now')),
+          UNIQUE (provider, provider_payment_id)
+        )
+      `.execute(db);
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_player_payments_player ON player_payments(player_id)
+      `.execute(db);
+    },
+  },
 ];
 
 /**

@@ -1,6 +1,6 @@
 # Spec 133: Supporter Perks, Payment Foundation, Theme Lock & Support Modal
 
-Status: draft
+Status: shipped
 Branch: spec/133-supporter-perks
 Execution: isolated
 
@@ -60,20 +60,20 @@ Follow-up refinement runs on this same branch via two dedicated `autonomous-loop
 
 ### New / Updated Tests (real boundaries, not mock-only)
 
-- [ ] **Integration (`tests/integration/supporter-entitlement.test.ts` & `tests/integration/bonus-words.test.ts`):**
+- [x] **Integration (`tests/integration/supporter-entitlement.test.ts` & `tests/integration/bonus-words.test.ts`):**
   - Migration `0021` adds `players.supporter_since` and `player_payments` cleanly on existing DBs.
   - Unauthenticated / non-supporter players get `unlocked: false` and `403` on bonus words, extra-words sync, and past Pikakenno archive days; authenticated supporter players get `unlocked: true`, `themes_locked: false`, and `200` on all three without `SUPPORTER_PREVIEW=true`.
   - Webhook handler rejects invalid signatures, grants permanent `supporter_since` on valid `'completed'` event, is idempotent on duplicate `(provider, provider_payment_id)`, and revokes on `'refunded'` when no other completed payment exists.
   - `DemoPaymentProvider` completes end-to-end checkout in staging/test and is strictly refused when `NODE_ENV=production` and `APP_ENV !== 'staging'`.
   - Pairing via `POST /api/player/auth/transfer/use` preserves supporter entitlement in both directions (non-supporter linking to supporter, and supporter linking to non-supporter).
-- [ ] **UI Interaction (`tests/unit/theme-lock-time-color.test.tsx`, `tests/unit/supporter-modal.test.tsx`):**
+- [x] **UI Interaction (`tests/unit/theme-lock-time-color.test.tsx`, `tests/unit/supporter-modal.test.tsx`):**
   - When `themes_locked: true`, both `"Pelin mukaan"` (`moni`) and `"Hiili"` (`mono`) are selectable and persist offline; `"Etenemispalkki tason värissä"` works with `"Hiili"`; a stored paid color (`meri`) displays as `moni` while locked without overwriting storage/sync and restores upon unlock.
   - Clicking the locked other-colors hint button in `SettingsModal` opens `SupporterModal`.
   - `SupporterModal` renders perks, handles `checkout_available: false`, runs demo/checkout unlock flow (calling `ensurePlayerInitialized` first and refreshing supporter status), shows already-supporter state, and opens `SyncModal` / `SupportModal`.
   - `SupportModal` opens from both `SettingsModal` and `SupporterModal` and links to `https://erez.ac/contact`.
-- [ ] **Docs Parity (`tests/integration/docs-parity.test.ts`):** passes after updating `PROJECT_MAP.md`.
+- [x] **Docs Parity (`tests/integration/docs-parity.test.ts`):** passes after updating `PROJECT_MAP.md`.
 
 ### Visual & Mechanical Gate
 
-- [ ] **Visual Inspection (`pnpm run screenshot settings supporter support`):** inspect locked Settings (`"Pelin mukaan"` + `"Hiili"` + `"Lisää värejä"`), `SupporterModal`, and `SupportModal` at 390px and 1280px (light & dark, plus phone landscape).
-- [ ] **Mechanical Gate:** `pnpm run check:agent` passes 100%.
+- [x] **Visual Inspection (`pnpm run screenshot settings supporter support`):** inspect locked Settings (`"Pelin mukaan"` + `"Hiili"` + `"Lisää värejä"`), `SupporterModal`, and `SupportModal` at 390px and 1280px (light & dark, plus phone landscape).
+- [x] **Mechanical Gate:** `pnpm run check:agent` passes 100%.

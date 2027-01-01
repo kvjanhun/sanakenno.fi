@@ -101,6 +101,7 @@ export interface PlayersTable {
   id: Generated<number>;
   player_key_hash: string;
   preferences: string | null;
+  supporter_since: Generated<string | null>;
   created_at: Generated<string>;
   updated_at: Generated<string>;
 }
@@ -203,6 +204,18 @@ export interface PlayerQuickDaysTable {
   updated_at: Generated<string>;
 }
 
+/** Payments recorded for supporter entitlements, idempotent on provider + provider_payment_id. */
+export interface PlayerPaymentsTable {
+  id: string;
+  player_id: number;
+  provider: string;
+  provider_payment_id: string;
+  amount_cents: number | null;
+  currency: string | null;
+  status: 'completed' | 'refunded';
+  created_at: Generated<string>;
+}
+
 export interface Database {
   puzzles: PuzzlesTable;
   blocked_words: BlockedWordsTable;
@@ -225,5 +238,6 @@ export interface Database {
   quick_games_replaced: QuickGamesReplacedTable;
   player_quick_days: PlayerQuickDaysTable;
   player_extra_words: PlayerExtraWordsTable;
+  player_payments: PlayerPaymentsTable;
   schema_migrations: SchemaMigrationsTable;
 }

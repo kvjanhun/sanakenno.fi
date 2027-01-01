@@ -63,6 +63,8 @@ export function QuickGameView(): React.JSX.Element {
       s.showStats ||
       s.showSettings ||
       s.showVersionHistory ||
+      s.showSupporter ||
+      s.showSupport ||
       s.showAuth,
   );
   const syncRevision = useAuthStore((s) => s.syncRevision);

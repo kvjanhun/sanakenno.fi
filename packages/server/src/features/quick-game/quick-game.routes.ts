@@ -9,7 +9,7 @@ import type { Kysely } from 'kysely';
 import type { Database } from '../../db/schema.js';
 import { zodErrorHook } from '../../lib/zod-validator.js';
 import { filterCustomWords } from '../puzzle/wordlist.js';
-import { isSupporterUnlocked } from '../supporter/supporter-access.js';
+import { resolveSupporterAccess } from '../supporter/supporter-access.js';
 import { isQuickGameOpen } from './quick-game-access.js';
 import { getReachedQuickGame } from './quick-game.queries.js';
 
@@ -28,7 +28,7 @@ export function createQuickGameRoutes(db: Kysely<Database>) {
       if (date > today) {
         return c.json({ error: 'Future games are not available' }, 403);
       }
-      if (date < today && !isSupporterUnlocked()) {
+      if (date < today && !(await resolveSupporterAccess(db, c)).unlocked) {
         return c.json({ error: 'Supporters only' }, 403);
       }
       const game = await getReachedQuickGame(db, date, today);

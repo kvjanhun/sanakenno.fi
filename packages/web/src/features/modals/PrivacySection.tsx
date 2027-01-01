@@ -24,8 +24,8 @@ export function PrivacySection(): React.JSX.Element {
             Rekisterinpitäjä ja tarkoitus
           </h3>
           <p className="m-0 mt-0.5">
-            Sanakenno on voittoa tavoittelematon avoimen lähdekoodin sanapeli. Tietoja käsitellään
-            ainoastaan pelitilanteen tallentamiseen ja synkronoimiseen laitteidesi välillä.
+            Sanakenno on itsenäinen, avoimen lähdekoodin sanapeli. Tietoja käsitellään ainoastaan
+            pelitilanteen tallentamiseen ja synkronoimiseen laitteidesi välillä.
           </p>
         </div>
 

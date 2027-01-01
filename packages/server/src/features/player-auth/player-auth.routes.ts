@@ -17,6 +17,7 @@ import {
   preloadBulkPuzzleMeta,
 } from '../player-sync/player-sync.queries.js';
 import { loadQuickGameFacts, mergePlayerQuickDays } from '../quick-game/quick-days.queries.js';
+import { carryOverSupporterOnTransfer } from '../supporter/supporter.queries.js';
 import {
   initPlayerRateLimit,
   isEmailRateLimited,
@@ -243,6 +244,10 @@ export function createPlayerAuthRoutes(db: Kysely<Database>) {
             await mergePlayerQuickDays(trx, playerId, quickDays, quickGameFacts);
             await cleanupExpiredPlayerSessions(trx);
             if (existingSessionToken) {
+              const existingSession = await validatePlayerToken(trx, existingSessionToken);
+              if (existingSession) {
+                await carryOverSupporterOnTransfer(trx, existingSession.playerId, playerId);
+              }
               await deletePlayerSession(trx, existingSessionToken);
             }
             const newToken = await createPlayerSession(trx, playerId);

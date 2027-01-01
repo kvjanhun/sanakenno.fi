@@ -51,6 +51,8 @@ export function GameplayView(): React.JSX.Element {
   const showStats = useUiStore((s) => s.showStats);
   const showSettings = useUiStore((s) => s.showSettings);
   const showVersionHistory = useUiStore((s) => s.showVersionHistory);
+  const showSupporter = useUiStore((s) => s.showSupporter);
+  const showSupport = useUiStore((s) => s.showSupport);
   const showAuth = useUiStore((s) => s.showAuth);
   const celebration = useUiStore((s) => s.celebration);
   const lastResubmittedWord = useUiStore((s) => s.lastResubmittedWord);
@@ -139,6 +141,8 @@ export function GameplayView(): React.JSX.Element {
       ui.showStats ||
       ui.showSettings ||
       ui.showVersionHistory ||
+      ui.showSupporter ||
+      ui.showSupport ||
       ui.showAuth ||
       ui.celebration !== null ||
       connectToken !== null ||
@@ -167,6 +171,8 @@ export function GameplayView(): React.JSX.Element {
       !showStats &&
       !showSettings &&
       !showVersionHistory &&
+      !showSupporter &&
+      !showSupport &&
       !showAuth &&
       connectToken === null &&
       celebration === null &&

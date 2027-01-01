@@ -53,6 +53,10 @@ export interface UiState {
   showStats: boolean;
   showSettings: boolean;
   showVersionHistory: boolean;
+  showSupporter: boolean;
+  showSupport: boolean;
+  supporterReturnTo: 'settings' | null;
+  supportReturnTo: 'settings' | 'supporter' | null;
   showAuth: boolean;
   viewingPuzzleDate: string | null;
   pangramRipple: boolean;
@@ -101,6 +105,10 @@ export interface UiState {
   setShowStats: (show: boolean) => void;
   setShowSettings: (show: boolean) => void;
   setShowVersionHistory: (show: boolean) => void;
+  setShowSupporter: (show: boolean) => void;
+  setShowSupport: (show: boolean) => void;
+  openSupporter: (returnTo?: 'settings' | null) => void;
+  openSupport: (returnTo?: 'settings' | 'supporter' | null) => void;
   setShowAuth: (show: boolean) => void;
   setViewingPuzzleDate: (date: string | null) => void;
   resetUi: () => void;
@@ -166,6 +174,10 @@ function initialUiState() {
     showStats: false,
     showSettings: false,
     showVersionHistory: false,
+    showSupporter: false,
+    showSupport: false,
+    supporterReturnTo: null,
+    supportReturnTo: null,
     showAuth: false,
     viewingPuzzleDate: null,
     pangramRipple: false,
@@ -374,6 +386,12 @@ export const useUiStore = create<UiState>()((set, get) => ({
   setShowStats: (showStats) => set({ showStats }),
   setShowSettings: (showSettings) => set({ showSettings }),
   setShowVersionHistory: (showVersionHistory) => set({ showVersionHistory }),
+  setShowSupporter: (showSupporter) =>
+    set(showSupporter ? { showSupporter } : { showSupporter, supporterReturnTo: null }),
+  setShowSupport: (showSupport) =>
+    set(showSupport ? { showSupport } : { showSupport, supportReturnTo: null }),
+  openSupporter: (returnTo = null) => set({ showSupporter: true, supporterReturnTo: returnTo }),
+  openSupport: (returnTo = null) => set({ showSupport: true, supportReturnTo: returnTo }),
   setShowAuth: (showAuth) => set({ showAuth }),
   setViewingPuzzleDate: (viewingPuzzleDate) => set({ viewingPuzzleDate }),
 

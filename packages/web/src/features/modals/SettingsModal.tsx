@@ -1,19 +1,14 @@
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import { APP_VERSION, type ThemePreference } from '@sanakenno/shared';
+import type { ThemePreference } from '@sanakenno/shared';
 import {
-  ExternalLinkIcon,
-  GitHubIcon,
-  HistoryIcon,
   LinkIcon,
   MonitorIcon,
   MoonIcon,
-  ScaleIcon,
   SmartphoneIcon,
   SunIcon,
-  UserRoundPenIcon,
   type IconProps,
 } from '../gameplay/icons.js';
-import { ColorIcon, pairIcons } from '../theme/ColorIcon.js';
+import { ColorIcon } from '../theme/ColorIcon.js';
 import { ModeIcon } from '../theme/ModeIcon.js';
 import { ColorChoices } from '../theme/ThemeSelector.js';
 import { useColorIcons, useDisplaySettingsStore } from '../theme/useDisplaySettingsStore.js';
@@ -21,22 +16,22 @@ import { RANK_THEME_ID, usePaletteStore } from '../theme/usePaletteStore.js';
 import { useThemePreferenceStore } from '../theme/useThemePreferenceStore.js';
 import { isInstalledApp } from '../quick-game/start-game.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
-import { Collapsible } from './Collapsible.js';
 import { ControlLayoutChoices } from './ControlLayoutChoices.js';
-import { OPEN_LICENSES } from './licenses.js';
-import { MenuRow } from './MenuRow.js';
 import { ModalShell } from './ModalShell.js';
-import { SideBySide } from './SideBySide.js';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown.js';
-import { PrivacySection } from './PrivacySection.js';
-import { StartGameChoice } from './StartGameChoice.js';
+import { SettingsFooterCard } from './SettingsFooterCard.js';
 import { SettingSwitch } from './SettingSwitch.js';
+import { SideBySide } from './SideBySide.js';
+import { StartGameChoice } from './StartGameChoice.js';
 
 export interface SettingsModalProps {
   show: boolean;
   onClose: () => void;
   onOpenSync?: () => void;
   onOpenVersionHistory?: () => void;
+  onOpenSupporter?: () => void;
+  onOpenSupport?: () => void;
+  supporterUnlocked?: boolean;
   sessionCount?: number;
   syncSlot?: ReactNode;
   /** Whether Pikakenno is open to players, which offers the choice of the game that opens first. */
@@ -55,17 +50,17 @@ const THEME_CHOICES: readonly {
   { id: 'dark', label: 'Tumma', icon: MoonIcon },
 ];
 
-const LicensesIcon = pairIcons(ScaleIcon, 'license', 24);
-const VersionHistoryIcon = pairIcons(HistoryIcon, 'clock', 24);
-
 /**
- * Render a settings menu modal containing appearance, countdown, sync, and privacy/license options.
+ * Render a settings menu modal containing appearance, countdown, sync, and footer links.
  */
 export function SettingsModal({
   show,
   onClose,
   onOpenSync,
   onOpenVersionHistory,
+  onOpenSupporter,
+  onOpenSupport,
+  supporterUnlocked = false,
   sessionCount = 1,
   syncSlot,
   quickGameOpen = false,
@@ -131,7 +126,11 @@ export function SettingsModal({
                 className="@container space-y-2 p-2.5 rounded-xl"
                 style={{ backgroundColor: 'var(--color-bg-secondary)' }}
               >
-                <ColorChoices themeId={themeId} onSelect={setThemeId} />
+                <ColorChoices
+                  themeId={themeId}
+                  onSelect={setThemeId}
+                  onOpenSupporter={onOpenSupporter}
+                />
 
                 <div
                   role="radiogroup"
@@ -316,127 +315,12 @@ export function SettingsModal({
               )}
             </div>
 
-            <div
-              data-testid="settings-footer-card"
-              className="p-2.5 rounded-xl space-y-1.5"
-              style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-            >
-              <PrivacySection />
-
-              <Collapsible icon={LicensesIcon} title="Lisenssit">
-                <div id="settings-licenses-panel" className="space-y-2">
-                  <p className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
-                    Sanakenno käyttää seuraavia avoimen lähdekoodin kirjastoja ja aineistoja:
-                  </p>
-                  <div className="space-y-1">
-                    {OPEN_LICENSES.map((entry) => (
-                      <div
-                        key={entry.name}
-                        className="flex items-center justify-between gap-4 py-1.5 border-b last:border-b-0"
-                        style={{
-                          borderColor: 'color-mix(in srgb, var(--color-border) 40%, transparent)',
-                        }}
-                      >
-                        <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-1.5">
-                          <a
-                            href={entry.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-semibold text-[10.5px] hover:underline"
-                            style={{ color: 'var(--color-text-primary)' }}
-                          >
-                            {entry.name}
-                          </a>
-                          <span
-                            className="text-[8.5px]"
-                            style={{ color: 'var(--color-text-primary)' }}
-                          >
-                            {entry.copyright}
-                          </span>
-                        </div>
-                        <span
-                          className="font-mono text-[7.5px] font-bold tracking-wide shrink-0"
-                          style={{ color: 'var(--color-link)' }}
-                        >
-                          {entry.license}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </Collapsible>
-
-              <MenuRow
-                icon={VersionHistoryIcon}
-                label="Versiohistoria"
-                testId="open-version-history-button"
-                onClick={onOpenVersionHistory}
-                meta={
-                  <span
-                    className="font-mono text-[11px] tabular-nums"
-                    style={{ color: 'var(--color-text-primary)' }}
-                  >
-                    {APP_VERSION}
-                  </span>
-                }
-              />
-
-              <div className="grid grid-cols-2 gap-1.5">
-                <a
-                  href="https://erez.ac"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
-                  style={{
-                    backgroundColor: 'var(--color-raised)',
-                    borderColor: 'var(--color-outline)',
-                    color: 'var(--color-text-primary)',
-                  }}
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <ColorIcon
-                      line={UserRoundPenIcon}
-                      flat="web-page"
-                      size={16}
-                      colorSize={24}
-                      className="shrink-0"
-                      style={{ color: 'var(--color-icon)' }}
-                    />
-                    <span className="truncate">erez.ac</span>
-                  </span>
-                  <ExternalLinkIcon
-                    size={12}
-                    className="shrink-0"
-                    style={{ color: 'var(--color-text-secondary)' }}
-                  />
-                </a>
-                <a
-                  href="https://github.com/kvjanhun/sanakenno.fi"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-[13px] font-semibold no-underline transition-opacity hover:opacity-85 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
-                  style={{
-                    backgroundColor: 'var(--color-raised)',
-                    borderColor: 'var(--color-outline)',
-                    color: 'var(--color-text-primary)',
-                  }}
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <GitHubIcon
-                      size={16}
-                      className="shrink-0"
-                      style={{ color: 'var(--color-icon)' }}
-                    />
-                    <span className="truncate">GitHub</span>
-                  </span>
-                  <ExternalLinkIcon
-                    size={12}
-                    className="shrink-0"
-                    style={{ color: 'var(--color-text-secondary)' }}
-                  />
-                </a>
-              </div>
-            </div>
+            <SettingsFooterCard
+              supporterUnlocked={supporterUnlocked}
+              onOpenSupporter={onOpenSupporter}
+              onOpenSupport={onOpenSupport}
+              onOpenVersionHistory={onOpenVersionHistory}
+            />
           </>
         }
       />
