@@ -19,6 +19,24 @@ const SEND_DELAY_MS = 1500;
 /** Puzzles with unsent finds, by their storage key. */
 const pending = new Map<string, BonusPuzzle>();
 let sendTimer: ReturnType<typeof setTimeout> | null = null;
+/** Clear marker the pending queue was filled under. */
+let pendingMarker: string | null = null;
+
+/** Forget queued finds from before progress was cleared, here or in another tab. */
+function discardClearedPending(): void {
+  if (readClearMarker() !== pendingMarker) {
+    pending.clear();
+    pendingMarker = null;
+  }
+}
+
+/** Drop queued bonus-word finds and stop the pending send timer. */
+export function cancelPendingBonusSync(): void {
+  if (sendTimer) clearTimeout(sendTimer);
+  sendTimer = null;
+  pending.clear();
+  pendingMarker = null;
+}
 
 /** Add the words saved on the server to this device. Words are only ever added. */
 function mergeSavedWords(saved: ExtraWordsSync): boolean {
@@ -67,14 +85,18 @@ export async function syncBonusWords(only?: readonly BonusPuzzle[]): Promise<voi
 function sendPending(): void {
   if (sendTimer) clearTimeout(sendTimer);
   sendTimer = null;
+  discardClearedPending();
   if (pending.size === 0) return;
   const puzzles = [...pending.values()];
   pending.clear();
+  pendingMarker = null;
   void syncBonusWords(puzzles);
 }
 
 /** Send a puzzle's bonus words soon, together with others found right after. */
 export function queueBonusWordsSync(puzzle: BonusPuzzle): void {
+  discardClearedPending();
+  pendingMarker = readClearMarker();
   pending.set(bonusStateKey(puzzle), puzzle);
   if (sendTimer) clearTimeout(sendTimer);
   sendTimer = setTimeout(sendPending, SEND_DELAY_MS);

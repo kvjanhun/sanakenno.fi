@@ -7,10 +7,13 @@ import {
   type PuzzleResponse,
 } from '@sanakenno/shared';
 import {
+  bonusStateKey,
   readFoundBonusWords,
   saveFoundBonusWords,
 } from '../../packages/web/src/features/bonus-words/bonus-storage.js';
+import { queueBonusWordsSync } from '../../packages/web/src/features/bonus-words/bonus-sync.js';
 import { useBonusWordsStore } from '../../packages/web/src/features/bonus-words/useBonusWordsStore.js';
+import { writeClearMarker } from '../../packages/web/src/features/gameplay/clear-marker.js';
 import { GameplayView } from '../../packages/web/src/features/gameplay/GameplayView.js';
 import { hashWord } from '../../packages/web/src/features/gameplay/hash.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
@@ -36,6 +39,7 @@ vi.mock('../../packages/web/src/api/client.js', async (importOriginal) => ({
   fetchPlayerMe: async () => ({ player_id: 1, session_count: 1 }),
   fetchPlayerSync: async () => null,
   postPlayerDeviceKey: async () => ({ player_key: 'a'.repeat(64) }),
+  postPlayerLogout: vi.fn().mockResolvedValue(undefined),
   postSyncExtraWords,
   postAchievement: vi.fn(),
   postFailedGuess: vi.fn(),
@@ -217,6 +221,64 @@ describe('Extra words on several devices (Spec 110)', () => {
       tierName: 'Pronssi',
     });
     enqueue.mockRestore();
+  });
+
+  it('cancels the pending send when progress is cleared in the same tab', async () => {
+    await openUnlocked();
+    postSyncExtraWords.mockClear();
+    saved = [entry(SLOT, ['alasi'])];
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await submit('alasi');
+    act(() => clearAllLocalProgress());
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    expect(postSyncExtraWords).not.toHaveBeenCalled();
+    expect(readFoundBonusWords(puzzleOf(SLOT))).toEqual([]);
+  });
+
+  it('drops the pending send when another tab clears progress during the delay', async () => {
+    await openUnlocked();
+    postSyncExtraWords.mockClear();
+    saved = [entry(SLOT, ['alasi'])];
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await submit('alasi');
+    // Simulate another tab deleting local progress and bumping the clear marker
+    window.localStorage.removeItem(bonusStateKey(puzzleOf(SLOT)));
+    writeClearMarker();
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(postSyncExtraWords).not.toHaveBeenCalled();
+    expect(readFoundBonusWords(puzzleOf(SLOT))).toEqual([]);
+  });
+
+  it('drops pre-clear queued puzzles when a new bonus word is queued after a cross-tab clear', async () => {
+    await openUnlocked();
+    postSyncExtraWords.mockClear();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    saveFoundBonusWords(puzzleOf(3), ['sana']);
+    queueBonusWordsSync(puzzleOf(3));
+    writeClearMarker();
+    // Keep post-clear find under the new marker; puzzle 3 must be dropped from the batch
+    await submit('alasi');
+    await act(() => vi.advanceTimersByTimeAsync(1600));
+    expect(postSyncExtraWords.mock.calls).toEqual([
+      ['token', { puzzles: [entry(SLOT, ['alasi'])] }, true],
+    ]);
+  });
+
+  it('cancels the pending send on logout before immediately signing in as another player', async () => {
+    await openUnlocked();
+    postSyncExtraWords.mockClear();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await submit('alasi');
+    await act(async () => {
+      await useAuthStore.getState().logout();
+    });
+    window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, 'other');
+    act(() => useAuthStore.setState({ playerId: 2, isLoggedIn: true }));
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    const partialCalls = postSyncExtraWords.mock.calls.filter(([, , only]) => only === true);
+    expect(partialCalls).toEqual([]);
   });
 
   it('sends nothing and shows no achievement to a player without the feature', async () => {
