@@ -137,6 +137,7 @@ Each spec is a self-contained vertical slice (<500 lines per file). Sequential `
 | 130 | [Pangram Ratings per Word and Better Game Suggestions](archive/130-suggestion-quality.md) | `shipped` | Grade suggested games from a rating per pangram and fix the target steps, the neighbor and the letter balance. |
 | 131 | [Lock Pikakenno Days Like Sanakenno Games](archive/131-lock-pikakenno-days.md) | `shipped` | Lock a Pikakenno day's words at midnight, and name both games in the admin's popup about a changed word. |
 | 132 | [Game Suggestions in Their Own Tab](archive/132-suggestion-tab.md) | `shipped` | Choose the center letter of a suggested game, see its words at once, and step back, skip or undo from one place. |
+| 133 | [Supporter Perks, Payment Foundation, Theme Lock & Support Modal](133-supporter-perks-and-payment-modal.md) | `draft` | Per-player one-time supporter unlock behind a pluggable payment provider (with staging demo mode), free `"Pelin mukaan"` + `"Hiili"` theme lock with hint button, `SupporterModal`, `SupportModal` (`erez.ac/contact`), and per-player Extra Words + Pikakenno Archive enablement. |
 
 ## Future Ideas
 
