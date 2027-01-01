@@ -1,6 +1,4 @@
-import { useEffect, useState } from 'react';
 import { formatFinnishDate, parseSqliteUtcTimestampToHelsinkiDate, RANKS } from '@sanakenno/shared';
-import { postSupporterCheckout, postSupporterDemoComplete } from '../../api/client.js';
 import {
   CalendarIcon,
   CheckCircleIcon,
@@ -13,10 +11,9 @@ import {
 } from '../gameplay/icons.js';
 import { ModalShell } from '../modals/ModalShell.js';
 import { SideBySide } from '../modals/SideBySide.js';
-import { playerErrorMessage } from '../player-sync/player-error-message.js';
-import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { ColorIcon } from '../theme/ColorIcon.js';
 import { rankColor } from '../theme/rank-colors.js';
+import { useSupporterCheckout } from './useSupporterCheckout.js';
 import { useSupporterInfo } from './useSupporterStatus.js';
 
 export interface SupporterModalProps {
@@ -29,6 +26,8 @@ export interface SupporterModalProps {
   returnPath?: '/' | '/pikakenno';
   /** Staging/dev demo token received when returning from a demo checkout redirect. */
   initialDemoToken?: string | null;
+  /** True while verifying supporter status after a `?supporter=success` return redirect. */
+  checkingPayment?: boolean;
 }
 
 const PREVIEW_RANKS = RANKS.filter((_, i) => i % 2 === 1).map((rank) => rank.name);
@@ -46,73 +45,27 @@ export function SupporterModal({
   onOpenSupport,
   returnPath = '/',
   initialDemoToken = null,
+  checkingPayment = false,
 }: SupporterModalProps): React.JSX.Element {
   const { unlocked, checkoutAvailable, supporterSince, refresh } = useSupporterInfo();
-  const [isOnline, setIsOnline] = useState<boolean>(() => navigator.onLine);
-  const [demoToken, setDemoToken] = useState<string | null>(initialDemoToken);
-  const [isBusy, setIsBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setDemoToken(initialDemoToken);
-  }, [initialDemoToken]);
-
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-    setIsOnline(navigator.onLine);
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
+  const {
+    isOnline,
+    demoToken,
+    setDemoToken,
+    isBusy,
+    error,
+    handleStartCheckout,
+    handleConfirmDemo,
+  } = useSupporterCheckout({
+    show,
+    returnPath,
+    initialDemoToken,
+    checkingPayment,
+    refresh,
+  });
 
   const sinceDate = supporterSince ? parseSqliteUtcTimestampToHelsinkiDate(supporterSince) : null;
   const formattedSince = sinceDate ? formatFinnishDate(sinceDate) : null;
-
-  const handleStartCheckout = async () => {
-    setError(null);
-    setIsBusy(true);
-    try {
-      const token = await useAuthStore.getState().ensurePlayerInitialized();
-      if (!token) {
-        setError('Yhteys palvelimeen epäonnistui. Yritä hetken kuluttua uudelleen.');
-        return;
-      }
-      const res = await postSupporterCheckout(token, { return_path: returnPath });
-      if (res.demo_token) {
-        setDemoToken(res.demo_token);
-        return;
-      }
-      window.location.assign(res.checkout_url);
-    } catch (err) {
-      setError(playerErrorMessage(err, 'Maksun aloittaminen epäonnistui.'));
-    } finally {
-      setIsBusy(false);
-    }
-  };
-
-  const handleConfirmDemo = async () => {
-    if (!demoToken) return;
-    setError(null);
-    setIsBusy(true);
-    try {
-      const token = await useAuthStore.getState().ensurePlayerInitialized();
-      if (!token) {
-        setError('Yhteys palvelimeen epäonnistui. Yritä hetken kuluttua uudelleen.');
-        return;
-      }
-      await postSupporterDemoComplete(token, demoToken);
-      setDemoToken(null);
-      await refresh();
-    } catch (err) {
-      setError(playerErrorMessage(err, 'Tukijaetujen aktivointi epäonnistui.'));
-    } finally {
-      setIsBusy(false);
-    }
-  };
 
   return (
     <ModalShell
@@ -306,6 +259,21 @@ export function SupporterModal({
                       Tukijaetujen avaaminen vaatii verkkoyhteyden. Yhdistä verkkoon ja yritä
                       uudelleen.
                     </span>
+                  </div>
+                ) : checkingPayment ? (
+                  <div data-testid="supporter-checking-payment" role="status" className="space-y-1">
+                    <h3
+                      className="text-sm font-bold m-0"
+                      style={{ color: 'var(--color-text-primary)' }}
+                    >
+                      Tarkistetaan maksua...
+                    </h3>
+                    <p
+                      className="m-0 text-xs leading-relaxed"
+                      style={{ color: 'var(--color-text-primary)' }}
+                    >
+                      Jos maksu valmistui juuri, sen päivittyminen voi kestää hetken.
+                    </p>
                   </div>
                 ) : demoToken ? (
                   <div data-testid="supporter-demo-confirm" className="space-y-2.5">

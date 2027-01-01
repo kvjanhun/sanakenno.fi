@@ -24,8 +24,13 @@ export const SupporterCheckoutRequestSchema = z.object({
 
 export type SupporterCheckoutRequest = z.infer<typeof SupporterCheckoutRequestSchema>;
 
+const HTTP_URL_SCHEME = /^https?:\/\//i;
+
 export const SupporterCheckoutResponseSchema = z.object({
-  checkout_url: z.string().min(1),
+  checkout_url: z
+    .string()
+    .url()
+    .refine((url) => HTTP_URL_SCHEME.test(url), 'Checkout URL must use http or https'),
   /** Returned only by the staging/dev demo provider. */
   demo_token: z.string().min(1).optional(),
 });

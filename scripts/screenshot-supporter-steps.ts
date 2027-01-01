@@ -28,19 +28,32 @@ export function supporterSteps(action: string): TargetEvalStep[] {
 
   if (action.startsWith('view-supporter')) {
     const unlocked = action.includes('unlocked');
+    const mockStatus = JSON.stringify({
+      unlocked,
+      quick_game: true,
+      themes_locked: !unlocked,
+      checkout_available: true,
+      supporter_since: unlocked ? '2027-01-01 10:00:00' : null,
+    });
     return [
       {
         expression: `(async () => {
-          const { usePaletteStore } = await import('/src/features/theme/usePaletteStore.ts');
+          // Stub /api/supporter so SupporterModal's refresh-on-open preserves the target preview state
+          // instead of being overwritten by the dev server's SUPPORTER_PREVIEW=true response.
+          const origFetch = window.fetch.bind(window);
+          window.fetch = (input, init) => {
+            const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+            if (new URL(rawUrl, window.location.origin).pathname === '/api/supporter') {
+              return Promise.resolve(new Response(${JSON.stringify(mockStatus)}, {
+                status: 200,
+                headers: { 'content-type': 'application/json' },
+              }));
+            }
+            return origFetch(input, init);
+          };
           const { useSupporterStore } = await import('/src/features/supporter/useSupporterStatus.ts');
           const { useUiStore } = await import('/src/features/gameplay/useUiStore.ts');
-          useSupporterStore.setState({
-            unlocked: ${unlocked},
-            themesLocked: ${!unlocked},
-            checkoutAvailable: true,
-            supporterSince: ${unlocked ? "'2027-01-01 10:00:00'" : 'null'},
-          });
-          usePaletteStore.getState().setLocked(${!unlocked});
+          useSupporterStore.getState().applyStatus(${mockStatus});
           useUiStore.getState().openSupporter('settings');
         })()`,
         awaitPromise: true,

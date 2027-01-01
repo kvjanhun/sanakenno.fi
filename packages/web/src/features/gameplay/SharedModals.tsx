@@ -26,12 +26,13 @@ export function SharedModals({
   const sessionCount = useAuthStore((s) => s.sessionCount);
   const { unlocked: supporterUnlocked } = useSupporterInfo();
   const [pendingDemoToken, setPendingDemoToken] = useState<string | null>(null);
+  const [checkingSupporterReturn, setCheckingSupporterReturn] = useState(false);
 
   const handleReturn = useCallback((demoToken?: string) => {
     setPendingDemoToken(demoToken ?? null);
     useUiStore.getState().openSupporter(null);
   }, []);
-  useSupporterReturn(handleReturn);
+  useSupporterReturn(handleReturn, setCheckingSupporterReturn);
 
   return (
     <>
@@ -76,6 +77,7 @@ export function SharedModals({
           show={showSupporter}
           returnPath={inQuickGame ? '/pikakenno' : '/'}
           initialDemoToken={pendingDemoToken}
+          checkingPayment={checkingSupporterReturn}
           onClose={() => {
             setPendingDemoToken(null);
             useUiStore.getState().setShowSupporter(false);
