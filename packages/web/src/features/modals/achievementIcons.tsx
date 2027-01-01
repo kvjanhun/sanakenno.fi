@@ -49,14 +49,14 @@ const ACHIEVEMENT_ICONS: Record<string, AchievementIconPair> = {
   long_word: { line: RulerIcon, flat: 'ruler' },
   full_board: { line: CrownIcon, flat: 'approval' },
   unassisted_master: { line: FeatherIcon, flat: 'diploma-2' },
-  extra_words: { line: PuzzleIcon, flat: 'puzzle' },
+  extra_words: { line: SparklesIcon, flat: 'sparkles' },
   quick_streak: { line: FlameIcon, flat: 'planner' },
   quick_words: { line: BookOpenIcon, flat: 'alphabetical-sorting-az' },
   quick_pangrams: { line: SparklesIcon, flat: 'flash-on' },
   quick_full: { line: CrownIcon, flat: 'approval' },
   quick_time: { line: TimerIcon, flat: 'clock' },
   quick_tries: { line: RepeatIcon, flat: 'keyboard' },
-  quick_extra_words: { line: PuzzleIcon, flat: 'puzzle' },
+  quick_extra_words: { line: SparklesIcon, flat: 'sparkles' },
 };
 const FALLBACK_ICON: AchievementIconPair = { line: TrophyIcon, flat: 'rating' };
 

@@ -76,14 +76,29 @@ export function supporterSteps(action: string): TargetEvalStep[] {
   }
 
   if (action.startsWith('view-bonus-words')) {
-    // The seed has no bonus words, so put found ones straight into the store
+    // The seed has no bonus words, so put found ones and mock hashes straight into the stores
+    const expanded = action.includes('expanded');
     return [
       {
         expression: `(async () => {
           const { useBonusWordsStore } = await import('/src/features/bonus-words/useBonusWordsStore.ts');
           const { useGameStore } = await import('/src/features/gameplay/useGameStore.ts');
+          const { useUiStore } = await import('/src/features/gameplay/useUiStore.ts');
+          const { recordRecentWord, resetRecentWordOrder } = await import('/src/features/bonus-words/recent-order.ts');
           const slot = useGameStore.getState().puzzle.puzzle_number;
-          useBonusWordsStore.setState({ puzzle: { game: 'sanakenno', number: slot }, found: ['rilli', 'dodo', 'giga'] });
+          resetRecentWordOrder();
+          recordRecentWord('kana');
+          recordRecentWord('rilli');
+          recordRecentWord('kala');
+          recordRecentWord('dodo');
+          recordRecentWord('giga');
+          useGameStore.setState({ foundWords: new Set(['kana', 'kala']) });
+          useBonusWordsStore.setState({
+            puzzle: { game: 'sanakenno', number: slot },
+            hashes: new Set(['h1', 'h2', 'h3', 'h4', 'h5']),
+            found: ['rilli', 'dodo', 'giga'],
+          });
+          if (${expanded}) useUiStore.getState().setShowAllFoundWords(true);
         })()`,
         awaitPromise: true,
         delayAfterMs: 300,
@@ -109,6 +124,7 @@ export function supporterSteps(action: string): TargetEvalStep[] {
       await new Promise((r) => setTimeout(r, 100));
     }
     useBonusWordsStore.setState({
+      hashes: new Set(['h1', 'h2', 'h3', 'h4', 'h5']),
       found: useQuickGameStore.getState().game.words.filter((w, i) => i % 3 === 1).slice(0, 3),
     });`;
   const announce = `

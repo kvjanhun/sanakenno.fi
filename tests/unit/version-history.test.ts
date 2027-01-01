@@ -13,6 +13,7 @@ describe('Version History & Unpadded CalVer Helpers', () => {
     const validated = validateVersionHistory(VERSION_HISTORY);
     expect(validated.length).toBeGreaterThanOrEqual(12);
     expect(APP_VERSION).toBe(VERSION_HISTORY[0]!.version);
+    expect(APP_VERSION).toBe('2027.1.2');
     expect(CALVER_REGEX.test(APP_VERSION)).toBe(true);
     expect(VERSION_HISTORY[VERSION_HISTORY.length - 1]!.version).toBe('2026.11.1');
 

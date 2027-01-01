@@ -4,7 +4,7 @@ import { triggerConsoleAnnouncement, type Announcement } from './announcements.j
 import { IconTile } from '../theme/ColorIcon.js';
 import { NO_HINT_MEDALS } from '../theme/NoHintMark.js';
 import { toneStyle } from '../theme/tone.js';
-import { CircleStarIcon } from './icons.js';
+import { CircleStarIcon, SparklesIcon } from './icons.js';
 import { useUiStore } from './useUiStore.js';
 
 function GameplayTile({
@@ -19,6 +19,19 @@ function GameplayTile({
       <IconTile
         line={CircleStarIcon}
         flat={NO_HINT_MEDALS[announcement.milestonePct]}
+        colorSize={30}
+        background="var(--color-announcement-tile)"
+        color={tone}
+        size={17}
+        strokeWidth={2.3}
+      />
+    );
+  }
+  if (announcement.category === 'bonus_words_cleared') {
+    return (
+      <IconTile
+        line={SparklesIcon}
+        flat="sparkles"
         colorSize={30}
         background="var(--color-announcement-tile)"
         color={tone}

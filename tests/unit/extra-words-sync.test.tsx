@@ -175,14 +175,26 @@ describe('Extra words on several devices (Spec 110)', () => {
     saveFoundBonusWords(puzzleOf(SLOT), ['alasi']);
     saved = [entry(SLOT, ['kansaliike']), entry(2, ['eka', 'toka', 'kolmas', 'neljäs'])];
     await openUnlocked();
-    await waitFor(() =>
-      expect(screen.getByTestId('bonus-words').querySelector('p')?.textContent).toBe(
-        'alasi, kansaliike',
-      ),
-    );
+    await waitFor(() => {
+      const foundSection = screen.getByTestId('found-words');
+      const bonusItems = [...foundSection.querySelectorAll('[data-bonus="true"]')].map(
+        (el) => el.textContent,
+      );
+      expect(bonusItems).toEqual(['kansaliike', 'alasi']);
+    });
+    expect(screen.getByTestId('toggle-extra-words')).toHaveTextContent('Lisäsanat 2/2');
     expect(readFoundBonusWords(puzzleOf(SLOT))).toEqual(['alasi', 'kansaliike']);
 
-    await openAchievements();
+    act(() => useUiStore.getState().setShowStats(true));
+    const summaryCard = within(
+      await screen
+        .findByRole('heading', { name: 'Lisäsanat', hidden: true })
+        .then((el) => el.closest('[data-stats-section="extra-words"]') as HTMLElement),
+    );
+    expect(summaryCard.getByText('6')).toBeInTheDocument();
+    expect(summaryCard.getByText('2')).toBeInTheDocument();
+
+    fireEvent.click(await screen.findByRole('tab', { name: /Saavutukset/, hidden: true }));
     const card = within(await screen.findByTestId('achievement-card-extra_words'));
     expect(card.getByText('Löytöretkeilijä')).toBeInTheDocument();
     expect(card.getByText('6 / 25')).toBeInTheDocument();
@@ -210,15 +222,20 @@ describe('Extra words on several devices (Spec 110)', () => {
     expect(readFoundBonusWords(puzzleOf(SLOT))).toEqual([]);
   });
 
-  it('announces a tier when its limit is reached', async () => {
+  it('announces completion and a tier when their limits are reached', async () => {
     saveFoundBonusWords(puzzleOf(2), ['eka', 'toka', 'kolmas']);
     await openUnlocked();
     const enqueue = vi.spyOn(useUiStore.getState(), 'enqueueAnnouncement');
     await submit('alasi');
     expect(enqueue).not.toHaveBeenCalled();
     await submit('kansaliike');
-    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(enqueue).toHaveBeenCalledTimes(2);
     expect(enqueue.mock.calls[0]![0]).toMatchObject({
+      category: 'bonus_words_cleared',
+      title: 'Kaikki lisäsanat löydetty!',
+      metaPill: '2/2',
+    });
+    expect(enqueue.mock.calls[1]![0]).toMatchObject({
       achievementId: 'extra_words',
       subtitle: 'Uusi saavutus',
       amount: '5 sanaa',

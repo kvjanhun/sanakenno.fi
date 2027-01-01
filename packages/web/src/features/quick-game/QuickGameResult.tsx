@@ -5,13 +5,14 @@ import {
   quickRankForScore,
   type DailyQuickGame,
 } from '@sanakenno/shared';
-import { BonusWords } from '../bonus-words/BonusWords.js';
+import { useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { DictionaryWord } from '../gameplay/DictionaryWord.js';
-import { EyeIcon, ShareIcon } from '../gameplay/icons.js';
+import { EyeIcon, ShareIcon, SparklesIcon } from '../gameplay/icons.js';
 import { ShareCopied } from '../gameplay/ShareCopied.js';
 import { useUiStore } from '../gameplay/useUiStore.js';
 import { RevealDialog } from '../modals/RevealDialog.js';
 import { SideBySide } from '../modals/SideBySide.js';
+import { ColorIcon } from '../theme/ColorIcon.js';
 import { NotificationSpace, TOP_CLASS } from './NotificationSpace.js';
 import { DaySummary, RunSummary } from './QuickResultSummary.js';
 import { hasNoTriesLeft, useQuickGameStore } from './useQuickGameStore.js';
@@ -21,44 +22,79 @@ function WordSection({
   words,
   game,
   muted = false,
+  extraWords = [],
+  extraTotal = 0,
+  extraUnsaved = false,
 }: {
   title: string;
   words: string[];
   game: DailyQuickGame;
   muted?: boolean;
+  extraWords?: string[];
+  extraTotal?: number;
+  extraUnsaved?: boolean;
 }): React.JSX.Element | null {
-  if (words.length === 0) return null;
+  const extraSet = new Set(extraWords);
+  const merged =
+    extraWords.length > 0
+      ? [...words, ...extraWords].sort((a, b) => a.localeCompare(b, 'fi'))
+      : words;
+  if (merged.length === 0 && extraTotal === 0) return null;
   return (
     <section
       className="rounded-xl p-3"
       style={{ backgroundColor: 'var(--color-bg-secondary)' }}
       aria-label={title}
     >
-      <h2 className="m-0 mb-1.5 text-sm font-bold">{title}</h2>
-      <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-sm">
-        {words.map((word) => {
-          const pangram = isPangram(word, game.letters);
-          return (
-            <li key={word}>
-              <DictionaryWord
-                word={word}
-                hasEntry={!game.custom_words.includes(word)}
-                linkClassName="hover:underline"
-                style={{
-                  color: pangram
-                    ? 'var(--color-on-found-pangram)'
-                    : muted
-                      ? 'var(--color-text-secondary)'
-                      : 'var(--color-text-primary)',
-                  fontWeight: pangram ? 700 : 400,
-                }}
-              >
-                {getCanonicalLemma(word)}
-              </DictionaryWord>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="mb-1.5 flex items-center justify-between gap-2 flex-wrap">
+        <h2 className="m-0 text-sm font-bold">{title}</h2>
+        {extraTotal > 0 && (
+          <span
+            data-testid="quick-result-extra-count"
+            className="inline-flex items-center gap-1 text-xs font-medium tabular-nums"
+            style={{
+              color: extraWords.length >= extraTotal ? 'var(--color-success)' : 'var(--color-link)',
+            }}
+          >
+            <ColorIcon line={SparklesIcon} flat="sparkles" size={12} colorSize={15} />
+            Lisäsanat {extraWords.length}/{extraTotal}
+          </span>
+        )}
+      </div>
+      {merged.length > 0 && (
+        <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-sm">
+          {merged.map((word) => {
+            const isExtra = extraSet.has(word);
+            const pangram = !isExtra && isPangram(word, game.letters);
+            return (
+              <li key={word} data-bonus={isExtra ? 'true' : undefined}>
+                <DictionaryWord
+                  word={word}
+                  hasEntry={!isExtra && !game.custom_words.includes(word)}
+                  linkClassName="hover:underline"
+                  style={{
+                    color: isExtra
+                      ? 'var(--color-link)'
+                      : pangram
+                        ? 'var(--color-on-found-pangram)'
+                        : muted
+                          ? 'var(--color-text-secondary)'
+                          : 'var(--color-text-primary)',
+                    fontWeight: pangram ? 700 : 400,
+                  }}
+                >
+                  {getCanonicalLemma(word)}
+                </DictionaryWord>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {extraUnsaved && extraWords.length > 0 && (
+        <p className="m-0 mt-1.5 text-[11px]" style={{ color: 'var(--color-text-secondary)' }}>
+          Harjoitus, ei tallenneta
+        </p>
+      )}
     </section>
   );
 }
@@ -109,11 +145,18 @@ export function QuickGameResult({
     share,
     reveal,
   } = useQuickGameStore();
+  const bonusPuzzle = useBonusWordsStore((s) => s.puzzle);
+  const bonusHashes = useBonusWordsStore((s) => s.hashes);
+  const bonusFound = useBonusWordsStore((s) => s.found);
   const shareCopied = useUiStore((s) => s.shareCopied);
   const [asking, setAsking] = useState(false);
   const takesTaps = useTakesTaps();
   if (!game) return null;
   const revealed = day !== null && day.revealed_at !== null;
+  const bonusActive =
+    bonusPuzzle?.game === 'pikakenno' && bonusPuzzle.number === game.number && bonusHashes.size > 0;
+  const extraWords = bonusActive ? (isReplay ? replayExtraWords : bonusFound) : [];
+  const extraTotal = bonusActive ? bonusHashes.size : 0;
   const canStart = revealed || !hasNoTriesLeft(day);
   /** The next try is then the main action, and otherwise sharing is. */
   const triesLeft = canStart && !revealed;
@@ -230,12 +273,9 @@ export function QuickGameResult({
                   title="Löysit"
                   words={[...found].sort((a, b) => a.localeCompare(b, 'fi'))}
                   game={game}
-                />
-                <BonusWords
-                  number={game.number}
-                  game="pikakenno"
-                  allLetters={new Set(game.letters)}
-                  unsaved={isReplay ? replayExtraWords : undefined}
+                  extraWords={extraWords}
+                  extraTotal={extraTotal}
+                  extraUnsaved={isReplay}
                 />
                 <WordSection title="Jäi löytämättä" words={missed} game={game} muted />
               </>

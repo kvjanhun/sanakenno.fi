@@ -7,6 +7,8 @@ import { useUiStore } from '../../packages/web/src/features/gameplay/useUiStore.
 import { AchievementsList } from '../../packages/web/src/features/modals/AchievementsList.js';
 import { SettingsModal } from '../../packages/web/src/features/modals/SettingsModal.js';
 import { RulesModal } from '../../packages/web/src/features/modals/RulesModal.js';
+import { SupportModal } from '../../packages/web/src/features/modals/SupportModal.js';
+import { SupporterModal } from '../../packages/web/src/features/supporter/SupporterModal.js';
 import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
 
@@ -22,6 +24,13 @@ vi.mock('../../packages/web/src/api/client.js', () => {
     postAchievement: vi.fn(),
     postFailedGuess: vi.fn(),
     postWordFind: vi.fn(),
+    fetchSupporterStatus: vi.fn(async () => ({
+      unlocked: false,
+      quick_game: true,
+      themes_locked: true,
+      checkout_available: false,
+      supporter_since: null,
+    })),
   };
 });
 
@@ -153,5 +162,35 @@ describe('Color icons (Spec 88)', () => {
     act(() => useDisplaySettingsStore.getState().setLocal(icons(true)));
     expect((headingTile() as HTMLElement).style.background).toBe('');
     expect(bullets()).toEqual([center, ...Array(4).fill([true, 'var(--color-mark-open)'])]);
+  });
+
+  it('uses flat-color default icons in Settings footer, SupportModal, and SupporterModal', () => {
+    render(
+      <>
+        <SettingsModal show onClose={vi.fn()} />
+        <SupportModal show onClose={vi.fn()} onOpenSync={vi.fn()} />
+        <SupporterModal show onClose={vi.fn()} onOpenSync={vi.fn()} onOpenSupport={vi.fn()} />
+      </>,
+    );
+
+    const footer = screen.getByTestId('settings-footer-card');
+    expect(footer.querySelector('[data-flat="heart"]')).toBeInTheDocument();
+    expect(footer.querySelector('[data-flat="support"]')).toBeInTheDocument();
+
+    const support = screen.getByRole('dialog', { name: 'Tuki ja palaute' });
+    expect(support.querySelector('[data-flat="support"]')).toBeInTheDocument();
+    expect(support.querySelector('[data-flat="multiple-devices"]')).toBeInTheDocument();
+
+    const supporter = screen.getByRole('dialog', { name: 'Tue Sanakennoa' });
+    expect(supporter.querySelector('[data-flat="palette"]')).toBeInTheDocument();
+    expect(supporter.querySelector('[data-flat="sparkles"]')).toBeInTheDocument();
+    expect(supporter.querySelector('[data-flat="calendar"]')).toBeInTheDocument();
+    expect(supporter.querySelector('[data-flat="heart"]')).toBeInTheDocument();
+
+    act(() => useDisplaySettingsStore.getState().setLocal(icons(false)));
+    expect(footer.querySelector('[data-flat="heart"]')).toBeNull();
+    expect(support.querySelector('[data-flat="support"]')).toBeNull();
+    expect(supporter.querySelector('[data-flat="palette"]')).toBeNull();
+    expect(supporter.querySelector('[data-flat="sparkles"]')).toBeNull();
   });
 });

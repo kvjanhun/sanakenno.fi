@@ -14,6 +14,8 @@ import { OPEN_LICENSES } from './licenses.js';
 import { MenuRow } from './MenuRow.js';
 import { PrivacySection } from './PrivacySection.js';
 
+const SupporterIcon = pairIcons(HeartIcon, 'heart', 24);
+const SupportIcon = pairIcons(HelpCircleIcon, 'support', 24);
 const LicensesIcon = pairIcons(ScaleIcon, 'license', 24);
 const VersionHistoryIcon = pairIcons(HistoryIcon, 'clock', 24);
 
@@ -36,11 +38,11 @@ export function SettingsFooterCard({
   return (
     <div
       data-testid="settings-footer-card"
-      className="p-2.5 rounded-xl space-y-1.5"
+      className="p-2.5 rounded-xl flex flex-col gap-1.5"
       style={{ backgroundColor: 'var(--color-bg-secondary)' }}
     >
       <MenuRow
-        icon={HeartIcon}
+        icon={SupporterIcon}
         label="Tue Sanakennoa"
         testId="open-supporter-button"
         onClick={onOpenSupporter}
@@ -60,7 +62,7 @@ export function SettingsFooterCard({
       />
 
       <MenuRow
-        icon={HelpCircleIcon}
+        icon={SupportIcon}
         label="Tuki ja palaute"
         testId="open-support-button"
         onClick={onOpenSupport}
@@ -69,11 +71,11 @@ export function SettingsFooterCard({
       <PrivacySection />
 
       <Collapsible icon={LicensesIcon} title="Lisenssit">
-        <div id="settings-licenses-panel" className="space-y-2">
+        <div id="settings-licenses-panel" className="flex flex-col gap-2">
           <p className="text-[10px]" style={{ color: 'var(--color-text-primary)' }}>
             Sanakenno käyttää seuraavia avoimen lähdekoodin kirjastoja ja aineistoja:
           </p>
-          <div className="space-y-1">
+          <div className="flex flex-col gap-1">
             {OPEN_LICENSES.map((entry) => (
               <div
                 key={entry.name}

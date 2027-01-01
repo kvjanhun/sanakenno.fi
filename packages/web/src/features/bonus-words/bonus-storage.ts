@@ -56,6 +56,11 @@ export function countFoundBonusWords(game: ExtraWordsGame): number {
     .reduce((sum, { words }) => sum + words.length, 0);
 }
 
+/** Number of distinct puzzles or days with at least one found bonus word. */
+export function countFoundBonusPuzzles(game: ExtraWordsGame): number {
+  return readAllFoundBonusWords().filter((puzzle) => puzzle.game === game).length;
+}
+
 export function cacheBonusHashes({ game, number }: BonusPuzzle, hashes: string[]): void {
   const others = (loadFromStorage<BonusCache>(CACHE_KEYS[game]) ?? []).filter(
     (entry) => entry.slot !== number,

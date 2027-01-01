@@ -11,7 +11,7 @@ import {
 } from '../gameplay/icons.js';
 import { ModalShell } from '../modals/ModalShell.js';
 import { SideBySide } from '../modals/SideBySide.js';
-import { ColorIcon } from '../theme/ColorIcon.js';
+import { ColorIcon, IconTile } from '../theme/ColorIcon.js';
 import { rankColor } from '../theme/rank-colors.js';
 import { useSupporterCheckout } from './useSupporterCheckout.js';
 import { useSupporterInfo } from './useSupporterStatus.js';
@@ -86,25 +86,27 @@ export function SupporterModal({
       <SideBySide
         gap="gap-3 phone-side:min-[640px]:gap-2.5"
         first={
-          <div className="space-y-1.5 phone-side:min-[640px]:space-y-1">
-            <h3 className="text-sm font-bold m-0" style={{ color: 'var(--color-text-primary)' }}>
+          <div className="flex flex-col gap-1.5 phone-side:min-[640px]:gap-1">
+            <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
               Mitä saat mukaan
             </h3>
             <ul
-              className="m-0 p-2.5 rounded-xl list-none space-y-2.5 phone-side:min-[640px]:space-y-2"
+              className="p-2.5 rounded-xl list-none flex flex-col gap-2.5 phone-side:min-[640px]:gap-2"
               style={{ backgroundColor: 'var(--color-bg-secondary)' }}
             >
               <li className="flex items-start gap-2.5">
-                <div
-                  className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                  style={{
-                    backgroundColor: 'var(--color-raised)',
-                    color: 'var(--color-link)',
-                  }}
-                >
-                  <PaletteIcon size={15} strokeWidth={2.25} />
+                <div className="mt-0.5 shrink-0">
+                  <IconTile
+                    line={PaletteIcon}
+                    flat="palette"
+                    size={15}
+                    colorSize={28}
+                    strokeWidth={2.25}
+                    background="var(--color-raised)"
+                    color="var(--color-link)"
+                  />
                 </div>
-                <div className="min-w-0 flex-1 space-y-1">
+                <div className="min-w-0 flex-1 flex flex-col gap-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span
                       className="text-xs font-bold"
@@ -123,7 +125,7 @@ export function SupporterModal({
                     </span>
                   </div>
                   <p
-                    className="m-0 text-[11px] leading-snug"
+                    className="text-[11px] leading-snug"
                     style={{ color: 'var(--color-text-primary)' }}
                   >
                     Kaikki 8 väriteemaa Sanakennoon ja Pikakennoon. &quot;Pelin mukaan&quot; ja
@@ -133,46 +135,50 @@ export function SupporterModal({
               </li>
 
               <li className="flex items-start gap-2.5">
-                <div
-                  className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                  style={{
-                    backgroundColor: 'var(--color-raised)',
-                    color: 'var(--color-link)',
-                  }}
-                >
-                  <SparklesIcon size={15} strokeWidth={2.25} />
+                <div className="mt-0.5 shrink-0">
+                  <IconTile
+                    line={SparklesIcon}
+                    flat="sparkles"
+                    size={15}
+                    colorSize={28}
+                    strokeWidth={2.25}
+                    background="var(--color-raised)"
+                    color="var(--color-link)"
+                  />
                 </div>
-                <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="min-w-0 flex-1 flex flex-col gap-0.5">
                   <div className="text-xs font-bold" style={{ color: 'var(--color-text-primary)' }}>
                     Lisäsanat
                   </div>
                   <p
-                    className="m-0 text-[11px] leading-snug"
+                    className="text-[11px] leading-snug"
                     style={{ color: 'var(--color-text-primary)' }}
                   >
-                    Ylimääräiset hyväksytyt sanat omine pisteineen, synkronointeineen ja
-                    saavutuksineen molemmissa peleissä. Ne eivät vaikuta pelin pisteisiin, tasoon,
-                    apuihin, putkeen tai Pikakennon aikaan.
+                    Ylimääräiset hyväksytyt sanat löydettyjen sanojen joukossa (n/N), omine
+                    yhteenvetoineen ja saavutuksineen molemmissa peleissä. Ne eivät vaikuta pelin
+                    pisteisiin, tasoon, apuihin, putkeen tai Pikakennon aikaan.
                   </p>
                 </div>
               </li>
 
               <li className="flex items-start gap-2.5">
-                <div
-                  className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                  style={{
-                    backgroundColor: 'var(--color-raised)',
-                    color: 'var(--color-link)',
-                  }}
-                >
-                  <ColorIcon line={CalendarIcon} flat="calendar" size={15} colorSize={20} />
+                <div className="mt-0.5 shrink-0">
+                  <IconTile
+                    line={CalendarIcon}
+                    flat="calendar"
+                    size={15}
+                    colorSize={28}
+                    strokeWidth={2.25}
+                    background="var(--color-raised)"
+                    color="var(--color-link)"
+                  />
                 </div>
-                <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="min-w-0 flex-1 flex flex-col gap-0.5">
                   <div className="text-xs font-bold" style={{ color: 'var(--color-text-primary)' }}>
                     Pikakennon arkisto
                   </div>
                   <p
-                    className="m-0 text-[11px] leading-snug"
+                    className="text-[11px] leading-snug"
                     style={{ color: 'var(--color-text-primary)' }}
                   >
                     Aiemmat Pikakennot pelattaviksi jälkikäteen milloin vain.
@@ -185,20 +191,23 @@ export function SupporterModal({
         second={
           <>
             <div
-              className="order-first phone-side:min-[640px]:order-none p-3 phone-side:min-[640px]:p-2 rounded-xl space-y-1.5 phone-side:min-[640px]:space-y-1"
+              className="order-first phone-side:min-[640px]:order-none p-3 phone-side:min-[640px]:p-2 rounded-xl flex flex-col gap-1.5 phone-side:min-[640px]:gap-1"
               style={{ backgroundColor: 'var(--color-bg-secondary)' }}
             >
               <div className="flex items-center gap-2">
-                <HeartIcon size={16} style={{ color: 'var(--color-link)' }} />
-                <h3
-                  className="text-sm font-bold m-0"
-                  style={{ color: 'var(--color-text-primary)' }}
-                >
+                <ColorIcon
+                  line={HeartIcon}
+                  flat="heart"
+                  size={16}
+                  colorSize={22}
+                  style={{ color: 'var(--color-link)' }}
+                />
+                <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
                   Tukijaedut pysyvästi
                 </h3>
               </div>
               <p
-                className="m-0 text-xs leading-relaxed phone-side:min-[640px]:leading-snug"
+                className="text-xs leading-relaxed phone-side:min-[640px]:leading-snug"
                 style={{ color: 'var(--color-text-primary)' }}
               >
                 Sanakenno on mainokseton, itsenäinen sanapeli. Kertaluonteinen tuki auttaa pitämään
@@ -209,17 +218,17 @@ export function SupporterModal({
             {unlocked ? (
               <div
                 data-testid="supporter-active-card"
-                className="p-3 phone-side:min-[640px]:p-2 rounded-xl space-y-2.5 phone-side:min-[640px]:space-y-1.5"
+                className="p-3 phone-side:min-[640px]:p-2 rounded-xl flex flex-col gap-2.5 phone-side:min-[640px]:gap-1.5"
                 style={{
                   backgroundColor: 'var(--color-message-ok)',
                   color: 'var(--color-on-message-ok)',
                 }}
               >
                 <div className="flex items-center gap-2">
-                  <CheckCircleIcon size={18} />
-                  <h3 className="text-sm font-bold m-0">Kiitos tuestasi!</h3>
+                  <ColorIcon line={CheckCircleIcon} flat="approval" size={18} colorSize={24} />
+                  <h3 className="text-sm font-bold">Kiitos tuestasi!</h3>
                 </div>
-                <p className="m-0 text-xs leading-relaxed">
+                <p className="text-xs leading-relaxed">
                   {formattedSince
                     ? `Tukijaedut ovat käytössäsi pysyvästi (${formattedSince} alkaen).`
                     : 'Kaikki tukijaedut ovat käytössäsi tässä pelissä.'}
@@ -241,7 +250,7 @@ export function SupporterModal({
               </div>
             ) : (
               <div
-                className="p-3 phone-side:min-[640px]:p-2 rounded-xl space-y-2.5 phone-side:min-[640px]:space-y-1.5"
+                className="p-3 phone-side:min-[640px]:p-2 rounded-xl flex flex-col gap-2.5 phone-side:min-[640px]:gap-1.5"
                 style={{ backgroundColor: 'var(--color-bg-secondary)' }}
               >
                 {!isOnline ? (
@@ -261,31 +270,35 @@ export function SupporterModal({
                     </span>
                   </div>
                 ) : checkingPayment ? (
-                  <div data-testid="supporter-checking-payment" role="status" className="space-y-1">
+                  <div
+                    data-testid="supporter-checking-payment"
+                    role="status"
+                    className="flex flex-col gap-1"
+                  >
                     <h3
-                      className="text-sm font-bold m-0"
+                      className="text-sm font-bold"
                       style={{ color: 'var(--color-text-primary)' }}
                     >
                       Tarkistetaan maksua...
                     </h3>
                     <p
-                      className="m-0 text-xs leading-relaxed"
+                      className="text-xs leading-relaxed"
                       style={{ color: 'var(--color-text-primary)' }}
                     >
                       Jos maksu valmistui juuri, sen päivittyminen voi kestää hetken.
                     </p>
                   </div>
                 ) : demoToken ? (
-                  <div data-testid="supporter-demo-confirm" className="space-y-2.5">
-                    <div className="space-y-1">
+                  <div data-testid="supporter-demo-confirm" className="flex flex-col gap-2.5">
+                    <div className="flex flex-col gap-1">
                       <h3
-                        className="text-sm font-bold m-0"
+                        className="text-sm font-bold"
                         style={{ color: 'var(--color-text-primary)' }}
                       >
                         Esikatselumaksu (staging)
                       </h3>
                       <p
-                        className="m-0 text-xs leading-relaxed"
+                        className="text-xs leading-relaxed"
                         style={{ color: 'var(--color-text-primary)' }}
                       >
                         Tämä on testitilan maksuvahvistus. Oikeaa veloitusta ei tehdä, ja tukijaedut
@@ -322,15 +335,15 @@ export function SupporterModal({
                     </div>
                   </div>
                 ) : !checkoutAvailable ? (
-                  <div data-testid="supporter-coming-soon" className="space-y-1">
+                  <div data-testid="supporter-coming-soon" className="flex flex-col gap-1">
                     <h3
-                      className="text-sm font-bold m-0"
+                      className="text-sm font-bold"
                       style={{ color: 'var(--color-text-primary)' }}
                     >
                       Tulossa pian
                     </h3>
                     <p
-                      className="m-0 text-xs leading-relaxed"
+                      className="text-xs leading-relaxed"
                       style={{ color: 'var(--color-text-primary)' }}
                     >
                       Maksutavan käyttöönotto on vielä kesken. Kaikki yllä olevat edut avautuvat
@@ -338,9 +351,9 @@ export function SupporterModal({
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-2.5 phone-side:min-[640px]:space-y-1.5">
+                  <div className="flex flex-col gap-2.5 phone-side:min-[640px]:gap-1.5">
                     <p
-                      className="m-0 text-xs leading-relaxed phone-side:min-[640px]:leading-snug"
+                      className="text-xs leading-relaxed phone-side:min-[640px]:leading-snug"
                       style={{ color: 'var(--color-text-primary)' }}
                     >
                       Kertamaksu avaa edut nykyiselle pelaajatunnisteellesi, ja voit synkronoida ne
@@ -366,7 +379,7 @@ export function SupporterModal({
                   <p
                     data-testid="supporter-demo-missing-notice"
                     role="alert"
-                    className="m-0 text-xs font-medium"
+                    className="text-xs font-medium"
                     style={{ color: 'var(--color-error)' }}
                   >
                     Vahvistuslinkistä puuttuu tunniste. Aloita maksu uudelleen.
@@ -376,7 +389,7 @@ export function SupporterModal({
                 {isOnline && error && (
                   <p
                     role="alert"
-                    className="m-0 text-xs font-medium"
+                    className="text-xs font-medium"
                     style={{ color: 'var(--color-error)' }}
                   >
                     {error}
@@ -386,7 +399,7 @@ export function SupporterModal({
             )}
 
             <div
-              className="p-2.5 phone-side:min-[640px]:p-2 rounded-xl space-y-1.5"
+              className="p-2.5 phone-side:min-[640px]:p-2 rounded-xl flex flex-col gap-1.5"
               style={{ backgroundColor: 'var(--color-bg-secondary)' }}
             >
               {!unlocked && onOpenSync && (
@@ -400,7 +413,13 @@ export function SupporterModal({
                     color: 'var(--color-text-primary)',
                   }}
                 >
-                  <LinkIcon size={13} style={{ color: 'var(--color-icon)' }} />
+                  <ColorIcon
+                    line={LinkIcon}
+                    flat="multiple-devices"
+                    size={13}
+                    colorSize={19}
+                    style={{ color: 'var(--color-icon)' }}
+                  />
                   <span>Oletko jo tukija? Synkronoi laite</span>
                 </button>
               )}
@@ -417,7 +436,13 @@ export function SupporterModal({
                     color: 'var(--color-text-primary)',
                   }}
                 >
-                  <HelpCircleIcon size={14} style={{ color: 'var(--color-icon)' }} />
+                  <ColorIcon
+                    line={HelpCircleIcon}
+                    flat="support"
+                    size={14}
+                    colorSize={20}
+                    style={{ color: 'var(--color-icon)' }}
+                  />
                   <span>Kysyttävää? Ota yhteyttä</span>
                 </button>
               )}

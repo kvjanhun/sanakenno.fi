@@ -12,6 +12,8 @@ export interface DictionaryWordProps {
   showTitle?: boolean;
   /** Marks an already found word that was submitted again, so that its row can scroll to it. */
   refound?: boolean;
+  /** Marks a supporter bonus word rendered inline alongside regular found words. */
+  bonus?: boolean;
   children: ReactNode;
 }
 
@@ -24,11 +26,17 @@ export function DictionaryWord({
   style,
   showTitle = false,
   refound,
+  bonus,
   children,
 }: DictionaryWordProps): React.JSX.Element {
   if (!hasEntry) {
     return (
-      <span data-refound={refound || undefined} className={className} style={style}>
+      <span
+        data-refound={refound || undefined}
+        data-bonus={bonus || undefined}
+        className={className}
+        style={style}
+      >
         {children}
       </span>
     );
@@ -38,6 +46,7 @@ export function DictionaryWord({
   return (
     <a
       data-refound={refound || undefined}
+      data-bonus={bonus || undefined}
       href={buildKotusUrl(word)}
       target="_blank"
       rel="noopener noreferrer"

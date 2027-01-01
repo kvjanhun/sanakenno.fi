@@ -21,6 +21,7 @@ import {
   type QuickDay,
 } from '@sanakenno/shared';
 import { handleBonusWordFound, showBonusWordPoints } from '../bonus-words/bonus-effects.js';
+import { recordRecentWord } from '../bonus-words/recent-order.js';
 import { isSamePuzzle, useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { achievementUnlocked } from '../gameplay/announcements.js';
 import { readClearMarker } from '../gameplay/clear-marker.js';
@@ -446,6 +447,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
         pangram ? 'special' : 'ok',
       );
       if (pangram) ui.triggerPangramRipple();
+      recordRecentWord(word);
       const nowFound = [...found, word];
       set({
         typed: '',

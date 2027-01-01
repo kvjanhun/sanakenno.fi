@@ -91,9 +91,10 @@ describe('Bonus words in the game (Spec 105)', () => {
   });
   afterEach(cleanup);
 
-  it('gives a bonus word points of its own and leaves the board alone', async () => {
+  it('merges bonus words inline with n/N toggle, toast-only points, and leaves the board alone', async () => {
     await open();
     await bonusLoaded();
+    expect(screen.getByTestId('toggle-extra-words')).toHaveTextContent('Lisäsanat 0/2');
     await submit('kana');
     const queueSync = vi.spyOn(useAuthStore.getState(), 'syncProgressDebounced');
     postWordFind.mockClear();
@@ -102,17 +103,48 @@ describe('Bonus words in the game (Spec 105)', () => {
     await submit('alasi');
     expect(useUiStore.getState()).toMatchObject({ message: '+5', secondaryMessage: 'Lisäsana!' });
     await submit('kansaliike');
+    // 10 + 7 for using all the letters
+    expect(useUiStore.getState()).toMatchObject({ message: '+17', secondaryMessage: 'Lisäsana!' });
+    const announcements = [
+      useUiStore.getState().activeAnnouncement,
+      ...useUiStore.getState().announcementQueue,
+    ];
+    expect(announcements).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          category: 'bonus_words_cleared',
+          title: 'Kaikki lisäsanat löydetty!',
+          metaPill: '2/2',
+        }),
+      ]),
+    );
     expect(postFailedGuess).not.toHaveBeenCalled();
     expect(postWordFind).not.toHaveBeenCalled();
     expect(queueSync).not.toHaveBeenCalled();
     queueSync.mockRestore();
 
-    const section = screen.getByTestId('bonus-words');
-    expect(section.style.border).toBe('var(--border-width) solid var(--color-outline)');
-    const list = within(section);
-    expect(section.querySelector('p')?.textContent).toBe('alasi, kansaliike');
-    // 5 + (10 + 7 for using all the letters)
-    expect(list.getByText('+22 p.')).toBeInTheDocument();
+    expect(screen.queryByTestId('bonus-words')).toBeNull();
+    const section = screen.getByTestId('found-words');
+    const bonusPills = [...section.querySelectorAll('[data-bonus="true"]')];
+    expect(bonusPills.map((el) => el.textContent)).toEqual(['kansaliike', 'alasi']);
+    expect(bonusPills[0]).toHaveClass('bonus-word-pill');
+    expect(section.textContent).not.toContain('+22 p.');
+    expect(screen.getByTestId('toggle-extra-words')).toHaveTextContent('Lisäsanat 2/2');
+
+    // Toggle hides and restores extra words in both collapsed and expanded views
+    const toggle = screen.getByTestId('toggle-extra-words');
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(section.querySelectorAll('[data-bonus="true"]')).toHaveLength(0);
+    fireEvent.click(toggle);
+    expect(section.querySelectorAll('[data-bonus="true"]')).toHaveLength(2);
+
+    // Expanded view merges alphabetically and highlights bonus words in accent color
+    fireEvent.click(within(section).getByRole('button', { name: /Kaikki/ }));
+    const expandedBonus = [...section.querySelectorAll('li[data-bonus="true"]')];
+    expect(expandedBonus.map((el) => el.textContent)).toEqual(['alasi', 'kansaliike']);
+    expect((expandedBonus[0] as HTMLElement).style.color).toBe('var(--color-link)');
 
     const { foundWords, score } = useGameStore.getState();
     expect([...foundWords]).toEqual(['kana']);
@@ -127,7 +159,19 @@ describe('Bonus words in the game (Spec 105)', () => {
     expect(useUiStore.getState().lastResubmittedWord).toBe('alasi');
     expect(section.querySelectorAll('[data-refound="true"]')).toHaveLength(1);
     expect(section.querySelector('[data-refound="true"]')?.textContent).toBe('alasi');
-    expect(list.getByText('+22 p.')).toBeInTheDocument();
+  });
+
+  it('keeps keys enabled after Täysi kenno until all extra words are found', async () => {
+    await open();
+    await bonusLoaded();
+    await submit('kana');
+    await submit('kala');
+    expect(screen.getByTestId('hex-cell-a')).not.toHaveAttribute('aria-disabled', 'true');
+
+    await submit('alasi');
+    expect(screen.getByTestId('hex-cell-a')).not.toHaveAttribute('aria-disabled', 'true');
+    await submit('kansaliike');
+    expect(screen.getByTestId('hex-cell-a')).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('keeps found words over an offline reload, and deletes them with the progress', async () => {
@@ -141,7 +185,11 @@ describe('Bonus words in the game (Spec 105)', () => {
     await open();
     expect(await screen.findByText('alasi')).toBeInTheDocument();
     act(() => clearAllLocalProgress());
-    await waitFor(() => expect(screen.queryByTestId('bonus-words')).toBeNull());
+    await waitFor(() =>
+      expect(
+        screen.getByTestId('found-words').querySelectorAll('[data-bonus="true"]'),
+      ).toHaveLength(0),
+    );
     await submit('alasi');
     expect(useUiStore.getState().secondaryMessage).toBe('Lisäsana!');
   });
@@ -153,14 +201,14 @@ describe('Bonus words in the game (Spec 105)', () => {
     expect(fetchBonusWords).not.toHaveBeenCalled();
     expect(useUiStore.getState().message).toBe('Ei sanakirjassa');
     expect(postFailedGuess).toHaveBeenCalledTimes(1);
-    expect(screen.queryByTestId('bonus-words')).toBeNull();
+    expect(screen.queryByTestId('toggle-extra-words')).toBeNull();
   });
 
   it('clears displayed bonus words when another tab writes PROGRESS_CLEARED_AT_KEY', async () => {
     await open();
     await bonusLoaded();
     await submit('alasi');
-    expect(within(screen.getByTestId('bonus-words')).getByText('alasi')).toBeInTheDocument();
+    expect(within(screen.getByTestId('found-words')).getByText('alasi')).toBeInTheDocument();
 
     // Simulate another tab clearing progress and writing the clear marker.
     window.localStorage.clear();
@@ -171,14 +219,18 @@ describe('Bonus words in the game (Spec 105)', () => {
     });
 
     await waitFor(() => expect(useBonusWordsStore.getState().found).toEqual([]));
-    await waitFor(() => expect(screen.queryByTestId('bonus-words')).toBeNull());
+    await waitFor(() =>
+      expect(
+        screen.getByTestId('found-words').querySelectorAll('[data-bonus="true"]'),
+      ).toHaveLength(0),
+    );
   });
 
   it('refreshes bonus words when another tab calls localStorage.clear() (key === null)', async () => {
     await open();
     await bonusLoaded();
     await submit('alasi');
-    expect(within(screen.getByTestId('bonus-words')).getByText('alasi')).toBeInTheDocument();
+    expect(within(screen.getByTestId('found-words')).getByText('alasi')).toBeInTheDocument();
 
     // Simulate another tab calling localStorage.clear().
     window.localStorage.clear();
@@ -187,13 +239,19 @@ describe('Bonus words in the game (Spec 105)', () => {
     });
 
     await waitFor(() => expect(useBonusWordsStore.getState().found).toEqual([]));
-    await waitFor(() => expect(screen.queryByTestId('bonus-words')).toBeNull());
+    await waitFor(() =>
+      expect(
+        screen.getByTestId('found-words').querySelectorAll('[data-bonus="true"]'),
+      ).toHaveLength(0),
+    );
   });
 
   it('refreshes bonus words on visibilitychange and persisted pageshow', async () => {
     await open();
     await bonusLoaded();
-    expect(screen.queryByTestId('bonus-words')).toBeNull();
+    expect(screen.getByTestId('found-words').querySelectorAll('[data-bonus="true"]')).toHaveLength(
+      0,
+    );
 
     // Simulate another tab finding a word while this tab was hidden.
     saveFoundBonusWords({ game: 'sanakenno', number: SLOT }, ['alasi']);
@@ -203,7 +261,7 @@ describe('Bonus words in the game (Spec 105)', () => {
         document.dispatchEvent(new Event('visibilitychange'));
       });
       await waitFor(() => expect(useBonusWordsStore.getState().found).toEqual(['alasi']));
-      expect(within(screen.getByTestId('bonus-words')).getByText('alasi')).toBeInTheDocument();
+      expect(within(screen.getByTestId('found-words')).getByText('alasi')).toBeInTheDocument();
     } finally {
       visibilitySpy.mockRestore();
     }
@@ -214,7 +272,11 @@ describe('Bonus words in the game (Spec 105)', () => {
       window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
     });
     await waitFor(() => expect(useBonusWordsStore.getState().found).toEqual([]));
-    await waitFor(() => expect(screen.queryByTestId('bonus-words')).toBeNull());
+    await waitFor(() =>
+      expect(
+        screen.getByTestId('found-words').querySelectorAll('[data-bonus="true"]'),
+      ).toHaveLength(0),
+    );
   });
 
   it('refreshes stale found list when submit hits a cross-tab repeat', async () => {
@@ -228,7 +290,7 @@ describe('Bonus words in the game (Spec 105)', () => {
     await submit('alasi');
     expect(useUiStore.getState().message).toBe('Löysit jo tämän!');
     await waitFor(() => expect(useBonusWordsStore.getState().found).toEqual(['alasi']));
-    expect(within(screen.getByTestId('bonus-words')).getByText('alasi')).toBeInTheDocument();
+    expect(within(screen.getByTestId('found-words')).getByText('alasi')).toBeInTheDocument();
   });
 
   it('shows the collapsible Lisäsanat rules card only for supporters', async () => {
@@ -240,7 +302,9 @@ describe('Bonus words in the game (Spec 105)', () => {
     expect(section!.open).toBe(false);
     fireEvent.click(screen.getByText('Lisäsanat', { selector: 'h3' }));
     expect(section!.open).toBe(true);
-    expect(section).toHaveTextContent('omat pisteet ja oman saavutuksen');
+    expect(section).toHaveTextContent('oma yhteenveto ja oma saavutus');
+    expect(section).toHaveTextContent('koskevat vain pelin varsinaisia sanoja');
+    expect(section).toHaveTextContent('Täyden kennon jälkeen');
     act(() => useUiStore.getState().setShowRules(false));
     cleanup();
 

@@ -108,6 +108,7 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   mob('mobile-puzzle-words-light', 'view-puzzle-words-light'),
   mob('mobile-bonus-words', 'view-bonus-words'),
   mob('mobile-bonus-words-light', 'view-bonus-words-light'),
+  mob('mobile-bonus-words-expanded', 'view-bonus-words-expanded'),
   land('landscape'),
   land('landscape-light', 'theme-light'),
   { ...land('landscape-small'), width: 667, height: 375 },

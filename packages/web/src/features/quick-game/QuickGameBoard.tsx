@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { QUICK_GAME_LAST_SECONDS } from '@sanakenno/shared';
-import { BonusWords } from '../bonus-words/BonusWords.js';
+import { useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { FoundWords } from '../gameplay/FoundWords.js';
 import { PlayAreaLayout } from '../gameplay/PlayArea.js';
 import { useKeyboard } from '../gameplay/useKeyboard.js';
@@ -27,6 +27,10 @@ export function QuickGameBoard({
   const isReplay = useQuickGameStore((s) => s.isReplay);
   const replayExtraWords = useQuickGameStore((s) => s.replayExtraWords);
   const canRecall = useQuickGameStore((s) => s.lastSubmitted !== null);
+  const bonusPuzzle = useBonusWordsStore((s) => s.puzzle);
+  const bonusHashes = useBonusWordsStore((s) => s.hashes);
+  const bonusFound = useBonusWordsStore((s) => s.found);
+  const showExtraWords = useUiStore((s) => s.showExtraWords);
   const lastResubmittedWord = useUiStore((s) => s.lastResubmittedWord);
   const glow = useDisplaySettingsStore((s) => s.lastSecondsGlow);
   const isEnding = useQuickGameStore((s) => s.remainingSeconds <= QUICK_GAME_LAST_SECONDS) && glow;
@@ -51,6 +55,11 @@ export function QuickGameBoard({
   const recentWords = useMemo(() => [...found].reverse(), [found]);
 
   if (!game) return null;
+  const bonusActive =
+    bonusPuzzle?.game === 'pikakenno' && bonusPuzzle.number === game.number && bonusHashes.size > 0;
+  const extraWords = bonusActive ? (isReplay ? replayExtraWords : bonusFound) : [];
+  const extraWordsTotal = bonusActive ? bonusHashes.size : 0;
+
   return (
     <>
       <PlayAreaLayout
@@ -90,38 +99,35 @@ export function QuickGameBoard({
           )
         }
         found={
-          <>
-            <FoundWords
-              foundWords={found}
-              recentWords={recentWords}
-              allLetters={allLetters}
-              lastResubmittedWord={lastResubmittedWord}
-              customWords={customWords}
-              action={
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    // Without focus here, Enter submits a word again after the question
-                    e.currentTarget.blur();
-                    setAsking(true);
-                  }}
-                  className="-mx-2 -my-2 cursor-pointer border-none bg-transparent px-2 py-2 text-sm font-medium"
-                  style={{
-                    color: 'var(--color-text-secondary)',
-                    visibility: paused ? 'hidden' : undefined,
-                  }}
-                >
-                  Lopeta peli
-                </button>
-              }
-            />
-            <BonusWords
-              number={game.number}
-              game="pikakenno"
-              allLetters={allLetters}
-              unsaved={isReplay ? replayExtraWords : undefined}
-            />
-          </>
+          <FoundWords
+            foundWords={found}
+            recentWords={recentWords}
+            allLetters={allLetters}
+            lastResubmittedWord={lastResubmittedWord}
+            customWords={customWords}
+            extraWords={extraWords}
+            extraWordsTotal={extraWordsTotal}
+            showExtraWords={showExtraWords}
+            onToggleExtraWords={() => useUiStore.getState().setShowExtraWords(!showExtraWords)}
+            extraWordsUnsaved={isReplay}
+            action={
+              <button
+                type="button"
+                onClick={(e) => {
+                  // Without focus here, Enter submits a word again after the question
+                  e.currentTarget.blur();
+                  setAsking(true);
+                }}
+                className="-mx-2 -my-2 cursor-pointer border-none bg-transparent px-2 py-2 text-sm font-medium"
+                style={{
+                  color: 'var(--color-text-secondary)',
+                  visibility: paused ? 'hidden' : undefined,
+                }}
+              >
+                Lopeta peli
+              </button>
+            }
+          />
         }
       />
       <EndGameDialog open={asking} onClose={() => setAsking(false)} />

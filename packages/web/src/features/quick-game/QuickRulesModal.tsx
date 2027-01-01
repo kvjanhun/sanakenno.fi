@@ -102,14 +102,15 @@ export function QuickRulesModal({
                 <RulesCard
                   id="quick-rules-bonus"
                   icon={SparklesIcon}
-                  flat="flash-on"
+                  flat="sparkles"
                   title="Lisäsanat"
                   collapsible
                 >
                   <p className="m-0">
-                    Lisäsanoista saat omat pisteet ja oman saavutuksen. Ne eivät anna lisäaikaa
-                    eivätkä vaikuta pelin pisteisiin, tasoon tai päivän tulokseen. Harjoituspelien
-                    lisäsanoja ei tallenneta.
+                    Lisäsanat näkyvät löydettyjen sanojen joukossa (n/N), ja voit näyttää tai
+                    piilottaa ne listan napista. Lisäsanoilla on oma yhteenveto ja oma saavutus,
+                    eivätkä ne anna lisäaikaa tai vaikuta pelin pisteisiin, tasoon tai päivän
+                    tulokseen. Harjoituspelien lisäsanoja ei tallenneta.
                   </p>
                 </RulesCard>
               )}

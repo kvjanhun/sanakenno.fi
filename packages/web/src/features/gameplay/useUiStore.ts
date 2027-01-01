@@ -49,6 +49,8 @@ export interface UiState {
   /** Whether the player opened them from the full rules, so that they do not start a game. */
   welcomeFromRules: boolean;
   showAllFoundWords: boolean;
+  /** Whether supporters' extra words are shown inline in FoundWords. */
+  showExtraWords: boolean;
   showArchive: boolean;
   showStats: boolean;
   showSettings: boolean;
@@ -102,6 +104,7 @@ export interface UiState {
   setShowRanks: (show: boolean) => void;
   setShowRules: (show: boolean) => void;
   setShowAllFoundWords: (show: boolean) => void;
+  setShowExtraWords: (show: boolean) => void;
   setShowArchive: (show: boolean) => void;
   setShowStats: (show: boolean) => void;
   setShowSettings: (show: boolean) => void;
@@ -172,6 +175,7 @@ function initialUiState() {
     showWelcome: false,
     welcomeFromRules: false,
     showAllFoundWords: false,
+    showExtraWords: true,
     showArchive: false,
     showStats: false,
     showSettings: false,
@@ -385,6 +389,7 @@ export const useUiStore = create<UiState>()((set, get) => ({
   setShowRanks: (showRanks) => set({ showRanks }),
   setShowRules: (showRules) => set({ showRules }),
   setShowAllFoundWords: (showAllFoundWords) => set({ showAllFoundWords }),
+  setShowExtraWords: (showExtraWords) => set({ showExtraWords }),
   setShowArchive: (showArchive) => set({ showArchive }),
   setShowStats: (showStats) => set({ showStats }),
   setShowSettings: (showSettings) => set({ showSettings }),

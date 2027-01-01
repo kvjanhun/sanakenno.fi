@@ -16,7 +16,7 @@ export function StartGameChoice(): React.JSX.Element {
         Aloituspeli
       </h3>
       <div
-        className="space-y-2 p-2.5 rounded-xl"
+        className="flex flex-col gap-2 p-2.5 rounded-xl"
         style={{ backgroundColor: 'var(--color-bg-secondary)' }}
       >
         <div role="radiogroup" aria-label="Aloituspeli" className="grid grid-cols-2 gap-1.5">
@@ -37,7 +37,7 @@ export function StartGameChoice(): React.JSX.Element {
             </button>
           ))}
         </div>
-        <p className="m-0 text-[11px]" style={{ color: 'var(--color-text-primary)' }}>
+        <p className="text-[11px]" style={{ color: 'var(--color-text-primary)' }}>
           Sovellus avautuu tähän peliin.
         </p>
       </div>

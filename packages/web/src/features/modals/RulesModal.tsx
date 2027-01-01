@@ -86,13 +86,16 @@ export function RulesModal({
                 <RulesCard
                   id="rules-bonus"
                   icon={SparklesIcon}
-                  flat="flash-on"
+                  flat="sparkles"
                   title="Lisäsanat"
                   collapsible
                 >
                   <p className="m-0">
-                    Lisäsanoista saat omat pisteet ja oman saavutuksen. Ne eivät vaikuta pelin
-                    pisteisiin, tasoon, apuihin tai putkeen.
+                    Lisäsanat näkyvät löydettyjen sanojen joukossa (n/N), ja voit näyttää tai
+                    piilottaa ne listan napista. Avut (Matriisi ja Vihjeet) koskevat vain pelin
+                    varsinaisia sanoja. Voit jatkaa jäljellä olevien lisäsanojen etsimistä myös
+                    Täyden kennon jälkeen. Lisäsanoilla on oma yhteenveto ja oma saavutus, eivätkä
+                    ne vaikuta pelin pisteisiin, tasoon, apuihin tai putkeen.
                   </p>
                 </RulesCard>
               )}

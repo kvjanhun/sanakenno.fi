@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { BonusWords } from '../bonus-words/BonusWords.js';
 import { useBonusWordsSync } from '../bonus-words/bonus-sync.js';
 import { useBonusWords } from '../bonus-words/useBonusWords.js';
+import { useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { useForegroundSync } from '../player-sync/useForegroundSync.js';
 import { QUICK_GAME_PATH } from '../quick-game/quick-game-route.js';
@@ -190,9 +190,23 @@ export function GameplayView(): React.JSX.Element {
     if (hasBoard) applyRankToRoot(rank);
   }, [hasBoard, rank]);
 
+  const bonusPuzzle = useBonusWordsStore((s) => s.puzzle);
+  const bonusHashes = useBonusWordsStore((s) => s.hashes);
+  const bonusFound = useBonusWordsStore((s) => s.found);
+  const showExtraWords = useUiStore((s) => s.showExtraWords);
+  const bonusActive =
+    supporterUnlocked &&
+    board !== null &&
+    bonusPuzzle?.game === 'sanakenno' &&
+    bonusPuzzle.number === board.puzzle_number &&
+    bonusHashes.size > 0;
+  const extraWords = bonusActive ? bonusFound : [];
+  const extraWordsTotal = bonusActive ? bonusHashes.size : 0;
+
   const recentFoundWords = storeState.recentFoundWords();
   const sortedFoundWords = storeState.sortedFoundWords();
-  const allFound = board !== null && foundWords.size === board.hint_data.word_count;
+  const allRegularFound = board !== null && foundWords.size === board.hint_data.word_count;
+  const allFound = allRegularFound && !(bonusActive && bonusFound.length < bonusHashes.size);
 
   const handleShare = useCallback(() => {
     void useGameStore.getState().copyStatus();
@@ -293,25 +307,26 @@ export function GameplayView(): React.JSX.Element {
               />
             }
             found={
-              <>
-                <FoundWords
-                  foundWords={sortedFoundWords}
-                  recentWords={recentFoundWords}
-                  showAll={showAllFoundWords}
-                  allLetters={allLetters}
-                  onToggleShowAll={() =>
-                    useUiStore.getState().setShowAllFoundWords(!showAllFoundWords)
-                  }
-                  lastResubmittedWord={lastResubmittedWord}
-                  customWordHashes={board.custom_word_hashes}
-                  action={
-                    controlLayout === 'word' && (
-                      <InlineShareButton onShare={handleShare} shareCopied={shareCopied} />
-                    )
-                  }
-                />
-                <BonusWords number={board.puzzle_number} allLetters={allLetters} />
-              </>
+              <FoundWords
+                foundWords={sortedFoundWords}
+                recentWords={recentFoundWords}
+                showAll={showAllFoundWords}
+                allLetters={allLetters}
+                onToggleShowAll={() =>
+                  useUiStore.getState().setShowAllFoundWords(!showAllFoundWords)
+                }
+                lastResubmittedWord={lastResubmittedWord}
+                customWordHashes={board.custom_word_hashes}
+                extraWords={extraWords}
+                extraWordsTotal={extraWordsTotal}
+                showExtraWords={showExtraWords}
+                onToggleExtraWords={() => useUiStore.getState().setShowExtraWords(!showExtraWords)}
+                action={
+                  controlLayout === 'word' && (
+                    <InlineShareButton onShare={handleShare} shareCopied={shareCopied} />
+                  )
+                }
+              />
             }
           />
         )}

@@ -1,5 +1,13 @@
 [
   {
+    "version": "2027.1.2",
+    "date": "2027-01-02",
+    "changes": [
+      "Tukijaedut: omat väriteemat, lisäsanat ja Pikakennon arkisto",
+      "Tuki ja palaute -näkymä asetuksiin"
+    ]
+  },
+  {
     "version": "2027.1.1",
     "date": "2027-01-01",
     "changes": [

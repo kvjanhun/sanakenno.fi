@@ -1,5 +1,6 @@
 import { APP_VERSION } from '@sanakenno/shared';
 import { ExternalLinkIcon, HelpCircleIcon, LinkIcon } from '../gameplay/icons.js';
+import { ColorIcon } from '../theme/ColorIcon.js';
 import { ModalShell } from './ModalShell.js';
 import { SideBySide } from './SideBySide.js';
 
@@ -48,19 +49,22 @@ export function SupportModal({
         gap="gap-3"
         first={
           <div
-            className="p-3 rounded-xl space-y-2.5"
+            className="p-3 rounded-xl flex flex-col gap-3"
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
             <div className="flex items-center gap-2">
-              <HelpCircleIcon size={16} style={{ color: 'var(--color-link)' }} />
-              <h3 className="text-sm font-bold m-0" style={{ color: 'var(--color-text-primary)' }}>
+              <ColorIcon
+                line={HelpCircleIcon}
+                flat="support"
+                size={16}
+                colorSize={22}
+                style={{ color: 'var(--color-link)' }}
+              />
+              <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
                 Ota yhteyttä
               </h3>
             </div>
-            <p
-              className="m-0 text-xs leading-relaxed"
-              style={{ color: 'var(--color-text-primary)' }}
-            >
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--color-text-primary)' }}>
               Huomasitko vian pelissä, haluatko ehdottaa sanaa tai onko sinulla kysyttävää
               tukijaeduista tai maksamisesta? Lähetä viesti osoitteessa erez.ac/contact.
             </p>
@@ -82,14 +86,14 @@ export function SupportModal({
         }
         second={
           <div
-            className="p-3 rounded-xl space-y-2"
+            className="p-3 rounded-xl flex flex-col gap-3"
             style={{ backgroundColor: 'var(--color-bg-secondary)' }}
           >
-            <h3 className="text-sm font-bold m-0" style={{ color: 'var(--color-text-primary)' }}>
+            <h3 className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
               Vinkit ennen viestiä
             </h3>
             <ul
-              className="list-disc m-0 pl-4 space-y-1 text-xs leading-snug marker:text-[var(--color-text-tertiary)]"
+              className="list-disc pl-4 flex flex-col gap-1.5 text-xs leading-snug marker:text-[var(--color-text-tertiary)]"
               style={{ color: 'var(--color-text-primary)' }}
             >
               <li>
@@ -110,7 +114,13 @@ export function SupportModal({
                   color: 'var(--color-text-primary)',
                 }}
               >
-                <LinkIcon size={13} style={{ color: 'var(--color-icon)' }} />
+                <ColorIcon
+                  line={LinkIcon}
+                  flat="multiple-devices"
+                  size={13}
+                  colorSize={19}
+                  style={{ color: 'var(--color-icon)' }}
+                />
                 <span>Avaa synkronointi</span>
               </button>
             )}
