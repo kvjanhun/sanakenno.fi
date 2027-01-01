@@ -170,4 +170,5 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
   desk('desktop-support', 'view-support'),
   mob('mobile-support', 'view-support'),
   mob('mobile-support-light', 'view-support-light'),
+  land('landscape-support', 'view-support'),
 ];

@@ -9,6 +9,7 @@ import {
 } from '../../packages/web/src/features/player-sync/sync-local.js';
 import { useSupporterStatus } from '../../packages/web/src/features/supporter/useSupporterStatus.js';
 import { applyRankToRoot } from '../../packages/web/src/features/theme/rank-colors.js';
+import { ThemeSelector } from '../../packages/web/src/features/theme/ThemeSelector.js';
 import { useTimeColor } from '../../packages/web/src/features/theme/time-color.js';
 import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
@@ -85,8 +86,13 @@ describe('Theme lock (Spec 111 & Spec 133)', () => {
     expect(screen.queryByRole('radio', { name: 'Oma väri' })).toBeNull();
     expect(screen.queryByRole('switch', { name: /^Etenemispalkki tason värissä/ })).toBeNull();
 
-    // Clicking the hint button opens the supporter modal
-    fireEvent.click(screen.getByTestId('locked-themes-button'));
+    // Clicking the hint button opens the supporter modal and uses the visible dashed token border
+    const lockedButton = screen.getByTestId('locked-themes-button');
+    expect(lockedButton.style.border).toBe(
+      'var(--border-width-strong) dashed var(--color-mark-open)',
+    );
+    expect(lockedButton).not.toHaveAttribute('role');
+    fireEvent.click(lockedButton);
     expect(onOpenSupporter).toHaveBeenCalledTimes(1);
 
     // Light and dark mode, the key layout and the icon style stay free
@@ -105,6 +111,36 @@ describe('Theme lock (Spec 111 & Spec 133)', () => {
     await open(SUPPORTER);
     expect(palette()).toBe('meri');
     expect(screen.getByRole('radio', { name: 'Turkoosi' })).toBeChecked();
+  });
+
+  it('gives locked ThemeSelector hint role="menuitem" and restores focus on Escape only from inside', async () => {
+    const onOpenSupporter = vi.fn();
+    await open(LOCKED);
+    cleanup();
+    render(
+      <div>
+        <button type="button">Outside</button>
+        <ThemeSelector onOpenSupporter={onOpenSupporter} />
+      </div>,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Valitse väriteema' });
+    fireEvent.click(trigger);
+
+    const menuItem = screen.getByRole('menuitem', { name: 'Lisää värejä' });
+    expect(menuItem).toHaveAttribute('data-testid', 'locked-themes-button');
+    menuItem.focus();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+
+    // Reopen and focus outside: Escape closes the menu without stealing focus
+    fireEvent.click(trigger);
+    const outside = screen.getByRole('button', { name: 'Outside' });
+    outside.focus();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(outside);
   });
 
   it('allows selecting Hiili and toggling rank bar while locked', async () => {

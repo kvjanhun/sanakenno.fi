@@ -96,12 +96,13 @@ export function ColorChoices({
 
         <button
           type="button"
+          role={itemRole === 'menuitemradio' ? 'menuitem' : undefined}
           data-testid="locked-themes-button"
           onClick={onOpenSupporter}
           className="w-full h-9 px-2.5 flex items-center justify-between gap-2 rounded-lg cursor-pointer text-xs font-semibold transition-opacity hover:opacity-90 active:scale-[0.99] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-link)]"
           style={{
             backgroundColor: 'var(--color-raised)',
-            border: 'var(--border-width) dashed var(--color-border)',
+            border: 'var(--border-width-strong) dashed var(--color-mark-open)',
             color: 'var(--color-text-primary)',
           }}
         >
@@ -222,6 +223,7 @@ export function ThemeSelector({
 }: ThemeSelectorProps = {}): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   const storeThemeId = usePaletteStore((s) => s.themeId);
   const storeSetThemeId = usePaletteStore((s) => s.setThemeId);
@@ -238,7 +240,11 @@ export function ThemeSelector({
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        const shouldRestoreFocus = wrapperRef.current?.contains(document.activeElement) ?? false;
+        setOpen(false);
+        if (shouldRestoreFocus) triggerRef.current?.focus();
+      }
     };
 
     window.addEventListener('pointerdown', handlePointerDown);
@@ -252,6 +258,7 @@ export function ThemeSelector({
   return (
     <div ref={wrapperRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
         className="py-2 px-1 rounded-lg bg-transparent border-none cursor-pointer flex items-center"

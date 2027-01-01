@@ -473,4 +473,14 @@ describe('Multi-color palette contrast (Spec 87)', () => {
       for (const role of roles) expect([role, token(role)]).toEqual([role, token(tone)]);
     }
   });
+
+  it('keeps the locked theme dashed border token visible on raised surfaces in moni', () => {
+    for (const [theme, systemDark] of [
+      ['light', false],
+      ['dark', false],
+    ] as const) {
+      const token = tokensFor('moni', theme, systemDark);
+      expect(contrast(token('mark-open'), token('raised'))).toBeGreaterThanOrEqual(1.5);
+    }
+  });
 });

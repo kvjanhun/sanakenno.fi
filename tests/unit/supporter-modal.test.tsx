@@ -169,6 +169,15 @@ describe('SupporterModal, SupportModal & modal navigation (Spec 133)', () => {
     const link = screen.getByTestId('support-contact-link');
     expect(link).toHaveAttribute('href', 'https://erez.ac/contact');
     expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link).toHaveTextContent('Avaa yhteydenottosivu');
+    expect(link.querySelector('svg')).toHaveClass('shrink-0');
+    expect(screen.getByText(/erez\.ac\/contact/)).toBeInTheDocument();
+    expect(
+      screen
+        .getByRole('heading', { name: 'Ota yhteyttä' })
+        .closest('.phone-side\\:min-\\[640px\\]\\:grid'),
+    ).not.toBeNull();
 
     // Back returns to Settings, then navigate Settings -> Supporter -> Support -> back to Supporter
     fireEvent.click(screen.getByRole('button', { name: 'Takaisin asetuksiin' }));
