@@ -80,10 +80,17 @@ export {
   BonusWordsResponseSchema,
   EXTRA_WORDS_GAMES,
   ExtraWordsSyncSchema,
+  SUPPORTER_RETURN_PATHS,
+  SupporterCheckoutRequestSchema,
+  SupporterCheckoutResponseSchema,
+  SupporterDemoCompleteSchema,
   SupporterStatusResponseSchema,
   type BonusWordsResponse,
   type ExtraWordsGame,
   type ExtraWordsSync,
+  type SupporterCheckoutRequest,
+  type SupporterCheckoutResponse,
+  type SupporterDemoComplete,
   type SupporterStatusResponse,
 } from './schemas/supporter.js';
 export { HealthResponseSchema } from './schemas/health.js';

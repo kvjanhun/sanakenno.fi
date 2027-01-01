@@ -21,6 +21,7 @@ import {
   type QuickDay,
 } from '@sanakenno/shared';
 import { handleBonusWordFound, showBonusWordPoints } from '../bonus-words/bonus-effects.js';
+import { recordRecentWord } from '../bonus-words/recent-order.js';
 import { isSamePuzzle, useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { achievementUnlocked } from '../gameplay/announcements.js';
 import { readClearMarker } from '../gameplay/clear-marker.js';
@@ -182,7 +183,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     if (result === 'found') {
       if (isReplay) {
         set({ replayExtraWords: [...now.replayExtraWords, word] });
-        showBonusWordPoints(word, game.letters);
+        showBonusWordPoints(word, game.letters, 'pikakenno');
       } else {
         handleBonusWordFound(puzzle!, word, game.letters);
       }
@@ -191,7 +192,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
     }
     // A double Enter submits the same word twice, and the first one has emptied the field
     if (now.typed !== typed) return;
-    if (result === 'repeat') reject('Löysit jo tämän!', 'notice');
+    if (result === 'repeat') reject('Löysit jo tämän!', 'notice', word);
     else reject('Ei sanakirjassa', 'notice');
   };
   /** Whether the run on screen may still be saved. */
@@ -446,6 +447,7 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
         pangram ? 'special' : 'ok',
       );
       if (pangram) ui.triggerPangramRipple();
+      recordRecentWord(word);
       const nowFound = [...found, word];
       set({
         typed: '',
@@ -462,7 +464,6 @@ export const useQuickGameStore = create<QuickGameState>()((set, get) => {
       if (day?.finished_at == null) return;
       if ((await shareText(buildQuickShareText(day))) === 'clipboard') {
         useUiStore.getState().setShareCopied(true);
-        setTimeout(() => useUiStore.getState().setShareCopied(false), 2000);
       }
     },
   };

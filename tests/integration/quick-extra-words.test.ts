@@ -1,5 +1,6 @@
 import type { DailyQuickGame, ExtraWordsSync } from '@sanakenno/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setBonusWordlist } from '../../packages/server/src/features/puzzle/bonus-wordlist.js';
 import {
   DEFAULT_SEED_WORDS,
   hashWord,
@@ -24,6 +25,7 @@ describe('Extra words of Pikakenno (Spec 113)', () => {
     vi.stubEnv('SUPPORTER_PREVIEW', 'true');
     vi.stubEnv('APP_ENV', '');
     loadWordlist();
+    setBonusWordlist([]);
     harness = await createTestHarness();
     await harness.seed();
     game = (await (await harness.app.request('/api/quick-game')).json()) as DailyQuickGame;
@@ -44,6 +46,7 @@ describe('Extra words of Pikakenno (Spec 113)', () => {
     vi.useRealTimers();
     vi.unstubAllEnvs();
     setWordlist(DEFAULT_SEED_WORDS);
+    setBonusWordlist([]);
     await harness.destroy();
   });
 
@@ -116,5 +119,22 @@ describe('Extra words of Pikakenno (Spec 113)', () => {
     expect(await other([day])).toEqual([]);
     const rows = await harness.db.selectFrom('player_extra_words').select('game').execute();
     expect(rows).toEqual([{ game: 'pikakenno' }]);
+  });
+
+  it('serves bundled bonus words for Pikakenno unless blocked or rejected', async () => {
+    await harness.db.deleteFrom('word_decisions').execute();
+    const altFits = game.center.repeat(10);
+    setBonusWordlist([fits, altFits]);
+    await harness.db.insertInto('blocked_words').values({ word: altFits }).execute();
+
+    const res = await hashes(10);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ puzzle_number: 10, word_hashes: [hashWord(fits)] });
+
+    await harness.db
+      .insertInto('word_decisions')
+      .values({ word: fits, decision: 'rejected' })
+      .execute();
+    expect(await (await hashes(10)).json()).toEqual({ puzzle_number: 10, word_hashes: [] });
   });
 });

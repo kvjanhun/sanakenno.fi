@@ -43,6 +43,7 @@ COPY --from=build /app/packages/server/node_modules ./packages/server/node_modul
 COPY --from=build /app/packages/shared/dist ./packages/shared/dist
 COPY --from=build /app/packages/server/dist ./packages/server/dist
 COPY --from=build /app/packages/server/assets/kotus_words.txt ./packages/server/assets/kotus_words.txt
+COPY --from=build /app/packages/server/assets/bonus_words.txt ./packages/server/assets/bonus_words.txt
 COPY --from=build /app/packages/server/assets/pangram-ratings.json ./packages/server/assets/pangram-ratings.json
 COPY --from=build /app/packages/web/dist ./dist
 

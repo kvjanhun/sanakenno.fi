@@ -2,6 +2,7 @@ import { getHelsinkiDateString } from '@sanakenno/shared';
 import { sql } from 'kysely';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runMigrationsAsync } from '../../packages/server/src/db/async-migrations.js';
+import { setBonusWordlist } from '../../packages/server/src/features/puzzle/bonus-wordlist.js';
 import {
   computePuzzle,
   DEFAULT_SEED_WORDS,
@@ -22,6 +23,7 @@ describe('Supporter bonus words (Spec 105)', () => {
     vi.stubEnv('APP_ENV', '');
     harness = await createTestHarness();
     setWordlist(DEFAULT_SEED_WORDS);
+    setBonusWordlist([]);
     const computed = JSON.stringify(computePuzzle(LETTERS, 'a'));
     // Slot 1 is today's frozen puzzle and slot 2 is in the future
     await harness.db
@@ -50,6 +52,7 @@ describe('Supporter bonus words (Spec 105)', () => {
 
   afterEach(async () => {
     vi.unstubAllEnvs();
+    setBonusWordlist([]);
     await harness.destroy();
   });
 
@@ -131,22 +134,52 @@ describe('Supporter bonus words (Spec 105)', () => {
     const status = async (path: string) => (await harness.app.request(path)).status;
     const unlocked = async () => (await harness.app.request('/api/supporter')).json();
 
-    expect(await unlocked()).toEqual({ unlocked: true, quick_game: true, themes_locked: false });
+    expect(await unlocked()).toEqual({
+      unlocked: true,
+      quick_game: true,
+      themes_locked: false,
+      checkout_available: false,
+      supporter_since: null,
+    });
     expect(await status('/api/supporter/bonus-words/2')).toBe(403);
     expect(await status('/api/supporter/bonus-words/99')).toBe(404);
     expect(await status('/api/supporter/bonus-words/1x')).toBe(400);
 
     vi.stubEnv('SUPPORTER_PREVIEW', '');
-    expect(await unlocked()).toEqual({ unlocked: false, quick_game: true, themes_locked: false });
+    expect(await unlocked()).toEqual({
+      unlocked: false,
+      quick_game: true,
+      themes_locked: false,
+      checkout_available: false,
+      supporter_since: null,
+    });
     expect(await status('/api/supporter/bonus-words/1')).toBe(403);
     // Spec 111: a switch of its own, which never locks out a supporter
     vi.stubEnv('THEME_LOCK', 'true');
-    expect(await unlocked()).toEqual({ unlocked: false, quick_game: true, themes_locked: true });
+    expect(await unlocked()).toEqual({
+      unlocked: false,
+      quick_game: true,
+      themes_locked: true,
+      checkout_available: false,
+      supporter_since: null,
+    });
     // Staging shows the games as players get them, without the supporter features
     vi.stubEnv('APP_ENV', 'staging');
-    expect(await unlocked()).toEqual({ unlocked: false, quick_game: true, themes_locked: true });
+    expect(await unlocked()).toEqual({
+      unlocked: false,
+      quick_game: true,
+      themes_locked: true,
+      checkout_available: false,
+      supporter_since: null,
+    });
     vi.stubEnv('SUPPORTER_PREVIEW', 'true');
-    expect(await unlocked()).toEqual({ unlocked: true, quick_game: true, themes_locked: false });
+    expect(await unlocked()).toEqual({
+      unlocked: true,
+      quick_game: true,
+      themes_locked: false,
+      checkout_available: false,
+      supporter_since: null,
+    });
   });
 
   it('migration 0017 keeps earlier decisions and then allows bonus words', async () => {
@@ -173,5 +206,84 @@ describe('Supporter bonus words (Spec 105)', () => {
       { word: 'kalske', decision: 'rejected', decided_at: '2026-12-02 10:00:00' },
     ]);
     expect((await decide('alasi', 'bonus')).status).toBe(200);
+  });
+
+  it('merges bundled bonus words with DB decisions, honors blocks/rejections/promotions, and skips them in review queue', async () => {
+    setBonusWordlist(['alasi', 'silli', 'kaura']);
+    const before = await computedData();
+
+    // Bundled formable bonus word appears without any word_decisions row and leaves computed_data untouched
+    expect(await bonusHashes()).toEqual([hashWord('alasi')]);
+    expect(await computedData()).toEqual(before);
+
+    // Merges cleanly with DB decision='bonus' words
+    expect((await decide('kansaliike', 'bonus')).status).toBe(200);
+    expect(new Set(await bonusHashes())).toEqual(
+      new Set([hashWord('alasi'), hashWord('kansaliike')]),
+    );
+
+    // Refuses duplicate decision='bonus' for a word already in the bundled bonus list
+    const dupBonus = await decide('alasi', 'bonus');
+    expect(dupBonus.status).toBe(400);
+    expect(((await dupBonus.json()) as { error: string }).error).toContain('lisäsanalistasta');
+
+    // Review queue skips bundled bonus words even if players guessed them
+    await harness.db
+      .insertInto('failed_guesses')
+      .values([
+        { word: 'alasi', puzzle_date: '2026-12-01', count: 50 },
+        { word: 'kalske', puzzle_date: '2026-12-01', count: 5 },
+      ])
+      .execute();
+    const nextRes = await harness.app.request('/api/admin/word-review/next', { headers });
+    expect(nextRes.status).toBe(200);
+    const nextBody = (await nextRes.json()) as {
+      candidate: { word: string } | null;
+      remaining_count: number;
+    };
+    expect(nextBody.candidate?.word).toBe('kalske');
+    expect(nextBody.remaining_count).toBe(1);
+
+    // Rejecting a bundled bonus word suppresses it
+    expect((await decide('alasi', 'rejected')).status).toBe(200);
+    expect(await bonusHashes()).toEqual([hashWord('kansaliike')]);
+
+    // Clearing the rejection restores it, and blocking suppresses it too
+    expect(
+      (
+        await harness.app.request('/api/admin/word-review/decisions/alasi', {
+          method: 'DELETE',
+          headers,
+        })
+      ).status,
+    ).toBe(200);
+    expect(new Set(await bonusHashes())).toEqual(
+      new Set([hashWord('alasi'), hashWord('kansaliike')]),
+    );
+    expect(
+      (
+        await harness.app.request('/api/admin/block', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ word: 'alasi' }),
+        })
+      ).status,
+    ).toBe(200);
+    expect(await bonusHashes()).toEqual([hashWord('kansaliike')]);
+
+    // Promoting a bundled bonus word to 'accepted' adds it to unfrozen future puzzles and stops offering it twice
+    await harness.db.deleteFrom('blocked_words').where('word', '=', 'alasi').execute();
+    expect((await decide('alasi', 'accepted')).status).toBe(200);
+    expect((await computedData())[1]).toContain('alasi');
+    expect(await bonusHashes(1)).toEqual([hashWord('alasi'), hashWord('kansaliike')]);
+    // Shift epoch so slot 2 (with promoted 'alasi') is today: it is not double-offered as bonus
+    await harness.db
+      .updateTable('config')
+      .set({
+        value: getHelsinkiDateString(new Date(Date.now() - 86_400_000)),
+      })
+      .where('key', '=', 'epoch_date')
+      .execute();
+    expect(await bonusHashes(2)).toEqual([hashWord('kansaliike')]);
   });
 });

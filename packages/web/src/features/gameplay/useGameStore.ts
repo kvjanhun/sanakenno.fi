@@ -10,6 +10,7 @@ import {
 } from '@sanakenno/shared';
 import { postFailedGuess } from '../../api/client.js';
 import { handleBonusWordFound } from '../bonus-words/bonus-effects.js';
+import { recordRecentWord, resetRecentWordOrder } from '../bonus-words/recent-order.js';
 import { useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { useAuthStore } from '../player-sync/useAuthStore.js';
 import { createBoardStorage, emptyProgress } from './board-storage.js';
@@ -134,6 +135,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
       }
     }
     void useAuthStore.getState().flushPendingSync();
+    resetRecentWordOrder();
     useUiStore.getState().setCelebration(null);
     useUiStore.getState().clearWordRejection();
     useUiStore.getState().resetGuessNudge();
@@ -229,7 +231,9 @@ export const useGameStore = create<GameState>()((set, get) => ({
       const bonus = useBonusWordsStore.getState().submit(bonusPuzzle, normalized, wordHash);
       if (bonus === 'repeat') {
         // A double Enter submits the same word twice, as above.
-        if (fresh.currentWord === currentWord) rejectWord('Löysit jo tämän!', 'notice');
+        if (fresh.currentWord === currentWord) {
+          rejectWord('Löysit jo tämän!', 'notice', normalized);
+        }
         return;
       }
       if (bonus === 'found') {
@@ -275,6 +279,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
     const currentElapsedMs = readCurrentElapsedMs(fresh.elapsedMs);
     useUiStore.getState().clearWordRejection();
     useUiStore.getState().resetGuessNudge();
+    recordRecentWord(normalized);
     set({
       foundWords: newFoundWords,
       score: newScore,
@@ -353,11 +358,11 @@ export const useGameStore = create<GameState>()((set, get) => ({
     });
     if ((await shareText(text)) === 'clipboard') {
       useUiStore.getState().setShareCopied(true);
-      setTimeout(() => useUiStore.getState().setShareCopied(false), 2000);
     }
   },
 
   reset: () => {
+    resetRecentWordOrder();
     useUiStore.getState().resetUi();
     set((s) => ({
       puzzle: null,

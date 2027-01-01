@@ -49,10 +49,17 @@ export interface UiState {
   /** Whether the player opened them from the full rules, so that they do not start a game. */
   welcomeFromRules: boolean;
   showAllFoundWords: boolean;
+  /** Whether supporters' extra words are shown inline in FoundWords. */
+  showExtraWords: boolean;
   showArchive: boolean;
   showStats: boolean;
   showSettings: boolean;
   showVersionHistory: boolean;
+  showSupporter: boolean;
+  showSupport: boolean;
+  supporterReturnTo: 'settings' | null;
+  supportReturnTo: 'settings' | 'supporter' | null;
+  syncReturnTo: 'settings' | 'supporter' | 'support' | null;
   showAuth: boolean;
   viewingPuzzleDate: string | null;
   pangramRipple: boolean;
@@ -97,10 +104,16 @@ export interface UiState {
   setShowRanks: (show: boolean) => void;
   setShowRules: (show: boolean) => void;
   setShowAllFoundWords: (show: boolean) => void;
+  setShowExtraWords: (show: boolean) => void;
   setShowArchive: (show: boolean) => void;
   setShowStats: (show: boolean) => void;
   setShowSettings: (show: boolean) => void;
   setShowVersionHistory: (show: boolean) => void;
+  setShowSupporter: (show: boolean) => void;
+  setShowSupport: (show: boolean) => void;
+  openSupporter: (returnTo?: 'settings' | null) => void;
+  openSupport: (returnTo?: 'settings' | 'supporter' | null) => void;
+  openSync: (returnTo?: 'settings' | 'supporter' | 'support' | null) => void;
   setShowAuth: (show: boolean) => void;
   setViewingPuzzleDate: (date: string | null) => void;
   resetUi: () => void;
@@ -112,6 +125,7 @@ let hintNudgeTimer: ReturnType<typeof setTimeout> | null = null;
 let messageTimer: ReturnType<typeof setTimeout> | null = null;
 let shakeTimer: ReturnType<typeof setTimeout> | null = null;
 let rippleTimer: ReturnType<typeof setTimeout> | null = null;
+let shareCopiedTimer: ReturnType<typeof setTimeout> | null = null;
 
 function clearAnnouncementTimer(): void {
   if (announcementTimer !== null) {
@@ -162,10 +176,16 @@ function initialUiState() {
     showWelcome: false,
     welcomeFromRules: false,
     showAllFoundWords: false,
+    showExtraWords: true,
     showArchive: false,
     showStats: false,
     showSettings: false,
     showVersionHistory: false,
+    showSupporter: false,
+    showSupport: false,
+    supporterReturnTo: null,
+    supportReturnTo: null,
+    syncReturnTo: null,
     showAuth: false,
     viewingPuzzleDate: null,
     pangramRipple: false,
@@ -365,16 +385,66 @@ export const useUiStore = create<UiState>()((set, get) => ({
   },
 
   setCelebration: (celebration) => set({ celebration }),
-  setShareCopied: (shareCopied) => set({ shareCopied }),
+  setShareCopied: (shareCopied) => {
+    if (shareCopiedTimer !== null) {
+      clearTimeout(shareCopiedTimer);
+      shareCopiedTimer = null;
+    }
+    set({ shareCopied });
+    if (shareCopied) {
+      shareCopiedTimer = setTimeout(() => {
+        set({ shareCopied: false });
+        shareCopiedTimer = null;
+      }, 2000);
+    }
+  },
   setPressedHexIndex: (pressedHexIndex) => set({ pressedHexIndex }),
   setShowRanks: (showRanks) => set({ showRanks }),
   setShowRules: (showRules) => set({ showRules }),
   setShowAllFoundWords: (showAllFoundWords) => set({ showAllFoundWords }),
+  setShowExtraWords: (showExtraWords) => set({ showExtraWords }),
   setShowArchive: (showArchive) => set({ showArchive }),
   setShowStats: (showStats) => set({ showStats }),
   setShowSettings: (showSettings) => set({ showSettings }),
   setShowVersionHistory: (showVersionHistory) => set({ showVersionHistory }),
-  setShowAuth: (showAuth) => set({ showAuth }),
+  setShowSupporter: (showSupporter) =>
+    set(showSupporter ? { showSupporter } : { showSupporter, supporterReturnTo: null }),
+  setShowSupport: (showSupport) =>
+    set(showSupport ? { showSupport } : { showSupport, supportReturnTo: null }),
+  openSupporter: (returnTo = null) =>
+    set({
+      showSupporter: true,
+      supporterReturnTo: returnTo,
+      supportReturnTo: null,
+      syncReturnTo: null,
+    }),
+  openSupport: (returnTo = null) =>
+    set((state) => ({
+      showSupport: true,
+      supportReturnTo: returnTo,
+      ...(returnTo === 'supporter'
+        ? { showSupporter: false, supporterReturnTo: state.supporterReturnTo }
+        : { supporterReturnTo: null, syncReturnTo: null }),
+    })),
+  openSync: (returnTo = null) =>
+    set((state) => ({
+      showAuth: true,
+      syncReturnTo: returnTo,
+      ...(returnTo === 'supporter'
+        ? {
+            showSupporter: false,
+            supporterReturnTo: state.supporterReturnTo,
+            supportReturnTo: null,
+          }
+        : returnTo === 'support'
+          ? {
+              showSupport: false,
+              supporterReturnTo: state.supporterReturnTo,
+              supportReturnTo: state.supportReturnTo,
+            }
+          : { supporterReturnTo: null, supportReturnTo: null }),
+    })),
+  setShowAuth: (showAuth) => set(showAuth ? { showAuth } : { showAuth, syncReturnTo: null }),
   setViewingPuzzleDate: (viewingPuzzleDate) => set({ viewingPuzzleDate }),
 
   resetUi: () => {
@@ -391,6 +461,10 @@ export const useUiStore = create<UiState>()((set, get) => ({
     if (rippleTimer !== null) {
       clearTimeout(rippleTimer);
       rippleTimer = null;
+    }
+    if (shareCopiedTimer !== null) {
+      clearTimeout(shareCopiedTimer);
+      shareCopiedTimer = null;
     }
     set(initialUiState());
   },

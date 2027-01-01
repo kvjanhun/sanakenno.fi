@@ -1,5 +1,6 @@
 import { getHelsinkiDateString, type ExtraWordsSync } from '@sanakenno/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setBonusWordlist } from '../../packages/server/src/features/puzzle/bonus-wordlist.js';
 import {
   computePuzzle,
   DEFAULT_SEED_WORDS,
@@ -23,6 +24,7 @@ describe('Extra words sync (Spec 110)', () => {
     vi.stubEnv('APP_ENV', '');
     harness = await createTestHarness();
     setWordlist(DEFAULT_SEED_WORDS);
+    setBonusWordlist([]);
     // Slot 1 is today's puzzle, slot 2 is in the future and slot 3 has been removed
     await harness.db
       .insertInto('puzzles')
@@ -53,6 +55,7 @@ describe('Extra words sync (Spec 110)', () => {
 
   afterEach(async () => {
     vi.unstubAllEnvs();
+    setBonusWordlist([]);
     await harness.destroy();
   });
 
@@ -128,5 +131,17 @@ describe('Extra words sync (Spec 110)', () => {
     vi.stubEnv('SUPPORTER_PREVIEW', '');
     expect((await send(token, [entry(['alasi'])])).status).toBe(403);
     expect(await harness.db.selectFrom('player_extra_words').selectAll().execute()).toEqual([]);
+  });
+
+  it('accepts bundled bonus words in sync unless blocked or rejected', async () => {
+    setBonusWordlist(['leiska', 'kalis', 'siina']);
+    await harness.db.insertInto('blocked_words').values({ word: 'kalis' }).execute();
+    await harness.db
+      .insertInto('word_decisions')
+      .values({ word: 'siina', decision: 'rejected' })
+      .execute();
+
+    const token = await newPlayer();
+    expect(await sync(token, [entry(['leiska', 'kalis', 'siina'])])).toEqual([entry(['leiska'])]);
   });
 });

@@ -71,7 +71,7 @@ jobs:
             --min-instances 0 \
             --max-instances 1 \
             --tag "pr-${PR_NUM}" \
-            --set-env-vars "APP_ENV=staging,SEED_ON_BOOT=true,DB_PATH=/tmp/sanakenno.staging.db,BASE_URL=https://staging.sanakenno.fi,GIT_COMMIT=${PR_SHA}" \
+            --set-env-vars "APP_ENV=staging,SEED_ON_BOOT=true,DB_PATH=/tmp/sanakenno.staging.db,BASE_URL=https://staging.sanakenno.fi,THEME_LOCK=true,PAYMENT_PROVIDER=demo,GIT_COMMIT=${PR_SHA}" \
             --set-secrets "GOOGLE_OAUTH_CLIENT_ID=google-oauth-staging-client-id:latest,GOOGLE_OAUTH_CLIENT_SECRET=google-oauth-staging-client-secret:latest,ADMIN_GOOGLE_EMAIL=admin-google-email:latest"
 
       - name: Verify Preview & Post Sticky PR Comment

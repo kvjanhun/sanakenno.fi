@@ -288,5 +288,26 @@ describe('StatsModal Achievements & Streak UI', () => {
       expect(screen.getByText('Pelattuja pelejä').nextElementSibling?.textContent).toBe('1');
       expect(document.querySelector('[data-stats-all-summary] img')).toBeNull();
     });
+
+    it('shows a separate Lisäsanat summary card and sparkles icons only for supporters', () => {
+      act(() => {
+        usePaletteStore.getState().setLocal('moni');
+        useDisplaySettingsStore.setState({ colorIcons: true });
+      });
+      const { rerender } = render(
+        <StatsModal show={true} supporterUnlocked={false} onClose={() => {}} />,
+      );
+      expect(document.querySelector('[data-stats-section="extra-words"]')).toBeNull();
+
+      rerender(<StatsModal show={true} supporterUnlocked={true} onClose={() => {}} />);
+      const extraCard = document.querySelector('[data-stats-section="extra-words"]');
+      expect(extraCard).not.toBeNull();
+      const extraIcons = [...extraCard!.querySelectorAll('img')].map((img) => img.dataset.flat);
+      expect(extraIcons).toEqual(['sparkles', 'puzzle']);
+
+      fireEvent.click(screen.getByRole('tab', { name: 'Saavutukset' }));
+      const extraAch = screen.getByTestId('achievement-card-extra_words');
+      expect(extraAch.querySelector('img')).toHaveAttribute('data-flat', 'sparkles');
+    });
   });
 });

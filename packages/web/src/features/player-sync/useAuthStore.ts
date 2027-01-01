@@ -15,6 +15,7 @@ import {
   postSyncPreferences,
   postSyncProgress,
 } from '../../api/client.js';
+import { cancelPendingBonusSync } from '../bonus-words/bonus-sync.js';
 import { readClearMarker } from '../gameplay/clear-marker.js';
 import { getRawStorage, loadStoredToken, saveToStorage } from '../gameplay/storage.js';
 import { registerPreferenceSyncCallback } from '../theme/preference-sync.js';
@@ -333,6 +334,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       debounceTimer = null;
     }
     pendingSyncQueue.clear();
+    cancelPendingBonusSync();
     const token = loadStoredToken(AUTH_TOKEN_STORAGE_KEY);
     clearStoredAuthCredentials();
 

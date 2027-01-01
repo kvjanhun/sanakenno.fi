@@ -9,6 +9,7 @@ import dataProtection from '../../assets/flat-color/data-protection.svg';
 import diploma2 from '../../assets/flat-color/diploma-2.svg';
 import flashOn from '../../assets/flat-color/flash-on.svg';
 import fullComb from '../../assets/flat-color/full-comb.svg';
+import heart from '../../assets/flat-color/heart.svg';
 import idea from '../../assets/flat-color/idea.svg';
 import keyboard from '../../assets/flat-color/keyboard.svg';
 import license from '../../assets/flat-color/license.svg';
@@ -17,6 +18,7 @@ import medalGold from '../../assets/flat-color/medal-gold.svg';
 import medalSilver from '../../assets/flat-color/medal-silver.svg';
 import multipleDevices from '../../assets/flat-color/multiple-devices.svg';
 import openBook from '../../assets/flat-color/open-book.svg';
+import palette from '../../assets/flat-color/palette.svg';
 import phoneAndroid from '../../assets/flat-color/phone-android.svg';
 import planner from '../../assets/flat-color/planner.svg';
 import positiveDynamic from '../../assets/flat-color/positive-dynamic.svg';
@@ -26,6 +28,8 @@ import ruler from '../../assets/flat-color/ruler.svg';
 import rules from '../../assets/flat-color/rules.svg';
 import settings from '../../assets/flat-color/settings.svg';
 import smartphoneTablet from '../../assets/flat-color/smartphone-tablet.svg';
+import sparkles from '../../assets/flat-color/sparkles.svg';
+import support from '../../assets/flat-color/support.svg';
 import webPage from '../../assets/flat-color/web-page.svg';
 import type { IconProps } from '../gameplay/icons.js';
 import { useColorIcons } from './useDisplaySettingsStore.js';
@@ -45,6 +49,7 @@ const FLAT = {
   'diploma-2': diploma2,
   'flash-on': flashOn,
   'full-comb': fullComb,
+  heart,
   idea,
   keyboard,
   license,
@@ -53,6 +58,7 @@ const FLAT = {
   'medal-silver': medalSilver,
   'multiple-devices': multipleDevices,
   'open-book': openBook,
+  palette,
   'phone-android': phoneAndroid,
   planner,
   'positive-dynamic': positiveDynamic,
@@ -62,6 +68,8 @@ const FLAT = {
   rules,
   settings,
   'smartphone-tablet': smartphoneTablet,
+  sparkles,
+  support,
   'web-page': webPage,
 } as const;
 

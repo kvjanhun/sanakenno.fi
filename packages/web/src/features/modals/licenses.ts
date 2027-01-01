@@ -19,6 +19,13 @@ export const OPEN_LICENSES: readonly OpenLicenseEntry[] = [
     type: 'data',
   },
   {
+    name: 'Kotus (Vuoden sanapoiminnot 2010–2026)',
+    license: 'Lähdeviite',
+    copyright: 'Kotimaisten kielten keskus',
+    url: 'https://kotus.fi/ajankohtaista/vuoden-sanapoiminnot/',
+    type: 'data',
+  },
+  {
     name: 'React',
     license: 'MIT',
     copyright: 'Meta Platforms, Inc.',

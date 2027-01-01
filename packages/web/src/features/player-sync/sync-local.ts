@@ -14,6 +14,7 @@ import {
   type SyncProgressPayload,
   type SyncPuzzleState,
 } from '@sanakenno/shared';
+import { cancelPendingBonusSync } from '../bonus-words/bonus-sync.js';
 import { useBonusWordsStore } from '../bonus-words/useBonusWordsStore.js';
 import { writeClearMarker } from '../gameplay/clear-marker.js';
 import { filterVisibleHintIds } from '../gameplay/hint-ids.js';
@@ -170,6 +171,7 @@ export function clearAllLocalProgress(): void {
     // ignore quota/storage issues
   }
   writeClearMarker();
+  cancelPendingBonusSync();
   void useBonusWordsStore.getState().refresh();
 }
 

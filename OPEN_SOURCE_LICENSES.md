@@ -14,6 +14,14 @@ Sanakenno incorporates open-source software libraries, build tooling, and open l
 - **Attribution Statement:**  
   Sanakennon sanasto pohjautuu Kotimaisten kielten keskuksen (Kotus) julkaisemaan Nykysuomen sanalistaan (2024), jota käytetään Creative Commons Nimeä 4.0 Kansainvälinen -lisenssillä (CC BY 4.0). Alkuperäisaineistosta on Sanakennon pelisääntöjen mukaisesti suodatettu etu- ja jälkiliitteet sekä alle 4-kirjaimiset sanat.
 
+### Kotus — Vuoden sanapoiminnot (2010–2026)
+
+- **Author / Source:** Kotimaisten kielten keskus (Kielitoimiston sanakirjan toimitus)
+- **License:** Lähdeviite (ei erillistä koneluettavaa CC-lisenssiä julkaistu; käytössä vain yksisanaiset hakusanat ilman selitystekstejä)
+- **URL:** [https://kotus.fi/ajankohtaista/vuoden-sanapoiminnot/](https://kotus.fi/ajankohtaista/vuoden-sanapoiminnot/)
+- **Attribution Statement:**  
+  Tukijoiden lisäsanalista pohjautuu Kotimaisten kielten keskuksen julkaisemiin Vuoden sanapoiminnot -koosteisiin vuosilta 2010–2026 (sekä koontijulkaisuun 2010–2025). Mukana on vain pelisääntöihin sopivia yksisanaisia hakusanoja, jotka eivät jo kuulu Nykysuomen sanalistaan; alkuperäiset selitystekstit eivät ole mukana.
+
 ---
 
 ## 2. Production Runtime & Shared Libraries
@@ -30,7 +38,7 @@ Sanakenno incorporates open-source software libraries, build tooling, and open l
 | **better-sqlite3** | MIT | Joshua Wise | [github.com/WiseLibs/better-sqlite3](https://github.com/WiseLibs/better-sqlite3) |
 | **Zod** | MIT | Colin McDonnell | [zod.dev](https://zod.dev) |
 | **Lucide** (`lucide-react`) | ISC | Lucide Contributors | [lucide.dev](https://lucide.dev) |
-| **Flat Color Icons** (`packages/web/src/assets/flat-color/`, as packaged by [Iconify](https://github.com/iconify/icon-sets); `alphabetical-sorting-az`, `approval`, `calendar`, `diploma-2`, `flash-on`, `planner`, `positive-dynamic`, `puzzle`, `rating`, `ruler`, `rules` and `settings` are recolored, the medals are made for this app from the disc and star of `rating`, and `bar-chart`, `clock`, `full-comb`, `keyboard`, `license`, `open-book` and `web-page` are drawn for it) | MIT | Icons8 | [github.com/icons8/flat-color-icons](https://github.com/icons8/flat-color-icons) |
+| **Flat Color Icons** (`packages/web/src/assets/flat-color/`, as packaged by [Iconify](https://github.com/iconify/icon-sets); `alphabetical-sorting-az`, `approval`, `calendar`, `diploma-2`, `flash-on`, `planner`, `positive-dynamic`, `puzzle`, `rating`, `ruler`, `rules` and `settings` are recolored, the medals are made for this app from the disc and star of `rating`, and `bar-chart`, `clock`, `full-comb`, `heart`, `keyboard`, `license`, `open-book`, `palette`, `sparkles`, `support` and `web-page` are drawn for it) | MIT | Icons8 | [github.com/icons8/flat-color-icons](https://github.com/icons8/flat-color-icons) |
 | **Android robot** (`packages/web/src/assets/android-head.svg`, modified to a single colour) | CC BY 3.0 | Google LLC | [Android brand guidelines](https://developer.android.com/distribute/tools/promote/brand) |
 
 The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons](https://creativecommons.org/licenses/by/3.0/) 3.0 Attribution License.

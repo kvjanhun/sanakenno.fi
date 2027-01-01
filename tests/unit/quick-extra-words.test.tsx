@@ -67,7 +67,8 @@ const close = () => {
   cleanup();
   queryClient.clear();
 };
-const extraWords = () => screen.queryByTestId('bonus-words')?.textContent ?? null;
+const inlineBonusWords = () =>
+  [...(document.querySelectorAll('[data-bonus="true"]') ?? [])].map((el) => el.textContent);
 const day = () =>
   JSON.parse(window.localStorage.getItem('sanakenno_quick_2027-01-10')!) as QuickDay;
 
@@ -93,7 +94,7 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('gives points of their own but no time, score or place in the result', async () => {
+  it('gives points of their own in toast, merges inline with n/N, and hides until reveal', async () => {
     await open('Aloita');
     expect(server.fetchBonusWords).toHaveBeenCalledWith(12, 'pikakenno');
     await type('aika');
@@ -102,13 +103,19 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
 
     await type('alas');
     expect(screen.getByText('+1')).toBeInTheDocument();
-    expect(screen.getByText('Lisäsana!')).toBeInTheDocument();
-    expect(extraWords()).toBe('Lisäsanat+1 palas');
+    expect(screen.getByText('Lisäsana, ei lisäaikaa')).toBeInTheDocument();
+    expect(inlineBonusWords()).toEqual(['alas']);
+    expect(screen.getByTestId('toggle-extra-words')).toHaveTextContent('Lisäsanat 1/3');
     await type('sakila');
     // 6 for the letters and 7 for having every one of them
-    expect(extraWords()).toBe('Lisäsanat+14 palas, sakila');
+    expect(screen.getByText('+13')).toBeInTheDocument();
+    expect(inlineBonusWords()).toEqual(['sakila', 'alas']);
+    expect(screen.getByTestId('toggle-extra-words')).toHaveTextContent('Lisäsanat 2/3');
     await type('alas');
     expect(screen.getByText('Löysit jo tämän!')).toBeInTheDocument();
+    const foundSection = screen.getByTestId('found-words');
+    expect(foundSection.textContent).not.toContain('Harjoitus, ei tallenneta');
+    expect(foundSection.querySelector('[data-refound="true"]')?.textContent).toBe('alas');
     await type('kaika');
     expect(screen.getByText('Ei sanakirjassa')).toBeInTheDocument();
 
@@ -120,9 +127,11 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     expect(screen.getByText('Aika loppui!')).toBeInTheDocument();
     expect(day()).toMatchObject({ found: ['aika'], score: 1, elapsed_ms: 65_000 });
     expect(day()).not.toHaveProperty('extra_words');
-    expect(extraWords()).toBeNull(); // They would help in the next try
+    expect(inlineBonusWords()).toEqual([]); // They would help in the next try
+    expect(screen.queryByTestId('quick-result-extra-count')).toBeNull();
     act(() => useQuickGameStore.getState().reveal());
-    expect(extraWords()).toBe('Lisäsanat+14 palas, sakila');
+    expect(screen.getByTestId('quick-result-extra-count')).toHaveTextContent('Lisäsanat 2/3');
+    expect(inlineBonusWords()).toEqual(['alas', 'sakila']);
   });
 
   it('keeps and sends the words of the day, apart from those of Sanakenno', async () => {
@@ -140,12 +149,12 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
 
     close();
     await open('Jatka');
-    await waitFor(() => expect(extraWords()).toBe('Lisäsanat+1 palas'));
+    await waitFor(() => expect(inlineBonusWords()).toEqual(['alas']));
     act(() => clearAllLocalProgress());
     expect(countFoundBonusWords('pikakenno')).toBe(0);
   });
 
-  it('announces a tier of the achievement during the game', async () => {
+  it('announces a tier and shows the Lisäsanat summary card in QuickStatsModal', async () => {
     saveFoundBonusWords({ game: 'pikakenno', number: 11 }, ['eka', 'toka']);
     await open('Aloita');
     await type('alas');
@@ -153,6 +162,14 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     expect(screen.getByTestId('announcement-tier-pill')).toHaveTextContent('Pronssi');
 
     fireEvent.click(screen.getByRole('button', { name: 'Tilastot' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Kaikki pelit' }));
+    const extraCard = document.querySelector('[data-stats-section="extra-words"]');
+    expect(extraCard).not.toBeNull();
+    expect(extraCard).toHaveTextContent('Lisäsanoja löydetty');
+    expect(extraCard).toHaveTextContent('3');
+    expect(extraCard).toHaveTextContent('Päivissä löydetty');
+    expect(extraCard).toHaveTextContent('2');
+
     fireEvent.click(await screen.findByRole('tab', { name: 'Saavutukset' }));
     expect(screen.getByTestId('achievement-card-quick_extra_words')).toHaveTextContent('3 / 15');
   });
@@ -164,27 +181,33 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     act(() => useQuickGameStore.getState().reveal());
     await press('Pelaa harjoitukseksi');
     server.postSyncExtraWords.mockClear();
-    expect(extraWords()).toBeNull();
+    expect(inlineBonusWords()).toEqual([]);
 
     await type('alas');
     await type('silkka');
-    expect(extraWords()).toBe('Lisäsanat+14 palas, silkka');
+    expect(screen.getByTestId('found-words').textContent).toContain('Harjoitus, ei tallenneta');
+    expect(inlineBonusWords()).toEqual(['silkka', 'alas']);
+    expect(screen.getByTestId('toggle-extra-words')).toHaveTextContent('Lisäsanat 2/3');
     await type('silkka');
     expect(screen.getByText('Löysit jo tämän!')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('found-words').querySelector('[data-refound="true"]')?.textContent,
+    ).toBe('silkka');
     await pass(61_000);
     expect(screen.getByText('Harjoitus: Aika loppui!')).toBeInTheDocument();
-    expect(extraWords()).toContain('alas, silkka');
+    expect(screen.getByTestId('quick-result').textContent).toContain('Harjoitus, ei tallenneta');
+    expect(inlineBonusWords()).toEqual(['alas', 'silkka']);
     expect(readFoundBonusWords(TODAY)).toEqual(['alas']);
     expect(server.postSyncExtraWords).not.toHaveBeenCalled();
 
     // The next replay starts from nothing, and the day still has its own
     await press('Pelaa harjoitukseksi');
-    expect(extraWords()).toBeNull();
+    expect(inlineBonusWords()).toEqual([]);
     close();
     window.history.replaceState(null, '', '/pikakenno');
     render(<App />);
     await screen.findByText('Aika loppui!', undefined, SLOW);
-    await waitFor(() => expect(extraWords()).toBe('Lisäsanat+1 palas'));
+    await waitFor(() => expect(inlineBonusWords()).toEqual(['alas']));
   });
 
   it('takes a word once when Enter is pressed twice', async () => {
@@ -195,7 +218,7 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
       await hashWord('alas');
     });
     expect(readFoundBonusWords(TODAY)).toEqual(['alas']);
-    expect(screen.getByText('Lisäsana!')).toBeInTheDocument();
+    expect(screen.getByText('Lisäsana, ei lisäaikaa')).toBeInTheDocument();
     expect(screen.queryByText('Löysit jo tämän!')).toBeNull();
   });
 
@@ -233,9 +256,29 @@ describe('Extra words in Pikakenno (Spec 113)', () => {
     await open('Aloita');
     await type('alas');
     expect(screen.getByText('Ei sanakirjassa')).toBeInTheDocument();
-    expect(extraWords()).toBeNull();
+    expect(inlineBonusWords()).toEqual([]);
+    expect(screen.queryByTestId('toggle-extra-words')).toBeNull();
     expect(readFoundBonusWords(TODAY)).toEqual(['sakila']);
     expect(server.fetchBonusWords).not.toHaveBeenCalled();
     expect(server.postSyncExtraWords).not.toHaveBeenCalled();
+  });
+
+  it('shows the collapsible Lisäsanat rules card only for supporters', async () => {
+    await open('Aloita');
+    fireEvent.click(screen.getByRole('button', { name: 'Peliohjeet' }));
+    const section = (await screen.findByText('Lisäsanat', { selector: 'h3' })).closest('details');
+    expect(section).not.toBeNull();
+    expect(section!.open).toBe(false);
+    fireEvent.click(screen.getByText('Lisäsanat', { selector: 'h3' }));
+    expect(section!.open).toBe(true);
+    expect(section).toHaveTextContent('eivätkä ne anna lisäaikaa');
+    expect(section).toHaveTextContent('Harjoituspelien lisäsanoja ei tallenneta.');
+    close();
+
+    server.unlocked = false;
+    await open('Jatka');
+    fireEvent.click(screen.getByRole('button', { name: 'Peliohjeet' }));
+    await screen.findByRole('heading', { name: 'Pikakennon ohjeet' });
+    expect(screen.queryByText('Lisäsanat', { selector: 'h3' })).toBeNull();
   });
 });

@@ -106,6 +106,12 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
         title: 'Avuitta taitava',
       });
       useUiStore.getState().enqueueAnnouncement({
+        kind: 'gameplay',
+        category: 'bonus_words_cleared',
+        title: 'Kaikki lisäsanat löydetty!',
+        metaPill: '3/3',
+      });
+      useUiStore.getState().enqueueAnnouncement({
         kind: 'achievement',
         category: 'achievement_unlocked',
         achievementId: 'streak',
@@ -120,6 +126,11 @@ describe('AnnouncementBanner & Unified Announcements (Spec 27)', () => {
     const icon = () => screen.getByTestId('announcement-banner').querySelector('img');
 
     expect(icon()).toHaveAttribute('data-flat', 'medal-silver');
+    fireEvent.click(screen.getByTestId('announcement-banner'));
+    expect(icon()).toHaveAttribute('data-flat', 'sparkles');
+    expect(screen.getByTestId('announcement-title')).toHaveTextContent(
+      'Kaikki lisäsanat löydetty!',
+    );
     fireEvent.click(screen.getByTestId('announcement-banner'));
     expect(icon()).toHaveAttribute('data-flat', 'planner');
     expect(screen.getByTestId('announcement-banner').querySelector('polygon')).toBeNull();

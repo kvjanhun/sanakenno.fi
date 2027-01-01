@@ -11,18 +11,18 @@ export function QuickGameStart(): React.JSX.Element {
   const seconds = useQuickGameStore((s) => s.remainingSeconds);
   return (
     <div
-      className="space-y-4 py-10 text-center phone-side:py-4"
+      className="flex flex-col gap-4 py-10 text-center phone-side:py-4"
       style={{ color: 'var(--color-text-primary)' }}
       data-testid="quick-start"
     >
       <p
-        className="m-0 text-6xl font-bold leading-none tabular-nums"
+        className="text-6xl font-bold leading-none tabular-nums"
         style={{ fontFamily: 'var(--font-game)' }}
       >
         {formatClock(seconds)}
       </p>
       <div>
-        <p className="m-0 text-lg font-semibold">
+        <p className="text-lg font-semibold">
           {unfinished ? 'Pelisi jäi kesken.' : 'Viisi kirjainta, minuutti aikaa!'}
         </p>
         <p className="m-0 mx-auto mt-1 max-w-[300px] text-sm">

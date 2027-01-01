@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { findValidWords } from '../gameplay/hash.js';
+import { watchOtherTabs } from '../gameplay/other-tabs.js';
 import {
   bonusStateKey,
   readFoundBonusWords,
@@ -67,14 +68,27 @@ export const useBonusWordsStore = create<BonusWordsState>()((set, get) => ({
   submit: (puzzle, word, wordHash) => {
     if (!get().has(puzzle, wordHash)) return 'unknown';
     const stored = readFoundBonusWords(puzzle);
-    if (stored.includes(word)) return 'repeat';
+    if (stored.includes(word)) {
+      if (!get().found.includes(word)) void get().refresh();
+      return 'repeat';
+    }
     saveFoundBonusWords(puzzle, [...stored, word]);
     set((s) => ({ found: [...s.found, word] }));
     return 'found';
   },
 }));
 
+watchOtherTabs(
+  () => {
+    const { puzzle } = useBonusWordsStore.getState();
+    return puzzle && bonusStateKey(puzzle);
+  },
+  () => void useBonusWordsStore.getState().refresh(),
+);
+
+// watchOtherTabs ignores event.key === null (localStorage.clear()), so handle it separately.
 window.addEventListener('storage', (event) => {
-  const { puzzle, refresh } = useBonusWordsStore.getState();
-  if (puzzle && event.key === bonusStateKey(puzzle)) void refresh();
+  if (event.key === null && useBonusWordsStore.getState().puzzle !== null) {
+    void useBonusWordsStore.getState().refresh();
+  }
 });

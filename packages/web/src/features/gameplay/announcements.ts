@@ -16,7 +16,8 @@ import type { CelebrationOverlayType } from './Celebration.js';
 
 export type AnnouncementKind = 'gameplay' | 'achievement';
 
-export type AnnouncementCategory = 'letter_cleared' | 'achievement_unlocked' | 'no_hint_milestone';
+export type AnnouncementCategory =
+  'letter_cleared' | 'bonus_words_cleared' | 'achievement_unlocked' | 'no_hint_milestone';
 
 interface GameplayAnnouncementBase {
   id: string;
@@ -31,12 +32,17 @@ export interface LetterClearedAnnouncement extends GameplayAnnouncementBase {
   category: 'letter_cleared';
 }
 
+export interface BonusWordsClearedAnnouncement extends GameplayAnnouncementBase {
+  category: 'bonus_words_cleared';
+}
+
 export interface NoHintMilestoneAnnouncement extends GameplayAnnouncementBase {
   category: 'no_hint_milestone';
   milestonePct: NoHintMilestone['pct'];
 }
 
-export type GameplayAnnouncement = LetterClearedAnnouncement | NoHintMilestoneAnnouncement;
+export type GameplayAnnouncement =
+  LetterClearedAnnouncement | BonusWordsClearedAnnouncement | NoHintMilestoneAnnouncement;
 
 export interface AchievementAnnouncement {
   id: string;
@@ -55,6 +61,7 @@ export type Announcement = GameplayAnnouncement | AchievementAnnouncement;
 
 export type AnnouncementInput =
   | Omit<LetterClearedAnnouncement, 'id'>
+  | Omit<BonusWordsClearedAnnouncement, 'id'>
   | Omit<NoHintMilestoneAnnouncement, 'id'>
   | Omit<AchievementAnnouncement, 'id'>;
 

@@ -37,6 +37,8 @@ export function QuickGameTip({
       s.showStats ||
       s.showSettings ||
       s.showVersionHistory ||
+      s.showSupporter ||
+      s.showSupport ||
       s.showAuth ||
       s.celebration !== null ||
       s.hintNudgeVisible ||

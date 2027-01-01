@@ -41,6 +41,18 @@ export function requirePlayerAuth(
   };
 }
 
+/**
+ * Resolve an optional player Bearer token without rejecting unauthenticated or expired requests.
+ */
+export async function extractOptionalPlayer(
+  db: Kysely<Database>,
+  c: Context,
+): Promise<PlayerSessionData | null> {
+  const token = extractBearerToken(c);
+  if (!token) return null;
+  return await validatePlayerToken(db, token);
+}
+
 const INIT_PLAYER_RATE_LIMIT = 20;
 const INIT_PLAYER_WINDOW_MS = 15 * 60 * 1000;
 const initPlayerLimiter = new SlidingWindowRateLimiter({
@@ -67,6 +79,13 @@ const TRANSFER_TICKET_WINDOW_MS = 15 * 60 * 1000;
 const transferTicketLimiter = new SlidingWindowRateLimiter({
   windowMs: TRANSFER_TICKET_WINDOW_MS,
   maxRequests: TRANSFER_TICKET_RATE_LIMIT,
+});
+
+const SUPPORTER_CHECKOUT_RATE_LIMIT = 10;
+const SUPPORTER_CHECKOUT_WINDOW_MS = 15 * 60 * 1000;
+const supporterCheckoutLimiter = new SlidingWindowRateLimiter({
+  windowMs: SUPPORTER_CHECKOUT_WINDOW_MS,
+  maxRequests: SUPPORTER_CHECKOUT_RATE_LIMIT,
 });
 
 interface EmailRateEntry {
@@ -99,6 +118,7 @@ export function resetPlayerAuthRateLimits(): void {
   transferCreateLimiter.reset();
   transferUseLimiter.reset();
   transferTicketLimiter.reset();
+  supporterCheckoutLimiter.reset();
   emailRateLimitMap.clear();
 }
 
@@ -145,6 +165,14 @@ export function transferUseRateLimit(c: Context, next: Next) {
 export function transferTicketRateLimit(c: Context, next: Next) {
   const key = getRateLimitKey(c, 'ticket');
   if (!transferTicketLimiter.isAllowed(key)) {
+    return c.json({ error: 'Liian monta yritystä, odota hetki' }, 429);
+  }
+  return next();
+}
+
+export function supporterCheckoutRateLimit(c: Context, next: Next) {
+  const ip = getClientIp(c);
+  if (!supporterCheckoutLimiter.isAllowed(ip)) {
     return c.json({ error: 'Liian monta yritystä, odota hetki' }, 429);
   }
   return next();

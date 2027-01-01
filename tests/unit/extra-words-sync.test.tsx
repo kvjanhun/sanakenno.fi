@@ -7,10 +7,13 @@ import {
   type PuzzleResponse,
 } from '@sanakenno/shared';
 import {
+  bonusStateKey,
   readFoundBonusWords,
   saveFoundBonusWords,
 } from '../../packages/web/src/features/bonus-words/bonus-storage.js';
+import { queueBonusWordsSync } from '../../packages/web/src/features/bonus-words/bonus-sync.js';
 import { useBonusWordsStore } from '../../packages/web/src/features/bonus-words/useBonusWordsStore.js';
+import { writeClearMarker } from '../../packages/web/src/features/gameplay/clear-marker.js';
 import { GameplayView } from '../../packages/web/src/features/gameplay/GameplayView.js';
 import { hashWord } from '../../packages/web/src/features/gameplay/hash.js';
 import { useGameStore } from '../../packages/web/src/features/gameplay/useGameStore.js';
@@ -36,6 +39,7 @@ vi.mock('../../packages/web/src/api/client.js', async (importOriginal) => ({
   fetchPlayerMe: async () => ({ player_id: 1, session_count: 1 }),
   fetchPlayerSync: async () => null,
   postPlayerDeviceKey: async () => ({ player_key: 'a'.repeat(64) }),
+  postPlayerLogout: vi.fn().mockResolvedValue(undefined),
   postSyncExtraWords,
   postAchievement: vi.fn(),
   postFailedGuess: vi.fn(),
@@ -171,10 +175,26 @@ describe('Extra words on several devices (Spec 110)', () => {
     saveFoundBonusWords(puzzleOf(SLOT), ['alasi']);
     saved = [entry(SLOT, ['kansaliike']), entry(2, ['eka', 'toka', 'kolmas', 'neljäs'])];
     await openUnlocked();
-    expect(await screen.findByText('alasi, kansaliike')).toBeInTheDocument();
+    await waitFor(() => {
+      const foundSection = screen.getByTestId('found-words');
+      const bonusItems = [...foundSection.querySelectorAll('[data-bonus="true"]')].map(
+        (el) => el.textContent,
+      );
+      expect(bonusItems).toEqual(['kansaliike', 'alasi']);
+    });
+    expect(screen.getByTestId('toggle-extra-words')).toHaveTextContent('Lisäsanat 2/2');
     expect(readFoundBonusWords(puzzleOf(SLOT))).toEqual(['alasi', 'kansaliike']);
 
-    await openAchievements();
+    act(() => useUiStore.getState().setShowStats(true));
+    const summaryCard = within(
+      await screen
+        .findByRole('heading', { name: 'Lisäsanat', hidden: true })
+        .then((el) => el.closest('[data-stats-section="extra-words"]') as HTMLElement),
+    );
+    expect(summaryCard.getByText('6')).toBeInTheDocument();
+    expect(summaryCard.getByText('2')).toBeInTheDocument();
+
+    fireEvent.click(await screen.findByRole('tab', { name: /Saavutukset/, hidden: true }));
     const card = within(await screen.findByTestId('achievement-card-extra_words'));
     expect(card.getByText('Löytöretkeilijä')).toBeInTheDocument();
     expect(card.getByText('6 / 25')).toBeInTheDocument();
@@ -202,21 +222,84 @@ describe('Extra words on several devices (Spec 110)', () => {
     expect(readFoundBonusWords(puzzleOf(SLOT))).toEqual([]);
   });
 
-  it('announces a tier when its limit is reached', async () => {
+  it('announces completion and a tier when their limits are reached', async () => {
     saveFoundBonusWords(puzzleOf(2), ['eka', 'toka', 'kolmas']);
     await openUnlocked();
     const enqueue = vi.spyOn(useUiStore.getState(), 'enqueueAnnouncement');
     await submit('alasi');
     expect(enqueue).not.toHaveBeenCalled();
     await submit('kansaliike');
-    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(enqueue).toHaveBeenCalledTimes(2);
     expect(enqueue.mock.calls[0]![0]).toMatchObject({
+      category: 'bonus_words_cleared',
+      title: 'Kaikki lisäsanat löydetty!',
+      metaPill: '2/2',
+    });
+    expect(enqueue.mock.calls[1]![0]).toMatchObject({
       achievementId: 'extra_words',
       subtitle: 'Uusi saavutus',
       amount: '5 sanaa',
       tierName: 'Pronssi',
     });
     enqueue.mockRestore();
+  });
+
+  it('cancels the pending send when progress is cleared in the same tab', async () => {
+    await openUnlocked();
+    postSyncExtraWords.mockClear();
+    saved = [entry(SLOT, ['alasi'])];
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await submit('alasi');
+    act(() => clearAllLocalProgress());
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    expect(postSyncExtraWords).not.toHaveBeenCalled();
+    expect(readFoundBonusWords(puzzleOf(SLOT))).toEqual([]);
+  });
+
+  it('drops the pending send when another tab clears progress during the delay', async () => {
+    await openUnlocked();
+    postSyncExtraWords.mockClear();
+    saved = [entry(SLOT, ['alasi'])];
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await submit('alasi');
+    // Simulate another tab deleting local progress and bumping the clear marker
+    window.localStorage.removeItem(bonusStateKey(puzzleOf(SLOT)));
+    writeClearMarker();
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(postSyncExtraWords).not.toHaveBeenCalled();
+    expect(readFoundBonusWords(puzzleOf(SLOT))).toEqual([]);
+  });
+
+  it('drops pre-clear queued puzzles when a new bonus word is queued after a cross-tab clear', async () => {
+    await openUnlocked();
+    postSyncExtraWords.mockClear();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    saveFoundBonusWords(puzzleOf(3), ['sana']);
+    queueBonusWordsSync(puzzleOf(3));
+    writeClearMarker();
+    // Keep post-clear find under the new marker; puzzle 3 must be dropped from the batch
+    await submit('alasi');
+    await act(() => vi.advanceTimersByTimeAsync(1600));
+    expect(postSyncExtraWords.mock.calls).toEqual([
+      ['token', { puzzles: [entry(SLOT, ['alasi'])] }, true],
+    ]);
+  });
+
+  it('cancels the pending send on logout before immediately signing in as another player', async () => {
+    await openUnlocked();
+    postSyncExtraWords.mockClear();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await submit('alasi');
+    await act(async () => {
+      await useAuthStore.getState().logout();
+    });
+    window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, 'other');
+    act(() => useAuthStore.setState({ playerId: 2, isLoggedIn: true }));
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    const partialCalls = postSyncExtraWords.mock.calls.filter(([, , only]) => only === true);
+    expect(partialCalls).toEqual([]);
   });
 
   it('sends nothing and shows no achievement to a player without the feature', async () => {

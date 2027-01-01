@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SupporterStatusResponse } from '@sanakenno/shared';
@@ -9,6 +9,7 @@ import {
 } from '../../packages/web/src/features/player-sync/sync-local.js';
 import { useSupporterStatus } from '../../packages/web/src/features/supporter/useSupporterStatus.js';
 import { applyRankToRoot } from '../../packages/web/src/features/theme/rank-colors.js';
+import { ThemeSelector } from '../../packages/web/src/features/theme/ThemeSelector.js';
 import { useTimeColor } from '../../packages/web/src/features/theme/time-color.js';
 import { useDisplaySettingsStore } from '../../packages/web/src/features/theme/useDisplaySettingsStore.js';
 import { usePaletteStore } from '../../packages/web/src/features/theme/usePaletteStore.js';
@@ -27,20 +28,20 @@ vi.mock('../../packages/web/src/api/client.js', async (importOriginal) => ({
 const root = document.documentElement;
 const palette = () => root.getAttribute('data-palette');
 
-function Settings(): React.JSX.Element {
+function Settings({ onOpenSupporter }: { onOpenSupporter?: () => void }): React.JSX.Element {
   useSupporterStatus();
-  return <SettingsModal show={true} onClose={() => {}} />;
+  return <SettingsModal show={true} onClose={() => {}} onOpenSupporter={onOpenSupporter} />;
 }
 
 /** Open the app with this answer from the server, or offline with null. */
-async function open(status: SupporterStatusResponse | null) {
+async function open(status: SupporterStatusResponse | null, onOpenSupporter?: () => void) {
   cleanup();
   act(() => usePaletteStore.getState().hydrate()); // as after a reload
   server.status = status;
   const client = new QueryClient();
   render(
     <QueryClientProvider client={client}>
-      <Settings />
+      <Settings onOpenSupporter={onOpenSupporter} />
     </QueryClientProvider>,
   );
   await waitFor(() => expect(client.isFetching()).toBe(0));
@@ -50,7 +51,7 @@ const FREE = { unlocked: false, quick_game: false, themes_locked: false };
 const LOCKED = { unlocked: false, quick_game: false, themes_locked: true };
 const SUPPORTER = { unlocked: true, quick_game: false, themes_locked: false };
 
-describe('Theme lock (Spec 111)', () => {
+describe('Theme lock (Spec 111 & Spec 133)', () => {
   const reset = () => {
     window.localStorage.clear();
     act(() => {
@@ -71,30 +72,97 @@ describe('Theme lock (Spec 111)', () => {
     expect(screen.getByRole('radio', { name: 'Oma väri' })).toBeChecked();
   });
 
-  it('shows the automatic color when locked, and brings the choice back when unlocked', async () => {
+  it('keeps Pelin mukaan and Hiili free when locked, hints at other colors, and restores paid choice when unlocked', async () => {
+    const onOpenSupporter = vi.fn();
     act(() => {
       usePaletteStore.getState().setThemeId('meri');
       useDisplaySettingsStore.getState().setRankBar(false);
     });
-    await open(LOCKED);
+    await open(LOCKED, onOpenSupporter);
     expect(palette()).toBe('moni');
     expect(root).toHaveAttribute('data-rank-colors');
-    expect(screen.queryByRole('radiogroup', { name: 'Väri' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Pelin mukaan' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Hiili' })).not.toBeChecked();
+    expect(screen.queryByRole('radio', { name: 'Oma väri' })).toBeNull();
     expect(screen.queryByRole('switch', { name: /^Etenemispalkki tason värissä/ })).toBeNull();
+
+    // Clicking the hint button opens the supporter modal and uses the visible dashed token border
+    const lockedButton = screen.getByTestId('locked-themes-button');
+    expect(lockedButton.style.border).toBe(
+      'var(--border-width-strong) dashed var(--color-mark-open)',
+    );
+    expect(lockedButton).not.toHaveAttribute('role');
+    fireEvent.click(lockedButton);
+    expect(onOpenSupporter).toHaveBeenCalledTimes(1);
+
     // Light and dark mode, the key layout and the icon style stay free
     expect(screen.getByRole('radio', { name: 'Tumma' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Kennon alla' })).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Värilliset kuvakkeet' })).toBeInTheDocument();
 
+    // Paid palette cannot be selected while locked
     act(() => usePaletteStore.getState().setThemeId('ruusu'));
     expect(palette()).toBe('moni');
 
     await open(null); // the last answer counts offline
     expect(palette()).toBe('moni');
 
+    // Unlocking restores the previously stored paid palette
     await open(SUPPORTER);
     expect(palette()).toBe('meri');
     expect(screen.getByRole('radio', { name: 'Turkoosi' })).toBeChecked();
+  });
+
+  it('gives locked ThemeSelector hint role="menuitem" and restores focus on Escape only from inside', async () => {
+    const onOpenSupporter = vi.fn();
+    await open(LOCKED);
+    cleanup();
+    render(
+      <div>
+        <button type="button">Outside</button>
+        <ThemeSelector onOpenSupporter={onOpenSupporter} />
+      </div>,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Valitse väriteema' });
+    fireEvent.click(trigger);
+
+    const menuItem = screen.getByRole('menuitem', { name: 'Lisää värejä' });
+    expect(menuItem).toHaveAttribute('data-testid', 'locked-themes-button');
+    menuItem.focus();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+
+    // Reopen and focus outside: Escape closes the menu without stealing focus
+    fireEvent.click(trigger);
+    const outside = screen.getByRole('button', { name: 'Outside' });
+    outside.focus();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it('allows selecting Hiili and toggling rank bar while locked', async () => {
+    await open(LOCKED);
+    fireEvent.click(screen.getByRole('radio', { name: 'Hiili' }));
+    expect(palette()).toBe('mono');
+    expect(screen.getByRole('radio', { name: 'Hiili' })).toBeChecked();
+
+    const rankBarSwitch = screen.getByRole('switch', { name: /^Etenemispalkki tason värissä/ });
+    expect(rankBarSwitch).not.toBeChecked();
+    expect(root).not.toHaveAttribute('data-rank-colors');
+    fireEvent.click(rankBarSwitch);
+    expect(rankBarSwitch).toBeChecked();
+    expect(root).toHaveAttribute('data-rank-colors');
+    fireEvent.click(rankBarSwitch);
+    expect(rankBarSwitch).not.toBeChecked();
+    expect(root).not.toHaveAttribute('data-rank-colors');
+
+    // Persists offline while still locked
+    await open(null);
+    expect(palette()).toBe('mono');
+    expect(buildLocalPreferences()).toMatchObject({ themeId: 'mono', themeChosen: true });
   });
 
   it('keeps syncing the hidden choice while locked', async () => {

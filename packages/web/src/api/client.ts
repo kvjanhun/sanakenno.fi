@@ -14,6 +14,8 @@ import {
   type PlayerMeResponse,
   type PlayerPreferences,
   type PlayerStats,
+  type SupporterCheckoutRequest,
+  type SupporterCheckoutResponse,
   type SupporterStatusResponse,
   type SyncPayload,
   type QuickDay,
@@ -75,8 +77,34 @@ async function assertOk(res: Response, fallback: string): Promise<void> {
 
 export async function fetchSupporterStatus(): Promise<SupporterStatusResponse> {
   return unwrapJson<SupporterStatusResponse>(
-    await apiClient.api.supporter.$get(),
+    await apiClient.api.supporter.$get({}, { headers: optionalAuthHeaders() }),
     'Lisäosien tarkistus epäonnistui',
+  );
+}
+
+export async function postSupporterCheckout(
+  token: string,
+  payload: SupporterCheckoutRequest = {},
+): Promise<SupporterCheckoutResponse> {
+  return unwrapJson<SupporterCheckoutResponse>(
+    await apiClient.api.supporter.checkout.$post(
+      { json: payload },
+      { headers: authHeaders(token) },
+    ),
+    'Maksusivun avaaminen epäonnistui',
+  );
+}
+
+export async function postSupporterDemoComplete(
+  token: string,
+  demoToken: string,
+): Promise<{ status: 'ok'; unlocked: boolean; supporter_since: string | null }> {
+  return unwrapJson<{ status: 'ok'; unlocked: boolean; supporter_since: string | null }>(
+    await apiClient.api.supporter['demo-complete'].$post(
+      { json: { token: demoToken } },
+      { headers: authHeaders(token) },
+    ),
+    'Tukijaetujen aktivointi epäonnistui',
   );
 }
 
@@ -85,11 +113,12 @@ export async function fetchBonusWords(
   game: ExtraWordsGame = 'sanakenno',
 ): Promise<BonusWordsResponse> {
   const param = { number: String(puzzleNumber) };
+  const opts = { headers: optionalAuthHeaders() };
   const { supporter } = apiClient.api;
   return unwrapJson<BonusWordsResponse>(
     game === 'pikakenno'
-      ? await supporter['quick-bonus-words'][':number'].$get({ param })
-      : await supporter['bonus-words'][':number'].$get({ param }),
+      ? await supporter['quick-bonus-words'][':number'].$get({ param }, opts)
+      : await supporter['bonus-words'][':number'].$get({ param }, opts),
     'Lisäsanojen haku epäonnistui',
   );
 }
@@ -97,7 +126,10 @@ export async function fetchBonusWords(
 /** The Pikakenno of today, or of an earlier date. */
 export async function fetchQuickGame(date: string | null): Promise<DailyQuickGame> {
   return unwrapJson<DailyQuickGame>(
-    await apiClient.api['quick-game'].$get({ query: date ? { date } : {} }),
+    await apiClient.api['quick-game'].$get(
+      { query: date ? { date } : {} },
+      { headers: optionalAuthHeaders() },
+    ),
     'Pelin haku epäonnistui',
   );
 }
