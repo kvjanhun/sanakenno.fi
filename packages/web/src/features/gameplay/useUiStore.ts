@@ -57,6 +57,7 @@ export interface UiState {
   showSupport: boolean;
   supporterReturnTo: 'settings' | null;
   supportReturnTo: 'settings' | 'supporter' | null;
+  syncReturnTo: 'settings' | 'supporter' | 'support' | null;
   showAuth: boolean;
   viewingPuzzleDate: string | null;
   pangramRipple: boolean;
@@ -109,6 +110,7 @@ export interface UiState {
   setShowSupport: (show: boolean) => void;
   openSupporter: (returnTo?: 'settings' | null) => void;
   openSupport: (returnTo?: 'settings' | 'supporter' | null) => void;
+  openSync: (returnTo?: 'settings' | 'supporter' | 'support' | null) => void;
   setShowAuth: (show: boolean) => void;
   setViewingPuzzleDate: (date: string | null) => void;
   resetUi: () => void;
@@ -178,6 +180,7 @@ function initialUiState() {
     showSupport: false,
     supporterReturnTo: null,
     supportReturnTo: null,
+    syncReturnTo: null,
     showAuth: false,
     viewingPuzzleDate: null,
     pangramRipple: false,
@@ -390,9 +393,40 @@ export const useUiStore = create<UiState>()((set, get) => ({
     set(showSupporter ? { showSupporter } : { showSupporter, supporterReturnTo: null }),
   setShowSupport: (showSupport) =>
     set(showSupport ? { showSupport } : { showSupport, supportReturnTo: null }),
-  openSupporter: (returnTo = null) => set({ showSupporter: true, supporterReturnTo: returnTo }),
-  openSupport: (returnTo = null) => set({ showSupport: true, supportReturnTo: returnTo }),
-  setShowAuth: (showAuth) => set({ showAuth }),
+  openSupporter: (returnTo = null) =>
+    set({
+      showSupporter: true,
+      supporterReturnTo: returnTo,
+      supportReturnTo: null,
+      syncReturnTo: null,
+    }),
+  openSupport: (returnTo = null) =>
+    set((state) => ({
+      showSupport: true,
+      supportReturnTo: returnTo,
+      ...(returnTo === 'supporter'
+        ? { showSupporter: false, supporterReturnTo: state.supporterReturnTo }
+        : { supporterReturnTo: null, syncReturnTo: null }),
+    })),
+  openSync: (returnTo = null) =>
+    set((state) => ({
+      showAuth: true,
+      syncReturnTo: returnTo,
+      ...(returnTo === 'supporter'
+        ? {
+            showSupporter: false,
+            supporterReturnTo: state.supporterReturnTo,
+            supportReturnTo: null,
+          }
+        : returnTo === 'support'
+          ? {
+              showSupport: false,
+              supporterReturnTo: state.supporterReturnTo,
+              supportReturnTo: state.supportReturnTo,
+            }
+          : { supporterReturnTo: null, supportReturnTo: null }),
+    })),
+  setShowAuth: (showAuth) => set(showAuth ? { showAuth } : { showAuth, syncReturnTo: null }),
   setViewingPuzzleDate: (viewingPuzzleDate) => set({ viewingPuzzleDate }),
 
   resetUi: () => {

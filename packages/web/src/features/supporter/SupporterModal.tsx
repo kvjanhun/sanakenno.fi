@@ -26,8 +26,12 @@ export interface SupporterModalProps {
   returnPath?: '/' | '/pikakenno';
   /** Staging/dev demo token received when returning from a demo checkout redirect. */
   initialDemoToken?: string | null;
+  /** True when `?supporter=demo` arrived without a usable token parameter. */
+  demoTokenMissing?: boolean;
   /** True while verifying supporter status after a `?supporter=success` return redirect. */
   checkingPayment?: boolean;
+  /** Clears parent pending demo token / missing-token notice after cancel, start, or completion. */
+  onClearDemoState?: () => void;
 }
 
 const PREVIEW_RANKS = RANKS.filter((_, i) => i % 2 === 1).map((rank) => rank.name);
@@ -45,15 +49,17 @@ export function SupporterModal({
   onOpenSupport,
   returnPath = '/',
   initialDemoToken = null,
+  demoTokenMissing = false,
   checkingPayment = false,
+  onClearDemoState,
 }: SupporterModalProps): React.JSX.Element {
   const { unlocked, checkoutAvailable, supporterSince, refresh } = useSupporterInfo();
   const {
     isOnline,
     demoToken,
-    setDemoToken,
     isBusy,
     error,
+    handleCancelDemo,
     handleStartCheckout,
     handleConfirmDemo,
   } = useSupporterCheckout({
@@ -62,6 +68,7 @@ export function SupporterModal({
     initialDemoToken,
     checkingPayment,
     refresh,
+    onClearDemoState,
   });
 
   const sinceDate = supporterSince ? parseSqliteUtcTimestampToHelsinkiDate(supporterSince) : null;
@@ -288,7 +295,7 @@ export function SupporterModal({
                       <button
                         type="button"
                         disabled={isBusy}
-                        onClick={() => setDemoToken(null)}
+                        onClick={handleCancelDemo}
                         className="py-2 px-3 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-60"
                         style={{
                           backgroundColor: 'var(--color-raised)',
@@ -354,7 +361,18 @@ export function SupporterModal({
                   </div>
                 )}
 
-                {error && (
+                {isOnline && demoTokenMissing && !demoToken && !checkingPayment && !error && (
+                  <p
+                    data-testid="supporter-demo-missing-notice"
+                    role="alert"
+                    className="m-0 text-xs font-medium"
+                    style={{ color: 'var(--color-error)' }}
+                  >
+                    Vahvistuslinkistä puuttuu tunniste. Aloita maksu uudelleen.
+                  </p>
+                )}
+
+                {isOnline && error && (
                   <p
                     role="alert"
                     className="m-0 text-xs font-medium"

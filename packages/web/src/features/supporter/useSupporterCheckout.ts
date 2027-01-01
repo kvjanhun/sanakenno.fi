@@ -11,11 +11,12 @@ export interface UseSupporterCheckoutOptions {
   initialDemoToken: string | null;
   checkingPayment: boolean;
   refresh: () => Promise<void>;
+  onClearDemoState?: () => void;
 }
 
 /**
  * Manages supporter checkout state, online/bfcache transitions, refresh-on-open,
- * checkout URL validation, and staging demo confirmation without reverting confirmed unlocks.
+ * checkout URL validation, error hygiene, and staging demo confirmation without reverting unlocks.
  */
 export function useSupporterCheckout({
   show,
@@ -23,6 +24,7 @@ export function useSupporterCheckout({
   initialDemoToken,
   checkingPayment,
   refresh,
+  onClearDemoState,
 }: UseSupporterCheckoutOptions) {
   const [isOnline, setIsOnline] = useState<boolean>(() => navigator.onLine);
   const [demoToken, setDemoToken] = useState<string | null>(initialDemoToken);
@@ -32,12 +34,18 @@ export function useSupporterCheckout({
 
   useEffect(() => {
     setDemoToken(initialDemoToken);
+    setError(null);
   }, [initialDemoToken]);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-    setIsOnline(navigator.onLine);
+    const handleOffline = () => {
+      setIsOnline(false);
+      setError(null);
+    };
+    const online = navigator.onLine;
+    setIsOnline(online);
+    if (!online) setError(null);
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
     return () => {
@@ -58,6 +66,7 @@ export function useSupporterCheckout({
     if (!show) {
       hasRefreshedForOpenRef.current = false;
       setIsBusy(false);
+      setError(null);
       return;
     }
     if (checkingPayment) {
@@ -70,8 +79,15 @@ export function useSupporterCheckout({
     void refresh();
   }, [show, checkingPayment, isOnline, refresh]);
 
+  const handleCancelDemo = () => {
+    setError(null);
+    setDemoToken(null);
+    onClearDemoState?.();
+  };
+
   const handleStartCheckout = async () => {
     setError(null);
+    onClearDemoState?.();
     setIsBusy(true);
     let redirecting = false;
     try {
@@ -121,6 +137,7 @@ export function useSupporterCheckout({
           supporter_since: res.supporter_since ?? current.supporterSince,
         });
         setDemoToken(null);
+        onClearDemoState?.();
         void refresh();
         return;
       }
@@ -135,9 +152,9 @@ export function useSupporterCheckout({
   return {
     isOnline,
     demoToken,
-    setDemoToken,
     isBusy,
     error,
+    handleCancelDemo,
     handleStartCheckout,
     handleConfirmDemo,
   };

@@ -26,11 +26,17 @@ export interface SyncModalProps {
   show: boolean;
   onClose: () => void;
   onBack?: () => void;
+  backLabel?: string;
 }
 
 type ViewMode = 'options' | SyncSubViewMode;
 
-export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.Element {
+export function SyncModal({
+  show,
+  onClose,
+  onBack,
+  backLabel = 'Takaisin asetuksiin',
+}: SyncModalProps): React.JSX.Element {
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const isLoading = useAuthStore((s) => s.isLoading);
   const error = useAuthStore((s) => s.error);
@@ -165,7 +171,7 @@ export function SyncModal({ show, onClose, onBack }: SyncModalProps): React.JSX.
       titleId="sync-modal-title"
       onClose={onClose}
       onBack={isOptionsMode ? onBack : returnToOptions}
-      backLabel={isOptionsMode ? 'Takaisin asetuksiin' : 'Takaisin synkronointiin'}
+      backLabel={isOptionsMode ? backLabel : 'Takaisin synkronointiin'}
       onEscape={isOptionsMode ? (onBack ?? onClose) : returnToOptions}
     >
       {isOptionsMode ? (

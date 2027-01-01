@@ -22,17 +22,40 @@ export function SharedModals({
   const showSupport = useUiStore((s) => s.showSupport);
   const supporterReturnTo = useUiStore((s) => s.supporterReturnTo);
   const supportReturnTo = useUiStore((s) => s.supportReturnTo);
+  const syncReturnTo = useUiStore((s) => s.syncReturnTo);
   const showAuth = useUiStore((s) => s.showAuth);
   const sessionCount = useAuthStore((s) => s.sessionCount);
   const { unlocked: supporterUnlocked } = useSupporterInfo();
   const [pendingDemoToken, setPendingDemoToken] = useState<string | null>(null);
+  const [demoTokenMissing, setDemoTokenMissing] = useState(false);
   const [checkingSupporterReturn, setCheckingSupporterReturn] = useState(false);
 
-  const handleReturn = useCallback((demoToken?: string) => {
+  const clearDemoState = useCallback(() => {
+    setPendingDemoToken(null);
+    setDemoTokenMissing(false);
+  }, []);
+
+  const clearReturnChain = useCallback(() => {
+    useUiStore.setState({
+      supporterReturnTo: null,
+      supportReturnTo: null,
+      syncReturnTo: null,
+    });
+  }, []);
+
+  const handleReturn = useCallback((demoToken?: string, missingDemoToken?: boolean) => {
     setPendingDemoToken(demoToken ?? null);
+    setDemoTokenMissing(missingDemoToken === true);
     useUiStore.getState().openSupporter(null);
   }, []);
   useSupporterReturn(handleReturn, setCheckingSupporterReturn);
+
+  const syncBackLabel =
+    syncReturnTo === 'supporter'
+      ? 'Takaisin tukijaetuihin'
+      : syncReturnTo === 'support'
+        ? 'Takaisin yhteydenottoon'
+        : 'Takaisin asetuksiin';
 
   return (
     <>
@@ -41,18 +64,21 @@ export function SharedModals({
           show={showSettings}
           onClose={() => useUiStore.getState().setShowSettings(false)}
           onOpenSync={() => {
+            clearDemoState();
             useUiStore.getState().setShowSettings(false);
-            useUiStore.getState().setShowAuth(true);
+            useUiStore.getState().openSync('settings');
           }}
           onOpenVersionHistory={() => {
             useUiStore.getState().setShowSettings(false);
             useUiStore.getState().setShowVersionHistory(true);
           }}
           onOpenSupporter={() => {
+            clearDemoState();
             useUiStore.getState().setShowSettings(false);
             useUiStore.getState().openSupporter('settings');
           }}
           onOpenSupport={() => {
+            clearDemoState();
             useUiStore.getState().setShowSettings(false);
             useUiStore.getState().openSupport('settings');
           }}
@@ -77,28 +103,28 @@ export function SharedModals({
           show={showSupporter}
           returnPath={inQuickGame ? '/pikakenno' : '/'}
           initialDemoToken={pendingDemoToken}
+          demoTokenMissing={demoTokenMissing}
           checkingPayment={checkingSupporterReturn}
+          onClearDemoState={clearDemoState}
           onClose={() => {
-            setPendingDemoToken(null);
+            clearDemoState();
             useUiStore.getState().setShowSupporter(false);
+            clearReturnChain();
           }}
           onBack={
             supporterReturnTo === 'settings'
               ? () => {
-                  setPendingDemoToken(null);
+                  clearDemoState();
                   useUiStore.getState().setShowSupporter(false);
+                  clearReturnChain();
                   useUiStore.getState().setShowSettings(true);
                 }
               : undefined
           }
           onOpenSync={() => {
-            setPendingDemoToken(null);
-            useUiStore.getState().setShowSupporter(false);
-            useUiStore.getState().setShowAuth(true);
+            useUiStore.getState().openSync('supporter');
           }}
           onOpenSupport={() => {
-            setPendingDemoToken(null);
-            useUiStore.getState().setShowSupporter(false);
             useUiStore.getState().openSupport('supporter');
           }}
         />
@@ -106,11 +132,17 @@ export function SharedModals({
       {showSupport && (
         <SupportModal
           show={showSupport}
-          onClose={() => useUiStore.getState().setShowSupport(false)}
+          onClose={() => {
+            clearDemoState();
+            useUiStore.getState().setShowSupport(false);
+            clearReturnChain();
+          }}
           onBack={
             supportReturnTo === 'settings'
               ? () => {
+                  clearDemoState();
                   useUiStore.getState().setShowSupport(false);
+                  clearReturnChain();
                   useUiStore.getState().setShowSettings(true);
                 }
               : supportReturnTo === 'supporter'
@@ -124,19 +156,37 @@ export function SharedModals({
             supportReturnTo === 'supporter' ? 'Takaisin tukijaetuihin' : 'Takaisin asetuksiin'
           }
           onOpenSync={() => {
-            useUiStore.getState().setShowSupport(false);
-            useUiStore.getState().setShowAuth(true);
+            useUiStore.getState().openSync('support');
           }}
         />
       )}
       {showAuth && (
         <SyncModal
           show={showAuth}
-          onClose={() => useUiStore.getState().setShowAuth(false)}
-          onBack={() => {
+          backLabel={syncBackLabel}
+          onClose={() => {
+            clearDemoState();
             useUiStore.getState().setShowAuth(false);
-            useUiStore.getState().setShowSettings(true);
+            clearReturnChain();
           }}
+          onBack={
+            syncReturnTo === 'supporter'
+              ? () => {
+                  useUiStore.getState().setShowAuth(false);
+                  useUiStore.getState().setShowSupporter(true);
+                }
+              : syncReturnTo === 'support'
+                ? () => {
+                    useUiStore.getState().setShowAuth(false);
+                    useUiStore.getState().setShowSupport(true);
+                  }
+                : () => {
+                    clearDemoState();
+                    useUiStore.getState().setShowAuth(false);
+                    clearReturnChain();
+                    useUiStore.getState().setShowSettings(true);
+                  }
+          }
         />
       )}
     </>

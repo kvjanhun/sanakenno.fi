@@ -178,7 +178,7 @@ export function useSupporterInfo(): SupporterInfo {
  * and reports in-flight status verification when returning from `?supporter=success`.
  */
 export function useSupporterReturn(
-  onOpen: (demoToken?: string) => void,
+  onOpen: (demoToken?: string, missingDemoToken?: boolean) => void,
   onSuccessCheckingChange?: (checking: boolean) => void,
 ): void {
   const { refresh } = useSupporterInfo();
@@ -186,18 +186,21 @@ export function useSupporterReturn(
     const params = new URLSearchParams(window.location.search);
     const state = params.get('supporter');
     if (state !== 'success' && state !== 'demo') return;
-    const demoToken = state === 'demo' ? (params.get('token') ?? undefined) : undefined;
+    const rawToken = state === 'demo' ? params.get('token') : null;
+    const trimmedToken = rawToken?.trim() ?? '';
+    const demoToken = state === 'demo' && trimmedToken.length > 0 ? trimmedToken : undefined;
+    const missingDemoToken = state === 'demo' && trimmedToken.length === 0;
     params.delete('supporter');
     params.delete('token');
     const query = params.toString();
     const cleanUrl = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
-    window.history.replaceState({}, '', cleanUrl);
+    window.history.replaceState(window.history.state, '', cleanUrl);
     if (state === 'success') {
       onSuccessCheckingChange?.(true);
       void refresh().finally(() => {
         onSuccessCheckingChange?.(false);
       });
     }
-    onOpen(demoToken);
+    onOpen(demoToken, missingDemoToken);
   }, [onOpen, onSuccessCheckingChange, refresh]);
 }
