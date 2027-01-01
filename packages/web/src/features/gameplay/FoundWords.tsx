@@ -218,9 +218,12 @@ export function FoundWords({
             ))}
           </div>
         ) : (
-          <div ref={scrollContainerRef} className="fade-end w-full overflow-x-auto scrollbar-none">
+          <div
+            ref={scrollContainerRef}
+            className="fade-end -ml-2 -my-2 overflow-x-auto scrollbar-none"
+          >
             <div
-              className="fade-end-space flex gap-1.5 py-0.5 px-0.5"
+              className="fade-end-space flex gap-2 py-2 pl-2"
               style={{ flexWrap: 'nowrap', width: 'max-content' }}
             >
               {collapsed.map((word) => {
@@ -231,7 +234,7 @@ export function FoundWords({
                 const [background, color] = refound
                   ? ['var(--color-refound)', 'var(--color-on-refound)']
                   : isExtra
-                    ? ['var(--color-bg-secondary)', 'var(--color-link)']
+                    ? ['var(--bonus-pill-bg)', 'var(--color-link)']
                     : pangram
                       ? ['var(--color-found-pangram)', 'var(--color-on-found-pangram)']
                       : ['var(--color-bg-secondary)', 'var(--color-text-primary)'];

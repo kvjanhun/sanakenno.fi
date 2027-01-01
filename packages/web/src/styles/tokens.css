@@ -89,7 +89,6 @@
   --color-on-own: #1a1a1a;
   --color-mono: #111827;
   --color-on-mono: #ffffff;
-  --color-bonus-pill-shine: #ffffff;
 
   --font-mono: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
   --font-sans:
@@ -278,12 +277,10 @@
 @media (prefers-color-scheme: dark) {
   [data-palette='mono']:not([data-theme='light']) {
     --matrix-shade: 2%; /* near white shades faster than the other colors */
-    --color-bonus-pill-shine: #52525b;
   }
 }
 [data-theme='dark'][data-palette='mono'] {
   --matrix-shade: 2%;
-  --color-bonus-pill-shine: #52525b;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -1016,7 +1013,7 @@ details[open] > .collapsible-content {
   }
 }
 
-/* Extra-word pills have a thin accent-to-white border rotating at 2 rpm (30s/turn). */
+/* Extra-word pills have a soft luminous accent glow and a thin rotating rim at 2 rpm (30s/turn). */
 @property --bonus-pill-angle {
   syntax: '<angle>';
   inherits: false;
@@ -1024,20 +1021,104 @@ details[open] > .collapsible-content {
 }
 .bonus-word-pill {
   position: relative;
+  --bonus-pill-bg: color-mix(in oklab, var(--color-center) 9%, var(--color-bg-primary));
+  --bonus-pill-lo: color-mix(in oklab, var(--color-center) 55%, var(--color-link));
+  --bonus-pill-mid: var(--color-center);
+  --bonus-pill-hi: color-mix(in oklab, var(--color-center) 78%, #ffffff);
+  --bonus-pill-glow:
+    0 0 8px -1px color-mix(in oklab, var(--color-center) 42%, transparent),
+    0 1px 3px 0 color-mix(in oklab, var(--color-center) 26%, transparent),
+    inset 0 0 6px -2px color-mix(in oklab, var(--color-center) 30%, transparent);
+  box-shadow: var(--bonus-pill-glow);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .bonus-word-pill {
+    --bonus-pill-bg: color-mix(in oklab, var(--color-center) 11%, var(--color-bg-primary));
+    --bonus-pill-lo: color-mix(in oklab, var(--color-center) 42%, var(--color-bg-secondary));
+    --bonus-pill-hi: color-mix(in oklab, var(--color-center) 68%, #ffffff);
+    --bonus-pill-glow:
+      0 0 10px -1px color-mix(in oklab, var(--color-center) 52%, transparent),
+      0 0 4px 0 color-mix(in oklab, var(--color-center) 34%, transparent),
+      inset 0 0 7px -2px color-mix(in oklab, var(--color-center) 36%, transparent);
+  }
+}
+:root[data-theme='dark'] .bonus-word-pill {
+  --bonus-pill-bg: color-mix(in oklab, var(--color-center) 11%, var(--color-bg-primary));
+  --bonus-pill-lo: color-mix(in oklab, var(--color-center) 42%, var(--color-bg-secondary));
+  --bonus-pill-hi: color-mix(in oklab, var(--color-center) 68%, #ffffff);
+  --bonus-pill-glow:
+    0 0 10px -1px color-mix(in oklab, var(--color-center) 52%, transparent),
+    0 0 4px 0 color-mix(in oklab, var(--color-center) 34%, transparent),
+    inset 0 0 7px -2px color-mix(in oklab, var(--color-center) 36%, transparent);
+}
+@supports (color: oklch(from red calc(l + 0.1) c calc(h + 20))) {
+  :root:not([data-palette='mono']) .bonus-word-pill {
+    --bonus-pill-hi: color-mix(
+      in oklab,
+      oklch(from var(--color-center) calc(l + 0.1) c calc(h + 28)),
+      #ffffff 10%
+    );
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']):not([data-palette='mono']) .bonus-word-pill {
+      --bonus-pill-hi: color-mix(
+        in oklab,
+        oklch(from var(--color-center) calc(l + 0.14) c calc(h + 28)),
+        #ffffff 24%
+      );
+    }
+  }
+  :root[data-theme='dark']:not([data-palette='mono']) .bonus-word-pill {
+    --bonus-pill-hi: color-mix(
+      in oklab,
+      oklch(from var(--color-center) calc(l + 0.14) c calc(h + 28)),
+      #ffffff 24%
+    );
+  }
+}
+[data-palette='mono'] .bonus-word-pill {
+  --bonus-pill-bg: var(--color-bg-secondary);
+  --bonus-pill-lo: #6b7280;
+  --bonus-pill-mid: #374151;
+  --bonus-pill-hi: #d1d5db;
+  --bonus-pill-glow: 0 0 7px -1px rgba(17, 24, 39, 0.22), inset 0 0 5px -2px rgba(17, 24, 39, 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette='mono']:not([data-theme='light']) .bonus-word-pill {
+    --bonus-pill-bg: color-mix(in oklab, #ffffff 7%, var(--color-bg-primary));
+    --bonus-pill-lo: #52525b;
+    --bonus-pill-mid: #a1a1aa;
+    --bonus-pill-hi: #ffffff;
+    --bonus-pill-glow:
+      0 0 10px -1px rgba(243, 244, 246, 0.34), 0 0 4px 0 rgba(243, 244, 246, 0.22),
+      inset 0 0 6px -2px rgba(243, 244, 246, 0.24);
+  }
+}
+:root[data-theme='dark'][data-palette='mono'] .bonus-word-pill {
+  --bonus-pill-bg: color-mix(in oklab, #ffffff 7%, var(--color-bg-primary));
+  --bonus-pill-lo: #52525b;
+  --bonus-pill-mid: #a1a1aa;
+  --bonus-pill-hi: #ffffff;
+  --bonus-pill-glow:
+    0 0 10px -1px rgba(243, 244, 246, 0.34), 0 0 4px 0 rgba(243, 244, 246, 0.22),
+    inset 0 0 6px -2px rgba(243, 244, 246, 0.24);
+}
+.bonus-word-pill[data-refound='true'] {
+  box-shadow: none;
 }
 .bonus-word-pill::before {
   content: '';
   position: absolute;
   inset: -1px;
   border-radius: 9999px;
-  padding: 1.25px;
+  padding: 1.5px;
   background: conic-gradient(
     from var(--bonus-pill-angle),
-    var(--color-link),
-    var(--color-bonus-pill-shine),
-    var(--color-link),
-    var(--color-bonus-pill-shine),
-    var(--color-link)
+    var(--bonus-pill-lo) 0deg,
+    var(--bonus-pill-mid) 95deg,
+    var(--bonus-pill-hi) 180deg,
+    var(--bonus-pill-mid) 265deg,
+    var(--bonus-pill-lo) 360deg
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -1054,11 +1135,11 @@ details[open] > .collapsible-content {
   .bonus-word-pill::before {
     background: conic-gradient(
       from var(--bonus-pill-angle) in oklab,
-      var(--color-link),
-      var(--color-bonus-pill-shine),
-      var(--color-link),
-      var(--color-bonus-pill-shine),
-      var(--color-link)
+      var(--bonus-pill-lo) 0deg,
+      var(--bonus-pill-mid) 95deg,
+      var(--bonus-pill-hi) 180deg,
+      var(--bonus-pill-mid) 265deg,
+      var(--bonus-pill-lo) 360deg
     );
   }
 }
@@ -1070,6 +1151,15 @@ details[open] > .collapsible-content {
 @media (prefers-reduced-motion: reduce) {
   .bonus-word-pill::before {
     animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .bonus-word-pill {
+    border-color: Highlight !important;
+    box-shadow: none;
+  }
+  .bonus-word-pill::before {
+    display: none;
   }
 }
 
